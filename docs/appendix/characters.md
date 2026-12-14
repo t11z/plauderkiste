@@ -52,3 +52,36 @@ They apply in addition to each persona card and are part of the director's rule 
 ## Voice and sounds
 
 Each character has a voice profile for the babble voice produced in the browser (pitch, pace, timbre). The five characters of the starter cast additionally get six recorded sounds each: greeting, laughing, amazement, thinking, cheering, comforting (specification, section 15.4).
+
+### Pixel's beep
+
+Decided by the project owner on 2026-12-14: Pixel does not speak its beep. Wherever Pixel beeps, the sound is a synthesised tone, and the style of that tone is canonical for the character. The voice emotes and the babble voice use the same timbre, envelope and tone set. Melody, rhythm and the number of beeps are free.
+
+| Property | Value |
+|---|---|
+| Timbre | soft square wave: sine harmonics 1, 3, 5 and 7 with the weights 1, 0.28, 0.12 and 0.05 |
+| Base pitch | 720 Hz |
+| Tone set | base pitch times 3/4, 1, 5/4, 3/2 and 2, which is 540, 720, 900, 1080 and 1440 Hz |
+| Glide | exponential, from one tone of the set to another, over the whole length of the beep |
+| Fade in | raised cosine, 6 ms; 20 ms for a soft beep |
+| Fade out | raised cosine, 35 ms |
+| Shortest beep | 45 ms |
+| Silence between beeps | at least 35 ms |
+| Level | peak 0.09 of full scale next to the voice, never louder than the voice |
+
+**In the voice emotes:** Pixel's six audio files combine the generated voice with beeps of this definition. The spoken "bip" of the generated takes is cut out and replaced. The motifs, as multiples of the base pitch:
+
+| Emote | Order | Beeps |
+|---|---|---|
+| greeting | beeps, voice | 1, then 3/2 |
+| laughing | voice, beeps, voice | trill 3/2, 2, 3/2, 2 |
+| amazement | voice, beeps | 1, 5/4, then 3/2 gliding up to 2 |
+| thinking | voice, beeps, voice | 1, a long pause, 1 |
+| cheering | voice, beeps | 1, 5/4, 3/2, then a long 2 |
+| comforting | voice, beep, voice | 1 gliding down to 3/4, with the soft fade in |
+
+**In the babble voice:** one beep per syllable, 45 to 90 ms long, its pitch taken from the tone set and chosen from the letters of the syllable. A question may end on a rising glide from 3/2 to 2, a statement on the base pitch or below. The level stays at or below the beeps of the emotes.
+
+**In text:** Pixel's written quirk ("Beep!", written per language) stays text in the speech bubble. Only the sound is a beep.
+
+The reference implementation for the browser is added to the repository together with the audio files.
