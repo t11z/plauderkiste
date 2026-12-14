@@ -1,0 +1,521 @@
+import cookie from '@fastify/cookie';
+import rateLimit from '@fastify/rate-limit';
+import fastifyStatic from '@fastify/static';
+import {
+  type AppState,
+  type Flow,
+  type Invitation,
+  type InvitationKind,
+  MAX_CHILDREN,
+  type PairingCode,
+  type ParentOverview,
+  type Room,
+} from '@plauderkiste/shared';
+import {
+  childInput,
+  flowVerifyInput,
+  invitationInput,
+  invitationOptionsInput,
+  pairingInput,
+  pairingRedeemInput,
+  setupOptionsInput,
+} from '@plauderkiste/shared/schemas';
+import {
+  type AuthenticationResponseJSON,
+  type AuthenticatorTransport,
+  generateAuthenticationOptions,
+  generateRegistrationOptions,
+  type RegistrationResponseJSON,
+  verifyAuthenticationResponse,
+  verifyRegistrationResponse,
+} from '@simplewebauthn/server';
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest, LogController } from 'fastify';
+import { ZodError } from 'zod';
+import type { Config } from './config.ts';
+import { type Db, tx } from './db.ts';
+import { humanCode, normalizeCode, randomToken } from './secrets.ts';
+import * as store from './store.ts';
+
+export type Context = {
+  config: Config;
+  db: Db;
+  /** Injected so tests can move time. */
+  now: () => number;
+  logger?: boolean;
+};
+
+export class HttpError extends Error {
+  readonly status: number;
+  readonly code: string;
+  constructor(status: number, code: string, message: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+type SetupFlow = { purpose: 'setup'; challenge: string; code: string; displayName: string; userId: string };
+type InviteFlow = {
+  purpose: 'invite';
+  challenge: string;
+  token: string;
+  kind: InvitationKind;
+  displayName: string | null;
+  userId: string;
+  parentId: string | null;
+};
+type AuthFlow = { purpose: 'auth'; challenge: string };
+type AnyFlow = SetupFlow | InviteFlow | AuthFlow;
+type InvitePayload = { kind: InvitationKind; parentId: string };
+type PairPayload = { childIds: string[]; label: string };
+
+const RP_NAME = 'Plauderkiste';
+
+export async function buildApp(ctx: Context): Promise<FastifyInstance> {
+  const { config, db, now } = ctx;
+  const app = Fastify({
+    // Requests are not logged one by one: a household does not need an access log, and the log stays free of personal traces.
+    logger: ctx.logger
+      ? { level: process.env.LOG_LEVEL ?? 'info', redact: ['req.headers.cookie', 'req.headers.authorization'] }
+      : false,
+    logController: new LogController({ disableRequestLogging: true }),
+    trustProxy: config.trustProxy,
+    bodyLimit: 64 * 1024,
+  });
+
+  await app.register(cookie);
+  await app.register(rateLimit, { global: false });
+  /** Sign-in, setup and code endpoints are the ones worth guessing at, so they are throttled per address. */
+  const throttled = { config: { rateLimit: { max: config.rateLimit ? 10 : 1_000_000, timeWindow: 60_000 } } };
+
+  const cookieName = (kind: 'parent' | 'device') => `${config.secureCookies ? '__Host-' : ''}plauderkiste_${kind}`;
+  const cookieBase = { path: '/', httpOnly: true, sameSite: 'strict', secure: config.secureCookies } as const;
+  const deviceCookie = { ...cookieBase, maxAge: Math.floor(store.DEVICE_TTL / 1000) };
+
+  /* ------------------------------------------------------------ cross-cutting */
+
+  app.addHook('onRequest', async (request) => {
+    if (!request.url.startsWith('/api/')) return;
+    if (request.method === 'GET' || request.method === 'HEAD') return;
+    if (request.headers.origin !== config.origin) {
+      throw new HttpError(403, 'forbidden_origin', 'This request did not come from the application itself.');
+    }
+  });
+
+  app.addHook('onSend', async (request, reply) => {
+    reply.header(
+      'Content-Security-Policy',
+      "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'",
+    );
+    reply.header('X-Content-Type-Options', 'nosniff');
+    reply.header('X-Frame-Options', 'DENY');
+    reply.header('Referrer-Policy', 'no-referrer');
+    reply.header('Cross-Origin-Opener-Policy', 'same-origin');
+    reply.header('Cross-Origin-Resource-Policy', 'same-origin');
+    reply.header(
+      'Permissions-Policy',
+      'camera=(), microphone=(), geolocation=(), publickey-credentials-get=(self), publickey-credentials-create=(self)',
+    );
+    if (config.secureCookies) reply.header('Strict-Transport-Security', 'max-age=31536000');
+    if (request.url.startsWith('/api/')) reply.header('Cache-Control', 'no-store');
+  });
+
+  app.setErrorHandler((error, request, reply) => {
+    if (error instanceof HttpError)
+      return reply.status(error.status).send({ error: error.code, message: error.message });
+    if (error instanceof ZodError) {
+      return reply.status(400).send({ error: 'invalid_input', message: 'The request is incomplete or malformed.' });
+    }
+    const status = (error as { statusCode?: number }).statusCode;
+    if (status === 429) {
+      return reply
+        .status(429)
+        .send({ error: 'rate_limited', message: 'Too many attempts. Wait a minute and try again.' });
+    }
+    if (status && status >= 400 && status < 500) {
+      return reply.status(status).send({ error: 'bad_request', message: 'The request could not be processed.' });
+    }
+    request.log.error(error);
+    return reply.status(500).send({ error: 'internal', message: 'Something went wrong on the server.' });
+  });
+
+  /* ------------------------------------------------------------------ helpers */
+
+  function requireParent(request: FastifyRequest): store.ParentSession {
+    const secret = request.cookies[cookieName('parent')];
+    const session = secret ? store.useParentSession(db, secret, now()) : null;
+    if (!session) throw new HttpError(401, 'unauthorized', 'The parent area needs a fresh passkey confirmation.');
+    return session;
+  }
+
+  function currentDevice(request: FastifyRequest): store.DeviceSession | null {
+    const secret = request.cookies[cookieName('device')];
+    return secret ? store.useDeviceSession(db, secret, now()) : null;
+  }
+
+  function startParentSession(request: FastifyRequest, reply: FastifyReply, parentId: string): void {
+    const previous = request.cookies[cookieName('parent')];
+    if (previous) store.deleteSession(db, previous);
+    reply.setCookie(cookieName('parent'), store.createParentSession(db, parentId, now()), cookieBase);
+  }
+
+  function startDeviceSession(request: FastifyRequest, reply: FastifyReply, input: PairPayload): void {
+    const previous = request.cookies[cookieName('device')];
+    if (previous) store.deleteSession(db, previous);
+    const secret = store.createDeviceSession(db, input, now());
+    reply.setCookie(cookieName('device'), secret, deviceCookie);
+  }
+
+  function startFlow<T>(flow: AnyFlow, options: T): Flow<T> {
+    const flowId = randomToken(24);
+    store.createToken(db, 'flow', flowId, flow, store.FLOW_TTL, now());
+    return { flowId, options };
+  }
+
+  function finishFlow<P extends AnyFlow['purpose']>(flowId: string, purpose: P): Extract<AnyFlow, { purpose: P }> {
+    const flow = store.consumeToken<AnyFlow>(db, 'flow', flowId, now());
+    if (!flow || flow.purpose !== purpose) {
+      throw new HttpError(400, 'flow_expired', 'This sign-in attempt has expired. Please start again.');
+    }
+    return flow as Extract<AnyFlow, { purpose: P }>;
+  }
+
+  function registrationOptions(user: { id: string; name: string }, existing: store.StoredPasskey[]) {
+    return generateRegistrationOptions({
+      rpName: RP_NAME,
+      rpID: config.rpId,
+      userName: user.name,
+      userDisplayName: user.name,
+      userID: new Uint8Array(Buffer.from(user.id, 'base64url')),
+      attestationType: 'none',
+      excludeCredentials: existing.map((passkey) => ({
+        id: passkey.id,
+        transports: passkey.transports as AuthenticatorTransport[],
+      })),
+      authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
+    });
+  }
+
+  async function verifyRegistration(
+    response: unknown,
+    challenge: string,
+  ): Promise<Omit<store.StoredPasskey, 'parentId'>> {
+    const failed = new HttpError(400, 'verification_failed', 'The passkey could not be verified.');
+    let result: Awaited<ReturnType<typeof verifyRegistrationResponse>>;
+    try {
+      result = await verifyRegistrationResponse({
+        response: response as RegistrationResponseJSON,
+        expectedChallenge: challenge,
+        expectedOrigin: config.origin,
+        expectedRPID: config.rpId,
+        requireUserVerification: true,
+      });
+    } catch {
+      throw failed;
+    }
+    if (!result.verified || !result.registrationInfo) throw failed;
+    const { credential } = result.registrationInfo;
+    return {
+      id: credential.id,
+      publicKey: credential.publicKey,
+      counter: credential.counter,
+      transports: credential.transports ?? [],
+    };
+  }
+
+  /* ------------------------------------------------------------- public state */
+
+  app.get('/healthz', async () => ({ ok: true }));
+
+  app.get('/api/state', async (request, reply): Promise<AppState> => {
+    const secret = request.cookies[cookieName('device')];
+    const device = currentDevice(request);
+    // Renewing the cookie keeps a device that is in use paired; an unused one lapses on its own.
+    if (secret && device) reply.setCookie(cookieName('device'), secret, deviceCookie);
+    return { setupNeeded: store.countParents(db) === 0, profiles: device ? device.profiles : null };
+  });
+
+  /* ------------------------------------------------- first-time setup, recovery */
+
+  app.post('/api/setup/options', throttled, async (request) => {
+    const input = setupOptionsInput.parse(request.body);
+    if (!store.isSetupCodeValid(db, input.code, now())) {
+      throw new HttpError(
+        403,
+        'invalid_code',
+        'This setup code is not valid. The current one is in the container log.',
+      );
+    }
+    const userId = randomToken(16);
+    const options = await registrationOptions({ id: userId, name: input.displayName }, []);
+    return startFlow(
+      { purpose: 'setup', challenge: options.challenge, code: input.code, displayName: input.displayName, userId },
+      options,
+    );
+  });
+
+  app.post('/api/setup/verify', throttled, async (request, reply) => {
+    const input = flowVerifyInput.parse(request.body);
+    const flow = finishFlow(input.flowId, 'setup');
+    const passkey = await verifyRegistration(input.response, flow.challenge);
+    const parentId = tx(db, () => {
+      if (!store.consumeSetupCode(db, flow.code, now())) {
+        throw new HttpError(403, 'invalid_code', 'This setup code has already been used or has expired.');
+      }
+      const id = store.createParent(db, { displayName: flow.displayName, webauthnUserId: flow.userId }, now());
+      store.addPasskey(db, { ...passkey, parentId: id }, now());
+      return id;
+    });
+    startParentSession(request, reply, parentId);
+    return { ok: true };
+  });
+
+  /* ------------------------------------------------------------ parent sign-in */
+
+  app.post('/api/auth/options', throttled, async () => {
+    const options = await generateAuthenticationOptions({
+      rpID: config.rpId,
+      userVerification: 'required',
+      allowCredentials: [],
+    });
+    return startFlow({ purpose: 'auth', challenge: options.challenge }, options);
+  });
+
+  app.post('/api/auth/verify', throttled, async (request, reply) => {
+    const input = flowVerifyInput.parse(request.body);
+    const flow = finishFlow(input.flowId, 'auth');
+    const response = input.response as AuthenticationResponseJSON;
+    const failed = new HttpError(
+      401,
+      'verification_failed',
+      'This passkey does not belong to a parent of this instance.',
+    );
+    const passkey = typeof response?.id === 'string' ? store.findPasskey(db, response.id) : null;
+    if (!passkey) throw failed;
+    let result: Awaited<ReturnType<typeof verifyAuthenticationResponse>>;
+    try {
+      result = await verifyAuthenticationResponse({
+        response,
+        expectedChallenge: flow.challenge,
+        expectedOrigin: config.origin,
+        expectedRPID: config.rpId,
+        requireUserVerification: true,
+        credential: {
+          id: passkey.id,
+          publicKey: new Uint8Array(passkey.publicKey),
+          counter: passkey.counter,
+          transports: passkey.transports as AuthenticatorTransport[],
+        },
+      });
+    } catch {
+      throw failed;
+    }
+    if (!result.verified) throw failed;
+    store.touchPasskey(db, passkey.id, result.authenticationInfo.newCounter, now());
+    startParentSession(request, reply, passkey.parentId);
+    return { ok: true };
+  });
+
+  app.post('/api/auth/logout', async (request, reply) => {
+    const secret = request.cookies[cookieName('parent')];
+    if (secret) store.deleteSession(db, secret);
+    reply.clearCookie(cookieName('parent'), cookieBase);
+    return { ok: true };
+  });
+
+  /* --------------------------------------------------------------- parent area */
+
+  app.get('/api/parent/overview', async (request): Promise<ParentOverview> => {
+    const session = requireParent(request);
+    const device = currentDevice(request);
+    return {
+      parents: store.listParents(db, session.parentId),
+      passkeys: store.listPasskeySummaries(db, session.parentId),
+      children: store.listChildren(db),
+      devices: store.listDevices(db, now(), device?.hash ?? null),
+    };
+  });
+
+  /** Parents are equal administrators, so one can remove another. Nobody removes themselves: one account always remains. */
+  app.delete<{ Params: { id: string } }>('/api/parent/parents/:id', async (request) => {
+    const session = requireParent(request);
+    if (request.params.id === session.parentId) {
+      throw new HttpError(409, 'own_account', 'You cannot remove your own account.');
+    }
+    if (!store.deleteParent(db, request.params.id))
+      throw new HttpError(404, 'not_found', 'This parent account does not exist.');
+    return { ok: true };
+  });
+
+  app.delete<{ Params: { id: string } }>('/api/parent/passkeys/:id', async (request) => {
+    const session = requireParent(request);
+    const own = store.listPasskeys(db, session.parentId);
+    if (!own.some((passkey) => passkey.id === request.params.id)) {
+      throw new HttpError(404, 'not_found', 'This passkey does not belong to your account.');
+    }
+    if (own.length === 1) throw new HttpError(409, 'last_passkey', 'This is your only passkey. Add another one first.');
+    store.deletePasskey(db, request.params.id);
+    return { ok: true };
+  });
+
+  app.post('/api/parent/children', async (request) => {
+    requireParent(request);
+    const input = childInput.parse(request.body);
+    if (store.listChildren(db).length >= MAX_CHILDREN) {
+      throw new HttpError(409, 'limit_reached', `An instance holds at most ${MAX_CHILDREN} child profiles.`);
+    }
+    return store.createChild(db, input, now());
+  });
+
+  app.put<{ Params: { id: string } }>('/api/parent/children/:id', async (request) => {
+    requireParent(request);
+    const child = store.updateChild(db, request.params.id, childInput.parse(request.body));
+    if (!child) throw new HttpError(404, 'not_found', 'This child profile does not exist.');
+    return child;
+  });
+
+  app.delete<{ Params: { id: string } }>('/api/parent/children/:id', async (request) => {
+    requireParent(request);
+    if (!store.deleteChild(db, request.params.id))
+      throw new HttpError(404, 'not_found', 'This child profile does not exist.');
+    return { ok: true };
+  });
+
+  app.post('/api/parent/invitations', async (request): Promise<Invitation> => {
+    const session = requireParent(request);
+    const input = invitationInput.parse(request.body);
+    const token = randomToken(24);
+    const payload: InvitePayload = { kind: input.kind, parentId: session.parentId };
+    store.createToken(db, 'invite', token, payload, store.TOKEN_TTL, now());
+    // The token sits in the fragment, which browsers never send to a server, so it stays out of every log.
+    const key = input.kind === 'parent' ? 'invite' : 'passkey';
+    return { url: `${config.origin}/#${key}=${token}`, expiresAt: now() + store.TOKEN_TTL };
+  });
+
+  app.post('/api/parent/pairing-codes', async (request): Promise<PairingCode> => {
+    requireParent(request);
+    const input = pairingInput.parse(request.body);
+    const code = humanCode(2);
+    const payload: PairPayload = { childIds: input.childIds, label: input.label };
+    store.createToken(db, 'pair', code, payload, store.TOKEN_TTL, now());
+    return { code, url: `${config.origin}/#pair=${code}`, expiresAt: now() + store.TOKEN_TTL };
+  });
+
+  /** Pairs the browser the parent is using right now. */
+  app.post('/api/parent/devices', async (request, reply) => {
+    requireParent(request);
+    const input = pairingInput.parse(request.body);
+    startDeviceSession(request, reply, input);
+    return { ok: true };
+  });
+
+  app.delete<{ Params: { id: string } }>('/api/parent/devices/:id', async (request) => {
+    requireParent(request);
+    if (!store.revokeDevice(db, request.params.id)) throw new HttpError(404, 'not_found', 'This device is not paired.');
+    return { ok: true };
+  });
+
+  /* ---------------------------------------------- invitations: parents, passkeys */
+
+  app.post('/api/invitations/options', throttled, async (request) => {
+    const input = invitationOptionsInput.parse(request.body);
+    const invite = store.peekToken<InvitePayload>(db, 'invite', input.token, now());
+    if (!invite) throw new HttpError(403, 'invalid_code', 'This invitation is no longer valid. Ask for a new link.');
+    if (invite.kind === 'passkey') {
+      const parent = store.findParent(db, invite.parentId);
+      if (!parent) throw new HttpError(403, 'invalid_code', 'This invitation is no longer valid. Ask for a new link.');
+      const options = await registrationOptions(
+        { id: parent.webauthnUserId, name: parent.displayName },
+        store.listPasskeys(db, parent.id),
+      );
+      return startFlow(
+        {
+          purpose: 'invite',
+          challenge: options.challenge,
+          token: input.token,
+          kind: 'passkey',
+          displayName: null,
+          userId: parent.webauthnUserId,
+          parentId: parent.id,
+        },
+        options,
+      );
+    }
+    if (!input.displayName) throw new HttpError(400, 'invalid_input', 'A name for the new parent account is required.');
+    const userId = randomToken(16);
+    const options = await registrationOptions({ id: userId, name: input.displayName }, []);
+    return startFlow(
+      {
+        purpose: 'invite',
+        challenge: options.challenge,
+        token: input.token,
+        kind: 'parent',
+        displayName: input.displayName,
+        userId,
+        parentId: null,
+      },
+      options,
+    );
+  });
+
+  app.post('/api/invitations/verify', throttled, async (request, reply) => {
+    const input = flowVerifyInput.parse(request.body);
+    const flow = finishFlow(input.flowId, 'invite');
+    const passkey = await verifyRegistration(input.response, flow.challenge);
+    const parentId = tx(db, () => {
+      if (!store.consumeToken(db, 'invite', flow.token, now())) {
+        throw new HttpError(403, 'invalid_code', 'This invitation has already been used or has expired.');
+      }
+      const id =
+        flow.parentId ??
+        store.createParent(db, { displayName: flow.displayName ?? RP_NAME, webauthnUserId: flow.userId }, now());
+      store.addPasskey(db, { ...passkey, parentId: id }, now());
+      return id;
+    });
+    startParentSession(request, reply, parentId);
+    return { ok: true, kind: flow.kind };
+  });
+
+  /* ------------------------------------------------------- pairing, child view */
+
+  app.post('/api/pairing/redeem', throttled, async (request, reply): Promise<AppState> => {
+    const input = pairingRedeemInput.parse(request.body);
+    const payload = store.consumeToken<PairPayload>(db, 'pair', normalizeCode(input.code), now());
+    if (!payload) throw new HttpError(403, 'invalid_code', 'This pairing code is not valid or has expired.');
+    startDeviceSession(request, reply, payload);
+    const profiles = store.listChildren(db).filter((child) => payload.childIds.includes(child.id));
+    return { setupNeeded: false, profiles: profiles.map(({ id, nickname, avatar }) => ({ id, nickname, avatar })) };
+  });
+
+  app.get<{ Params: { childId: string } }>('/api/room/:childId', async (request): Promise<Room> => {
+    const device = currentDevice(request);
+    if (!device) throw new HttpError(401, 'not_paired', 'This device is not paired.');
+    const allowed = device.profiles.some((profile) => profile.id === request.params.childId);
+    const child = allowed ? store.findChild(db, request.params.childId) : null;
+    if (!child) throw new HttpError(404, 'not_found', 'This profile is not unlocked on this device.');
+    return { child, cast: [] };
+  });
+
+  /* ------------------------------------------------------------- web interface */
+
+  if (config.webRoot) {
+    await app.register(fastifyStatic, {
+      root: config.webRoot,
+      setHeaders(reply, path) {
+        // Vite puts a content hash into every file name below assets/, so those may be cached for good.
+        const hashed = path.includes('/assets/');
+        reply.header('Cache-Control', hashed ? 'public, max-age=31536000, immutable' : 'no-cache');
+      },
+    });
+    app.setNotFoundHandler((request, reply) => {
+      if (request.method === 'GET' && !request.url.startsWith('/api/')) {
+        return reply.header('Cache-Control', 'no-cache').sendFile('index.html');
+      }
+      return reply.status(404).send({ error: 'not_found', message: 'Not found.' });
+    });
+  } else {
+    app.setNotFoundHandler((_request, reply) => reply.status(404).send({ error: 'not_found', message: 'Not found.' }));
+  }
+
+  return app;
+}

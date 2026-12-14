@@ -1,0 +1,8 @@
+# Caddy obtains and renews the certificate for the hostname in PUBLIC_URL by itself.
+# That needs a public DNS name pointing at this host and ports 80 and 443 reachable from the internet.
+# In a home network without that, add "tls internal" below and install Caddy's root certificate on
+# every device: browsers refuse passkeys on pages with a certificate they do not trust.
+{$PUBLIC_URL} {
+	encode zstd gzip
+	reverse_proxy plauderkiste:8080
+}

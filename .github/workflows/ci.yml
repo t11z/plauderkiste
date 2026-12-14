@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, types, tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 26 is what the image ships; 22 is the oldest version the code supports.
+        node: [22, 26]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: Browser tests with a virtual passkey
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run e2e
+
+  image:
+    name: Container image builds and starts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: plauderkiste:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Start the container the way compose.yaml does and wait for it to report healthy
+        run: |
+          docker run -d --name plauderkiste --read-only --tmpfs /tmp --cap-drop ALL \
+            --security-opt no-new-privileges:true -e PUBLIC_URL=http://localhost:8080 plauderkiste:ci
+          for attempt in $(seq 1 30); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' plauderkiste)
+            [ "$status" = healthy ] && break
+            sleep 2
+          done
+          docker logs plauderkiste
+          [ "$status" = healthy ]
+          docker logs plauderkiste 2>&1 | grep -q 'Setup code:'
+          [ "$(docker exec plauderkiste id -u)" != 0 ]
+          docker exec plauderkiste plauderkiste status
+          docker exec plauderkiste plauderkiste setup-code
+          docker exec plauderkiste plauderkiste backup

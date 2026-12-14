@@ -1,0 +1,591 @@
+import {
+  AVATARS,
+  type Child,
+  type ChildInput,
+  FORMS_OF_ADDRESS,
+  type Invitation,
+  type InvitationKind,
+  LABEL_MAX_LENGTH,
+  LANGUAGES,
+  MAX_CHILDREN,
+  NAME_MAX_LENGTH,
+  type PairingCode,
+  type ParentOverview,
+  READING_LEVELS,
+} from '@plauderkiste/shared';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { api, Failure } from '../api.ts';
+import { AvatarPicture } from '../components/Avatar.tsx';
+import { Qr } from '../components/Qr.tsx';
+import { Button, ConfirmRemove, ErrorNote, Field, Sheet, useTask } from '../components/ui.tsx';
+import { PLAY_LANGUAGE_NAMES, useI18n } from '../i18n.tsx';
+
+const isUnauthorized = (error: unknown) => error instanceof Failure && error.status === 401;
+
+/** Runs a change, then reloads the overview. */
+type Act = (change: () => Promise<unknown>) => Promise<void>;
+
+type Props = {
+  onLeave: () => void;
+  /** This browser was paired or unpaired, so the child view has to look again. */
+  onDeviceChange: () => void;
+  onRecover: () => void;
+};
+
+export function ParentArea({ onLeave, onDeviceChange, onRecover }: Props) {
+  const { t } = useI18n();
+  const [overview, setOverview] = useState<ParentOverview | null>(null);
+  const [locked, setLocked] = useState(false);
+  const [loadError, setLoadError] = useState<unknown>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setOverview(await api.overview());
+      setLocked(false);
+      setLoadError(null);
+    } catch (error) {
+      setOverview(null);
+      if (isUnauthorized(error)) setLocked(true);
+      else setLoadError(error);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // Closing the tab or reloading ends the parent session, so the next entry asks for the passkey again.
+  useEffect(() => {
+    const leave = () => api.logoutOnLeave();
+    window.addEventListener('pagehide', leave);
+    return () => window.removeEventListener('pagehide', leave);
+  }, []);
+
+  // A session that ran out while the page was open leads back to the passkey gate instead of an error.
+  const act = useCallback<Act>(
+    async (change) => {
+      try {
+        await change();
+      } catch (error) {
+        if (!isUnauthorized(error)) throw error;
+      }
+      await load();
+    },
+    [load],
+  );
+
+  if (locked) return <Gate onUnlocked={load} onBack={onLeave} onRecover={onRecover} />;
+
+  if (!overview) {
+    return (
+      <Sheet title={t('parent.title')}>
+        {loadError ? <ErrorNote error={loadError} /> : <p>{t('app.loading')}</p>}
+        <div className="actions">
+          <Button onClick={onLeave}>{t('app.back')}</Button>
+        </div>
+      </Sheet>
+    );
+  }
+
+  return (
+    <Sheet title={t('parent.title')} wide>
+      <div className="sheet-top">
+        <Button onClick={onLeave}>{t('parent.leave')}</Button>
+      </div>
+      <ChildrenSection overview={overview} act={act} />
+      <DevicesSection overview={overview} act={act} onDeviceChange={onDeviceChange} onLeave={onLeave} />
+      <ParentsSection overview={overview} act={act} />
+    </Sheet>
+  );
+}
+
+function Gate({
+  onUnlocked,
+  onBack,
+  onRecover,
+}: {
+  onUnlocked: () => Promise<void>;
+  onBack: () => void;
+  onRecover: () => void;
+}) {
+  const { t } = useI18n();
+  const { busy, error, run } = useTask();
+  return (
+    <Sheet title={t('gate.title')}>
+      <p>{t('gate.intro')}</p>
+      <ErrorNote error={error} />
+      <div className="actions">
+        <Button
+          look="primary"
+          disabled={busy}
+          onClick={() =>
+            run(async () => {
+              await api.signIn();
+              await onUnlocked();
+            })
+          }
+        >
+          {t('gate.submit')}
+        </Button>
+        <Button onClick={onBack}>{t('app.back')}</Button>
+      </div>
+      <p>
+        <button type="button" className="link" onClick={onRecover}>
+          {t('gate.lost')}
+        </button>
+      </p>
+    </Sheet>
+  );
+}
+
+/* -------------------------------------------------------------------- children */
+
+function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act }) {
+  const { t } = useI18n();
+  const [editing, setEditing] = useState<string | 'new' | null>(null);
+  const { busy, error, run } = useTask();
+  const { children } = overview;
+
+  return (
+    <section aria-labelledby="children-title">
+      <h2 id="children-title">{t('children.title')}</h2>
+      <p>{t('children.intro')}</p>
+      {children.length === 0 && editing !== 'new' && <p className="empty">{t('children.none')}</p>}
+      <ul className="rows">
+        {children.map((child) =>
+          editing === child.id ? (
+            <li key={child.id}>
+              <ChildForm
+                initial={child}
+                onCancel={() => setEditing(null)}
+                onSubmit={async (input) => {
+                  await act(() => api.updateChild(child.id, input));
+                  setEditing(null);
+                }}
+              />
+            </li>
+          ) : (
+            <li key={child.id} className="row">
+              <AvatarPicture avatar={child.avatar} size={56} />
+              <div className="row-text">
+                <strong>{child.nickname}</strong>
+                <span>
+                  {PLAY_LANGUAGE_NAMES[child.language]} · {t('children.readingLevel')}:{' '}
+                  {t(`children.readingLevel.${child.readingLevel}`)}
+                </span>
+              </div>
+              <div className="row-actions">
+                <Button onClick={() => setEditing(child.id)}>{t('children.edit')}</Button>
+                <ConfirmRemove
+                  label={t('app.remove')}
+                  question={t('children.removeQuestion', { name: child.nickname })}
+                  busy={busy}
+                  onConfirm={() => run(() => act(() => api.removeChild(child.id)))}
+                />
+              </div>
+            </li>
+          ),
+        )}
+      </ul>
+      <ErrorNote error={error} />
+      {editing === 'new' ? (
+        <ChildForm
+          initial={null}
+          taken={children.map((child) => child.avatar)}
+          onCancel={() => setEditing(null)}
+          onSubmit={async (input) => {
+            await act(() => api.createChild(input));
+            setEditing(null);
+          }}
+        />
+      ) : (
+        children.length < MAX_CHILDREN && (
+          <Button look="primary" onClick={() => setEditing('new')}>
+            {t('children.add')}
+          </Button>
+        )
+      )}
+    </section>
+  );
+}
+
+function ChildForm({
+  initial,
+  taken = [],
+  onSubmit,
+  onCancel,
+}: {
+  initial: Child | null;
+  taken?: string[];
+  onSubmit: (input: ChildInput) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const { t, language } = useI18n();
+  const [input, setInput] = useState<ChildInput>(() => ({
+    nickname: initial?.nickname ?? '',
+    address: initial?.address ?? 'neutral',
+    avatar: initial?.avatar ?? AVATARS.find((avatar) => !taken.includes(avatar)) ?? AVATARS[0],
+    language: initial?.language ?? language,
+    readingLevel: initial?.readingLevel ?? 2,
+  }));
+  const { busy, error, run } = useTask();
+  const set = <K extends keyof ChildInput>(key: K, value: ChildInput[K]) =>
+    setInput((current) => ({ ...current, [key]: value }));
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void run(() => onSubmit({ ...input, nickname: input.nickname.trim() }));
+  };
+
+  return (
+    <form onSubmit={submit} className="stack panel">
+      <Field label={t('children.nickname')} hint={t('children.nicknameHint')}>
+        {(id, hintId) => (
+          <input
+            id={id}
+            aria-describedby={hintId}
+            value={input.nickname}
+            onChange={(event) => set('nickname', event.target.value)}
+            maxLength={NAME_MAX_LENGTH}
+            autoComplete="off"
+            required
+          />
+        )}
+      </Field>
+
+      <fieldset>
+        <legend>{t('children.avatar')}</legend>
+        <div className="avatar-choice">
+          {AVATARS.map((avatar) => (
+            <label key={avatar}>
+              <input
+                type="radio"
+                name="avatar"
+                value={avatar}
+                checked={input.avatar === avatar}
+                onChange={() => set('avatar', avatar)}
+              />
+              <AvatarPicture avatar={avatar} size={64} />
+              <span className="visually-hidden">{t(`avatar.${avatar}`)}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>{t('children.address')}</legend>
+        <div className="choice">
+          {FORMS_OF_ADDRESS.map((address) => (
+            <label key={address}>
+              <input
+                type="radio"
+                name="address"
+                value={address}
+                checked={input.address === address}
+                onChange={() => set('address', address)}
+              />
+              {t(`children.address.${address}`)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <Field label={t('children.language')}>
+        {(id) => (
+          <select
+            id={id}
+            value={input.language}
+            onChange={(event) => set('language', event.target.value as ChildInput['language'])}
+          >
+            {LANGUAGES.map((code) => (
+              <option key={code} value={code}>
+                {PLAY_LANGUAGE_NAMES[code]}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+
+      <fieldset>
+        <legend>{t('children.readingLevel')}</legend>
+        <div className="choice">
+          {READING_LEVELS.map((level) => (
+            <label key={level}>
+              <input
+                type="radio"
+                name="readingLevel"
+                value={level}
+                checked={input.readingLevel === level}
+                onChange={() => set('readingLevel', level)}
+              />
+              {t(`children.readingLevel.${level}`)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <ErrorNote error={error} />
+      <div className="actions">
+        <Button look="primary" type="submit" disabled={busy}>
+          {t('app.save')}
+        </Button>
+        <Button onClick={onCancel}>{t('app.cancel')}</Button>
+      </div>
+    </form>
+  );
+}
+
+/* --------------------------------------------------------------------- devices */
+
+function DevicesSection({
+  overview,
+  act,
+  onDeviceChange,
+  onLeave,
+}: {
+  overview: ParentOverview;
+  act: Act;
+  onDeviceChange: () => void;
+  onLeave: () => void;
+}) {
+  const { t, formatDate } = useI18n();
+  const { children, devices } = overview;
+  const [label, setLabel] = useState(() => t('devices.labelDefault'));
+  // New profiles are included unless the parent takes them out, so the set holds the exceptions.
+  const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
+  const [code, setCode] = useState<PairingCode | null>(null);
+  const [pairedHere, setPairedHere] = useState(false);
+  const { busy, error, run } = useTask();
+
+  const childIds = children.filter((child) => !excluded.has(child.id)).map((child) => child.id);
+  const nameOf = (id: string) => children.find((child) => child.id === id)?.nickname ?? '';
+  const ready = childIds.length > 0 && label.trim().length > 0;
+  const input = { childIds, label: label.trim() };
+
+  const toggle = (id: string) =>
+    setExcluded((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
+  return (
+    <section aria-labelledby="devices-title">
+      <h2 id="devices-title">{t('devices.title')}</h2>
+      <p>{t('devices.intro')}</p>
+      {devices.length === 0 && <p className="empty">{t('devices.none')}</p>}
+      <ul className="rows">
+        {devices.map((device) => (
+          <li key={device.id} className="row">
+            <div className="row-text">
+              <strong>
+                {device.label}
+                {device.isThisDevice && <span className="badge">{t('devices.thisDevice')}</span>}
+              </strong>
+              <span>
+                {device.childIds.map(nameOf).join(', ')} ·{' '}
+                {t('devices.lastUsed', { date: formatDate(device.lastSeenAt) })}
+              </span>
+            </div>
+            <div className="row-actions">
+              <ConfirmRemove
+                label={t('devices.unpair')}
+                question={t('devices.unpairQuestion', { name: device.label })}
+                busy={busy}
+                onConfirm={() =>
+                  run(async () => {
+                    await act(() => api.unpairDevice(device.id));
+                    if (device.isThisDevice) {
+                      setPairedHere(false);
+                      onDeviceChange();
+                    }
+                  })
+                }
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {children.length === 0 ? (
+        <p className="empty">{t('devices.needChild')}</p>
+      ) : (
+        <div className="stack panel">
+          <Field label={t('devices.label')}>
+            {(id) => (
+              <input
+                id={id}
+                value={label}
+                onChange={(event) => setLabel(event.target.value)}
+                maxLength={LABEL_MAX_LENGTH}
+                autoComplete="off"
+              />
+            )}
+          </Field>
+          <fieldset>
+            <legend>{t('devices.profiles')}</legend>
+            <div className="choice">
+              {children.map((child) => (
+                <label key={child.id}>
+                  <input type="checkbox" checked={!excluded.has(child.id)} onChange={() => toggle(child.id)} />
+                  {child.nickname}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <ErrorNote error={error} />
+          <div className="actions">
+            <Button
+              look="primary"
+              disabled={busy || !ready}
+              onClick={() =>
+                run(async () => {
+                  await act(() => api.pairThisDevice(input));
+                  setPairedHere(true);
+                  onDeviceChange();
+                })
+              }
+            >
+              {t('devices.pairThis')}
+            </Button>
+            <Button disabled={busy || !ready} onClick={() => run(async () => setCode(await api.pairingCode(input)))}>
+              {t('devices.pairOther')}
+            </Button>
+          </div>
+          {pairedHere && (
+            <p className="notice" role="status">
+              {t('devices.paired')}{' '}
+              <button type="button" className="link" onClick={onLeave}>
+                {t('devices.openChildView')}
+              </button>
+            </p>
+          )}
+          {code && (
+            <div className="handover" role="status">
+              <Qr value={code.url} label={t('devices.codeTitle')} />
+              <div>
+                <h3>{t('devices.codeTitle')}</h3>
+                <p className="code" data-testid="pairing-code">
+                  {code.code}
+                </p>
+                <p className="hint">{t('devices.codeHint')}</p>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* --------------------------------------------------------- parents and passkeys */
+
+function ParentsSection({ overview, act }: { overview: ParentOverview; act: Act }) {
+  const { t, formatDate } = useI18n();
+  const [link, setLink] = useState<(Invitation & { kind: InvitationKind }) | null>(null);
+  const [copied, setCopied] = useState(false);
+  const { busy, error, run } = useTask();
+
+  const invite = (kind: InvitationKind) =>
+    run(async () => {
+      setCopied(false);
+      setLink({ ...(await api.invite(kind)), kind });
+    });
+
+  return (
+    <section aria-labelledby="parents-title">
+      <h2 id="parents-title">{t('parents.title')}</h2>
+      <p>{t('parents.intro')}</p>
+      <ul className="rows">
+        {overview.parents.map((parent) => (
+          <li key={parent.id} className="row">
+            <div className="row-text">
+              <strong>
+                {parent.displayName}
+                {parent.isYou && <span className="badge">{t('app.you')}</span>}
+              </strong>
+              <span>
+                {parent.passkeys === 1
+                  ? t('parents.passkeyCountOne')
+                  : t('parents.passkeyCount', { count: parent.passkeys })}
+              </span>
+            </div>
+            {!parent.isYou && (
+              <div className="row-actions">
+                <ConfirmRemove
+                  label={t('app.remove')}
+                  question={t('parents.removeQuestion', { name: parent.displayName })}
+                  busy={busy}
+                  onConfirm={() => run(() => act(() => api.removeParent(parent.id)))}
+                />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <h3>{t('parents.yourPasskeys')}</h3>
+      <ul className="rows">
+        {overview.passkeys.map((passkey) => (
+          <li key={passkey.id} className="row">
+            <div className="row-text">
+              <span>
+                {t('parents.passkeyCreated', { date: formatDate(passkey.createdAt) })} ·{' '}
+                {t('parents.passkeyUsed', {
+                  date: passkey.lastUsedAt ? formatDate(passkey.lastUsedAt) : t('app.never'),
+                })}
+              </span>
+            </div>
+            {overview.passkeys.length > 1 && (
+              <div className="row-actions">
+                <ConfirmRemove
+                  label={t('app.remove')}
+                  question={t('parents.removePasskeyQuestion')}
+                  busy={busy}
+                  onConfirm={() => run(() => act(() => api.removePasskey(passkey.id)))}
+                />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <ErrorNote error={error} />
+      <div className="actions">
+        <Button disabled={busy} onClick={() => invite('parent')}>
+          {t('parents.invite')}
+        </Button>
+        <Button disabled={busy} onClick={() => invite('passkey')}>
+          {t('parents.addPasskey')}
+        </Button>
+      </div>
+      {link && (
+        <div className="handover" role="status">
+          <Qr value={link.url} label={t(link.kind === 'parent' ? 'parents.inviteTitle' : 'parents.addPasskeyTitle')} />
+          <div>
+            <h3>{t(link.kind === 'parent' ? 'parents.inviteTitle' : 'parents.addPasskeyTitle')}</h3>
+            <input
+              className="link-output"
+              readOnly
+              value={link.url}
+              aria-label={t('parents.inviteTitle')}
+              data-testid="invitation-link"
+              onFocus={(event) => event.target.select()}
+            />
+            <p className="hint">{t('parents.linkHint')}</p>
+            <Button
+              onClick={() =>
+                navigator.clipboard.writeText(link.url).then(
+                  () => setCopied(true),
+                  () => setCopied(false),
+                )
+              }
+            >
+              {t(copied ? 'parents.copied' : 'parents.copy')}
+            </Button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

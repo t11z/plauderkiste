@@ -1,0 +1,69 @@
+/**
+ * Constants and types shared by server and web interface. This entry point has no runtime
+ * dependencies, so the web bundle stays small; the validation schemas live in "./schemas".
+ */
+import type { ChildInput, InvitationKind } from './schemas.ts';
+
+export type { ChildInput, InvitationKind };
+
+/** Play languages of the product (specification section 14). */
+export const LANGUAGES = ['de', 'en', 'fr', 'es', 'pt', 'ru', 'tr', 'it'] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+/** How characters refer to the child; needed for grammatical gender in most play languages. */
+export const FORMS_OF_ADDRESS = ['feminine', 'masculine', 'neutral'] as const;
+export type FormOfAddress = (typeof FORMS_OF_ADDRESS)[number];
+
+/** Built-in profile pictures. A child profile never holds a photo. */
+export const AVATARS = ['star', 'rocket', 'sun', 'moon', 'leaf', 'fish', 'kite', 'cloud'] as const;
+export type Avatar = (typeof AVATARS)[number];
+
+export const READING_LEVELS = [1, 2, 3] as const;
+export type ReadingLevel = (typeof READING_LEVELS)[number];
+
+export const MAX_CHILDREN = 12;
+export const NAME_MAX_LENGTH = 24;
+export const LABEL_MAX_LENGTH = 40;
+
+/** What the child view may know about a profile. */
+export type ProfileCard = { id: string; nickname: string; avatar: Avatar };
+
+export type Child = ProfileCard & {
+  address: FormOfAddress;
+  language: Language;
+  readingLevel: ReadingLevel;
+};
+
+export type AppState = {
+  /** No parent account exists yet; the setup code from the container log is required. */
+  setupNeeded: boolean;
+  /** Profiles this device is paired for, or null if the device is not paired. */
+  profiles: ProfileCard[] | null;
+};
+
+export type ParentSummary = { id: string; displayName: string; passkeys: number; isYou: boolean };
+/** One of the signed-in parent's own passkeys. The id is the credential id, which is not a secret. */
+export type PasskeySummary = { id: string; createdAt: number; lastUsedAt: number | null };
+export type DeviceSummary = {
+  id: string;
+  label: string;
+  createdAt: number;
+  lastSeenAt: number;
+  childIds: string[];
+  isThisDevice: boolean;
+};
+export type ParentOverview = {
+  parents: ParentSummary[];
+  /** Passkeys of the parent who is looking at the overview. */
+  passkeys: PasskeySummary[];
+  children: Child[];
+  devices: DeviceSummary[];
+};
+
+export type Flow<TOptions = unknown> = { flowId: string; options: TOptions };
+export type Invitation = { url: string; expiresAt: number };
+export type PairingCode = { code: string; url: string; expiresAt: number };
+/** The cast stays empty until the room gets its characters in the next phase. */
+export type Room = { child: Child; cast: [] };
+
+export type ApiError = { error: string; message: string };
