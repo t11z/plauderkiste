@@ -1,28 +1,28 @@
 # Plauderkiste
 
-Ein Raum voller Computerfiguren, mit denen Kinder zwischen sechs und zehn Jahren schreiben. Die Figuren antworten, reden miteinander, erinnern sich und bieten kleine Aufgaben an. Nebenbei lernt das Kind, auf der Tastatur zu tippen, ohne dass es je wie eine Übung aussieht.
+A room full of computer characters that children between six and ten write with. The characters answer, talk to each other, remember things and offer small tasks. Along the way the child learns to type on a keyboard, without it ever looking like an exercise.
 
-*A self-hosted chat room where children write with a cast of AI characters and pick up keyboard typing along the way. Documentation is in German for now.*
+"Plauderkiste" is German for "chatterbox".
 
-## Stand
+## Status
 
-Das Projekt ist in der Spezifikationsphase. Es gibt noch keinen lauffähigen Code.
+The project is in its specification phase. There is no runnable code yet.
 
-- [Spezifikation](docs/SPEZIFIKATION.md)
-- [Anhang A: Quest-Katalog](docs/anhang/quests.md)
-- [Anhang B: Figuren](docs/anhang/figuren.md)
-- [Anhang C: Spike zur Orchestrierung](docs/spikes/orchestrierung.md)
+- [Specification](docs/SPECIFICATION.md)
+- [Appendix A: Quest catalogue](docs/appendix/quests.md)
+- [Appendix B: Characters](docs/appendix/characters.md)
+- [Appendix C: Orchestration spike](docs/spikes/orchestration.md)
 
-## Eckpunkte
+## Key points
 
-- Drei bis sieben Figuren aus 20 mitgelieferten, in Comic-Sprechblasen, mit Reactions und Verlauf
-- Verstecktes Tipptraining mit optionalen Quests und Sternen
-- Elternbereich mit Tipp-Fortschritt, Gesprächsthemen statt Inhalten, Hinweisen auf sensible Themen und Kostenübersicht
-- Anmeldung ausschließlich mit Passkeys
-- Acht Sprachen: Deutsch, Englisch, Französisch, Spanisch, Portugiesisch, Russisch, Türkisch, Italienisch
-- Selbst betrieben als ein Docker-Container, mit Anthropic, OpenAI, Google oder einem lokalen Modell über Ollama
-- Keine Telemetrie, keine externen Abrufe aus dem Browser
+- Three to seven characters out of 20 shipped ones, in comic speech bubbles, with reactions and a history
+- Hidden typing training with optional quests and stars
+- Parent area with typing progress, conversation topics rather than content, flags for sensitive topics and a cost overview
+- Sign-in exclusively with passkeys
+- Eight languages: German, English, French, Spanish, Portuguese, Russian, Turkish, Italian
+- Self-hosted as a single Docker container, with Anthropic, OpenAI, Google or a local model through Ollama
+- No telemetry, no external requests from the browser
 
-## Lizenz
+## Licence
 
-MIT, siehe [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
