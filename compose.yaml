@@ -1,0 +1,53 @@
+# Plauderkiste for one household.
+#
+#   cp .env.example .env     set PUBLIC_URL
+#   docker compose up -d
+#   docker compose logs plauderkiste     shows the setup code
+#
+# TLS: either your own reverse proxy in front of port 8080, or the bundled Caddy:
+#   docker compose --profile caddy up -d
+
+services:
+  plauderkiste:
+    image: ghcr.io/t11z/plauderkiste:latest
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env, for example https://kiste.example}
+      TZ: ${TZ:-Europe/Berlin}
+      # The port below is only reachable from this host, so whatever connects is a reverse proxy
+      # whose X-Forwarded-For header may be believed. The rate limits count per client address.
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+    volumes:
+      - data:/data
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    profiles: [caddy]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env, for example https://kiste.example}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    depends_on:
+      - plauderkiste
+
+volumes:
+  data:
+  caddy_data:
+  caddy_config:

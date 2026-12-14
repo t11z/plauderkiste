@@ -1,0 +1,32 @@
+{
+  "name": "plauderkiste",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A self-hosted chat room where children talk with a cast of AI characters and learn to type along the way.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @plauderkiste/shared && npm run build -w @plauderkiste/server && npm run build -w @plauderkiste/web",
+    "start": "node apps/server/dist/main.js",
+    "dev:server": "npm run build -w @plauderkiste/shared && node --watch --env-file-if-exists=.env apps/server/src/main.ts",
+    "dev:web": "npm run dev -w @plauderkiste/web",
+    "typecheck": "npm run build -w @plauderkiste/shared && npm run typecheck -w @plauderkiste/server && npm run typecheck -w @plauderkiste/web && tsc -p e2e/tsconfig.json",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "npm run build -w @plauderkiste/shared && npm run test -w @plauderkiste/server",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.13.0",
+    "typescript": "~7.0.2"
+  }
+}

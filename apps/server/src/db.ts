@@ -1,0 +1,138 @@
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+
+export type Db = DatabaseSync;
+
+export const DB_FILE = 'plauderkiste.sqlite';
+
+export function openDb(file: string): Db {
+  const db = new DatabaseSync(file);
+  db.exec(
+    'PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;',
+  );
+  return db;
+}
+
+/** Runs fn in one write transaction. One process and one writer, so IMMEDIATE never waits for long. */
+export function tx<T>(db: Db, fn: () => T): T {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const result = fn();
+    db.exec('COMMIT');
+    return result;
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+/** Forward-only migrations. The position in this list is the schema version. Never edit a released entry. */
+export const MIGRATIONS: readonly string[] = [
+  `
+  CREATE TABLE parents (
+    id TEXT PRIMARY KEY,
+    display_name TEXT NOT NULL,
+    webauthn_user_id TEXT NOT NULL UNIQUE,
+    created_at INTEGER NOT NULL
+  ) STRICT;
+
+  CREATE TABLE passkeys (
+    id TEXT PRIMARY KEY,
+    parent_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE,
+    public_key BLOB NOT NULL,
+    counter INTEGER NOT NULL,
+    transports TEXT,
+    created_at INTEGER NOT NULL,
+    last_used_at INTEGER
+  ) STRICT;
+  CREATE INDEX passkeys_parent ON passkeys(parent_id);
+
+  CREATE TABLE children (
+    id TEXT PRIMARY KEY,
+    nickname TEXT NOT NULL,
+    address TEXT NOT NULL CHECK (address IN ('feminine', 'masculine', 'neutral')),
+    avatar TEXT NOT NULL,
+    language TEXT NOT NULL,
+    reading_level INTEGER NOT NULL CHECK (reading_level BETWEEN 1 AND 3),
+    created_at INTEGER NOT NULL
+  ) STRICT;
+
+  -- Session identifiers are stored as hashes only. public_id is what the parent area shows and revokes.
+  CREATE TABLE sessions (
+    id_hash TEXT PRIMARY KEY,
+    public_id TEXT NOT NULL UNIQUE,
+    kind TEXT NOT NULL CHECK (kind IN ('parent', 'device')),
+    parent_id TEXT REFERENCES parents(id) ON DELETE CASCADE,
+    label TEXT,
+    created_at INTEGER NOT NULL,
+    last_seen_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
+  ) STRICT;
+
+  CREATE TABLE device_profiles (
+    session_hash TEXT NOT NULL REFERENCES sessions(id_hash) ON DELETE CASCADE,
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    PRIMARY KEY (session_hash, child_id)
+  ) STRICT;
+
+  -- One-time secrets: setup codes, invitations, pairing codes and pending passkey ceremonies.
+  CREATE TABLE tokens (
+    hash TEXT PRIMARY KEY,
+    kind TEXT NOT NULL CHECK (kind IN ('setup', 'invite', 'pair', 'flow')),
+    payload TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER
+  ) STRICT;
+  `,
+];
+
+export function schemaVersion(db: Db): number {
+  const row = db.prepare('PRAGMA user_version').get() as { user_version: number };
+  return row.user_version;
+}
+
+export const LATEST_SCHEMA_VERSION = MIGRATIONS.length;
+
+/** Writes a consistent copy of the running database. Safe while the server is serving requests. */
+export function backupTo(db: Db, file: string): void {
+  db.prepare('VACUUM INTO ?').run(file);
+}
+
+export function backupName(prefix: string, now: number): string {
+  const stamp = new Date(now)
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d+Z$/, 'Z');
+  return `${prefix}-${stamp}.sqlite`;
+}
+
+/**
+ * Applies pending migrations. If the database already holds data, a backup is written first,
+ * because migrations only go forward. The list is a parameter so tests can simulate a later release.
+ */
+export function migrate(
+  db: Db,
+  options: { backupDir?: string; now?: number; migrations?: readonly string[] } = {},
+): { from: number; to: number; backup: string | null } {
+  const migrations = options.migrations ?? MIGRATIONS;
+  const from = schemaVersion(db);
+  if (from > migrations.length) {
+    throw new Error(
+      `The database has schema version ${from}, this release only knows ${migrations.length}. Use a newer image.`,
+    );
+  }
+  let backup: string | null = null;
+  if (from > 0 && from < migrations.length && options.backupDir) {
+    mkdirSync(options.backupDir, { recursive: true });
+    backup = join(options.backupDir, backupName(`before-schema-${from + 1}`, options.now ?? Date.now()));
+    backupTo(db, backup);
+  }
+  migrations.slice(from).forEach((sql, index) => {
+    tx(db, () => {
+      db.exec(sql);
+      db.exec(`PRAGMA user_version = ${from + index + 1}`);
+    });
+  });
+  return { from, to: migrations.length, backup };
+}
