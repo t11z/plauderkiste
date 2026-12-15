@@ -45,6 +45,7 @@ describe('migrations', () => {
       'passkeys',
       'play_sessions',
       'provider_keys',
+      'quest_runs',
       'relation_notes',
       'room_setups',
       'sessions',

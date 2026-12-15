@@ -1,0 +1,23 @@
+{
+  "id": "chain-story",
+  "number": 5,
+  "type": "inventing",
+  "mechanic": "free",
+  "host": [],
+  "prefers": ["theo"],
+  "trains": ["long-sentences"],
+  "contributions": 4,
+  "expect": 200,
+  "texts": {
+    "en": {
+      "name": "Chain story",
+      "offer": "Shall we tell a story together? I start, and you write the next sentence.",
+      "direction": "A story told in turns: one character starts with one sentence, the child writes the next, a character adds one, and so on for four sentences of the child. The characters take up what the child wrote and never overrule it. Each of their turns is one sentence and ends open, so that the child can go on."
+    },
+    "de": {
+      "name": "Kettengeschichte",
+      "offer": "Wollen wir zusammen eine Geschichte erzählen? Ich fange an, und du schreibst den nächsten Satz.",
+      "direction": "Eine Geschichte reihum: Eine Figur beginnt mit einem Satz, das Kind schreibt den nächsten, eine Figur hängt einen an, und so weiter, bis das Kind vier Sätze geschrieben hat. Die Figuren greifen auf, was das Kind schreibt, und werfen es nie um. Jeder ihrer Beiträge ist ein Satz und endet offen, damit das Kind weiterschreiben kann."
+    }
+  }
+}

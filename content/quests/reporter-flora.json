@@ -1,0 +1,26 @@
+{
+  "id": "reporter-flora",
+  "number": 11,
+  "type": "explaining",
+  "mechanic": "free",
+  "host": ["flora"],
+  "prefers": [],
+  "trains": ["specialist-words"],
+  "contributions": 3,
+  "expect": 150,
+  "needs": {
+    "facts": true
+  },
+  "texts": {
+    "en": {
+      "name": "Reporter Flora",
+      "offer": "Today I am writing for the forest newspaper. May I interview you about something you are really good at?",
+      "direction": "{host} is a reporter and interviews the child about a hobby or something the child knows well. If the memory names one, {host} asks about that. Otherwise {host} first asks what the child likes doing. Three questions, one at a time: how it works, what is hard about it, and a tip for beginners. {host} notes the special words the child uses and is impressed by them."
+    },
+    "de": {
+      "name": "Reporterin Flora",
+      "offer": "Heute schreibe ich für die Waldzeitung. Darf ich dich zu etwas befragen, das du richtig gut kannst?",
+      "direction": "{host} ist Reporterin und befragt das Kind zu einem Hobby oder zu etwas, womit es sich gut auskennt. Nennt das Gedächtnis eines, fragt {host} danach. Sonst fragt {host} zuerst, was das Kind gern macht. Drei Fragen, immer nur eine: wie es geht, was daran schwer ist, und ein Tipp für Anfänger. {host} notiert die besonderen Wörter, die das Kind benutzt, und ist von ihnen beeindruckt."
+    }
+  }
+}

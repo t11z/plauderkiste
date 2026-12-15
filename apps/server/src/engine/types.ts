@@ -1,4 +1,5 @@
 import type { Emoji, Language, PersonaId } from '@plauderkiste/shared';
+import type { QuestCue } from './quests.ts';
 
 /** What makes the director write a scene (specification section 5.3, block 9). */
 export type SceneEvent =
@@ -42,6 +43,8 @@ export type SceneHint = {
   quiet: PersonaId | null;
   /** Where the newest remembered visit took place, by the name of the place in the play language. */
   lastVisit: string | null;
+  /** What the scene is to do about a quest, if anything. */
+  quest: QuestCue | null;
   event: SceneEvent;
   /** Number of messages shown so far. Rotates speakers and lines, so the fake is varied but not random. */
   turn: number;

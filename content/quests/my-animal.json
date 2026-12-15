@@ -1,0 +1,23 @@
+{
+  "id": "my-animal",
+  "number": 4,
+  "type": "telling",
+  "mechanic": "free",
+  "host": [],
+  "prefers": [],
+  "trains": ["volume"],
+  "contributions": 3,
+  "expect": 110,
+  "texts": {
+    "en": {
+      "name": "My animal",
+      "offer": "Do you have a pet, or a favourite animal? Tell us about it!",
+      "direction": "The child introduces a pet or a favourite animal: what it is called and what it looks like, what it likes to do, and one funny or special thing about it. If the memory already names an animal of the child, the characters ask about that one by name."
+    },
+    "de": {
+      "name": "Mein Tier",
+      "offer": "Hast du ein Haustier oder ein Lieblingstier? Erzähl uns davon!",
+      "direction": "Das Kind stellt ein Haustier oder ein Lieblingstier vor: wie es heißt und aussieht, was es gern macht und etwas Lustiges oder Besonderes an ihm. Nennt das Gedächtnis schon ein Tier des Kindes, fragen die Figuren mit Namen nach diesem."
+    }
+  }
+}

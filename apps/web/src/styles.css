@@ -281,6 +281,11 @@ legend {
   cursor: pointer;
 }
 
+/* The same list without pictures, for the kinds of small games. */
+.character-choice.plain label {
+  grid-template-columns: auto 1fr;
+}
+
 .character-choice input {
   width: 22px;
   height: 22px;

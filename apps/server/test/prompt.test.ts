@@ -2,6 +2,7 @@ import { type Child, LANGUAGES, type RoomMessage } from '@plauderkiste/shared';
 import { describe, expect, it } from 'vitest';
 import { type Backdrop, loadContent, personaText } from '../src/content.ts';
 import { asData, buildPrompt, catchphrasesOf } from '../src/engine/prompt.ts';
+import type { QuestCue } from '../src/engine/quests.ts';
 import { QUIET_LINES_PER_CHARACTER } from '../src/engine/rules.ts';
 import type { SceneEvent } from '../src/engine/types.ts';
 import { fakeScene } from '../src/llm/fake.ts';
@@ -240,9 +241,74 @@ describe('the prompt', () => {
       lastVisit: null,
       occasion: false,
       quiet: null,
+      quest: null,
       event: { type: 'child-wrote', to: 'mimi' },
       turn: 1,
     });
+  });
+});
+
+describe('a quest in the request', () => {
+  const wrote: SceneEvent = { type: 'child-wrote', to: null };
+  const offer: QuestCue = {
+    kind: 'offer',
+    by: 'bolle',
+    host: 'Bolle',
+    offer: 'Ich habe etwas ganz Neues, und es hat noch keinen Namen. Hilfst du mir, einen zu finden?',
+    direction: 'Bolle has something new that still needs a name.',
+    adds: null,
+  };
+  const withQuest = (quest: QuestCue | null, profile: Child = child) =>
+    buildPrompt({
+      cast,
+      backdrop: boxRoom,
+      child: profile,
+      now: NOON,
+      history: [line('child', 'Hallo')],
+      event: wrote,
+      quest,
+    });
+
+  it('is a block of its own between what is remembered and what was said, and the rules for it are fixed', () => {
+    const { system, prompt, hint } = withQuest(offer);
+    expect(system).toContain('# Small games');
+    expect(system).toContain('Never invent one, and never promise a reward.');
+    expect(system).toContain(
+      'quest: state "none" and contributionCounts false, unless the request has a section "Quest".',
+    );
+    expect(prompt).toContain(`# Quest\nOffer a small game in this scene.`);
+    expect(prompt).toContain(`along these lines: "${offer.offer}"`);
+    expect(prompt.indexOf('# Quest')).toBeLessThan(prompt.indexOf('<history>'));
+    expect(prompt.indexOf('# Quest')).toBeGreaterThan(prompt.indexOf('# Now'));
+    expect(hint.quest).toEqual(offer);
+
+    const none = withQuest(null);
+    expect(none.prompt).not.toContain('# Quest');
+    // The rules stay the same with and without a quest, so that a provider can cache them.
+    expect(none.system).toBe(system);
+  });
+
+  it('says how many bubbles are left when the room adds a line, by the reading level of the child', () => {
+    const offered: QuestCue = { ...offer, kind: 'offered', adds: 'words', judged: true };
+    expect(withQuest(offered).prompt).toContain('so write at most one bubble yourself.');
+    expect(withQuest(offered, { ...child, readingLevel: 3 }).prompt).toContain('so write at most 2 bubbles yourself.');
+    expect(withQuest({ ...offered, adds: null }).prompt).not.toContain('the room itself adds');
+  });
+
+  it('lets the built-in model say a long offer in two bubbles and a short one after an answer', () => {
+    const long = fakeScene(withQuest(offer).hint);
+    expect(long.bubbles).toEqual([
+      { speaker: 'bolle', text: 'Ich habe etwas ganz Neues, und es hat noch keinen Namen.', to: 'child' },
+      { speaker: 'bolle', text: 'Hilfst du mir, einen zu finden?', to: 'child' },
+    ]);
+    expect(long.quest).toEqual({ state: 'offered', contributionCounts: false });
+
+    const short = fakeScene(withQuest({ ...offer, offer: 'Wollen wir Namen erfinden?' }).hint);
+    expect(short.bubbles).toHaveLength(2);
+    expect(short.bubbles[1]).toEqual({ speaker: 'bolle', text: 'Wollen wir Namen erfinden?', to: 'child' });
+    expect(short.bubbles[0]?.text).not.toContain('Namen erfinden');
+    // Without a quest the built-in model says nothing about one.
+    expect(fakeScene(withQuest(null).hint).quest).toEqual({ state: 'none', contributionCounts: false });
   });
 });
 

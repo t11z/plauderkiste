@@ -35,6 +35,10 @@ export type AssessmentLevel = (typeof ASSESSMENT_LEVELS)[number];
 export const QUEST_STATES = ['none', 'offered', 'active', 'declined'] as const;
 export type QuestState = (typeof QUEST_STATES)[number];
 
+/** The six kinds of quests in the catalogue (Appendix A). Parents can switch each off per child. */
+export const QUEST_TYPES = ['telling', 'inventing', 'explaining', 'word-games', 'together', 'planning'] as const;
+export type QuestType = (typeof QUEST_TYPES)[number];
+
 export type PersonaId = string;
 /** Who a line is meant for: the child, one of the characters, or nobody in particular. */
 export type Addressee = 'child' | PersonaId | null;
@@ -158,6 +162,8 @@ export type RoomSnapshot = {
   phase: RoomPhase;
   /** Set once a serious worry came up in this session. The card stays until the session ends. */
   helpline: HelplineCard | null;
+  /** The stars the child has. The only number the child view ever shows (section 4.7). */
+  stars: number;
 };
 
 export type RoomEvent =
@@ -171,6 +177,8 @@ export type RoomEvent =
   | { type: 'stage'; place: Place; cast: Character[]; board: Board | null }
   /** A serious worry came up: the card with the helpline appears (section 10.3). */
   | { type: 'helpline'; card: HelplineCard }
+  /** A quest was completed: earned is one to three, total what the child has now (section 8.3). */
+  | { type: 'stars'; earned: number; total: number }
   /** The same profile was opened on another device, which now owns the room. */
   | { type: 'taken-over' }
   | { type: 'closed'; reason: 'left' | 'silence' };

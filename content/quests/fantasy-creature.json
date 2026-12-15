@@ -1,0 +1,23 @@
+{
+  "id": "fantasy-creature",
+  "number": 6,
+  "type": "inventing",
+  "mechanic": "free",
+  "host": [],
+  "prefers": ["okto"],
+  "trains": ["long-sentences"],
+  "contributions": 4,
+  "expect": 160,
+  "texts": {
+    "en": {
+      "name": "Fantasy creature",
+      "offer": "Let's invent an animal that nobody has ever seen! What is it called?",
+      "direction": "The child invents a creature in four steps, one per contribution: its name, what it looks like, what it eats, and its superpower. The characters are amazed and ask for the next trait, one at a time. They repeat nothing word for word."
+    },
+    "de": {
+      "name": "Fabelwesen",
+      "offer": "Komm, wir erfinden ein Tier, das noch niemand gesehen hat! Wie heißt es?",
+      "direction": "Das Kind erfindet ein Wesen in vier Schritten, einer je Beitrag: seinen Namen, wie es aussieht, was es frisst und seine Superkraft. Die Figuren staunen und fragen nach der nächsten Eigenschaft, immer nur nach einer. Sie wiederholen nichts wörtlich."
+    }
+  }
+}

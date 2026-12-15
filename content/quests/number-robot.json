@@ -1,0 +1,124 @@
+{
+  "id": "number-robot",
+  "number": 18,
+  "type": "word-games",
+  "mechanic": "rounds",
+  "host": ["pixel"],
+  "prefers": [],
+  "trains": ["number-row"],
+  "contributions": 3,
+  "expect": 6,
+  "native": true,
+  "texts": {
+    "en": {
+      "name": "Number robot",
+      "offer": "I am collecting numbers today. May I ask you three counting questions?",
+      "direction": "Three questions whose answer is a number. {host} collects the numbers, is pleased when the child types them with the number keys, and counts along out loud. A wrong number is no failure: {host} counts again together with the child.",
+      "rounds": [
+        {
+          "q": "How many legs do three dogs have?",
+          "a": ["12", "twelve"]
+        },
+        {
+          "q": "How many wheels do two cars and one bike have?",
+          "a": ["10", "ten"]
+        },
+        {
+          "q": "How many fingers do two hands have?",
+          "a": ["10", "ten"]
+        },
+        {
+          "q": "How many days does a week have?",
+          "a": ["7", "seven"]
+        },
+        {
+          "q": "How many legs do two birds and one cat have?",
+          "a": ["8", "eight"]
+        },
+        {
+          "q": "How many ears do five rabbits have?",
+          "a": ["10", "ten"]
+        },
+        {
+          "q": "How many wheels do four bikes have?",
+          "a": ["8", "eight"]
+        },
+        {
+          "q": "How many eyes do three owls have?",
+          "a": ["6", "six"]
+        },
+        {
+          "q": "How many legs does a spider have?",
+          "a": ["8", "eight"]
+        },
+        {
+          "q": "How many months does a year have?",
+          "a": ["12", "twelve"]
+        },
+        {
+          "q": "How many legs do four chickens have?",
+          "a": ["8", "eight"]
+        },
+        {
+          "q": "How many corners do two squares have?",
+          "a": ["8", "eight"]
+        }
+      ]
+    },
+    "de": {
+      "name": "Rechenroboter",
+      "offer": "Ich sammle heute Zahlen. Darf ich dir drei Zählfragen stellen?",
+      "direction": "Drei Fragen, deren Antwort eine Zahl ist. {host} sammelt die Zahlen, freut sich, wenn das Kind sie mit den Zifferntasten tippt, und zählt laut mit. Eine falsche Zahl ist kein Fehler: {host} zählt dann mit dem Kind zusammen noch einmal nach.",
+      "rounds": [
+        {
+          "q": "Wie viele Beine haben drei Hunde?",
+          "a": ["12", "zwölf"]
+        },
+        {
+          "q": "Wie viele Räder haben zwei Autos und ein Fahrrad?",
+          "a": ["10", "zehn"]
+        },
+        {
+          "q": "Wie viele Finger haben zwei Hände?",
+          "a": ["10", "zehn"]
+        },
+        {
+          "q": "Wie viele Tage hat eine Woche?",
+          "a": ["7", "sieben"]
+        },
+        {
+          "q": "Wie viele Beine haben zwei Vögel und eine Katze?",
+          "a": ["8", "acht"]
+        },
+        {
+          "q": "Wie viele Ohren haben fünf Hasen?",
+          "a": ["10", "zehn"]
+        },
+        {
+          "q": "Wie viele Räder haben vier Fahrräder?",
+          "a": ["8", "acht"]
+        },
+        {
+          "q": "Wie viele Augen haben drei Eulen?",
+          "a": ["6", "sechs"]
+        },
+        {
+          "q": "Wie viele Beine hat eine Spinne?",
+          "a": ["8", "acht"]
+        },
+        {
+          "q": "Wie viele Monate hat ein Jahr?",
+          "a": ["12", "zwölf"]
+        },
+        {
+          "q": "Wie viele Beine haben vier Hühner?",
+          "a": ["8", "acht"]
+        },
+        {
+          "q": "Wie viele Ecken haben zwei Quadrate?",
+          "a": ["8", "acht"]
+        }
+      ]
+    }
+  }
+}

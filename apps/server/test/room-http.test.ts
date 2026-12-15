@@ -379,6 +379,7 @@ describe('characters the parents exclude', () => {
       place: 'box-room',
       cast: ['bolle', 'flora', 'knurr'],
       excluded: ['pixel', 'mimi'],
+      questTypesOff: [],
     });
     // Allowing a character again does not put it back into the room. The child can seat it again.
     expect((await exclude(child.id, parent, [])).json()).toMatchObject({
@@ -426,8 +427,20 @@ describe('characters the parents exclude', () => {
 
     const overview = (await h.request('GET', '/api/parent/overview?language=de', { cookie: parent })).json();
     expect(overview.rooms).toEqual([
-      { childId: kimi.child.id, place: 'box-room', cast: ['bolle', 'pixel', 'flora', 'knurr', 'mimi'], excluded: [] },
-      { childId: sam.child.id, place: 'bakery', cast: ['bolle', 'mimi', 'pixel'], excluded: ['knurr'] },
+      {
+        childId: kimi.child.id,
+        place: 'box-room',
+        cast: ['bolle', 'pixel', 'flora', 'knurr', 'mimi'],
+        excluded: [],
+        questTypesOff: [],
+      },
+      {
+        childId: sam.child.id,
+        place: 'bakery',
+        cast: ['bolle', 'mimi', 'pixel'],
+        excluded: ['knurr'],
+        questTypesOff: [],
+      },
     ]);
     expect(overview.places.map((place: { name: string }) => place.name)).toEqual([
       'Kistenzimmer',

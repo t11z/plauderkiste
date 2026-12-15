@@ -1,0 +1,24 @@
+{
+  "id": "word-chain",
+  "number": 14,
+  "type": "word-games",
+  "mechanic": "free",
+  "host": [],
+  "prefers": ["kiki"],
+  "trains": ["target-keys"],
+  "contributions": 4,
+  "expect": 25,
+  "native": true,
+  "texts": {
+    "en": {
+      "name": "Word chain",
+      "offer": "Let's make a word chain! I say a word, and yours starts with my last letter. Mine is: sun.",
+      "direction": "A word chain: every word starts with the last letter of the word before. A character gives the first word, the child answers, a character goes on, for four words of the child. A word that does not fit does not count. The character then names the letter once more, without correcting."
+    },
+    "de": {
+      "name": "Wortkette",
+      "offer": "Wollen wir eine Wortkette bauen? Dein Wort fängt mit meinem letzten Buchstaben an. Meins ist: Sonne.",
+      "direction": "Eine Wortkette: Jedes Wort beginnt mit dem letzten Buchstaben des Wortes davor. Eine Figur gibt das erste Wort vor, das Kind antwortet, eine Figur macht weiter, bis das Kind vier Wörter geschrieben hat. Ein Wort, das nicht passt, zählt nicht. Die Figur nennt den Buchstaben dann noch einmal, ohne zu verbessern."
+    }
+  }
+}

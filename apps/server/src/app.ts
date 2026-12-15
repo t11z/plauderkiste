@@ -32,6 +32,7 @@ import {
   pairingInput,
   pairingRedeemInput,
   providerKeyInput,
+  questTypesInput,
   roomBoardInput,
   roomLeaveInput,
   roomMessageInput,
@@ -62,6 +63,7 @@ import { createBackend } from './llm/backend.ts';
 import { createLlmService, type LlmService, normalizeBaseUrl } from './llm/service.ts';
 import { type LlmBackend, LlmFailure } from './llm/types.ts';
 import * as memories from './memory-store.ts';
+import * as questRuns from './quest-store.ts';
 import * as rooms from './room-store.ts';
 import { humanCode, normalizeCode, randomToken } from './secrets.ts';
 import * as store from './store.ts';
@@ -416,7 +418,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
 
   /* --------------------------------------------------------------- parent area */
 
-  /** Where a child's room plays, who is in it and whom the parents excluded. */
+  /** Where a child's room plays, who is in it, and what the parents took out of it. */
   function childRoom(childId: string): ChildRoom {
     const stage = loadStage(db, content, childId);
     return {
@@ -424,6 +426,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
       place: stage.backdrop.id,
       cast: stage.cast.map((persona) => persona.id),
       excluded: stage.excluded,
+      questTypesOff: questRuns.questTypesOff(db, childId),
     };
   }
 
@@ -533,6 +536,20 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     const chosen = rooms.getRoomSetup(db, child.id).cast;
     rooms.saveExclusions(db, child.id, excluded, resolveCast(content, chosen, excluded));
     hub.restage(child.id);
+    return childRoom(child.id);
+  });
+
+  /**
+   * Sets the kinds of quests the characters do not offer to a child (section 8.2). All six may be
+   * off: then the room is conversation only. A quest of such a kind that is under way ends quietly.
+   */
+  app.put<{ Params: { id: string } }>('/api/parent/children/:id/quest-types', async (request): Promise<ChildRoom> => {
+    requireParent(request);
+    const child = store.findChild(db, request.params.id);
+    if (!child) throw new HttpError(404, 'not_found', 'This child profile does not exist.');
+    const { off } = questTypesInput.parse(request.body);
+    questRuns.setQuestTypesOff(db, child.id, off);
+    hub.find(child.id)?.questTypesChanged();
     return childRoom(child.id);
   });
 

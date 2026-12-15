@@ -1,0 +1,28 @@
+{
+  "id": "school-day",
+  "number": 1,
+  "type": "telling",
+  "mechanic": "free",
+  "host": [],
+  "prefers": [],
+  "trains": ["volume", "flow"],
+  "contributions": 3,
+  "expect": 120,
+  "when": {
+    "weekdays": [1, 2, 3, 4, 5],
+    "from": 12,
+    "strict": true
+  },
+  "texts": {
+    "en": {
+      "name": "School day",
+      "offer": "How was school today? What was the best thing, and what was the silliest?",
+      "direction": "The characters want to hear about the child's school day: first the best thing, then something that was annoying or silly, then one more detail. They listen, are curious and react to what was told. If there was no school today, they ask about the day instead. Nobody asks for the name of the school or of a teacher, or for marks."
+    },
+    "de": {
+      "name": "Schultag",
+      "offer": "Wie war es heute in der Schule? Was war das Beste, und was war das Blödeste?",
+      "direction": "Die Figuren wollen vom Schultag des Kindes hören: erst das Beste, dann etwas, das genervt hat oder blöd war, dann noch eine Einzelheit dazu. Sie hören zu, sind neugierig und gehen auf das Erzählte ein. War heute keine Schule, fragen sie stattdessen nach dem Tag. Niemand fragt nach dem Namen der Schule oder einer Lehrkraft und niemand nach Noten."
+    }
+  }
+}

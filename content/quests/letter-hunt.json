@@ -1,0 +1,26 @@
+{
+  "id": "letter-hunt",
+  "number": 13,
+  "type": "word-games",
+  "mechanic": "free",
+  "host": [],
+  "prefers": [],
+  "trains": ["target-keys"],
+  "contributions": 3,
+  "expect": 25,
+  "native": true,
+  "texts": {
+    "en": {
+      "name": "Letter hunt",
+      "offer": "Who can find an animal, a food and a name that start with {variant}?",
+      "direction": "A hunt for words that start with the letter {variant}: first an animal, then a food, then a first name, one per contribution. The characters are glad about each find and add one of their own now and then. A word that starts with another letter does not count. The character then names the letter once more.",
+      "variants": ["A", "B", "M", "S", "T", "P"]
+    },
+    "de": {
+      "name": "Buchstabenjagd",
+      "offer": "Wer findet ein Tier, ein Essen und einen Namen mit {variant} am Anfang?",
+      "direction": "Eine Jagd nach Wörtern, die mit dem Buchstaben {variant} anfangen: erst ein Tier, dann ein Essen, dann ein Vorname, eins je Beitrag. Die Figuren freuen sich über jeden Fund und steuern ab und zu einen eigenen bei. Ein Wort mit einem anderen Anfangsbuchstaben zählt nicht. Die Figur nennt den Buchstaben dann noch einmal.",
+      "variants": ["A", "B", "M", "S", "T", "K"]
+    }
+  }
+}

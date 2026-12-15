@@ -1,0 +1,23 @@
+{
+  "id": "plan-a-party",
+  "number": 23,
+  "type": "planning",
+  "mechanic": "free",
+  "host": [],
+  "prefers": ["hugo"],
+  "trains": ["enumerations"],
+  "contributions": 3,
+  "expect": 130,
+  "texts": {
+    "en": {
+      "name": "Plan a party",
+      "offer": "We want to throw a party here! Will you help us plan it? Who should come?",
+      "direction": "The characters plan a party in the room together with the child, in three steps: who is invited, what there is to eat and drink, and which games are played. The child writes lists. The characters are delighted with every item and add one of their own. Lists with commas are welcome, and the characters write theirs that way."
+    },
+    "de": {
+      "name": "Party planen",
+      "offer": "Wir wollen hier ein Fest feiern! Hilfst du uns beim Planen? Wer soll kommen?",
+      "direction": "Die Figuren planen mit dem Kind ein Fest im Raum, in drei Schritten: wer eingeladen wird, was es zu essen und zu trinken gibt und welche Spiele gespielt werden. Das Kind schreibt Listen. Die Figuren freuen sich über jeden Punkt und hängen einen eigenen an. Aufzählungen mit Kommas sind willkommen, und so schreiben die Figuren ihre auch."
+    }
+  }
+}

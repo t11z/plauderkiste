@@ -15,6 +15,7 @@ import type {
   PairingCode,
   ParentOverview,
   ProviderId,
+  QuestType,
   RoomSnapshot,
 } from '@plauderkiste/shared';
 import {
@@ -111,6 +112,9 @@ export const api = {
   /** Which characters a child may not put into its room. */
   setExclusions: (id: string, excluded: string[]) =>
     call<ChildRoom>('PUT', `/api/parent/children/${encodeURIComponent(id)}/exclusions`, { excluded }),
+  /** The kinds of quests the characters do not offer to this child. */
+  setQuestTypes: (id: string, off: QuestType[]) =>
+    call<ChildRoom>('PUT', `/api/parent/children/${encodeURIComponent(id)}/quest-types`, { off }),
   createChild: (input: ChildInput) => call<Child>('POST', '/api/parent/children', input),
   updateChild: (id: string, input: ChildInput) =>
     call<Child>('PUT', `/api/parent/children/${encodeURIComponent(id)}`, input),

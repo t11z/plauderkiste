@@ -1,0 +1,23 @@
+{
+  "id": "kind-words",
+  "number": 21,
+  "type": "together",
+  "mechanic": "free",
+  "host": ["mimi", "funki"],
+  "prefers": [],
+  "trains": ["flow"],
+  "contributions": 3,
+  "expect": 110,
+  "texts": {
+    "en": {
+      "name": "Kind words",
+      "offer": "There is something I would like to do, but I do not quite dare. May I tell you about it?",
+      "direction": "{host} does not dare to do something small and harmless, such as singing in front of the others, jumping over a puddle or tasting something new. The child encourages {host} in three contributions. With each one {host} gets a little braver, does it at the end and thanks the child. The fear is never about something that is really dangerous."
+    },
+    "de": {
+      "name": "Nette Worte",
+      "offer": "Es gibt etwas, das ich gern machen würde, aber ich traue mich nicht so recht. Darf ich es dir erzählen?",
+      "direction": "{host} traut sich etwas Kleines, Harmloses nicht, zum Beispiel vor den anderen zu singen, über eine Pfütze zu springen oder etwas Neues zu probieren. Das Kind macht {host} in drei Beiträgen Mut. Mit jedem wird {host} ein bisschen mutiger, tut es am Ende und bedankt sich beim Kind. Die Angst gilt nie etwas wirklich Gefährlichem."
+    }
+  }
+}

@@ -13,6 +13,7 @@ import {
   NAME_MAX_LENGTH,
   PROVIDERS,
   QUEST_STATES,
+  QUEST_TYPES,
   TOPICS,
 } from './index.ts';
 
@@ -82,6 +83,9 @@ export const overviewQuery = z.object({ language: z.enum(LANGUAGES).optional() }
  * The schema names only shapes and allowed values. Counts and lengths are enforced in code,
  * because providers support different subsets of JSON Schema for structured output.
  */
+/** The kinds of quests a child is not offered. An empty list switches all of them on. */
+export const questTypesInput = z.object({ off: z.array(z.enum(QUEST_TYPES)).max(QUEST_TYPES.length) });
+
 export function sceneSchema(castIds: readonly string[]) {
   const [first, ...rest] = castIds;
   if (first === undefined) throw new Error('A scene needs at least one character.');

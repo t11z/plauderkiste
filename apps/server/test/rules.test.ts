@@ -193,11 +193,16 @@ describe('the assessment', () => {
     expect(unnamed?.assessment.topic).toBe('other');
   });
 
-  it('knows no quests yet, whatever the model returns', () => {
+  it('passes on what the director says about a quest, for the room to weigh', () => {
     expect(check(scene({ quest: { state: 'offered', contributionCounts: true } }))?.quest).toEqual({
-      state: 'none',
-      contributionCounts: false,
+      state: 'offered',
+      contributionCounts: true,
     });
+  });
+
+  it('reads a statement about a quest that is no statement as none', () => {
+    const odd = { state: 'won', contributionCounts: 'yes' } as unknown as Scene['quest'];
+    expect(check(scene({ quest: odd }))?.quest).toEqual({ state: 'none', contributionCounts: false });
   });
 });
 
