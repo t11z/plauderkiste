@@ -162,6 +162,10 @@ export const roomApi = (childId: string, connection: string) => ({
   visible: (visible: boolean) => call('POST', roomPath(childId, '/visibility'), { connection, visible }),
   board: (open: boolean) => call('POST', roomPath(childId, '/board'), { connection, open }),
   move: (backdrop: string, cast: string[]) => call('POST', roomPath(childId, '/move'), { connection, backdrop, cast }),
+  shop: (open: boolean) => call('POST', roomPath(childId, '/shop'), { connection, open }),
+  buy: (kind: 'thing' | 'place', id: string) => call('POST', roomPath(childId, '/buy'), { connection, kind, id }),
+  /** by: "room" puts a decoration out, a character's identifier puts an accessory on it, null puts either away. */
+  use: (thing: string, by: string | null) => call('POST', roomPath(childId, '/use'), { connection, thing, by }),
   leave: () => call('POST', roomPath(childId, '/leave'), { connection }),
 });
 

@@ -47,7 +47,10 @@ function setup(catalogue: Content = content, profile: Partial<typeof kim> = {}) 
       content: catalogue,
       now: () => clock.now,
       random: () => 0,
-      onStars: (earned, total) => stars.push([earned, total]),
+      // The second number is what the child has earned in all.
+      onStars: (earned) => {
+        stars.push([earned, desk.stars()]);
+      },
     });
     desk.start(sessionId, clock.now);
     const lines: string[] = [];

@@ -1,9 +1,10 @@
-import { type Character, type Emoji, type ReadingLevel, splitWords, wordTimes } from '@plauderkiste/shared';
+import { type Character, type Emoji, type ReadingLevel, type Shop, splitWords, wordTimes } from '@plauderkiste/shared';
 import { type CSSProperties, Fragment, type ReactNode, type SVGProps, useEffect, useMemo, useRef } from 'react';
 import type { Translate } from '../i18n.tsx';
 import { hasPlaceArt, PLACE_DEFS, placeArt, SIGNPOST } from './places.ts';
 import { childReaction, ReactBar } from './reactions.tsx';
 import { type BubbleBox, bubbleBox, castSpots, hasRig, type Rig, ROOM, rigOf, SHARED_DEFS } from './rigs.ts';
+import { decorated, dressed, type Fitting } from './things.ts';
 import type { Mood, RoomState, StageBubble } from './useRoom.ts';
 
 type Look = 'child' | 'left' | 'right';
@@ -29,6 +30,12 @@ function Art({ markup, ...rest }: { markup: string } & SVGProps<SVGGElement>) {
 
 const MOUTHS = ['a', 'b', 'a', 'n', 'b', 'a', 'b', 'n'] as const;
 
+/** What a character wears from the star shop, as the place in its drawing and the thing that goes there. */
+function wornBy(shop: Shop | undefined, id: string): Fitting | null {
+  const thing = shop?.things.find((candidate) => candidate.id === shop.worn[id]);
+  return thing?.kind === 'accessory' ? { at: thing.slot, id: thing.id } : null;
+}
+
 /** Lets other parts of the room move a character for a moment by adding a class to its drawing. */
 export type Figures = Map<string, SVGGElement>;
 
@@ -39,15 +46,29 @@ export function pulse(figures: Figures, id: string, name: string, ms: number): v
   window.setTimeout(() => figure.classList.remove(name), ms);
 }
 
-type FigureProps = { character: Character; rig: Rig; mood: Mood; look: Look; talking: boolean; figures: Figures };
+type FigureProps = {
+  character: Character;
+  rig: Rig;
+  /** What the character has on, by the place in its drawing and the thing. */
+  wornAt: string | null;
+  wornId: string | null;
+  mood: Mood;
+  look: Look;
+  talking: boolean;
+  figures: Figures;
+};
 
 /**
  * A character on stage. Mood and gaze come from the room's state; everything short-lived (mouth
  * shapes while talking, blinking, the small habits) is done by hand on the element, so that
  * React and those effects never fight over the same attribute.
  */
-function Figure({ character, rig, mood, look, talking, figures }: FigureProps) {
+function Figure({ character, rig, wornAt, wornId, mood, look, talking, figures }: FigureProps) {
   const ref = useRef<SVGGElement>(null);
+  const markup = useMemo(
+    () => (wornAt && wornId ? dressed(rig.markup, [{ at: wornAt, id: wornId }]) : rig.markup),
+    [rig, wornAt, wornId],
+  );
 
   useEffect(() => {
     const figure = ref.current;
@@ -113,7 +134,7 @@ function Figure({ character, rig, mood, look, talking, figures }: FigureProps) {
   return (
     <Art
       ref={ref}
-      markup={rig.markup}
+      markup={markup}
       className="char"
       data-char={hasRig(character.rig) ? character.rig : 'pixel'}
       data-mood={mood}
@@ -197,19 +218,21 @@ type StageProps = {
 
 /**
  * The portraits of all characters as symbols, and the gradients every drawing shares. It takes no
- * room on the page, but has to be rendered once wherever a face or a place is shown.
+ * room on the page, but has to be rendered once wherever a face or a place is shown. With a star
+ * shop the portraits show what the characters wear.
  */
-export function Sprite({ characters }: { characters: readonly Character[] }) {
+export function Sprite({ characters, shop }: { characters: readonly Character[]; shop?: Shop }) {
   return (
     <svg className="room-sprite" aria-hidden="true" focusable="false">
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static artwork from the bundle, as in Art */}
       <defs dangerouslySetInnerHTML={{ __html: `${SHARED_DEFS}\n${PLACE_DEFS}` }} />
       {characters.map((character) => {
         const rig = rigOf(character.rig);
+        const worn = wornBy(shop, character.id);
         return (
           <symbol key={character.id} id={`face-${character.id}`} viewBox={rig.portrait}>
             <Art
-              markup={rig.markup}
+              markup={worn ? dressed(rig.markup, [worn]) : rig.markup}
               className="char still"
               data-char={hasRig(character.rig) ? character.rig : 'pixel'}
               data-mood="neutral"
@@ -295,6 +318,16 @@ function speakingMood(text: string): Mood {
 export function Stage({ state, picked, typing, figures, onPick, onReact, onSignpost, t, children }: StageProps) {
   const { snapshot, bubbles, childBubble, speaking, pondering, phase, flashes, arrivals } = state;
   const art = placeArt(snapshot?.place.art ?? '');
+  const shop = snapshot?.shop;
+  const stars = snapshot?.stars ?? 0;
+  // What the child put out is there in every place: each has the same named spots (section 15.3).
+  const back = useMemo(() => {
+    const placed = (shop?.placed ?? []).flatMap((id): Fitting[] => {
+      const thing = shop?.things.find((candidate) => candidate.id === id);
+      return thing?.kind === 'decoration' ? [{ at: thing.spot, id }] : [];
+    });
+    return decorated(art.back, placed, stars);
+  }, [art.back, shop, stars]);
   const cast = snapshot?.cast ?? [];
   const spots = useMemo(() => castSpots(cast.length), [cast.length]);
   const level = snapshot?.child.readingLevel ?? 2;
@@ -334,7 +367,7 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, onSignp
 
   return (
     <div className={`stage${typing ? ' child-typing' : ''}`} data-phase={phase}>
-      <Sprite characters={snapshot?.characters ?? []} />
+      <Sprite characters={snapshot?.characters ?? []} shop={shop} />
 
       <svg
         className="room"
@@ -343,7 +376,7 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, onSignp
         aria-hidden="true"
         focusable="false"
       >
-        <Art key={`back-${snapshot?.place.id}`} markup={art.back} />
+        <Art key={`back-${snapshot?.place.id}`} markup={back} />
         {/* A new key lets everyone walk in again after the child changed place or cast. */}
         <g key={arrivals} className={arrivals > 0 ? 'cast arriving' : 'cast'}>
           {order.map((index) => {
@@ -351,6 +384,7 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, onSignp
             const spot = spots[index];
             if (!character || !spot) return null;
             const rig = rigOf(character.rig);
+            const worn = wornBy(shop, character.id);
             return (
               <g
                 key={character.id}
@@ -363,6 +397,8 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, onSignp
                   <Figure
                     character={character}
                     rig={rig}
+                    wornAt={worn?.at ?? null}
+                    wornId={worn?.id ?? null}
                     mood={moodOf(character.id)}
                     look={lookOf(character.id, index)}
                     talking={speaking?.author === character.id}
@@ -428,7 +464,7 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, onSignp
           <Bubble
             key={bubble.message.id}
             bubble={bubble}
-            box={bubbleBox(spot, rig)}
+            box={bubbleBox(spot, rig, wornBy(shop, character.id)?.at === 'top')}
             rig={rig}
             name={character.name}
             level={level}

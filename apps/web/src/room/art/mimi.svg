@@ -69,6 +69,9 @@
       <circle cx="-66" cy="-152" r="10" fill="#F6B9B4"/>
     </g>
 
+    <!-- where the child can put something round the neck -->
+    <g class="wear-at" data-at="neck" transform="translate(0 -210) scale(.62)"></g>
+
     <!-- head -->
     <g class="rig-head">
       <g class="ear ear-l"><circle cx="-82" cy="-364" r="60" fill="#E9DCCB"/><circle cx="-80" cy="-360" r="43" fill="#F6B9B4"/><path d="M-112,-384 q10,-22 34,-26" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".5"/></g>
@@ -120,6 +123,10 @@
       </g>
       <path class="brow brow-l" d="M-48,-322 Q-34,-329 -20,-324" fill="none" stroke="#C7B39B" stroke-width="4.200" stroke-linecap="round"/>
       <path class="brow brow-r" d="M48,-322 Q34,-329 20,-324" fill="none" stroke="#C7B39B" stroke-width="4.200" stroke-linecap="round"/>
+      <!-- where the child can put glasses -->
+      <g class="wear-at" data-at="eyes" transform="translate(0 -294) scale(.68)"></g>
+      <!-- where the child can put something on the head -->
+      <g class="wear-at" data-at="top" transform="translate(0 -350) scale(.66)"></g>
     </g>
 
     <!-- arm with the teacup (viewer's right) -->

@@ -26,6 +26,10 @@ type Lines = {
   arrived: Line[];
   /** The second line of an arrival when the second speaker is new in the room. */
   newcomer: Line;
+  /** Something new from the star shop is in the room. */
+  decorated: Line[];
+  /** A character has something new on. It speaks first. */
+  worn: Line[];
   wrote: Line[][];
   idle: Line[][];
   reaction: Line[];
@@ -64,6 +68,14 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
       { by: 1, to: 'other', text: 'I like it here, {a}.' },
     ],
     newcomer: { by: 1, to: 'child', text: 'Hello {child}! I am {b}, and I am new in the room.' },
+    decorated: [
+      { by: 0, to: 'child', text: 'Oh, look at that, {child}! That is new here.' },
+      { by: 1, to: 'other', text: 'It looks lovely, {a}.' },
+    ],
+    worn: [
+      { by: 0, to: 'child', text: 'Oh! Is that for me? Thank you, {child}!' },
+      { by: 1, to: 'other', text: 'It suits you, {a}.' },
+    ],
     wrote: [
       [
         { by: 0, to: 'child', text: 'Thank you, {child}! I only know a few prepared sentences so far.' },
@@ -127,6 +139,14 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
       { by: 1, to: 'other', text: 'Hier gefällt es mir, {a}.' },
     ],
     newcomer: { by: 1, to: 'child', text: 'Hallo {child}! Ich bin {b} und neu im Zimmer.' },
+    decorated: [
+      { by: 0, to: 'child', text: 'Oh, schau mal, {child}! Das ist neu hier.' },
+      { by: 1, to: 'other', text: 'Das sieht schön aus, {a}.' },
+    ],
+    worn: [
+      { by: 0, to: 'child', text: 'Oh! Ist das für mich? Danke, {child}!' },
+      { by: 1, to: 'other', text: 'Das steht dir gut, {a}.' },
+    ],
     wrote: [
       [
         { by: 0, to: 'child', text: 'Danke, {child}! Ich kenne bisher nur ein paar vorbereitete Sätze.' },
@@ -237,7 +257,8 @@ export function fakeScene(hint: SceneHint): Scene {
   const { cast, event, turn } = hint;
   const texts = TEXTS[hint.language] ?? TEXTS.en;
   // Whoever the child clicked answers first. In a greeting or an arrival the host of the place does.
-  const asked = event.type === 'child-wrote' ? event.to : hint.host;
+  // Whoever got something to wear is the first to say so.
+  const asked = event.type === 'child-wrote' ? event.to : event.type === 'decorated' ? event.wearer : hint.host;
   const first = asked ? cast.findIndex((member) => member.id === asked) : -1;
   // A character that has been quiet for a while speaks, as the first one unless somebody was asked.
   const quiet = cast.find((member) => member.id === hint.quiet);
@@ -262,13 +283,17 @@ export function fakeScene(hint: SceneHint): Scene {
         : back
       : event.type === 'arrived'
         ? [opening, newcomer ? texts.newcomer : second].flatMap((line) => line ?? [])
-        : event.type === 'idle'
-          ? pick(texts.idle, event.count - 1)
-          : event.type === 'reaction'
-            ? texts.reaction
-            : quietIsSecond && answer.length < 2
-              ? pick(texts.wrote, turn + 1)
-              : answer;
+        : event.type === 'decorated'
+          ? event.wearer
+            ? texts.worn
+            : texts.decorated
+          : event.type === 'idle'
+            ? pick(texts.idle, event.count - 1)
+            : event.type === 'reaction'
+              ? texts.reaction
+              : quietIsSecond && answer.length < 2
+                ? pick(texts.wrote, turn + 1)
+                : answer;
   const fill = (text: string) =>
     text
       .replaceAll('{child}', hint.childName)

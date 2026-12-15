@@ -1,0 +1,16 @@
+<!-- Sticker for the album: a rocket. Drawn on 100 by 100 units. -->
+<circle cx="50" cy="50" r="48" fill="#FFFFFF"/>
+<circle cx="50" cy="50" r="42" fill="#3A4390"/>
+<g fill="#FFFFFF"><circle cx="24" cy="30" r="1.800"/><circle cx="78" cy="62" r="1.600"/><circle cx="30" cy="72" r="1.400"/><circle cx="68" cy="22" r="1.400"/></g>
+<path d="M76,31 L77.4,34.1 L80.8,34.5 L78.3,36.7 L78.9,40 L76,38.4 L73.1,40 L73.7,36.7 L71.2,34.5 L74.6,34.1 Z" fill="#FFE27A"/>
+<g transform="rotate(38 50 50)">
+  <path d="M43,72 C43,82 47,88 50,92 C53,88 57,82 57,72 Z" fill="#F59B4A"/>
+  <path d="M46,72 C46,78 48,82 50,85 C52,82 54,78 54,72 Z" fill="#FFE27A"/>
+  <path d="M38,56 L27,72 L39,70 Z M62,56 L73,72 L61,70 Z" fill="#E0527B"/>
+  <path d="M50,12 C62,24 64,44 62,70 H38 C36,44 38,24 50,12 Z" fill="#FFF8EC"/>
+  <path d="M50,12 C56,18 59.500,25 61,32 H39 C40.500,25 44,18 50,12 Z" fill="#E0527B"/>
+  <rect x="38" y="64" width="24" height="7" rx="2" fill="#B63C63"/>
+  <circle cx="50" cy="45" r="8" fill="#27BFB0"/><circle cx="50" cy="45" r="8" fill="none" stroke="#3A4390" stroke-width="3"/>
+  <circle cx="47" cy="42" r="2.200" fill="#FFFFFF" opacity=".8"/>
+</g>
+<path d="M17,38 A35,35 0 0 1 36,18" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".55"/>

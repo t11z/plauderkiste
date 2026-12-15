@@ -71,7 +71,7 @@ export function PictureBoard({ board, place, cast, onConfirm, onClose, t }: Boar
   // The parents may exclude a character while the board is open: it leaves its chair at once.
   const seated = picked.flatMap((id) => board.characters.find((character) => character.id === id) ?? []);
   const isSeated = (id: string) => seated.some((character) => character.id === id);
-  const target = board.places.find((candidate) => candidate.id === chosen && candidate.price === 0) ?? place;
+  const target = board.places.find((candidate) => candidate.id === chosen && candidate.open) ?? place;
   const full = seated.length >= CAST_MAX;
   const enough = seated.length >= CAST_MIN;
 
@@ -122,7 +122,7 @@ export function PictureBoard({ board, place, cast, onConfirm, onClose, t }: Boar
                 type="button"
                 className="board-place"
                 aria-pressed={candidate.id === target.id}
-                disabled={candidate.price > 0}
+                disabled={!candidate.open}
                 onClick={() => {
                   setChosen(candidate.id);
                   setNote(null);
@@ -131,7 +131,7 @@ export function PictureBoard({ board, place, cast, onConfirm, onClose, t }: Boar
                 <PlacePicture art={candidate.art} className="room mini" />
                 <span className="board-place-name">{candidate.name}</span>
                 {candidate.id === place.id && <span className="board-here">{t('board.here')}</span>}
-                {candidate.price > 0 && (
+                {!candidate.open && (
                   <span className="board-price">{t('board.price', { price: String(candidate.price) })}</span>
                 )}
               </button>

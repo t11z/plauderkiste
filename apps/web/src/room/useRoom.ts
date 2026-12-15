@@ -151,6 +151,11 @@ function onEvent(state: RoomState, event: RoomEvent): RoomState {
         snapshot: { ...state.snapshot, stars: event.total },
         starBurst: { earned: event.earned, id: (state.starBurst?.id ?? 0) + 1 },
       };
+    case 'shop':
+      // Bought, put out, put on or put away: the room shows it at once.
+      return state.snapshot
+        ? { ...state, snapshot: { ...state.snapshot, stars: event.stars, shop: event.shop } }
+        : state;
     case 'taken-over':
       return { ...state, status: 'moved', connection: null, speaking: null, pondering: false };
     case 'closed':
@@ -374,6 +379,35 @@ export function useRoom(childId: string, { onGone, onCue }: Options) {
     [childId, connection],
   );
 
+  /** The star shop opens or closes. While it is open nothing new appears in the room behind it. */
+  const shop = useCallback(
+    (open: boolean) => {
+      if (!connection) return;
+      void roomApi(childId, connection)
+        .shop(open)
+        .catch(() => undefined);
+    },
+    [childId, connection],
+  );
+
+  /** The child spends stars on a thing of the star shop. The room answers with a "shop" event. */
+  const buy = useCallback(
+    async (thing: string) => {
+      if (!connection) throw new Failure('network');
+      await roomApi(childId, connection).buy('thing', thing);
+    },
+    [childId, connection],
+  );
+
+  /** Something the child owns goes into the room, onto a character, or away (by: null). */
+  const use = useCallback(
+    async (thing: string, by: string | null) => {
+      if (!connection) throw new Failure('network');
+      await roomApi(childId, connection).use(thing, by);
+    },
+    [childId, connection],
+  );
+
   /** Through the door: this ends the session. The room answers with "closed", which leads home. */
   const leave = useCallback(async () => {
     if (connection)
@@ -385,7 +419,7 @@ export function useRoom(childId: string, { onGone, onCue }: Options) {
 
   const reopen = useCallback(() => setAttempt((count) => count + 1), []);
 
-  return { state, say, typing, react, board, move, leave, reopen };
+  return { state, say, typing, react, board, move, shop, buy, use, leave, reopen };
 }
 
 export type RoomPhaseName = RoomPhase;

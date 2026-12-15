@@ -46,6 +46,9 @@
     <path d="M-25,0 L25,0 L0,50 Z" transform="translate(1528.1 46.4) rotate(-10.2)" fill="#FFF8EC"/>
   </g>
 
+  <!-- from the star shop: here something hangs -->
+  <g class="thing-at" data-at="hang" transform="translate(800 44) scale(.9)"></g>
+
   <!-- window -->
   <g class="window">
     <path d="M452,572 L452,380 A108,108 0 0 1 668,380 L668,572 Z" fill="#8E9AE3" opacity=".55" transform="translate(6 7)"/>
@@ -61,6 +64,8 @@
         <g class="cloud cloud-a"><ellipse cx="520" cy="352" rx="30" ry="11"/><circle cx="508" cy="345" r="11"/><circle cx="526" cy="340" r="14"/></g>
         <g class="cloud cloud-b"><ellipse cx="612" cy="404" rx="24" ry="9"/><circle cx="604" cy="398" r="9"/><circle cx="618" cy="395" r="11"/></g>
       </g>
+      <!-- from the star shop: here something flies in the sky -->
+      <g class="thing-at" data-at="sky" transform="translate(514 362) scale(.46)"></g>
       <path class="hill hill-far" d="M474,500 C520,462 566,470 600,486 C622,474 640,476 646,480 L646,552 L474,552 Z"/>
       <path class="hill hill-near" d="M474,522 C516,500 560,506 600,520 C620,512 636,514 646,518 L646,552 L474,552 Z"/>
       <g class="tree"><rect x="606" y="486" width="7" height="30" rx="3" fill="#8A5633"/><circle class="crown" cx="609" cy="476" r="19"/><circle class="crown" cx="596" cy="488" r="12"/><circle class="crown" cx="622" cy="489" r="12"/></g>
@@ -79,6 +84,9 @@
     </g>
   </g>
 
+  <!-- from the star shop: here something small sits -->
+  <g class="thing-at" data-at="perch" transform="translate(626 561) scale(.8)"></g>
+
   <!-- shelf with the star jar -->
   <g class="shelf">
     <rect x="926" y="486" width="146" height="10" rx="4" fill="#8E9AE3" opacity=".55" transform="translate(5 6)"/>
@@ -86,7 +94,7 @@
     <rect x="922" y="478" width="150" height="14" rx="5" fill="#FFF8EC"/>
     <g class="jar">
       <rect x="934" y="408" width="58" height="70" rx="14" fill="#FFFFFF" opacity=".3"/>
-      <g class="jar-stars"></g>
+      <g class="jar-stars" transform="translate(934 397)"></g>
       <rect x="934" y="408" width="58" height="70" rx="14" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".85"/>
       <path d="M943,422 q-3,20 0,40" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".7"/>
       <rect x="938" y="397" width="50" height="14" rx="5" fill="#F2B92E"/><rect x="938" y="397" width="50" height="5" rx="2.5" fill="#FFD24A"/>

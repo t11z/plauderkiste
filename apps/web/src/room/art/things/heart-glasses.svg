@@ -1,0 +1,5 @@
+<!-- Heart glasses: worn in front of the eyes. Origin between the eyes, which are 50 units to either side. -->
+<path d="M-18,-8 Q0,-17 18,-8" fill="none" stroke="#B63C63" stroke-width="6" stroke-linecap="round"/>
+<path d="M0,26 C-14,14 -36,2 -36,-14 C-36,-28 -24,-34 -14,-30 C-7,-28 -2,-22 0,-16 C2,-22 7,-28 14,-30 C24,-34 36,-28 36,-14 C36,2 14,14 0,26 Z" transform="translate(-50 2)" fill="#F28BA8" fill-opacity=".3" stroke="#E0527B" stroke-width="8" stroke-linejoin="round"/>
+<path d="M0,26 C-14,14 -36,2 -36,-14 C-36,-28 -24,-34 -14,-30 C-7,-28 -2,-22 0,-16 C2,-22 7,-28 14,-30 C24,-34 36,-28 36,-14 C36,2 14,14 0,26 Z" transform="translate(50 2)" fill="#F28BA8" fill-opacity=".3" stroke="#E0527B" stroke-width="8" stroke-linejoin="round"/>
+<path d="M-72,-12 q2,-9 10,-12 M28,-12 q2,-9 10,-12" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".8"/>

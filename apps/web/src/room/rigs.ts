@@ -16,6 +16,8 @@ export type Rig = {
   color: string;
   /** How far the figure reaches up, hat included. Speech bubbles sit just above. */
   top: number;
+  /** The same with something from the star shop on its head. */
+  crowned: number;
   /** Where the head is, for effects that start at the face. */
   face: number;
   /** A square around the head, for the history and other small pictures. */
@@ -31,6 +33,7 @@ const RIGS: Record<string, Rig> = {
     markup: bolle,
     color: '#94561F',
     top: 590,
+    crowned: 682,
     face: 360,
     portrait: '-150 -560 300 300',
     reach: 190,
@@ -40,6 +43,7 @@ const RIGS: Record<string, Rig> = {
     markup: pixel,
     color: '#0F857B',
     top: 398,
+    crowned: 398,
     face: 250,
     portrait: '-135 -395 270 270',
     reach: 130,
@@ -49,6 +53,7 @@ const RIGS: Record<string, Rig> = {
     markup: flora,
     color: '#CF5F14',
     top: 484,
+    crowned: 560,
     face: 340,
     portrait: '-135 -500 270 270',
     reach: 150,
@@ -58,6 +63,7 @@ const RIGS: Record<string, Rig> = {
     markup: knurr,
     color: '#B5372F',
     top: 500,
+    crowned: 576,
     face: 350,
     portrait: '-145 -512 290 290',
     reach: 150,
@@ -67,6 +73,7 @@ const RIGS: Record<string, Rig> = {
     markup: mimi,
     color: '#7B4FB8',
     top: 428,
+    crowned: 436,
     face: 290,
     portrait: '-145 -440 290 290',
     reach: 130,
@@ -115,11 +122,11 @@ export type BubbleBox = {
   tail: number;
 };
 
-/** A bubble hangs above its speaker, as centred as the edges of the stage allow. */
-export function bubbleBox(spot: Spot, rig: Rig): BubbleBox {
+/** A bubble hangs above its speaker, as centred as the edges of the stage allow, and above what the speaker has on its head. */
+export function bubbleBox(spot: Spot, rig: Rig, crowned = false): BubbleBox {
   const centre = (spot.x / ROOM.width) * 100;
   const left = Math.min(Math.max(centre - BUBBLE_WIDTH / 2, EDGE), 100 - EDGE - BUBBLE_WIDTH);
-  const head = spot.y - rig.top * spot.scale;
+  const head = spot.y - (crowned ? rig.crowned : rig.top) * spot.scale;
   return {
     left,
     width: BUBBLE_WIDTH,

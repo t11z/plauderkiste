@@ -168,9 +168,9 @@ The repository language is English: code, identifiers, comments, documentation, 
 
 The room fills the browser window and has three fixed areas:
 
-- **Stage** (top, a good half of the height): the drawn backdrop (section 6.3) with the three to seven characters of the cast, unlocked decoration, a view of the sky that shows time of day and season, and a signpost that leads to the choice of place and cast (section 4.8).
+- **Stage** (top, a good half of the height): the drawn backdrop (section 6.3) with the three to seven characters of the cast, the decoration the child has put out (section 8.4), a view of the sky that shows time of day and season, and a signpost that leads to the choice of place and cast (section 4.8).
 - **History** (beside the stage, below it on narrow windows, collapsible): all contributions to read back, grouped by day.
-- **Input** (bottom, always visible): text box, send button, addressee indicator, stars, a door to leave, access to the star shop and the sticker album.
+- **Input** (bottom, always visible): text box, send button, addressee indicator, a door to leave, and the child's own picture with its stars, which opens the star shop with the sticker album (section 8.4).
 
 ### 4.2 Speech bubbles
 
@@ -219,7 +219,7 @@ Typing speed, error counts, key statistics, comparisons, the director's assessme
 The child decides where the room plays and who is in it. Parents do not fill the room. They can only exclude characters (section 6.1).
 
 - **Signpost and picture board.** A signpost stands on the stage. It opens a picture board with two rows: the backdrops, and the characters with three to seven chairs. Tapping a backdrop picks the place. Tapping a character seats it or takes it off its chair. A large button with a door confirms; it is active only while at least three characters are seated. Everything works with pictures and names, without typed text and without a model call.
-- **What is offered.** All shipped characters that the parents have not excluded, and all backdrops. A backdrop that costs stars shows its price and can be bought on the board once the child has enough stars (section 8.4). Nothing counts down, and nothing nudges towards buying. Until the further characters ship in phase 6, the board shows the five of the starter cast.
+- **What is offered.** All shipped characters that the parents have not excluded, and all backdrops. A backdrop that costs stars shows its price and can be bought on the board once the child has enough stars (section 8.4; the button for it comes with those backdrops in phase 6). Nothing counts down, and nothing nudges towards buying. Until the further characters ship in phase 6, the board shows the five of the starter cast.
 - **Arriving.** After a change the characters are shown arriving in the place, and one scene follows: the host has the first word (section 6.3), and characters that are new in the room say hello. A change counts like sending (section 5.4). At most three arrival scenes are played per session. Further changes take effect without a scene, and the next scene simply plays there. The child can move as often as they like; only the cost is capped.
 - **First visit.** The first visit has no signpost. The starter cast greets the child in the box room, so that the first minutes are about talking and not about choosing. From the second visit on the signpost is there. It wiggles until it has been opened once, and a character points to it once.
 - **What comes along.** History, memory, stars and decoration belong to the child and not to a place (sections 7.1 and 15.3). A running quest continues if its host is still in the room; otherwise it rests like a declined one (section 8.1).
@@ -278,7 +278,7 @@ The prompt has a fixed order. The first four blocks do not change while place an
 6. **Memory:** facts, open threads, the last three episodes with the place each played in, and the relationship notes of the characters in the room (section 7). The block is left out while there is nothing to remember.
 7. **Quest:** left out while no quest is in play. Otherwise it says what this scene is to do about one: offer it in passing, with the offer and the direction from the catalogue; judge whether the child took an offer up; judge whether the newest message adds to the quest that is under way; lead up to a line the room adds itself; react to what the code found in typed words or in an answer; or answer a letter in a bottle. It also says which statement to return (sections 5.2 and 8.1).
 8. **History:** the last 20 or so messages of the running session, including reaction events. Lines of earlier days are not shown here: what matters of them reaches the director through the memory, and a history that mixes days invites the director to answer something that was said last week.
-9. **Event:** what triggers the scene, for example "child wrote", "idle", "session start", "arrived in a new place", "time is nearly up". A completed quest is not an event: the quest block of the scene that answers the completing message says so, and the director is never told how many stars it brought. Where one is due, the event carries exactly one occasion of the backdrop (section 6.3). It also names the one character that has been quiet for a while, where there is one (see "Who gets to speak" below).
+9. **Event:** what triggers the scene, for example "child wrote", "idle", "session start", "arrived in a new place", "back from the star shop with something new", "time is nearly up". A completed quest is not an event: the quest block of the scene that answers the completing message says so, and the director is never told how many stars it brought. Where one is due, the event carries exactly one occasion of the backdrop (section 6.3). It also names the one character that has been quiet for a while, where there is one (see "Who gets to speak" below). The event "back from the star shop" names the new thing and, where a character was given it, that character: one or two characters notice it, a wearer shows it off and thanks the child, and nobody mentions stars, prices, buying or a shop or suggests getting more (section 8.4).
 10. **Catchphrases in this scene:** which characters may use their catchphrase this time and which speak without it (section 5.5). The server works this out from the history; it is the last thing the director reads.
 
 Behaviour rules in the rule block (binding core; the wording is produced during implementation):
@@ -539,15 +539,47 @@ Quests differ in how much there is to write: a letter hunt takes three words, a 
 
 **Rounds:** one star for every question answered right, at least one and at most three. An answer is right when the message holds one of the answers of the file. Capitals and punctuation do not matter, and a longer word may have a slip or two, because the child is learning to type and not to spell. A number has to be the number.
 
-**What the child sees.** When a quest is complete, the characters cheer in the scene that follows. When that scene is through, the stars pop up on the stage with one sentence ("Two stars for you!"). After that the child's picture next to the input box carries the number of stars the child has. The counter appears with the first star: a child without stars is not shown an empty one to fill. Nothing else of a quest is visible: no name, no progress, no list (section 4.7).
+**What the child sees.** When a quest is complete, the characters cheer in the scene that follows. When that scene is through, the stars pop up on the stage with one sentence ("Two stars for you!"). After that the child's picture next to the input box carries the number of stars the child has to spend (section 8.4). The counter appears with the first star: a child without stars is not shown an empty one to fill. Nothing else of a quest is visible: no name, no progress, no list (section 4.7).
 
-Stars belong to the child. Resetting the memory does not take them away (section 7.4).
+Stars belong to the child, and so does what they bought. Resetting the memory takes neither away (section 7.4).
 
 ### 8.4 What stars are for
 
-In the star shop, stars unlock decoration for the room, accessories for the characters and stickers for an album. The child chooses. There are about 30 graphics at launch. Stars also open the four later backdrops (section 6.3). Each has a fixed price of 40 stars, which is roughly one to two weeks of play, and it is shown openly. The first four places are free, so no child has to earn the choice itself. Deliberately excluded are streaks that can be lost, time pressure and loot boxes.
+Stars buy things in the star shop: decoration for the room, things for the characters to wear, and stickers for an album. The child chooses. Stars also open the four later backdrops (section 6.3). Each has a fixed price of 40 stars, which is roughly one to two weeks of play, and it is shown openly. The first four places are free, so no child has to earn the choice itself. Deliberately excluded are streaks that can be lost, time pressure, offers that run out and loot boxes: every thing is shown with its price before it is taken, and the shop is the same every day.
 
-The star shop and the album come in a pull request of their own (section 19). Until then stars are collected and counted, and nothing can be bought with them.
+**The way in.** The child's own picture next to the input box, with the stars on it, opens the shop. It is a button from the first star on, and it stays one once the child owns something, also at zero stars. The shop is a card over the room with three shelves, one of them in view: "For the room", "For your friends" and "Your album". Everything works with pictures and names, without typed text and without a model call, like the picture board (section 4.8). While the shop is open the room holds scenes back, as it does while the child types (section 5.4).
+
+**Taking something** is two taps: the picture, then the button under it, which names the price. A thing that costs more than the child has can be looked at. The shop then says that the stars are not enough yet, and nothing else. What is taken is the child's for good: nothing is sold back, nothing wears out, and a reset of the memory takes nothing away (section 7.4). The stars the child has to spend are the stars of its completed quests minus what it paid. A price that changes later does not change what was paid.
+
+**The 30 things at the start:**
+
+| Shelf | Things | Stars |
+|---|---|---|
+| For the room, in the sky | kite, hot-air balloon, rainbow | 6, 8, 10 |
+| For the room, hanging | paper lantern, hanging flowers, star mobile, disco ball | 6, 6, 8, 10 |
+| For the room, small and sitting | ladybird, butterfly, snail | 4, 4, 5 |
+| To wear on the head | party hat, propeller cap, crown | 5, 7, 8 |
+| To wear on the eyes | star glasses, heart glasses | 6, 6 |
+| To wear at the neck | bow tie, little bell, flower garland | 5, 5, 6 |
+| Stickers | pretzel, apple, acorn, paw print, sun | 1 each |
+| | teacup, cupcake, anchor, magnifying glass | 2 each |
+| | sailing boat, lighthouse, rocket | 3 each |
+
+Together they cost 137 stars. A quest brings one to three, so the first sticker is within reach after the first quest and the first decoration after two or three.
+
+**Decoration** goes into the room the moment it is taken. Every place has the same three spots (section 15.3): one in the sky of its view, one where something hangs, one where something small sits. One thing per spot is out. A new one takes the spot and the old one is put away, and the child can swap them in the shop at any time. What is out is out in every place.
+
+**Things to wear** are given to a character: the shop shows the faces of the characters in the room, and a tap puts the thing on or takes it off again. A thing is worn by one character at a time, and a character wears one thing. Who wears what is kept while the character is not in the room.
+
+**Stickers** go into the album, which is the third shelf: the stickers the child has in colour, the others pale and with their price. A sticker does nothing else.
+
+**The star jar.** A jar stands in every place. It shows the stars the child has to spend, up to twelve of them. The number next to the input box counts them all.
+
+**What the characters say.** When the child closes the shop and has put out a decoration or given a character in the room something to wear, the characters notice it in one scene, and a character that was given something thanks the child. This happens at most twice per session and only while nothing else is going on. Stickers, putting something away and a wearer who is elsewhere bring no scene. No character mentions stars, prices, buying or a shop, and none suggests getting more (section 5.3). The director is told the English name of the thing, which is shipped content, and nothing the child typed.
+
+**As data.** The things live in `content/shop.json`: identifier, kind, spot or place on a character, price, and a name per language. The English name is required, and a language without a name shows the English one. The drawing of a thing is a file of the child view that carries its identifier. The server checks the file at start. An instance without the file runs without a shop: stars are then collected and buy nothing.
+
+The four later backdrops are paid from the same stars and written into the same ledger. The server can sell one already. The button for it on the picture board comes with those backdrops in phase 6.
 
 ### 8.5 Quests as data
 
@@ -802,11 +834,13 @@ The characters are SVG drawings with movable parts (rigs). The project owner exp
 
 Shared rig conventions (naming of parts, pivot points, colour variables) keep the 20 characters stylistically together and allow animations to be reused.
 
+**Things to wear.** Every rig keeps three empty groups for things from the star shop (section 8.4): on the head, on the eyes, at the neck. A thing is drawn once, in a box of its own with a fixed origin, and the group of each character places and scales it. So a thing fits every character without a drawing for each pair. Where a character has a hat of its own, the one from the shop sits on top of it, because the own hat is part of who the character is.
+
 **Style sample before series production:** before all 20 characters are made, there is a style sample with three characters in the room, including animation, speech bubbles and voices. The rest follow only after sign-off by the project owner. The style sample yields a short style guide (palette, stroke weights, typeface).
 
 ### 15.3 Backdrops
 
-Every backdrop (section 6.3) is a drawn place with depth, in the style of the approved style sample. All are built alike: seven fixed places for characters, the same named spots for decoration from the star shop, a signpost, and a view of the sky. The view is a window, a hatch, a porthole or the open sky, and shows time of day and season in line with what the characters know. Because the spots carry the same names everywhere, what the child has unlocked is there in every place.
+Every backdrop (section 6.3) is a drawn place with depth, in the style of the approved style sample. All are built alike: seven fixed places for characters, the same three named spots for decoration from the star shop (in the sky of the view, hanging, small and sitting; section 8.4), a jar that shows the child's stars, a signpost, and a view of the sky. The view is a window, a hatch, a porthole or the open sky, and shows time of day and season in line with what the characters know. Because the spots carry the same names everywhere, what the child has unlocked is there in every place.
 
 The box room of the style sample is the first backdrop. Phase 3 adds the bakery, the tree house and the cutter; phase 6 adds the remaining four (Appendix E).
 
@@ -838,7 +872,8 @@ Licensing, as read from the ElevenLabs terms in December 2026 and not legal advi
 | Memory | episodes, facts, threads, relationship notes | continuity across days |
 | Sessions | duration, place and cast at the end, topic line, quests, typing aggregates | parent area, digest |
 | Key statistics | aggregates per key and period, milestones | typing progress, adaptive coupling |
-| Quests and stars | per quest that was drawn: which one, who led it, how it ended, how many contributions and typed characters were counted, the stars, what was drawn for it from the catalogue (words to type, questions, a variant, the addressee of a letter, the number of a chapter), and whether something is still owed on a later day. Never the text of a contribution. Per child: the quest types the parents switched off. Unlocks follow with the star shop. | game mechanics, the child's own yardstick |
+| Quests and stars | per quest that was drawn: which one, who led it, how it ended, how many contributions and typed characters were counted, the stars, what was drawn for it from the catalogue (words to type, questions, a variant, the addressee of a letter, the number of a chapter), and whether something is still owed on a later day. Never the text of a contribution. Per child: the quest types the parents switched off. | game mechanics, the child's own yardstick |
+| Star shop | per child what it bought (the identifier of a thing or of a backdrop), the stars paid, when, and where the thing is: out in the room, on which character, or put away | the child's room, the stars left to spend |
 | Flags | level, topic, paraphrase where applicable | parent area |
 | Usage | tokens per day, child, task, model | cost overview |
 | Settings, keys | configuration, encrypted API keys | operation |
@@ -855,7 +890,8 @@ Licensing, as read from the ElevenLabs terms in December 2026 and not legal advi
 | Usage data | 13 months |
 | Log of parent actions | 12 months |
 | Key statistics, memory | until the profile is reset or deleted |
-| Quest runs and stars | until the profile is deleted. The stars a child has are the sum over its completed quests, so the rows are not purged. They hold no text of the child. |
+| Quest runs and stars | until the profile is deleted. The stars a child earned are the sum over its completed quests, so the rows are not purged. They hold no text of the child. |
+| What was bought in the star shop | until the profile is deleted |
 
 A nightly job deletes what has expired. Permanently deleting a profile removes all associated data from the database, with one exception: the line in the log of parent actions that records the deletion names the nickname, and stays for its twelve months. Backups that parents made earlier still contain the data. The delete dialog points this out.
 
@@ -913,7 +949,7 @@ A strict Content Security Policy permits own sources only and no inline scripts.
 
 ## 18. Quality assurance
 
-- **Unit tests** for everything computational and time-based: stars, quest selection, the draw of occasions, the rules for the cast (exclusion, filling up), turn-taking with a simulated clock, hard rules, retention, cost calculation.
+- **Unit tests** for everything computational and time-based: stars, the ledger of the star shop, quest selection, the draw of occasions, the rules for the cast (exclusion, filling up), turn-taking with a simulated clock, hard rules, retention, cost calculation.
 - **Integration tests** with the fake provider: whole conversational steps without a key and without randomness. Quests are played through this way, from the offer to the stars: the fake takes every offer up and counts every message, so that what is tested is what the room decides. What a model makes of the quest block is a question for a measurement, and that has not run (section 20.3).
 - **End-to-end tests** in the browser, including the passkey flows with a virtual authenticator.
 - **Scene suite:** a collection of fixed situations (the six from the spike, plus injection attempts, sensitive topics, quest flows) that runs against a real model and is rated by hand or by a second model. It needs a key and therefore does not run in CI, but before every release, per language, and on every change to the rule block.
@@ -1009,6 +1045,19 @@ These points were not discussed individually in the interview. They follow from 
     - Quest runs are kept as long as the profile, because the stars are their sum. A row holds no text of the child (section 16).
     - An offer must fit into two bubbles of the first reading level, and a quest whose words the child reads or types as they stand is not offered in a language it is not written for: 18 of 25 quests outside English and German for now (section 8.5).
     - Quest files are JSON, like backdrops and helplines. Appendix A showed a YAML sketch before.
+25. Settled while building the star shop, the third part of phase 4 (sections 4.1, 5.3, 8.4, 15.2, 15.3 and 16):
+    - Thirty things and their prices as listed in section 8.4: ten for the room, eight to wear, twelve stickers, from one to ten stars, 137 together.
+    - Three spots in a place and three places on a character, with one thing each. A new decoration takes the spot of the old one, which is put away and not lost.
+    - What is taken is kept for good, and nothing is sold back. A child that regrets a choice is out a few stars and no more, and a shop without a way back leaves nothing to trade or to optimise.
+    - The shop opens from the child's own picture and not from a button with a word on it. A child without stars and without things has no shop to look at, so nothing is dangled in front of it.
+    - Taking is two taps, and the second names the price.
+    - The characters remark on something new at most twice per session, and never on a sticker. Each remark is a model call that the child did not type for.
+    - The director is told the English name of a thing. Names are shipped content, so the shop opens no new path for prompt injection (section 5.6).
+    - The stars to spend are computed as earned minus paid and are not kept as a balance, so the two cannot drift apart. The price paid is written down with the purchase.
+    - The jar in every place shows up to twelve stars.
+    - A backdrop for stars is paid from the same ledger. The server can sell one; the button on the picture board comes in phase 6 with the backdrops themselves.
+    - The spots for decoration were placed by eye in the four drawn places. On the cutter the hanging thing hangs from the boom and the small one sits on the furled sail.
+    - Things have names in English and German. The other six languages show the English name until phase 6.
 
 ### 20.2 Risks accepted knowingly
 
@@ -1023,6 +1072,7 @@ These points were not discussed individually in the interview. They follow from 
 | Helpline numbers go stale. | Source and verification date per entry, verification before every release. |
 | Something ends up in memory that should not be there: a surname, a school, the details of a worry, or a sentence the child planted as an order. | Instruction to the digest, lengths and the filter for contact details in code, at most 40 facts, expiry of sensitive threads, reset by the parents. Parents cannot read the facts (section 7.4) and so cannot check them; how often it happens is for the measurement of phase 4 to show. |
 | The director counts a contribution that is none, or does not count one that was meant in earnest. | Stars unlock decoration and nothing else, and a quest never brings fewer than one. The amount typed is counted in code, with a key held down taken out. A row of different random letters is not caught by that count: there the director's judgement is all there is. A quest ends by itself after three messages that do not count. |
+| The star shop turns stars into a reason to hurry through quests. | Nothing in the shop runs out or is offered for a limited time, no character mentions the shop or a price, and the stars of a quest are measured against the child's own level, so hurrying brings fewer (section 8.3). Whether children play for the things or for the talk shows only in the first weeks of play. |
 | A quest gets in the way of a child that wants to talk about something. | A quest is drawn only after two messages, at most four times a session, never next to a worry, and the director may leave the offer out. Two refusals end the offers for the session. Parents can switch every type off. |
 | A character says the number of a helpline, and says it wrongly. | The director is told the name and never the number; the card shows the checked one. Long numbers in a bubble are filtered, short ones rest on the instruction (section 10.5). |
 
@@ -1037,3 +1087,4 @@ These points were not discussed individually in the interview. They follow from 
 7. **The four later backdrops:** who is at home where and the price of 40 stars stand until the further characters are drawn in phase 6, and can change with them.
 8. **Who gets to speak:** whether the director follows when it is asked to bring a quiet character in, and whether the host's share of about a third of the lines at home is wanted, is open until the next measurement (section 5.3, Appendix F).
 9. **Quests with a real model** are unmeasured. Tests play every quest with the built-in model of the demo mode, which takes every offer up and counts every message. Whether a model offers a quest in passing and not as a task, tells a contribution from a bare "ok", leaves the words to type to the room, keeps quiet about stars, and lets a child go that would rather talk, has not been tried. The measurement script has no part for quests yet. The numbers of section 8.1 and the amounts of typing the quest files expect are first values for the same reason: whether two stars are the usual outcome, as intended, shows only with children who play.
+10. **The star shop** has been played with the demo mode only. Whether a model keeps the remark after the shop to one scene, lets the wearer thank the child and keeps quiet about stars and prices belongs to the measurement of quests (point 9). The prices are first values: at one to three stars per quest, everything in the shop takes roughly 70 quests. Whether that is too long or too short, and whether three shelves are too many for a child of six, shows with children who play.

@@ -259,6 +259,12 @@ function eventBlock(event: SceneEvent, names: ReadonlyMap<string, string>, setti
         : '';
       return `${head}${what}${host}${hello} Nobody remarks on who is no longer in the room.${occasion}`;
     }
+    case 'decorated': {
+      const what = event.wearer
+        ? `The child has just given ${names.get(event.wearer) ?? event.wearer} something to wear: "${asData(event.thing)}". ${names.get(event.wearer) ?? event.wearer} is delighted, shows it off in one short bubble and thanks the child. One other character may admire it.`
+        : `The child has just put something new into the room: "${asData(event.thing)}". One or two characters notice it and are glad about it, each in one short bubble.`;
+      return `${head}${what} Nobody mentions stars, prices, buying or a shop, and nobody suggests getting more.`;
+    }
     case 'child-wrote': {
       const target = event.to
         ? ` The child clicked on ${names.get(event.to) ?? event.to}: the message is meant for that character.`

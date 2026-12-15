@@ -15,8 +15,10 @@ const NOT_TYPED = new Set(['insertFromPaste', 'insertFromDrop', 'insertFromYank'
 
 type ComposerProps = {
   child: Child;
-  /** The stars the child has collected. */
+  /** The stars the child has to spend. */
   stars: number;
+  /** Opens the star shop. Null as long as the child has no star and owns nothing: then there is no way in to show. */
+  onShop: (() => void) | null;
   /** The character the next message is meant for. */
   to: Character | null;
   /** False while the room cannot take messages: no connection, another device, everyone asleep. */
@@ -35,6 +37,7 @@ type ComposerProps = {
 export function Composer({
   child,
   stars,
+  onShop,
   to,
   ready,
   historyOpen,
@@ -106,12 +109,28 @@ export function Composer({
         </svg>
         <span>{t('room.leave')}</span>
       </button>
-      <div className="me">
-        <span className="me-avatar" aria-hidden="true">
-          <AvatarPicture avatar={child.avatar} size={56} />
-        </span>
-        <StarCount count={stars} t={t} />
-      </div>
+      {onShop ? (
+        // The child's own picture with its stars is the way into the star shop and the album.
+        <button
+          type="button"
+          className="me me-door"
+          aria-label={t('shop.open', { count: Math.max(stars, 0) })}
+          aria-haspopup="dialog"
+          onClick={onShop}
+        >
+          <span className="me-avatar" aria-hidden="true">
+            <AvatarPicture avatar={child.avatar} size={56} />
+          </span>
+          <StarCount count={stars} always t={t} />
+        </button>
+      ) : (
+        <div className="me">
+          <span className="me-avatar" aria-hidden="true">
+            <AvatarPicture avatar={child.avatar} size={56} />
+          </span>
+          <StarCount count={stars} t={t} />
+        </div>
+      )}
       <div className="composer-box">
         {note && (
           <p className="composer-note" role="alert">

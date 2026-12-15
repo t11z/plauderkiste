@@ -10,6 +10,11 @@ export type SceneEvent =
   | { type: 'session-start'; firstVisit: boolean; awayMs: number | null; signpost?: boolean }
   /** The child changed place or cast on the picture board. newcomers: who was not in the room before. */
   | { type: 'arrived'; placeChanged: boolean; newcomers: PersonaId[] }
+  /**
+   * The child came back from the star shop with something new in the room (section 8.4). thing: its
+   * English name. wearer: the character that has it on, null for a decoration.
+   */
+  | { type: 'decorated'; thing: string; wearer: PersonaId | null }
   /** The child's messages are the last entries of the history. to: the character it clicked, if any. */
   | { type: 'child-wrote'; to: PersonaId | null }
   /** Nobody did anything for a while. count: which idle scene in a row this is, starting at 1. */

@@ -34,11 +34,14 @@ import {
   providerKeyInput,
   questTypesInput,
   roomBoardInput,
+  roomBuyInput,
   roomLeaveInput,
   roomMessageInput,
   roomMoveInput,
   roomReactionInput,
+  roomShopInput,
   roomTypingInput,
+  roomUseInput,
   roomVisibilityInput,
   setupOptionsInput,
 } from '@plauderkiste/shared/schemas';
@@ -900,6 +903,34 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     const input = roomMoveInput.parse(request.body);
     if (!ownedRoom(request, input.connection).move(input.backdrop, input.cast)) {
       throw new HttpError(409, 'not_on_offer', 'This place or one of these characters is not on offer.');
+    }
+    return { ok: true };
+  });
+
+  /** The star shop was opened or closed (section 8.4). While it is open, no new bubble appears behind it. */
+  app.post('/api/room/:childId/shop', signalLimit, async (request: RoomRequest) => {
+    const input = roomShopInput.parse(request.body);
+    ownedRoom(request, input.connection).shop(input.open);
+    return { ok: true };
+  });
+
+  /**
+   * The child spends stars: on a thing of the star shop, or on a place of the picture board. Both
+   * are identifiers of shipped content, and the price is the one the server knows.
+   */
+  app.post('/api/room/:childId/buy', messageLimit, async (request: RoomRequest) => {
+    const input = roomBuyInput.parse(request.body);
+    const result = ownedRoom(request, input.connection).buy(input.kind, input.id);
+    if (result === 'too-few-stars') throw new HttpError(409, 'too_few_stars', 'There are not enough stars for this.');
+    if (result !== 'bought') throw new HttpError(409, 'not_on_offer', 'This is not on offer, or it is bought already.');
+    return { ok: true };
+  });
+
+  /** Where something the child owns goes: a decoration into the room, an accessory onto a character, or away. */
+  app.post('/api/room/:childId/use', signalLimit, async (request: RoomRequest) => {
+    const input = roomUseInput.parse(request.body);
+    if (!ownedRoom(request, input.connection).use(input.thing, input.by)) {
+      throw new HttpError(409, 'not_on_offer', 'This cannot be put there.');
     }
     return { ok: true };
   });

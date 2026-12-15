@@ -115,6 +115,9 @@
       </g>
     </g>
 
+    <!-- where the child can put something round the neck -->
+    <g class="wear-at" data-at="neck" transform="translate(-6 -250)"></g>
+
     <!-- head -->
     <g class="rig-head">
       <g class="ear ear-l"><circle cx="-94" cy="-438" r="39" fill="#B8793F"/><circle cx="-92" cy="-434" r="22" fill="#E7B38A"/></g>
@@ -182,6 +185,9 @@
       <!-- flour on the cheek -->
       <g fill="#FFFFFF"><ellipse cx="-98" cy="-386" rx="13" ry="7" transform="rotate(-34 -98 -386)" opacity=".85"/><circle cx="-84" cy="-402" r="3" opacity=".8"/><circle cx="-108" cy="-370" r="2.4" opacity=".7"/></g>
 
+      <!-- where the child can put glasses -->
+      <g class="wear-at" data-at="eyes" transform="translate(0 -382)"></g>
+
       <!-- baker's hat -->
       <g class="hat">
         <g transform="rotate(7 0 -462)">
@@ -195,6 +201,8 @@
           </g>
           <path d="M-64,-452 C-42,-468 42,-468 64,-452 L62,-490 C32,-500 -32,-500 -62,-490 Z" fill="#FFFFFF"/>
           <path d="M-64,-452 C-42,-468 42,-468 64,-452 L63,-462 C40,-477 -40,-477 -63,-462 Z" fill="#DDE3F7"/>
+          <!-- where the child can put something on the head -->
+          <g class="wear-at" data-at="top" transform="translate(0 -580) scale(.8)"></g>
         </g>
       </g>
     </g>

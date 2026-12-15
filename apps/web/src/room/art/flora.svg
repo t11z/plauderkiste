@@ -82,6 +82,9 @@
       <rect x="89" y="-168" width="12" height="16" rx="3" fill="#E9B93F"/><rect x="92.500" y="-164" width="5" height="8" rx="1.5" fill="#7C4C28"/>
     </g>
 
+    <!-- where the child can put something round the neck -->
+    <g class="wear-at" data-at="neck" transform="translate(0 -268) scale(.7)"></g>
+
     <!-- head -->
     <g class="rig-head">
       <g class="ear ear-l">
@@ -144,6 +147,9 @@
       <path class="brow brow-l" d="M-62,-389 Q-45,-398 -27,-391" fill="none" stroke="#B5561D" stroke-width="5.5" stroke-linecap="round"/>
       <path class="brow brow-r" d="M62,-389 Q45,-398 27,-391" fill="none" stroke="#B5561D" stroke-width="5.5" stroke-linecap="round"/>
 
+      <!-- where the child can put glasses -->
+      <g class="wear-at" data-at="eyes" transform="translate(0 -355) scale(.84)"></g>
+
       <!-- explorer's hat -->
       <g class="hat">
         <g transform="rotate(-7 0 -412)">
@@ -158,6 +164,8 @@
             <path d="M40,-421 C58,-438 76,-450 94,-459" fill="none" stroke="#B63C63" stroke-width="2.4" stroke-linecap="round"/>
             <path d="M60,-438 l-2,-9 M72,-446 l-1,-9 M62,-436 l9,1 M75,-444 l9,2" stroke="#B63C63" stroke-width="2" stroke-linecap="round"/>
           </g>
+          <!-- where the child can put something on the head -->
+          <g class="wear-at" data-at="top" transform="translate(0 -468) scale(.72)"></g>
         </g>
       </g>
     </g>

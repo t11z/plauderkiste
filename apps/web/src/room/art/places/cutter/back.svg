@@ -5,6 +5,8 @@
   <g class="moon"><circle cx="1130" cy="268" r="62" fill="#FFF6D6" opacity=".25"/><circle cx="1130" cy="268" r="42" fill="#FFF6D6"/><circle cx="1116" cy="256" r="9" fill="#F0E2B0"/><circle cx="1144" cy="282" r="6" fill="#F0E2B0"/><circle cx="1146" cy="252" r="4" fill="#F0E2B0"/></g>
   <g class="sun sun-wide"><circle cx="896" cy="368" r="86" fill="#FFE27A" opacity=".35"/><circle cx="896" cy="368" r="56" fill="#FFD24A"/></g>
   <g class="clouds" fill="#FFFFFF"><g class="cloud cloud-a"><ellipse cx="500" cy="340" rx="45" ry="16.5"/><circle cx="482" cy="329.5" r="16.5"/><circle cx="509" cy="322" r="21"/></g><g class="cloud cloud-b"><ellipse cx="1470" cy="270" rx="48" ry="17.6"/><circle cx="1450.8" cy="258.8" r="17.6"/><circle cx="1479.6" cy="250.8" r="22.4"/></g><g class="cloud cloud-a"><ellipse cx="110" cy="200" rx="48" ry="17.6"/><circle cx="90.8" cy="188.8" r="17.6"/><circle cx="119.6" cy="180.8" r="22.4"/></g></g>
+  <!-- from the star shop: here something flies in the sky -->
+  <g class="thing-at" data-at="sky" transform="translate(730 138) scale(.62)"></g>
 
   <!-- the harbour -->
   <path class="hill hill-far" d="M0,432 V366 C120,330 260,322 400,352 C520,330 640,372 730,432 Z"/>
@@ -101,6 +103,8 @@
     <path d="M640,348 c-10,-10 -4,-18 0,-26 c4,8 10,16 0,26 Z" fill="#FF9F4A"/>
     <rect x="610" y="358" width="60" height="12" rx="5" fill="#3A4390"/>
   </g>
+  <!-- from the star shop: here something hangs -->
+  <g class="thing-at" data-at="hang" transform="translate(516 254) scale(.8)"></g>
 
   <!-- mast, boom and the furled sail -->
   <g class="mast">
@@ -122,6 +126,9 @@
     <ellipse cx="916" cy="208" rx="25" ry="16" fill="#FFFFFF"/><ellipse cx="908" cy="208" rx="16" ry="9" fill="#C9D1E8"/><path d="M892,206 l-14,-6 l10,12 Z" fill="#C9D1E8"/>
     <circle cx="937" cy="193" r="12" fill="#FFFFFF"/><path d="M947,190 l15,4 l-15,6 Z" fill="#FFD24A"/><circle cx="940" cy="191" r="2.400" fill="#1E2452"/>
   </g>
+
+  <!-- from the star shop: here something small sits -->
+  <g class="thing-at" data-at="perch" transform="translate(516 205) scale(.8)"></g>
 
   <!-- the wheel -->
   <g class="wheel"><path d="M146,640 L155,460 H185 L194,640 Z" fill="#8A5633"/>

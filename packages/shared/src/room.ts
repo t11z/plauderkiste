@@ -112,6 +112,8 @@ export type Place = {
   art: string;
   /** Price in stars. 0 for the places that are free. */
   price: number;
+  /** The child may play here: the place is free, or the child opened it with stars (section 8.4). */
+  open: boolean;
 };
 
 /** What the picture board offers the child (section 4.8). */
@@ -121,6 +123,44 @@ export type Board = {
   characters: Character[];
   /** The signpost has never been opened. It wiggles until it has been. */
   fresh: boolean;
+};
+
+/** What stars can be spent on in the star shop (section 8.4). */
+export const THING_KINDS = ['decoration', 'accessory', 'sticker'] as const;
+export type ThingKind = (typeof THING_KINDS)[number];
+
+/** Where a decoration goes. Every place has each of these spots exactly once (section 15.3). */
+export const DECOR_SPOTS = ['sky', 'hang', 'perch'] as const;
+export type DecorSpot = (typeof DECOR_SPOTS)[number];
+
+/** Where a character wears an accessory. Every drawing of a character has each of these exactly once. */
+export const WEAR_SLOTS = ['top', 'eyes', 'neck'] as const;
+export type WearSlot = (typeof WEAR_SLOTS)[number];
+
+export type ThingId = string;
+
+/** Something from the star shop, as the child view needs it. The drawing is found by the identifier. */
+export type Thing = {
+  id: ThingId;
+  /** Shown name in the play language, for example "Lampion". */
+  name: string;
+  /** Price in stars. */
+  price: number;
+} & ({ kind: 'decoration'; spot: DecorSpot } | { kind: 'accessory'; slot: WearSlot } | { kind: 'sticker' });
+
+/** Stands for the room where a decoration is said to be in use. No character has this identifier. */
+export const IN_THE_ROOM = 'room';
+
+/** The star shop of a child: what there is, what the child has, and where it is right now (section 8.4). */
+export type Shop = {
+  /** Everything on offer, in the order of the shelves. */
+  things: Thing[];
+  /** What the child has bought. Stickers are in the album from then on. */
+  owned: ThingId[];
+  /** Decoration that is out in the room: one per spot at most. It is there in every place. */
+  placed: ThingId[];
+  /** Who wears what: a character wears one accessory at most, and an accessory is worn by one character. */
+  worn: Record<PersonaId, ThingId>;
 };
 
 /** A helpline for children, as the child view shows it (section 10.5). */
@@ -162,8 +202,9 @@ export type RoomSnapshot = {
   phase: RoomPhase;
   /** Set once a serious worry came up in this session. The card stays until the session ends. */
   helpline: HelplineCard | null;
-  /** The stars the child has. The only number the child view ever shows (section 4.7). */
+  /** The stars the child has to spend. The only number the child view ever shows (section 4.7). */
   stars: number;
+  shop: Shop;
 };
 
 export type RoomEvent =
@@ -179,6 +220,8 @@ export type RoomEvent =
   | { type: 'helpline'; card: HelplineCard }
   /** A quest was completed: earned is one to three, total what the child has now (section 8.3). */
   | { type: 'stars'; earned: number; total: number }
+  /** The child bought something or moved it: what it has now, and the stars that are left (section 8.4). */
+  | { type: 'shop'; stars: number; shop: Shop }
   /** The same profile was opened on another device, which now owns the room. */
   | { type: 'taken-over' }
   | { type: 'closed'; reason: 'left' | 'silence' };

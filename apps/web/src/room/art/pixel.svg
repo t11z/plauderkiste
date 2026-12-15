@@ -76,6 +76,9 @@
     <!-- neck -->
     <g fill="#8496A6"><ellipse cx="0" cy="-180" rx="32" ry="8"/><ellipse cx="0" cy="-187" rx="27" ry="7" fill="#A9B8C6"/><ellipse cx="0" cy="-194" rx="30" ry="7"/></g>
 
+    <!-- where the child can put something round the neck -->
+    <g class="wear-at" data-at="neck" transform="translate(0 -174) scale(.62)"></g>
+
     <!-- head -->
     <g class="rig-head">
       <g class="knob knob-l"><rect x="-120" y="-270" width="22" height="42" rx="9" fill="#8496A6"/><circle cx="-116" cy="-249" r="14" fill="#A9B8C6"/><circle cx="-116" cy="-249" r="6.5" fill="#FFD24A"/></g>
@@ -126,6 +129,11 @@
           </g>
         </g>
       </g>
+
+      <!-- where the child can put glasses -->
+      <g class="wear-at" data-at="eyes" transform="translate(0 -250) scale(.76)"></g>
+      <!-- where the child can put something on the head -->
+      <g class="wear-at" data-at="top" transform="translate(-54 -305) rotate(-12) scale(.62)"></g>
 
       <!-- antenna -->
       <g class="antenna">

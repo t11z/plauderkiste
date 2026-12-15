@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 /** Gives the page a software passkey authenticator that confirms the user on its own, like a fingerprint that always matches. */
 async function addAuthenticator(context: BrowserContext, page: Page): Promise<void> {
@@ -27,7 +27,8 @@ async function newDevice(browser: Browser, options: { passkeys: boolean }): Prom
 }
 
 const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { name });
-const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
+/** A button of the page, or of a part of it such as a dialog. */
+const button = (within: Page | Locator, name: string | RegExp) => within.getByRole('button', { name });
 
 /** The room: the lines on stage, the child's own line, and the box to type in. */
 const bubbles = (page: Page) => page.locator('.bubble');
@@ -598,6 +599,65 @@ test('a small game brings stars, and the parents choose which kinds the characte
     await expect(room.locator('.star-count')).toContainText(`Your stars: ${earned}`, SCENE);
     await expect(room.locator('.star-burst')).toHaveCount(0);
     await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+    await button(room, 'Go out').click();
+    await expect(heading(room, 'Who is chatting today?')).toBeVisible();
+  } finally {
+    await room.close();
+  }
+});
+
+test('the child spends its stars in the star shop, and what it took is still there at the next visit', async () => {
+  const room = await parent.context().newPage();
+  try {
+    await room.goto('/');
+    await button(room, 'Kim').click();
+    await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+
+    // The way in is the child's own picture with its stars: no menu, no word to read first.
+    const door = button(room, /^Star shop and album\. Your stars: \d+$/);
+    const stars = Number(/\d+$/.exec((await door.getAttribute('aria-label')) ?? '')?.[0]);
+    expect(stars).toBeGreaterThan(0);
+    await door.click();
+    const shop = room.getByRole('dialog', { name: 'Star shop' });
+    await expect(shop).toBeVisible();
+    const purse = shop.locator('.shop-purse');
+    await expect(purse).toContainText(`Your stars: ${stars}`);
+
+    // Three shelves, one of them in view. What costs more than the child has can be looked at, and that is all.
+    for (const shelf of ['For the room', 'For your friends', 'Your album'])
+      await expect(button(shop, shelf)).toBeVisible();
+    await expect(button(shop, 'For the room')).toHaveAttribute('aria-pressed', 'true');
+    await button(shop, /^Rainbow\s*costs 10 stars$/).click();
+    await expect(shop.getByText('Your stars are not enough for this yet.')).toBeVisible();
+    await expect(button(shop, /^I will take it/)).toHaveCount(0);
+    await button(shop, 'For your friends').click();
+    await expect(button(shop, /^Crown\s*costs 8 stars$/)).toBeVisible();
+
+    // A sticker costs one star. Taking it is two taps: the picture, then the button under it.
+    await button(shop, 'Your album').click();
+    await button(shop, /^Pretzel\s*costs one star$/).click();
+    await button(shop, /^I will take it/).click();
+    await expect(shop.getByText('It is in your album.')).toBeVisible();
+    await expect(button(shop, /^Pretzel\s*yours$/)).toHaveAttribute('aria-pressed', 'true');
+    await expect(purse).toContainText(`Your stars: ${stars - 1}`);
+    // The shop speaks of stars and of things, and of nothing that sounds like work.
+    await expect(room.getByText(/quest|task|score|typing/i)).toHaveCount(0);
+
+    // Back in the room the counter shows what is left. It stays, also at zero: it is the way back in.
+    await button(shop, 'Close the star shop').click();
+    await expect(shop).toBeHidden();
+    const doorAfter = button(room, `Star shop and album. Your stars: ${stars - 1}`);
+    await expect(doorAfter).toBeVisible();
+
+    // What the child took is kept with its profile: it is in the album again at the next visit.
+    await button(room, 'Go out').click();
+    await button(room, 'Kim').click();
+    await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+    await doorAfter.click();
+    await button(shop, 'Your album').click();
+    await expect(button(shop, /^Pretzel\s*yours$/)).toBeVisible();
+    await expect(button(shop, /^Apple\s*costs one star$/)).toBeVisible();
+    await button(shop, 'Close the star shop').click();
     await button(room, 'Go out').click();
     await expect(heading(room, 'Who is chatting today?')).toBeVisible();
   } finally {
