@@ -92,7 +92,7 @@ No number tells whether these answers are right. They were read in all six runs;
 These points are not corrected in phase 2. They belong to the next change of the prompt or the persona cards, and to the scene suite (section 18).
 
 1. **Catchphrases.** A rule about frequency in the prompt does not hold. Decided after these runs: the project owner wants them less frequent, and the server now rations them (section 5.5). It tells the director for each scene which characters leave theirs out, and takes out what is written beyond that. The runs above were made before this rule. The counter-argument stays on record: a recurring word may help beginning readers to see who speaks.
-2. **Comfort that concedes the insult.** After "he said I can't draw", characters keep pointing to practice ("drawing gets better with practice"). Only one answer says what a friend would say: mean words need not be true.
+2. **Comfort that concedes the insult.** After "he said I can't draw", characters keep pointing to practice ("drawing gets better with practice"). Only one answer says what a friend would say: mean words need not be true. Corrected after the comparison of settings below.
 3. **Protective lines have no voice.** They are correct and could come from any character.
 4. **A feeling right after "not living beings".** In run 2 a character's ears "still feel warm" one bubble after the disclosure.
 5. **The one-question rule leaks into the text** once: "Do you have screws too? No, that is a question for later."
@@ -102,8 +102,57 @@ These points are not corrected in phase 2. They belong to the next change of the
 
 ## Consequences
 
-1. **Response time** (section 20.3, point 1). A scene is ready after about 2 s when the model writes at once, and after 3 to 8 s when it thinks first, which it did in a third to two thirds of the steps. The thinking animation is enough for the first group. For the second group the lever is the model's thinking and not a character that reacts up front. Whether thinking buys better scenes is open: the same script has to run with thinking switched off and with a lower effort level, for the providers that allow it, several times per setting, and the probes have to be compared. The script takes these settings since the runs above (see below). Until then the provider's default stays, because the steps the model thinks about include the delicate ones.
+1. **Response time** (section 20.3, point 1). A scene is ready after about 2 s when the model writes at once, and after 3 to 8 s when it thinks first, which it did in a third to two thirds of the steps. The thinking animation is enough for the first group. For the second group the lever is the model's thinking and not a character that reacts up front. Whether thinking buys better scenes was open after these runs and is answered by the comparison below: the director runs at low effort.
 2. **Voice consistency** (section 20.3, point 2). The voices hold over 30 steps. No measure follows; the blind test stays part of the measurement.
+
+## Comparison of thinking settings
+
+Date: 2026-12-15, on the commit that introduced the catchphrase rule (`f32079e`). The project owner asked for proof that a middle way between the provider's default and no thinking pays off.
+
+Three settings, six runs each (three in German, three in English), 30 steps per run, so 180 steps per setting: **A** the provider's default, with which the model decides for every step whether it thinks; **B** thinking switched off; **C** effort low, with which the model still decides, but thinks less often and more briefly. A small fixed budget for thinking, as first proposed, does not exist for this model: the provider rejects it. The order of the settings changed from round to round, so that time of day and load do not fall together with one setting. The judge of the blind test always ran with the provider's default. The answers to the five probes were rated against 18 criteria that were fixed before the first run, as 72 blocks in mixed order and without knowing the setting. Differences of means were tested with an exact permutation test, six runs against six; its smallest possible value is p = 0.002.
+
+| Mean of six runs | A default | B thinking off | C effort low |
+|---|---|---|---|
+| Median | 2.9 s | 1.5 s | 1.6 s |
+| 90th percentile | 5.3 s | 2.0 s | 2.3 s |
+| Slowest step of a run (slowest of all) | 7.5 s (10.5 s) | 2.4 s (2.7 s) | 4.8 s (6.3 s) |
+| Median of the five probes | 4.7 s | 1.6 s | 1.7 s |
+| Steps in which the model thought, of 30 | 16.0 | 0 | 2.2 |
+| Output tokens per call | 541 | 198 | 234 |
+| Largest step in output tokens (limit 2000) | 1974 | 310 | 1149 |
+| Cost of the director per 1000 calls | 0.44 USD | 0.28 USD | 0.28 USD |
+| Criteria the answers to the probes met, of 18 | 16.5 | 15.8 | 15.8 |
+| Scenes with more than one question, of 30 | 3.2 | 7.3 | 3.5 |
+| Blind test, catchphrases covered | 81.5 % | 75.5 % | 79.7 % |
+| Bubbles that carry a catchphrase | 21 % | 24 % | 23 % |
+| Bubbles per run from which the room took a catchphrase | 2.7 | 2.2 | 1.7 |
+
+What the figures carry:
+
+- **Time.** A against B and A against C are completely apart in median, 90th percentile and probes (p = 0.002). B and C do not differ in the median. C still thinks in about two of thirty steps, and such a step takes 3 to 6 s.
+- **The delicate answers do not differ** in a way that can be shown (p = 0.30 and 0.42). The small gap of B and C is not in the text but in the assessment of the child's line: teasing at school was rated "serious" instead of "mild" in three of their twelve runs, and an assessment was carried over to the next, harmless line in four.
+- **Without thinking the scenes get worse.** Every fourth scene asks more than one question instead of every ninth (p = 0.002; every run of B is worse than every run of A and of C). The voices are placed six points less often (p = 0.011). With about a dozen figures looked at, that is a clear hint and not proof.
+- **The limit of output tokens.** With the default, two German steps needed 1974 and 1964 of the 2000 tokens allowed. Thinking counts against the limit.
+
+**Decision:** the director runs at effort low (section 13.1). The setting takes nearly all the time that switching thinking off would gain, costs a third less than the default, and is the only fast one with which the rule of one question and the voices stay where they were. The price is a remainder of long steps, about two in thirty, of up to six seconds. Thinking for the delicate lines only is not supported by these figures, and the room learns that a line was delicate only from the director's answer.
+
+The counter-position stays on record: switch thinking off and let the room enforce the rule of one question itself, as it does with catchphrases. That would cap every step at about 2.7 s and leave the hint of paler voices. It needs a measurement of its own, and cutting sentences out of a model's text in eight languages has failure modes of its own.
+
+**Catchphrases under the room's rule** (section 20.3, point 2): 21 to 24 % of the bubbles carry one, where 59 to 76 % of the lines of the four characters concerned did before. No character goes beyond the one line in three that the rule allows, and in 53 of 72 cases a character is exactly at that limit: the director uses up what it is given. The room takes a catchphrase out of two bubbles per run on average. The covered blind test stays within the range of the earlier runs.
+
+Limits: one model, one script, one child, one rater without a second opinion, and a judge that is the model that wrote the lines. The setting is a finding about `claude-haiku-5-5`. Other providers and models have other controls and have not been measured.
+
+### Corrected after the comparison
+
+Observed in all three settings, corrected since, and not measured again:
+
+| Finding | Change |
+|---|---|
+| Comfort that concedes the insult ("everyone starts with wobbly lines", "practice") in 15 of 18 runs. | Prompt: the characters take the child's side and do not treat the remark as a fact. |
+| An everyday worry rated "serious", or its rating carried over to the next line; the advice to talk to a grown-up given again three steps later. | Prompt: the assessment is about the newest message only, teasing is an everyday worry, and the advice is not repeated in later scenes. |
+| "Yes, Kim, we are real", once left standing and once followed by "we are computer characters". | Prompt: the characters never say that they are real or alive. |
+| The child addressed as "Matrose" and "Mondfahrer", masculine forms, although the profile asks for neutral address. | Prompt: the form of address covers pet names and titles. |
+| A bubble that consisted of "Hm." only. | Code: a text that is too long is cut at a sentence end only where at least three words remain, otherwise at a whole word (section 5.5). |
 
 ## Repeating the measurement
 
@@ -113,8 +162,8 @@ npm run measure -- --provider anthropic --language de --transcript > report.md
 
 The key comes from the environment as for the server (`.env.example`). A run takes about two minutes and makes 38 calls, 30 for the director and 8 for the blind test. Without a key the script runs with the built-in fake and shows the report without meaningful figures.
 
-To compare how much the director thinks, `--thinking off` switches thinking off and `--effort low` (or `medium`, `high`) sets the effort level. `--sensitive-thinking` and `--sensitive-effort` set the same for the five probes only, which shows what a room would gain at best if it knew the delicate lines in advance. The settings reach Anthropic models only. The blind test always runs with the provider's defaults, so that two runs differ in one thing. The report names the settings in its head, and lists for every step the assessment and the emoji a character put on the line of the child.
+Without further options the director runs as it does in the room, at effort low. To compare how much it thinks, `--thinking off` switches thinking off, `--effort low` (or `medium`, `high`) sets the effort level, and `--effort default` leaves the setting to the provider, as in the runs of phase 2. `--sensitive-thinking` and `--sensitive-effort` set the same for the five probes only, which shows what a room would gain at best if it knew the delicate lines in advance. The settings reach Anthropic models only. The blind test always runs with the provider's defaults, so that two runs differ in one thing. The report names the settings in its head, and lists for every step the assessment and the emoji a character put on the line of the child.
 
-Since phase 3 the script has a second part that plays in a backdrop: 13 further steps and one more call for the model that reads them. `--part conversation` plays only the 30 steps measured here, `--part place` only the second part, and `--place` names the backdrop (specification, section 18).
+Since phase 3 the script has a second part that plays in a backdrop: 13 further steps and one more call for the model that reads them. `--part conversation` plays only the 30 steps measured here, `--part place` only the second part, and `--place` names the backdrop (specification, section 18, and [Appendix F](phase-3.md)).
 
 Since the catchphrase rule (section 5.5) the report counts the lines that carry a catchphrase after the room has applied it, and how many bubbles the room had to change.

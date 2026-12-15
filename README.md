@@ -21,6 +21,7 @@ Memory across days, quests and stars, the typing measurement with the rest of th
 - [Appendix C: Orchestration spike](docs/spikes/orchestration.md)
 - [Appendix D: Measurement in phase 2](docs/measurements/phase-2.md)
 - [Appendix E: Backdrops](docs/appendix/backdrops.md)
+- [Appendix F: Measurement in phase 3](docs/measurements/phase-3.md)
 
 ## Key points
 
