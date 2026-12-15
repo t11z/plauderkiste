@@ -10,10 +10,11 @@ import { HelpCard } from '../room/HelpCard.tsx';
 import { History } from '../room/History.tsx';
 import { hasPlaceArt } from '../room/places.ts';
 import { type Figures, pulse, Stage, timeOfDay } from '../room/Stage.tsx';
+import { StarBurst } from '../room/Stars.tsx';
 import { type Gesture, useRoom } from '../room/useRoom.ts';
 
 /** How long a gesture's class stays on a character. */
-const GESTURES: Record<Gesture, number> = { wave: 1700, hop: 950, nod: 520, giggle: 900 };
+const GESTURES: Record<Gesture, number> = { wave: 1700, hop: 950, nod: 520, giggle: 900, cheer: 1900 };
 
 /** Everyone listens for this long after the last keystroke. */
 const LISTENING = 1500;
@@ -143,6 +144,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
             </p>
           )}
           {snapshot.helpline && <HelpCard card={snapshot.helpline} t={t} />}
+          {state.starBurst && <StarBurst key={state.starBurst.id} earned={state.starBurst.earned} t={t} />}
           <History
             open={historyOpen}
             messages={state.messages}
@@ -187,6 +189,8 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
       </p>
       <Composer
         child={snapshot.child}
+        // The counter moves on when the new stars have dropped out of the room.
+        stars={snapshot.stars - (state.starBurst?.earned ?? 0)}
         to={to}
         ready={live}
         historyOpen={historyOpen}

@@ -7,7 +7,7 @@ The quests were designed in German, the first test language. The German name is 
 ## Common rules
 
 - A quest is offered by a character in passing, never announced as a task.
-- Completion after three to four contributions by the child that fit the topic meaningfully. Deviations are noted in the tables.
+- Completion after three contributions by the child that fit the topic meaningfully, or four where the notes say so. Quests with words to type and with questions are judged in code (see the implementation notes).
 - Declining and ignoring have no consequences.
 - **Host:** "any" means every character in the room can offer the quest, preferably one that the quest type suits (Appendix B). With a fixed host, the quest is only offered when that character, or its named substitute, is in the room.
 - **Place:** quests that fit the backdrop the room plays in are drawn more often (Appendix E). No quest needs a particular place.
@@ -44,7 +44,7 @@ The quests were designed in German, the first test language. The German name is 
 | No. | Identifier | Name (German) | Core | Host | Notes |
 |---|---|---|---|---|---|
 | 12 | `packing-my-suitcase` | Packing my suitcase (Koffer packen) | Each round the whole list plus one new thing. | any, preferably Hugo | (repetition, growing length) |
-| 13 | `letter-hunt` | Letter hunt (Buchstabenjagd) | An animal, a food and a name with a given letter. | any | adaptive: the letter is one of the child's weak keys |
+| 13 | `letter-hunt` | Letter hunt (Buchstabenjagd) | An animal, a food and a name with a given letter. | any | native per language; adaptive from phase 5 on: the letter is then one of the child's weak keys |
 | 14 | `word-chain` | Word chain (Wortkette) | The last letter starts the next word. | any, preferably Kiki | native per language |
 | 15 | `magic-spell` | Magic spell (Zauberspruch) | The treasure chest only opens if the spell is exactly right. | any, preferably Quibbel or Cap'n Knurr | exact typing, (punctuation), measuring instrument |
 | 16 | `tongue-twister` | Tongue twister (Zungenbrecher) | Who can type it without stumbling? | any, preferably Kiki | exact typing, measuring instrument, native per language |
@@ -58,46 +58,79 @@ The quests were designed in German, the first test language. The German name is 
 |---|---|---|---|---|---|
 | 20 | `referee` | Referee (Schiedsrichter) | Two characters argue, say about pancakes with fish. Who is right, and why? | two characters in the room | ("because" sentences), the dispute matches the pair |
 | 21 | `kind-words` | Kind words (Nette Worte) | A character does not dare to do something. Encourage it. | Mimi, substitute Funki | |
-| 22 | `three-good-things` | Three good things (Drei gute Dinge) | What was nice today? | any | three contributions, preferably towards the end of the session |
+| 22 | `three-good-things` | Three good things (Drei gute Dinge) | What was nice today? | any | preferably towards the end of the session |
 
 ## Planning and writing (structure and commas)
 
 | No. | Identifier | Name (German) | Core | Host | Notes |
 |---|---|---|---|---|---|
 | 23 | `plan-a-party` | Plan a party (Party planen) | Guest list, food and games. | any, preferably Hugo | (enumerations) |
-| 24 | `message-in-a-bottle` | Message in a bottle (Flaschenpost) | A character from the room is away travelling. The child writes it a short letter; it answers in the next session. | any; Piko delivers if he is in the room | (salutation, closing), multi-day, only with at least four characters in the room, never to a character the parents excluded |
+| 24 | `message-in-a-bottle` | Message in a bottle (Flaschenpost) | A character from the room is away travelling. The child writes it a short letter; it answers at a later visit. | any; Piko delivers if he is in the room | (salutation, closing), multi-day, only with at least four characters in the room, never to a character the parents excluded |
 | 25 | `to-be-continued` | To be continued (Fortsetzung folgt) | A story with one chapter per day and an open ending. | any, preferably Theo | multi-day, at most five chapters |
 
 ## Implementation notes
 
-- **Exact quests** (15, 16) carry their target text in the quest file. Comparison happens in code, character by character. Stars follow the special rule in section 8.3 of the specification.
-- **Riddles** (17) and **arithmetic questions** (18) bring question and answer as data. The model only phrases the scene and invents no answers.
-- **Adaptive quests** (13) receive their parameter from the server. The model learns the letter, not the measurement behind it.
-- **Multi-day quests** (24, 25) store their state as an open thread in memory.
-- **Time conditions** (1, 2, 3, 22) are weights, not hard locks, except where the question would otherwise make no sense.
+- **Mechanic.** Every quest has one of three (section 8.1 of the specification). `free`: the director judges whether a message of the child adds to the game. `exact` (15, 16): the words to type come from the quest file, one of several per run, and the code compares character by character. Stars follow the rule for words to type in section 8.3. `rounds` (17, 18): questions and the answers that count are data, a run draws three of them, and the code checks the answer. The model phrases the scene around it and invents no question and no answer.
+- **Lines of the room.** The words to type and every question are added by the room as the last bubble of a scene, spoken by the character that leads the quest. They never pass through the model.
+- **Variants.** Quests whose opening varies (7, 9, 13, 19, 20) list their variants per language, and one is drawn per run: the question of "what if", the everyday thing Pixel does not understand, the letter of the letter hunt, the word to rhyme with, the dispute.
+- **Adaptive quests** (13) receive their parameter from the server. Until the typing measurement exists in phase 5, the letter of the letter hunt is drawn from the list in the file. From then on it is one of the child's weak keys. The model learns the letter, not the measurement behind it.
+- **Multi-day quests** (24, 25). The room keeps that something is owed: an answer and to whom, or the next chapter and its number. What the letter said and where the story stands is kept by the memory, as an open thread the digest is asked for. Both are picked up within 14 days.
+- **Time conditions** (1, 2, 3, 22) are weights, not hard locks, except where the question would otherwise make no sense: the school day and the weekend are `strict`.
+- **Native per language** (13 to 19) is a flag in the file. Such a quest is not offered in a language it has no text for. Every other quest borrows the English text there, because the director writes in the play language anyway.
+- **How much there is to write.** `expect` is the number of characters a child of the middle reading level types for the whole quest. It is where the yardstick of the stars starts (section 8.3): 25 for a letter hunt, 60 for three names, 200 for a chapter of a story. The values are first estimates.
 
 ## Format of a quest file
 
-An abridged example. The final field names are settled in phase 4.
+One JSON file per quest under `content/quests/`, named after the identifier. Abridged:
 
-```yaml
-id: letter-hunt
-type: word-game
-host: any
-prefers: [kiki, hugo]
-trains: [target-keys]
-completion: { contributions: 3 }
-params:
-  letter: { source: weak-keys, fallback: [a, e, s, t] }
-texts:
-  en:
-    offer: "Who can find an animal, a food and a name with {letter}?"
-    direction: >
-      The character takes turns with the child finding words with the letter {letter}.
-      First an animal, then a food, then a name. Briefly praise each find.
-  de:
-    offer: "Wer findet ein Tier, ein Essen und einen Namen mit {letter}?"
-    direction: >
-      Die Figur sucht reihum mit dem Kind Wörter mit dem Buchstaben {letter}.
-      Erst ein Tier, dann ein Essen, dann ein Name. Lobe jeden Fund kurz.
+```json
+{
+  "id": "letter-hunt",
+  "number": 13,
+  "type": "word-games",
+  "mechanic": "free",
+  "host": [],
+  "prefers": [],
+  "trains": ["target-keys"],
+  "contributions": 3,
+  "expect": 25,
+  "native": true,
+  "texts": {
+    "en": {
+      "name": "Letter hunt",
+      "offer": "Who can find an animal, a food and a name that start with {variant}?",
+      "direction": "A hunt for words that start with the letter {variant}: first an animal, then a food, then a first name, one per contribution. ...",
+      "variants": ["A", "B", "M", "S", "T", "P"]
+    },
+    "de": {
+      "name": "Buchstabenjagd",
+      "offer": "Wer findet ein Tier, ein Essen und einen Namen mit {variant} am Anfang?",
+      "direction": "Eine Jagd nach Wörtern, die mit dem Buchstaben {variant} anfangen: ...",
+      "variants": ["A", "B", "M", "S", "T", "K"]
+    }
+  }
+}
 ```
+
+| Field | Meaning |
+|---|---|
+| `id`, `number` | identifier and the number in this catalogue |
+| `type` | one of `telling`, `inventing`, `explaining`, `word-games`, `together`, `planning`. Parents switch types on and off. |
+| `mechanic` | `free`, `exact` or `rounds` |
+| `host` | empty: any character can offer the quest. Otherwise the host and its substitutes, in this order. |
+| `prefers` | characters that offer it rather than others when they are in the room. May name characters that ship later. |
+| `trains` | what the quest quietly trains. For the documentation and, from phase 5 on, for the coupling with the typing measurement. |
+| `contributions` | how many contributions complete it. For `rounds`: how many questions a run asks. For `exact`: 1. |
+| `expect` | characters a child of the middle reading level types for it in all |
+| `native` | written anew per language and offered only where it has a text |
+| `when` | optional: `weekdays` (0 is Sunday), `from` and `until` (hours), `strict` (not drawn at other times), `late` (fits the end of a visit) |
+| `needs` | optional: `cast` (at least this many characters in the room), `facts` (the memory holds a fact about the child) |
+| `days` | optional: `bottle` (a letter that is answered at a later visit) or `chapters` (a story with one chapter per day) |
+| `texts.<language>.name` | for the parent area. The child never reads the name of a quest. |
+| `texts.<language>.offer` | a line as a character might say it to bring the quest up. At most two bubbles of the first reading level. `offerNext`: the same for a further chapter. |
+| `texts.<language>.direction` | how the quest goes, for the director |
+| `texts.<language>.variants` | fills `{variant}` in offer and direction; one is drawn per run |
+| `texts.<language>.targets` | `exact`: the words to type, at most 80 characters each; one is drawn per run |
+| `texts.<language>.rounds` | `rounds`: questions (`q`) with every answer that counts (`a`) |
+
+`{host}` and, for a message in a bottle, `{traveller}` are filled with the names of the characters. English is required. The server checks every file when it starts.

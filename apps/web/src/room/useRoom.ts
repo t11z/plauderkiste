@@ -4,7 +4,7 @@ import { Failure, roomApi, roomEventsPath } from '../api.ts';
 import { boxesCollide, bubbleBox, castSpots, rigOf } from './rigs.ts';
 
 export type Mood = 'neutral' | 'happy' | 'amazed' | 'thinking' | 'caring';
-export type Gesture = 'wave' | 'hop' | 'nod' | 'giggle';
+export type Gesture = 'wave' | 'hop' | 'nod' | 'giggle' | 'cheer';
 
 /** A character's line on stage. revealMs is how long its words take to appear. */
 export type StageBubble = { message: RoomMessage; revealMs: number };
@@ -34,6 +34,8 @@ export type RoomState = {
   flashes: Record<string, Mood>;
   /** Counts the times place or cast changed while this device was in the room: everyone arrives anew. */
   arrivals: number;
+  /** Stars that were earned a moment ago and are being celebrated. id tells two celebrations apart. */
+  starBurst: { earned: number; id: number } | null;
 };
 
 type Action =
@@ -42,6 +44,7 @@ type Action =
   | { type: 'ponder' }
   | { type: 'spoken'; id: string }
   | { type: 'board-seen' }
+  | { type: 'burst-over'; id: number }
   | { type: 'flash'; id: string; mood: Mood | null };
 
 const INITIAL: RoomState = {
@@ -56,6 +59,7 @@ const INITIAL: RoomState = {
   pondering: false,
   flashes: {},
   arrivals: 0,
+  starBurst: null,
 };
 
 /** Two characters standing close cannot both keep a bubble: the older one would cover the newer. */
@@ -140,6 +144,13 @@ function onEvent(state: RoomState, event: RoomEvent): RoomState {
     case 'helpline':
       // The card stays for the rest of the session. A device that joins later gets it with the snapshot.
       return state.snapshot ? { ...state, snapshot: { ...state.snapshot, helpline: event.card } } : state;
+    case 'stars':
+      if (!state.snapshot) return state;
+      return {
+        ...state,
+        snapshot: { ...state.snapshot, stars: event.total },
+        starBurst: { earned: event.earned, id: (state.starBurst?.id ?? 0) + 1 },
+      };
     case 'taken-over':
       return { ...state, status: 'moved', connection: null, speaking: null, pondering: false };
     case 'closed':
@@ -165,6 +176,8 @@ function reduce(state: RoomState, action: Action): RoomState {
       if (!snapshot?.board?.fresh) return state;
       return { ...state, snapshot: { ...snapshot, board: { ...snapshot.board, fresh: false } } };
     }
+    case 'burst-over':
+      return state.starBurst?.id === action.id ? { ...state, starBurst: null } : state;
     case 'flash': {
       const flashes = { ...state.flashes };
       if (action.mood) flashes[action.id] = action.mood;
@@ -177,6 +190,8 @@ function reduce(state: RoomState, action: Action): RoomState {
 /** The thinking animation starts only after this long, so that quick answers do not flicker. */
 const PONDER_AFTER = 450;
 const FLASH_SPAN = 2600;
+/** How long the stars of a completed quest stay in the middle of the room. */
+const BURST_SPAN = 3200;
 /** While the child types, the server hears of it at least this often. */
 const TYPING_EVERY = 3000;
 
@@ -256,6 +271,17 @@ export function useRoom(childId: string, { onGone, onCue }: Options) {
           greeted.add(author);
           handlers.current.onCue(author, 'wave');
         }
+      }
+      if (event.type === 'stars') {
+        // Everyone in the room is glad about it.
+        for (const { id } of current.current.snapshot?.cast ?? []) {
+          dispatch({ type: 'flash', id, mood: 'happy' });
+          later(() => dispatch({ type: 'flash', id, mood: null }), FLASH_SPAN);
+          handlers.current.onCue(id, 'cheer');
+          handlers.current.onCue(id, 'hop');
+        }
+        const id = (current.current.starBurst?.id ?? 0) + 1;
+        later(() => dispatch({ type: 'burst-over', id }), BURST_SPAN);
       }
       if (event.type === 'reaction' && event.emoji) {
         // The child marked a character's line, or a character marked the child's.

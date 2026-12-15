@@ -13,6 +13,8 @@ import {
   NAME_MAX_LENGTH,
   type PairingCode,
   type ParentOverview,
+  QUEST_TYPES,
+  type QuestType,
   READING_LEVELS,
 } from '@plauderkiste/shared';
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
@@ -152,6 +154,8 @@ function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act
   const [editing, setEditing] = useState<string | 'new' | null>(null);
   /** The child whose characters are being allowed or excluded. */
   const [choosing, setChoosing] = useState<string | null>(null);
+  /** The child whose kinds of small games are being switched on or off. */
+  const [gaming, setGaming] = useState<string | null>(null);
   /** The child whose memory was reset a moment ago, so that the page can say that it happened. */
   const [forgotten, setForgotten] = useState<string | null>(null);
   const { busy, error, run } = useTask();
@@ -198,6 +202,21 @@ function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act
               </li>
             );
           }
+          if (gaming === child.id && room) {
+            return (
+              <li key={child.id}>
+                <GamesForm
+                  child={child}
+                  room={room}
+                  onCancel={() => setGaming(null)}
+                  onSubmit={async (off) => {
+                    await act(() => api.setQuestTypes(child.id, off));
+                    setGaming(null);
+                  }}
+                />
+              </li>
+            );
+          }
           return (
             <li key={child.id} className="row">
               <AvatarPicture avatar={child.avatar} size={56} />
@@ -215,10 +234,20 @@ function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act
                     })}
                   </span>
                 )}
+                {room && room.questTypesOff.length > 0 && (
+                  <span>
+                    {room.questTypesOff.length === QUEST_TYPES.length
+                      ? t('children.gamesNone')
+                      : t('children.gamesOff', {
+                          kinds: room.questTypesOff.map((kind) => t(`games.kind.${kind}`)).join(', '),
+                        })}
+                  </span>
+                )}
               </div>
               <div className="row-actions">
                 <Button onClick={() => setEditing(child.id)}>{t('children.edit')}</Button>
                 <Button onClick={() => setChoosing(child.id)}>{t('children.characters')}</Button>
+                <Button onClick={() => setGaming(child.id)}>{t('children.games')}</Button>
                 <ConfirmRemove
                   label={t('children.resetMemory')}
                   question={t('children.resetMemoryQuestion', { name: child.nickname })}
@@ -457,6 +486,65 @@ function CharactersForm({
       <p className="hint">
         {t('exclusions.allowed', { count: allowed, total: characters.length })}. {t('exclusions.leaving')}
       </p>
+      <ErrorNote error={error} />
+      <div className="actions">
+        <Button look="primary" type="submit" disabled={busy}>
+          {t('app.save')}
+        </Button>
+        <Button onClick={onCancel}>{t('app.cancel')}</Button>
+      </div>
+    </form>
+  );
+}
+
+/** Which kinds of quests the characters offer to a child (specification section 8.2). All of them may be off. */
+function GamesForm({
+  child,
+  room,
+  onSubmit,
+  onCancel,
+}: {
+  child: Child;
+  room: ChildRoom;
+  onSubmit: (off: QuestType[]) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const { t } = useI18n();
+  const [off, setOff] = useState<QuestType[]>(room.questTypesOff);
+  const { busy, error, run } = useTask();
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void run(() => onSubmit(off));
+  };
+
+  return (
+    <form onSubmit={submit} className="stack panel">
+      <h3>{t('games.title', { name: child.nickname })}</h3>
+      <p>{t('games.intro')}</p>
+      <ul className="character-choice plain">
+        {QUEST_TYPES.map((kind) => (
+          <li key={kind}>
+            <label>
+              <input
+                type="checkbox"
+                checked={!off.includes(kind)}
+                onChange={(event) =>
+                  setOff((current) =>
+                    event.target.checked ? current.filter((other) => other !== kind) : [...current, kind],
+                  )
+                }
+              />
+              <span>
+                <strong>{t(`games.kind.${kind}`)}</strong>
+                <br />
+                {t(`games.kind.${kind}.hint`)}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <p className="hint">{t('games.running')}</p>
       <ErrorNote error={error} />
       <div className="actions">
         <Button look="primary" type="submit" disabled={busy}>

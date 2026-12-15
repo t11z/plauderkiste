@@ -2,6 +2,7 @@ import {
   ALWAYS_SERIOUS_TOPICS,
   EMOJIS,
   type Emoji,
+  QUEST_STATES,
   READING,
   type ReadingLevel,
   type Scene,
@@ -123,8 +124,12 @@ export function applyHardRules(scene: Scene, context: RuleContext): Scene | null
   return {
     bubbles,
     reactions,
-    // Quests arrive with the quest engine. Until then there is none, whatever the model returns.
-    quest: { state: 'none', contributionCounts: false },
+    // What the director says about a quest is a statement, not a decision: the room weighs it against
+    // the run it knows about, and without one it means nothing (section 8.1).
+    quest: {
+      state: QUEST_STATES.includes(scene.quest?.state) ? scene.quest.state : 'none',
+      contributionCounts: scene.quest?.contributionCounts === true,
+    },
     assessment: {
       level,
       topic: level === 'none' ? null : (topic ?? 'other'),

@@ -532,3 +532,75 @@ test('the room remembers until the parents reset it, and a serious worry brings 
     model.server.close();
   }
 });
+
+test('a small game brings stars, and the parents choose which kinds the characters suggest', async () => {
+  // Six or seven scenes at reading pace, and one more visit: this test takes longer than the others may.
+  test.setTimeout(150_000);
+  await parent.reload();
+  await confirmWithPasskey(parent);
+  const children = parent.getByRole('region', { name: 'Children' });
+  const kim = children.getByRole('listitem').filter({ hasText: 'Kim' });
+
+  // The parents leave one kind of game on. The demo then suggests a game of that kind and no other.
+  await kim.getByRole('button', { name: 'Small games' }).click();
+  await expect(heading(parent, 'Small games for Kim')).toBeVisible();
+  const off = ['Telling', 'Explaining', 'Word and typing games', 'Together', 'Planning and to be continued'];
+  for (const kind of off) await children.getByRole('checkbox', { name: new RegExp(`^${kind}`) }).uncheck();
+  await expect(children.getByRole('checkbox', { name: /^Inventing/ })).toBeChecked();
+  await button(parent, 'Save').click();
+  await expect(kim).toContainText(`Small games switched off: ${off.join(', ')}.`);
+
+  const room = await parent.context().newPage();
+  try {
+    await room.goto('/');
+    await button(room, 'Kim').click();
+    await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+    // A child without stars is shown no counter that waits to be filled.
+    await expect(room.locator('.star-count')).toHaveCount(0);
+
+    /** The child writes one line and reads the scene that answers it to its end. */
+    const write = async (text: string) => {
+      await messageBox(room).click();
+      await room.keyboard.type(text);
+      await room.keyboard.press('Enter');
+      await expect(room.locator('.child-bubble.leave').filter({ hasText: text })).toHaveCount(1, SCENE);
+    };
+
+    // After two lines of the child a character suggests a game, as a question and in passing.
+    await write('I saw a kite today');
+    await write('It was red and very big');
+    await expect(bubbles(room).last()).toContainText('?');
+    await write('Yes! A dragon made of clouds');
+    await expect(bubbles(room).last()).toContainText("Lovely, Kim! Then let's begin.");
+
+    // Three or four lines make a game, depending on which one it is. Nobody counts them aloud.
+    const done = bubbles(room).filter({ hasText: 'Done! That was fun, Kim.' });
+    for (const text of ['It eats rain and sleeps on a hill', 'And it can sing very loud', 'Its name is Nimbus']) {
+      if ((await done.count()) > 0) break;
+      await write(text);
+    }
+    await expect(done).toBeVisible();
+
+    // The stars pop up when the characters have cheered, and then they are counted on the picture of the child.
+    const burst = room.locator('.star-burst');
+    await expect(burst).toBeVisible();
+    const sentence = (await burst.textContent()) ?? '';
+    const earned = ['A star for you!', 'Two stars for you!', 'Three stars for you!'].indexOf(sentence.trim()) + 1;
+    expect(earned, sentence).toBeGreaterThan(0);
+    await expect(burst).toBeHidden({ timeout: 10_000 });
+    await expect(room.locator('.star-count')).toContainText(`Your stars: ${earned}`);
+    // The room names no quest, no task and no score anywhere: the stars are all the child sees of it.
+    await expect(room.getByText(/quest|task|score|typing/i)).toHaveCount(0);
+
+    // The stars are kept: they are there again at the next visit.
+    await button(room, 'Go out').click();
+    await button(room, 'Kim').click();
+    await expect(room.locator('.star-count')).toContainText(`Your stars: ${earned}`, SCENE);
+    await expect(room.locator('.star-burst')).toHaveCount(0);
+    await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+    await button(room, 'Go out').click();
+    await expect(heading(room, 'Who is chatting today?')).toBeVisible();
+  } finally {
+    await room.close();
+  }
+});

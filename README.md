@@ -6,16 +6,18 @@ A room full of computer characters that children between six and ten write with.
 
 ## Status
 
-Implementation proceeds in six phases ([specification, section 19](docs/SPECIFICATION.md#19-implementation-phases)). Three are in place, and the first half of the fourth:
+Implementation proceeds in six phases ([specification, section 19](docs/SPECIFICATION.md#19-implementation-phases)). Three are in place, and the fourth except for the star shop:
 
 1. **Skeleton with sign-in.** An instance can be set up, parents sign in with passkeys, create child profiles and pair devices.
 2. **Room with director.** A child opens the room and talks with five characters: speech bubbles that fill word by word, reactions, a history, addressing one character. Parents connect a language model in the parent area; without one the room runs in a demo mode with prepared answers.
 
 3. **Backdrops and cast.** From the second visit on a signpost stands in the room. It opens a picture board on which the child picks one of four places (box room, bakery, tree house, cutter in the harbour) and seats three to seven characters. The characters take up the place when they greet and in quiet moments, and follow the child as soon as the child writes about something else. Parents can exclude characters per child.
 
-4. **Memory and protection** (first half). When a visit ends, one model call writes down what the characters should still know: a short summary, lasting facts about the child, what is still open. The next greeting takes it up. Parents can reset a child's memory. When the director assesses a message as a serious worry, the room shows a calm card that points to trusted grown-ups and, where parents have set their country, to a checked child helpline (16 countries so far). Without a model the room remembers only where the child was last.
+4. **Memory, protection, quests and stars.** When a visit ends, one model call writes down what the characters should still know: a short summary, lasting facts about the child, what is still open. The next greeting takes it up. Parents can reset a child's memory. When the director assesses a message as a serious worry, the room shows a calm card that points to trusted grown-ups and, where parents have set their country, to a checked child helpline (16 countries so far). Without a model the room remembers only where the child was last.
 
-Quests and stars, the typing measurement with the rest of the parent area, and the remaining languages, characters, backdrops and sound follow in the second half of phase 4 and in phases 5 and 6. Worries the director notices are stored already, but parents are shown them only from phase 5 on.
+   Now and then a character suggests a small game from a catalogue of 25: telling about the day, inventing a creature, a riddle, a magic spell to type letter by letter. The child can take it up, say no or simply go on talking. A finished game brings one to three stars, measured against the child's own level and never against anyone else's, and the stars are counted on the child's picture. Parents can switch kinds of games off per child. The demo mode plays the games too.
+
+The star shop with the album, the typing measurement with the rest of the parent area, and the remaining languages, characters, backdrops and sound follow in a further pull request of phase 4 and in phases 5 and 6. Until the shop exists, stars are counted and buy nothing. Worries the director notices are stored already, but parents are shown them only from phase 5 on. The quests have been played with the demo mode only, not yet with a language model.
 
 - [Specification](docs/SPECIFICATION.md)
 - [Appendix A: Quest catalogue](docs/appendix/quests.md)

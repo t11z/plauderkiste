@@ -1,0 +1,23 @@
+{
+  "id": "game-rules",
+  "number": 10,
+  "type": "explaining",
+  "mechanic": "free",
+  "host": [],
+  "prefers": ["zipp"],
+  "trains": ["sequence-words"],
+  "contributions": 3,
+  "expect": 150,
+  "texts": {
+    "en": {
+      "name": "Rules of the game",
+      "offer": "What is your favourite game? I would like to learn how it works.",
+      "direction": "The child explains its favourite game, played outside, on a board or on a screen: what it is called and what you need, how it is played, and how you win or when it is over. The characters would like to play it at once and ask about one rule at a time."
+    },
+    "de": {
+      "name": "Spielregeln",
+      "offer": "Was ist dein Lieblingsspiel? Ich würde gern lernen, wie es geht.",
+      "direction": "Das Kind erklärt sein Lieblingsspiel, draußen, auf dem Brett oder am Bildschirm: wie es heißt und was man braucht, wie man es spielt und wie man gewinnt oder wann es zu Ende ist. Die Figuren würden am liebsten sofort mitspielen und fragen immer nur nach einer Regel."
+    }
+  }
+}

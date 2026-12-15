@@ -4,6 +4,7 @@ import { Failure } from '../api.ts';
 import { AvatarPicture } from '../components/Avatar.tsx';
 import type { TextKey, Translate } from '../i18n.tsx';
 import { rigOf } from './rigs.ts';
+import { StarCount } from './Stars.tsx';
 
 /**
  * Every character is meant to be typed. These kinds of input would put text into the box that
@@ -14,6 +15,8 @@ const NOT_TYPED = new Set(['insertFromPaste', 'insertFromDrop', 'insertFromYank'
 
 type ComposerProps = {
   child: Child;
+  /** The stars the child has collected. */
+  stars: number;
   /** The character the next message is meant for. */
   to: Character | null;
   /** False while the room cannot take messages: no connection, another device, everyone asleep. */
@@ -31,6 +34,7 @@ type ComposerProps = {
 
 export function Composer({
   child,
+  stars,
   to,
   ready,
   historyOpen,
@@ -102,9 +106,12 @@ export function Composer({
         </svg>
         <span>{t('room.leave')}</span>
       </button>
-      <span className="me-avatar" aria-hidden="true">
-        <AvatarPicture avatar={child.avatar} size={56} />
-      </span>
+      <div className="me">
+        <span className="me-avatar" aria-hidden="true">
+          <AvatarPicture avatar={child.avatar} size={56} />
+        </span>
+        <StarCount count={stars} t={t} />
+      </div>
       <div className="composer-box">
         {note && (
           <p className="composer-note" role="alert">

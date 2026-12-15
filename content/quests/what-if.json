@@ -1,0 +1,39 @@
+{
+  "id": "what-if",
+  "number": 7,
+  "type": "inventing",
+  "mechanic": "free",
+  "host": [],
+  "prefers": ["knurr", "sputnik"],
+  "trains": ["long-sentences"],
+  "contributions": 3,
+  "expect": 150,
+  "texts": {
+    "en": {
+      "name": "What if",
+      "offer": "Imagine this: {variant} What would you do first?",
+      "direction": "A what-if game about this idea: {variant} The child says what it would do first, then what happens next, then how the day ends. The characters join in with small ideas of their own and never say that something is impossible.",
+      "variants": [
+        "For one day you are invisible.",
+        "For one day you are as tall as a house.",
+        "For one day you can fly.",
+        "For one day all animals can talk.",
+        "For one day a ship belongs to you.",
+        "For one day it rains lemonade."
+      ]
+    },
+    "de": {
+      "name": "Was wäre wenn",
+      "offer": "Stell dir vor: {variant} Was würdest du als Erstes tun?",
+      "direction": "Ein Was-wäre-wenn-Spiel zu dieser Idee: {variant} Das Kind sagt, was es als Erstes tun würde, dann, was danach passiert, dann, wie der Tag endet. Die Figuren steuern kleine eigene Einfälle bei und sagen nie, dass etwas nicht geht.",
+      "variants": [
+        "Einen Tag lang bist du unsichtbar.",
+        "Einen Tag lang bist du so groß wie ein Haus.",
+        "Einen Tag lang kannst du fliegen.",
+        "Einen Tag lang können alle Tiere sprechen.",
+        "Einen Tag lang gehört dir ein Schiff.",
+        "Einen Tag lang regnet es Limonade."
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "weekend",
+  "number": 2,
+  "type": "telling",
+  "mechanic": "free",
+  "host": [],
+  "prefers": [],
+  "trains": ["volume", "flow"],
+  "contributions": 3,
+  "expect": 120,
+  "when": {
+    "weekdays": [0, 1],
+    "strict": true
+  },
+  "texts": {
+    "en": {
+      "name": "Weekend",
+      "offer": "What did you do at the weekend? A trip, a visit, a game?",
+      "direction": "The characters want to hear about the child's weekend: what happened, who was there, and what the funniest moment was. One question at a time, and they react to what was told. First names of friends and family are fine. Nobody asks where someone lives."
+    },
+    "de": {
+      "name": "Wochenende",
+      "offer": "Was hast du am Wochenende gemacht? Ein Ausflug, ein Besuch, ein Spiel?",
+      "direction": "Die Figuren wollen vom Wochenende des Kindes hören: was los war, wer dabei war und was der lustigste Moment war. Immer nur eine Frage, und sie gehen auf das Erzählte ein. Vornamen von Freunden und Familie sind in Ordnung. Niemand fragt, wo jemand wohnt."
+    }
+  }
+}

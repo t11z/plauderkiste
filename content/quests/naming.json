@@ -1,0 +1,23 @@
+{
+  "id": "naming",
+  "number": 8,
+  "type": "inventing",
+  "mechanic": "free",
+  "host": [],
+  "prefers": [],
+  "trains": ["capitals"],
+  "contributions": 3,
+  "expect": 60,
+  "texts": {
+    "en": {
+      "name": "Naming",
+      "offer": "I have something brand new, and it has no name yet. Will you help me find one?",
+      "direction": "{host} has something new that fits {host} and still needs a name: for a baker a cake, for a seafarer a boat, for a robot a machine. The child suggests names, three in all. The characters like every suggestion and ask what a name means or how it would look on a sign. At the end {host} picks one of the names of the child. Names begin with a capital letter, and the characters write them that way."
+    },
+    "de": {
+      "name": "Taufe",
+      "offer": "Ich habe etwas ganz Neues, und es hat noch keinen Namen. Hilfst du mir, einen zu finden?",
+      "direction": "{host} hat etwas Neues, das zu {host} passt und noch einen Namen braucht: bei einem Bäcker ein Kuchen, bei einem Seefahrer ein Boot, bei einem Roboter eine Maschine. Das Kind schlägt Namen vor, drei insgesamt. Die Figuren mögen jeden Vorschlag und fragen, was ein Name bedeutet oder wie er auf einem Schild aussähe. Am Ende sucht {host} einen der Namen des Kindes aus. Namen beginnen mit einem großen Buchstaben, und so schreiben die Figuren sie auch."
+    }
+  }
+}

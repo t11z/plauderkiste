@@ -4,6 +4,7 @@ import {
   type Helpline,
   type HelplineCard,
   type PersonaId,
+  READING,
   type RoomEvent,
   type RoomMessage,
   type RoomPhase,
@@ -17,11 +18,13 @@ import type { Db } from '../db.ts';
 import type { LlmService } from '../llm/service.ts';
 import type { LlmProblem } from '../llm/types.ts';
 import * as memories from '../memory-store.ts';
+import * as questRuns from '../quest-store.ts';
 import * as rooms from '../room-store.ts';
 import { Digester } from './digest.ts';
 import { type DirectorResult, direct, isProviderFailure } from './director.ts';
 import { parentsNotice } from './notice.ts';
 import { HISTORY_FOR_RULES } from './prompt.ts';
+import { QuestDesk } from './quest-desk.ts';
 import { castAllowed, drawOccasion, isOpen, loadStage, occasionDue, type Stage, stageView } from './stage.ts';
 import type { SceneEvent } from './types.ts';
 
@@ -96,6 +99,17 @@ export class Room {
   private readonly deps: RoomDeps;
   /** Place and cast. The child changes them on the picture board, the parents by excluding a character. */
   private stage: Stage;
+  /** Quests and stars of this session (section 8). */
+  private readonly quests: QuestDesk;
+  /** Stars of a quest that was just completed. They are shown once the scene that celebrates it is through. */
+  private stars: { earned: number; total: number } | null = null;
+  /**
+   * The scene being shown does something that counts only once the child has seen it: it offers a
+   * quest or answers a letter. This is how many bubbles are still to come once that bubble is shown.
+   */
+  private markLeft: number | null = null;
+  /** The last bubble of the scene being shown is a line the room added for a quest. */
+  private lineQueued = false;
   /** The first visit has no signpost and so no picture board (section 4.8). Fixed for the life of the room. */
   private readonly signpost: boolean;
   private boardOpen = false;
@@ -130,6 +144,15 @@ export class Room {
     this.deps = deps;
     this.stage = loadStage(deps.db, deps.content, child.id);
     this.signpost = rooms.isIntroduced(deps.db, child.id);
+    this.quests = new QuestDesk(child, {
+      db: deps.db,
+      content: deps.content,
+      now: deps.now,
+      random: deps.random,
+      onStars: (earned, total) => {
+        this.stars = { earned, total };
+      },
+    });
   }
 
   /* ------------------------------------------------------------- connections */
@@ -142,6 +165,7 @@ export class Room {
       history: rooms.history(this.deps.db, this.child.id, SNAPSHOT_LENGTH),
       phase: this.phase,
       helpline: this.helplineCard,
+      stars: this.quests.stars(),
     };
   }
 
@@ -206,7 +230,11 @@ export class Room {
     this.touch();
     // Sending has right of way: a running call is aborted and bubbles not yet shown are dropped.
     this.supersede();
-    if (this.phase === 'resting' && this.deps.now() < this.restUntil) return message;
+    this.quests.wrote(clean);
+    if (this.phase === 'resting' && this.deps.now() < this.restUntil) {
+      this.showStars();
+      return message;
+    }
     void this.direct({ type: 'child-wrote', to: target });
     return message;
   }
@@ -300,6 +328,7 @@ export class Room {
     }
     rooms.saveRoomChoice(db, this.child.id, backdrop.id, castIds);
     this.stage = loadStage(db, content, this.child.id);
+    this.quests.castChanged(this.stage.cast);
     this.emitStage();
     if (!placeChanged && newcomers.length === 0 && castIds.length === before.length) {
       // Only the seats were swapped. That needs no scene.
@@ -330,6 +359,7 @@ export class Room {
     if (this.ended) return;
     const before = this.stage.cast.map((persona) => persona.id).join();
     this.stage = loadStage(this.deps.db, this.deps.content, this.child.id);
+    this.quests.castChanged(this.stage.cast);
     this.emitStage();
     const present = new Set(this.stage.cast.map((persona) => persona.id));
     if (before === [...present].join()) return;
@@ -349,12 +379,18 @@ export class Room {
     }
   }
 
+  /** The parents changed which kinds of quests the child is offered (section 8.2). */
+  questTypesChanged(): void {
+    if (!this.ended) this.quests.typesChanged();
+  }
+
   /** The child leaves through the door, or the session ends for another reason. */
   end(reason: rooms.EndReason): void {
     if (this.ended) return;
     this.ended = true;
     this.supersede();
     for (const name of [...this.handles.keys()]) this.clear(name);
+    this.quests.end();
     if (this.sessionId !== null) {
       rooms.endPlaySession(this.deps.db, this.sessionId, reason, this.deps.now(), {
         backdrop: this.stage.backdrop.id,
@@ -374,6 +410,7 @@ export class Room {
     const { db, now, timers } = this.deps;
     this.sessionStartedAt = now();
     this.sessionId = rooms.startPlaySession(db, this.child.id, this.sessionStartedAt);
+    this.quests.start(this.sessionId, this.sessionStartedAt);
     const previous = rooms.previousSessionEnd(db, this.child.id, this.sessionId);
     const greet = () =>
       void this.direct({
@@ -418,7 +455,9 @@ export class Room {
     this.call = controller;
     this.calling = event;
     const { backdrop } = this.stage;
-    const occasion = this.occasionFor(event);
+    const quest = this.quests.cue(event, this.stage.cast, backdrop.quests);
+    // A letter that is answered is the news of the scene. The place keeps its occasion for another day.
+    const occasion = quest?.kind === 'answer' ? null : this.occasionFor(event);
     let result: DirectorResult | null = null;
     try {
       result = await direct(this.deps.llm, {
@@ -433,6 +472,7 @@ export class Room {
         memory: memories.loadMemory(this.deps.db, this.child.id, this.deps.now()),
         backdrops: this.deps.content.backdrops,
         helpline: this.deps.helpline(),
+        quest,
         event,
         turn: rooms.countMessages(this.deps.db, this.child.id),
         signal: controller.signal,
@@ -471,6 +511,7 @@ export class Room {
       }
     }
     if (result.source === 'model' && event.type === 'child-wrote') this.note(result.scene.assessment);
+    if (result.source === 'model') this.quests.after(event, result.scene);
     this.play(result.scene, event, result.source === 'model');
   }
 
@@ -512,6 +553,22 @@ export class Room {
           ),
         ]
       : [...scene.bubbles];
+    // The words to type and the questions of a quest are the room's own line, after what the model wrote.
+    // It is one of the bubbles a scene may have for this child, so the model's part is one shorter.
+    const line = this.quests.line(event);
+    if (line !== null) {
+      this.queue.splice(Math.max(READING[this.child.readingLevel].maxBubbles - 1, 1));
+      this.queue.push({ speaker: line.speaker, text: line.text, to: null });
+      this.lineQueued = true;
+    }
+    // What the scene does itself about a quest counts once the character that does it has had its
+    // say, or once everything the model wrote has been shown if that character stayed silent.
+    const by = fromModel ? this.quests.shows() : null;
+    if (by !== null) {
+      const written = this.queue.length - (line === null ? 0 : 1);
+      const last = this.queue.slice(0, written).findLastIndex((bubble) => bubble.speaker === by);
+      this.markLeft = this.queue.length - 1 - (last < 0 ? written - 1 : last);
+    }
     this.step(this.run);
   }
 
@@ -541,6 +598,14 @@ export class Room {
     });
     const revealMs = revealDuration(next.text, this.child.readingLevel);
     this.emit({ type: 'message', message, revealMs });
+    if (this.markLeft !== null && this.queue.length <= this.markLeft) {
+      this.markLeft = null;
+      this.quests.shown();
+    }
+    if (this.lineQueued && this.queue.length === 0) {
+      this.lineQueued = false;
+      this.quests.lineShown();
+    }
     // The introduction ends with the sentence about the parents. Only once that was shown does it count.
     if (this.introducing && this.queue.length === 0) {
       rooms.markIntroduced(db, this.child.id, now());
@@ -558,7 +623,15 @@ export class Room {
     if (this.phase === 'playing' && this.paused) this.step(this.run);
   }
 
+  /** The stars of a quest appear once the room comes to rest, after the characters have cheered. */
+  private showStars(): void {
+    if (this.stars === null) return;
+    this.emit({ type: 'stars', ...this.stars });
+    this.stars = null;
+  }
+
   private settle(): void {
+    this.showStars();
     this.setPhase('waiting');
     this.armIdle();
     this.armReaction();
@@ -578,6 +651,8 @@ export class Room {
     this.queue = [];
     this.paused = false;
     this.introducing = false;
+    this.markLeft = null;
+    this.lineQueued = false;
     this.clear('step');
   }
 
@@ -697,6 +772,7 @@ export class RoomHub {
       history: rooms.history(db, child.id, SNAPSHOT_LENGTH),
       phase: 'waiting',
       helpline: null,
+      stars: questRuns.totalStars(db, child.id),
     };
   }
 

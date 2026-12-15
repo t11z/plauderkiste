@@ -1,0 +1,26 @@
+{
+  "id": "three-good-things",
+  "number": 22,
+  "type": "together",
+  "mechanic": "free",
+  "host": [],
+  "prefers": [],
+  "trains": ["flow"],
+  "contributions": 3,
+  "expect": 90,
+  "when": {
+    "late": true
+  },
+  "texts": {
+    "en": {
+      "name": "Three good things",
+      "offer": "Before the day is over: shall we collect three good things from today?",
+      "direction": "The child names three good things of the day, one per contribution, large or small. The characters are glad about each one and add a good thing of their own now and then. If the child finds that the day was not good, that is taken seriously first. A small good thing may turn up afterwards, and nobody insists."
+    },
+    "de": {
+      "name": "Drei gute Dinge",
+      "offer": "Bevor der Tag vorbei ist: Wollen wir drei gute Dinge von heute sammeln?",
+      "direction": "Das Kind nennt drei gute Dinge des Tages, eins je Beitrag, große oder kleine. Die Figuren freuen sich über jedes und steuern ab und zu ein eigenes bei. Findet das Kind, dass der Tag nicht gut war, wird das zuerst ernst genommen. Ein kleines gutes Ding darf danach auftauchen, und niemand besteht darauf."
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "explain-to-pixel",
+  "number": 9,
+  "type": "explaining",
+  "mechanic": "free",
+  "host": ["pixel"],
+  "prefers": [],
+  "trains": ["sequence-words"],
+  "contributions": 3,
+  "expect": 150,
+  "texts": {
+    "en": {
+      "name": "Explain it to Pixel",
+      "offer": "There is something I do not understand: {variant} Can you explain it to me, step by step?",
+      "direction": "{host} does not understand an everyday thing: {variant} The child explains it in three steps. {host} takes every step literally and asks what comes first, what comes next and what comes last. Now and then {host} misunderstands in a funny, harmless way, and thanks the child at the end.",
+      "variants": [
+        "How do you brush your teeth?",
+        "How do you make a sandwich?",
+        "How do you tie your shoes?",
+        "How do you ride a bike?",
+        "How do you wrap a present?",
+        "How do you build a snowman?"
+      ]
+    },
+    "de": {
+      "name": "Erklär's Pixel",
+      "offer": "Ich verstehe etwas nicht: {variant} Kannst du es mir erklären, Schritt für Schritt?",
+      "direction": "{host} versteht eine Alltagssache nicht: {variant} Das Kind erklärt sie in drei Schritten. {host} nimmt jeden Schritt wörtlich und fragt, was zuerst kommt, was dann und was zum Schluss. Ab und zu versteht {host} etwas auf lustige, harmlose Art falsch und bedankt sich am Ende beim Kind.",
+      "variants": [
+        "Wie putzt man sich die Zähne?",
+        "Wie schmiert man ein Brot?",
+        "Wie bindet man Schuhe?",
+        "Wie fährt man Fahrrad?",
+        "Wie packt man ein Geschenk ein?",
+        "Wie baut man einen Schneemann?"
+      ]
+    }
+  }
+}

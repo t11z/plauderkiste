@@ -1,0 +1,26 @@
+{
+  "id": "rhyme-time",
+  "number": 19,
+  "type": "word-games",
+  "mechanic": "free",
+  "host": [],
+  "prefers": ["nimbi"],
+  "trains": ["target-keys"],
+  "contributions": 3,
+  "expect": 60,
+  "native": true,
+  "texts": {
+    "en": {
+      "name": "Rhyme time",
+      "offer": "What rhymes with {variant}? Let's make a little poem out of it!",
+      "direction": "A rhyming game around the word {variant}: first the child finds a word that rhymes, then one more, then the child writes a short line that ends on one of the rhymes. The characters add a line of their own, so that two or three lines of a small poem come together. A word that does not quite rhyme is welcome too.",
+      "variants": ["mouse", "cat", "star", "tree", "cake", "moon"]
+    },
+    "de": {
+      "name": "Reimzeit",
+      "offer": "Was reimt sich auf {variant}? Komm, wir machen ein kleines Gedicht daraus!",
+      "direction": "Ein Reimspiel um das Wort {variant}: Erst findet das Kind ein Wort, das sich reimt, dann noch eins, dann schreibt es eine kurze Zeile, die auf einen der Reime endet. Die Figuren hängen eine eigene Zeile an, sodass zwei oder drei Zeilen eines kleinen Gedichts zusammenkommen. Auch ein Wort, das sich nicht ganz reimt, ist willkommen.",
+      "variants": ["Maus", "Haus", "Hase", "Stern", "Kuchen", "Baum"]
+    }
+  }
+}

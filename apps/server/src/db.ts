@@ -252,6 +252,36 @@ export const MIGRATIONS: readonly string[] = [
     subject TEXT NOT NULL
   ) STRICT;
   `,
+  `
+  -- The kinds of quests the parents switched off for a child. A JSON array like excluded_ids.
+  ALTER TABLE room_setups ADD COLUMN quest_types_off TEXT NOT NULL DEFAULT '[]';
+
+  -- One row per quest that the server drew for a child, from the draw to its end. No text of the child is kept:
+  -- params holds what the catalogue contributed (the variant, the words to type, the questions), chars a count.
+  -- state: drawn, offered and active are open. completed carries stars. declined and ignored let the quest rest.
+  -- dropped ended without the child's doing. due: something is still to come on a later day.
+  -- The stars a child has are the sum over its completed runs, so rows are never purged.
+  CREATE TABLE quest_runs (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    session_id TEXT NOT NULL,
+    quest TEXT NOT NULL,
+    host TEXT NOT NULL,
+    state TEXT NOT NULL CHECK (state IN ('drawn', 'offered', 'active', 'completed', 'declined', 'ignored', 'dropped')),
+    params TEXT NOT NULL DEFAULT '{}',
+    contributions INTEGER NOT NULL DEFAULT 0,
+    chars INTEGER NOT NULL DEFAULT 0,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    score INTEGER NOT NULL DEFAULT 0,
+    misses INTEGER NOT NULL DEFAULT 0,
+    stars INTEGER CHECK (stars IS NULL OR stars BETWEEN 1 AND 3),
+    due INTEGER NOT NULL DEFAULT 0 CHECK (due IN (0, 1)),
+    drawn_at INTEGER NOT NULL,
+    ended_at INTEGER
+  ) STRICT;
+  CREATE INDEX quest_runs_child ON quest_runs(child_id, seq);
+  `,
 ];
 
 export function schemaVersion(db: Db): number {

@@ -5,6 +5,7 @@ import type { LlmService } from '../llm/service.ts';
 import type { LlmProblem, LlmTask, Reasoning } from '../llm/types.ts';
 import type { Memory } from '../memory-store.ts';
 import { buildPrompt, catchphrasesOf, RETRY_NOTE } from './prompt.ts';
+import type { QuestCue } from './quests.ts';
 import { applyHardRules, limitCatchphrases } from './rules.ts';
 import type { SceneEvent } from './types.ts';
 
@@ -27,6 +28,8 @@ export type DirectorInput = {
   memory?: Memory;
   backdrops?: ReadonlyMap<string, Backdrop>;
   helpline?: Helpline | null;
+  /** What the director is to know about a quest in this scene (section 8). */
+  quest?: QuestCue | null;
   event: SceneEvent;
   turn?: number;
   signal?: AbortSignal;

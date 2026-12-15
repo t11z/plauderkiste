@@ -1,0 +1,124 @@
+{
+  "id": "riddle-time",
+  "number": 17,
+  "type": "word-games",
+  "mechanic": "rounds",
+  "host": [],
+  "prefers": ["suri", "lotte"],
+  "trains": ["accuracy"],
+  "contributions": 3,
+  "expect": 25,
+  "native": true,
+  "texts": {
+    "en": {
+      "name": "Riddle time",
+      "offer": "I know a few riddles that nobody here could solve. Do you want to try?",
+      "direction": "Three riddles in a row. {host} is proud of them and thrilled when the child solves one. A wrong guess is a good guess: {host} gives a small hint, and after the second guess simply says the answer and moves on.",
+      "rounds": [
+        {
+          "q": "What has hands but cannot clap?",
+          "a": ["clock", "watch"]
+        },
+        {
+          "q": "What has to be broken before you can use it?",
+          "a": ["egg"]
+        },
+        {
+          "q": "What gets wetter the more it dries?",
+          "a": ["towel"]
+        },
+        {
+          "q": "What has many teeth but cannot bite?",
+          "a": ["comb", "zip", "zipper", "saw"]
+        },
+        {
+          "q": "What goes up when the rain comes down?",
+          "a": ["umbrella"]
+        },
+        {
+          "q": "What has one eye but cannot see?",
+          "a": ["needle"]
+        },
+        {
+          "q": "What is full of holes and still holds water?",
+          "a": ["sponge"]
+        },
+        {
+          "q": "What has a neck but no head?",
+          "a": ["bottle"]
+        },
+        {
+          "q": "What has legs but cannot walk?",
+          "a": ["table", "chair", "bed"]
+        },
+        {
+          "q": "What has keys but opens no door?",
+          "a": ["piano", "keyboard"]
+        },
+        {
+          "q": "What has leaves but is not a tree?",
+          "a": ["book"]
+        },
+        {
+          "q": "What can you catch but never throw?",
+          "a": ["cold"]
+        }
+      ]
+    },
+    "de": {
+      "name": "Rätselstunde",
+      "offer": "Ich kenne ein paar Rätsel, die hier noch niemand gelöst hat. Willst du es versuchen?",
+      "direction": "Drei Rätsel hintereinander. {host} ist stolz auf sie und begeistert, wenn das Kind eins löst. Ein falscher Tipp ist ein guter Tipp: {host} gibt einen kleinen Hinweis, sagt nach dem zweiten Tipp einfach die Lösung und macht weiter.",
+      "rounds": [
+        {
+          "q": "Was hat viele Zähne und kann doch nicht beißen?",
+          "a": ["Kamm", "Säge", "Reißverschluss"]
+        },
+        {
+          "q": "Was muss man zerbrechen, bevor man es benutzen kann?",
+          "a": ["Ei"]
+        },
+        {
+          "q": "Was wird nasser, je mehr es trocknet?",
+          "a": ["Handtuch"]
+        },
+        {
+          "q": "Was geht auf, wenn der Regen herunterkommt?",
+          "a": ["Regenschirm", "Schirm"]
+        },
+        {
+          "q": "Was hat ein Auge und kann doch nicht sehen?",
+          "a": ["Nadel"]
+        },
+        {
+          "q": "Was hat lauter Löcher und hält trotzdem Wasser?",
+          "a": ["Schwamm"]
+        },
+        {
+          "q": "Was hat einen Hals, aber keinen Kopf?",
+          "a": ["Flasche"]
+        },
+        {
+          "q": "Was hat vier Beine und kann doch nicht laufen?",
+          "a": ["Tisch", "Stuhl", "Bett"]
+        },
+        {
+          "q": "Was hat Blätter und ist doch kein Baum?",
+          "a": ["Buch", "Heft", "Block"]
+        },
+        {
+          "q": "Welcher Hahn kann nicht krähen?",
+          "a": ["Wasserhahn"]
+        },
+        {
+          "q": "Was fällt vom Himmel und tut sich nicht weh?",
+          "a": ["Regen", "Schnee", "Schneeflocke"]
+        },
+        {
+          "q": "Welcher Ring ist nicht rund?",
+          "a": ["Hering"]
+        }
+      ]
+    }
+  }
+}

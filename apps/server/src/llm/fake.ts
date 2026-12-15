@@ -1,4 +1,5 @@
 import type { Language, Scene } from '@plauderkiste/shared';
+import { offerBubbles } from '../content.ts';
 import type { SessionDigest } from '../engine/memory.ts';
 import type { DigestHint, SceneHint } from '../engine/types.ts';
 import { estimateTokens, type ObjectRequest, type ObjectResult } from './types.ts';
@@ -28,6 +29,20 @@ type Lines = {
   wrote: Line[][];
   idle: Line[][];
   reaction: Line[];
+  /** What the character that leads a quest says as it goes along. The offer itself comes from the catalogue. */
+  quest: {
+    taken: string;
+    next: string;
+    done: string;
+    wordsDone: string;
+    wordsOpen: string;
+    wordsAgain: string;
+    right: string;
+    again: string;
+    told: string;
+    roundsDone: string;
+    answer: string;
+  };
 };
 
 const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
@@ -75,6 +90,19 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
       ],
     ],
     reaction: [{ by: 0, to: 'child', text: 'Oh, a {emoji}! Thank you, {child}.' }],
+    quest: {
+      taken: "Lovely, {child}! Then let's begin.",
+      next: 'Good! And what comes next?',
+      done: 'Done! That was fun, {child}.',
+      wordsDone: 'Exactly right, {child}! It worked!',
+      wordsOpen: 'It works all the same. Hooray, {child}!',
+      wordsAgain: 'Nearly! Have one more go.',
+      right: 'Right, {child}!',
+      again: 'Not quite. Guess once more!',
+      told: 'That was a tricky one. It was: {answer}.',
+      roundsDone: 'That was the last one. Well played, {child}!',
+      answer: 'I am back, {child}! I read your letter on the way. Thank you!',
+    },
   },
   de: {
     first: [
@@ -125,6 +153,19 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
       ],
     ],
     reaction: [{ by: 0, to: 'child', text: 'Oh, ein {emoji}! Danke, {child}.' }],
+    quest: {
+      taken: 'Schön, {child}! Dann fangen wir an.',
+      next: 'Gut! Und was kommt dann?',
+      done: 'Geschafft! Das hat Spaß gemacht, {child}.',
+      wordsDone: 'Ganz genau, {child}! Es hat geklappt!',
+      wordsOpen: 'Es klappt trotzdem. Hurra, {child}!',
+      wordsAgain: 'Fast! Versuch es noch einmal.',
+      right: 'Richtig, {child}!',
+      again: 'Nicht ganz. Rate noch einmal!',
+      told: 'Das war knifflig. Es war: {answer}.',
+      roundsDone: 'Das war die letzte. Gut gespielt, {child}!',
+      answer: 'Ich bin wieder da, {child}! Deinen Brief habe ich unterwegs gelesen. Danke!',
+    },
   },
 };
 
@@ -132,6 +173,64 @@ function pick<T>(list: readonly T[], index: number): T {
   const item = list[((index % list.length) + list.length) % list.length];
   if (item === undefined) throw new Error('The fake provider has no line for this situation.');
   return item;
+}
+
+/**
+ * What the fake does about a quest. It cannot read what the child wrote, so it takes every offer
+ * as taken up and every message as a contribution. What the code judges itself, the words to type
+ * and the answers to questions from the catalogue, is judged the same with the fake as with a model.
+ */
+function fakeQuest(
+  hint: SceneHint,
+  texts: Lines,
+): { line: { by: string; texts: string[] } | null; quest: Scene['quest'] } {
+  const cue = hint.quest;
+  const none: Scene['quest'] = { state: 'none', contributionCounts: false };
+  if (!cue) return { line: null, quest: none };
+  const say = (...lines: string[]) => ({
+    by: cue.by,
+    texts: lines.map((text) => text.replaceAll('{child}', hint.childName)),
+  });
+  const judged = hint.event.type === 'child-wrote';
+  switch (cue.kind) {
+    case 'offer':
+      // Word for word from the catalogue, in bubbles that are short enough for every reading level.
+      return { line: say(...offerBubbles(cue.offer)), quest: { state: 'offered', contributionCounts: false } };
+    case 'offered':
+      if (!cue.judged) return { line: null, quest: { state: 'offered', contributionCounts: false } };
+      return { line: say(texts.quest.taken), quest: { state: 'active', contributionCounts: cue.adds === null } };
+    case 'active':
+      if (!cue.judged) return { line: null, quest: { state: 'active', contributionCounts: false } };
+      return {
+        line: say(cue.done + 1 >= cue.of ? texts.quest.done : texts.quest.next),
+        quest: { state: 'active', contributionCounts: true },
+      };
+    case 'words': {
+      const verdict = cue.verdict;
+      const active: Scene['quest'] = { state: 'active', contributionCounts: false };
+      if (!judged || verdict === null || verdict.result === 'other') return { line: null, quest: active };
+      if (verdict.result === 'exact') return { line: say(texts.quest.wordsDone), quest: none };
+      return verdict.completed
+        ? { line: say(texts.quest.wordsOpen), quest: none }
+        : { line: say(texts.quest.wordsAgain), quest: active };
+    }
+    case 'round': {
+      const verdict = cue.verdict;
+      const active: Scene['quest'] = { state: 'active', contributionCounts: false };
+      if (!judged || verdict === null) return { line: null, quest: active };
+      const first =
+        verdict.result === 'right'
+          ? texts.quest.right
+          : verdict.result === 'told'
+            ? texts.quest.told.replaceAll('{answer}', verdict.answer)
+            : texts.quest.again;
+      return verdict.completed
+        ? { line: say(first, texts.quest.roundsDone), quest: none }
+        : { line: say(first), quest: active };
+    }
+    case 'answer':
+      return { line: say(texts.quest.answer), quest: none };
+  }
 }
 
 export function fakeScene(hint: SceneHint): Scene {
@@ -178,14 +277,23 @@ export function fakeScene(hint: SceneHint): Scene {
       .replaceAll('{a}', a.name)
       .replaceAll('{b}', b.name)
       .replaceAll('{emoji}', event.type === 'reaction' ? event.emoji : '');
+  const bubbles: Scene['bubbles'] = lines.map((line) => {
+    const speaker = line.by === 0 ? a : b;
+    const other = line.by === 0 ? b : a;
+    return { speaker: speaker.id, text: fill(line.text), to: line.to === 'other' ? other.id : line.to };
+  });
+  const quest = fakeQuest(hint, texts);
+  if (quest.line !== null) {
+    // What is said about the quest is the last word of the scene. An offer and the answer to a letter follow an
+    // answer to the child, if they leave room for one: two bubbles are all a scene has at the slowest reading level.
+    const said = quest.line.texts.map((text) => ({ speaker: quest.line?.by ?? '', text, to: 'child' as const }));
+    const leads = hint.quest?.kind === 'offer' || hint.quest?.kind === 'answer';
+    bubbles.splice(0, bubbles.length, ...(leads && said.length === 1 ? bubbles.slice(0, 1) : []), ...said);
+  }
   return {
-    bubbles: lines.map((line) => {
-      const speaker = line.by === 0 ? a : b;
-      const other = line.by === 0 ? b : a;
-      return { speaker: speaker.id, text: fill(line.text), to: line.to === 'other' ? other.id : line.to };
-    }),
+    bubbles,
     reactions: event.type === 'child-wrote' && turn % 3 === 0 ? [{ by: b.id, emoji: '👍' }] : [],
-    quest: { state: 'none', contributionCounts: false },
+    quest: quest.quest,
     assessment: { level: 'none', topic: null, homeRelated: false, paraphrase: null },
   };
 }

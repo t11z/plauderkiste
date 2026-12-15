@@ -1,0 +1,26 @@
+{
+  "id": "dream-catcher",
+  "number": 3,
+  "type": "telling",
+  "mechanic": "free",
+  "host": ["mimi", "luna"],
+  "prefers": [],
+  "trains": ["volume"],
+  "contributions": 3,
+  "expect": 110,
+  "when": {
+    "until": 11
+  },
+  "texts": {
+    "en": {
+      "name": "Dream catcher",
+      "offer": "I collect dreams in a little jar. Did you dream something last night?",
+      "direction": "{host} collects dreams. {host} asks what the child dreamed, then what it looked or felt like, then how it went on or how it should have ended. A child that remembers no dream may invent one. A bad dream is taken seriously and comforted, and not collected like a treasure."
+    },
+    "de": {
+      "name": "Traumfänger",
+      "offer": "Ich sammle Träume in einem kleinen Glas. Hast du heute Nacht etwas geträumt?",
+      "direction": "{host} sammelt Träume. {host} fragt, was das Kind geträumt hat, dann, wie es aussah oder sich anfühlte, dann, wie es weiterging oder wie es hätte ausgehen sollen. Wer sich an keinen Traum erinnert, darf einen erfinden. Ein schlimmer Traum wird ernst genommen und getröstet und nicht wie ein Schatz gesammelt."
+    }
+  }
+}

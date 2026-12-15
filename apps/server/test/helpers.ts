@@ -3,7 +3,7 @@ import type { ChildInput, ModelChoice, ProviderId, RoomEvent } from '@plauderkis
 import type { InjectOptions, LightMyRequestResponse } from 'fastify';
 import { buildApp } from '../src/app.ts';
 import type { Config } from '../src/config.ts';
-import { loadContent } from '../src/content.ts';
+import { type Content, loadContent } from '../src/content.ts';
 import { migrate, openDb } from '../src/db.ts';
 import type { Subscriber, Timers } from '../src/engine/room.ts';
 import { createBackend } from '../src/llm/backend.ts';
@@ -14,6 +14,19 @@ import { memoryVault } from '../src/vault.ts';
 export const ORIGIN = 'http://localhost:8080';
 export const CONTENT_DIR = resolve(import.meta.dirname, '../../../content');
 export const MINUTE = 60_000;
+
+/** The shipped content with only the named quests, so that a test knows which one is drawn. */
+export function onlyQuests(...ids: string[]): Content {
+  const content = loadContent(CONTENT_DIR);
+  const quests = new Map(
+    ids.map((id) => {
+      const quest = content.quests.get(id);
+      if (!quest) throw new Error(`There is no quest "${id}".`);
+      return [id, quest] as const;
+    }),
+  );
+  return { ...content, quests };
+}
 
 /** Lets pending promises settle, including those of a model call that answers at once. */
 export const settle = () => new Promise<void>((done) => setImmediate(done));
@@ -123,11 +136,19 @@ type RequestOptions = { cookie?: string; body?: unknown; origin?: string | null 
 
 /** An app on an in-memory database with a clock the test moves by hand and a model that answers as scripted. */
 export async function harness(
-  options: { config?: Partial<Config>; parent?: boolean; env?: Record<string, string | undefined> } = {},
+  options: {
+    config?: Partial<Config>;
+    parent?: boolean;
+    env?: Record<string, string | undefined>;
+    /** The catalogue of the app, for a test that wants only some of it. */
+    content?: Content;
+    /** When the clock starts. */
+    start?: number;
+  } = {},
 ) {
   const db = openDb(':memory:');
   migrate(db);
-  const clock = manualClock();
+  const clock = manualClock(options.start);
   const llm = scriptedBackend();
   const config: Config = {
     origin: ORIGIN,
@@ -147,7 +168,7 @@ export async function harness(
     db,
     now: () => clock.now,
     timers: clock.timers,
-    content: loadContent(CONTENT_DIR),
+    content: options.content ?? loadContent(CONTENT_DIR),
     vault: memoryVault(),
     backend: llm.backend,
     env: options.env ?? {},

@@ -1,0 +1,39 @@
+{
+  "id": "referee",
+  "number": 20,
+  "type": "together",
+  "mechanic": "free",
+  "host": [],
+  "prefers": [],
+  "trains": ["because-sentences"],
+  "contributions": 3,
+  "expect": 130,
+  "texts": {
+    "en": {
+      "name": "Referee",
+      "offer": "We cannot agree! {variant} You be the referee: who is right?",
+      "direction": "Two characters of the room argue in a friendly way: {variant} Each takes one side. The child decides who is right and says why, then answers one objection of the other side, then suggests how both can be happy. The dispute stays funny and never gets mean, and both accept the verdict.",
+      "variants": [
+        "Do pancakes go with fish?",
+        "Is it better to get up early or to stay up late?",
+        "Which is better: summer or winter?",
+        "Do socks have to match?",
+        "Is a bath better than a shower?",
+        "Is breakfast the best meal of the day?"
+      ]
+    },
+    "de": {
+      "name": "Schiedsrichter",
+      "offer": "Wir werden uns nicht einig! {variant} Entscheide du: Wer hat recht?",
+      "direction": "Zwei Figuren aus dem Raum streiten freundschaftlich: {variant} Jede vertritt eine Seite. Das Kind entscheidet, wer recht hat, und sagt warum, antwortet dann auf einen Einwand der anderen Seite und schlägt zum Schluss vor, wie beide zufrieden sein können. Der Streit bleibt lustig und wird nie gemein, und beide nehmen das Urteil an.",
+      "variants": [
+        "Passen Pfannkuchen zu Fisch?",
+        "Ist früh aufstehen besser oder lange aufbleiben?",
+        "Was ist besser: Sommer oder Winter?",
+        "Müssen Socken zusammenpassen?",
+        "Ist Baden besser als Duschen?",
+        "Ist das Frühstück das beste Essen des Tages?"
+      ]
+    }
+  }
+}

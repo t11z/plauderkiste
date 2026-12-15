@@ -1,0 +1,27 @@
+{
+  "id": "message-in-a-bottle",
+  "number": 24,
+  "type": "planning",
+  "mechanic": "free",
+  "host": [],
+  "prefers": ["piko"],
+  "trains": ["salutation", "closing"],
+  "contributions": 3,
+  "expect": 150,
+  "needs": {
+    "cast": 4
+  },
+  "days": "bottle",
+  "texts": {
+    "en": {
+      "name": "Message in a bottle",
+      "offer": "{traveller} is setting off on a little trip after today. Shall we put a letter in a bottle for the journey?",
+      "direction": "{traveller} leaves on a short trip after this visit and will read a letter on the way. The child writes it in three parts: a greeting to {traveller}, what the child wants to tell or ask, and a goodbye with its name. {host} helps and seals the bottle at the end, and never dictates the words. {traveller} is touched and promises an answer for the next visit."
+    },
+    "de": {
+      "name": "Flaschenpost",
+      "offer": "{traveller} bricht nach heute zu einer kleinen Reise auf. Wollen wir einen Brief in eine Flasche stecken, für unterwegs?",
+      "direction": "{traveller} bricht nach diesem Besuch zu einer kurzen Reise auf und liest unterwegs einen Brief. Das Kind schreibt ihn in drei Teilen: eine Anrede an {traveller}, was es erzählen oder fragen will, und einen Gruß zum Schluss mit seinem Namen. {host} hilft, verschließt am Ende die Flasche und diktiert nie die Worte. {traveller} ist gerührt und verspricht eine Antwort beim nächsten Besuch."
+    }
+  }
+}

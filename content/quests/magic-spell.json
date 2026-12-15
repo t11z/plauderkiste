@@ -1,0 +1,40 @@
+{
+  "id": "magic-spell",
+  "number": 15,
+  "type": "word-games",
+  "mechanic": "exact",
+  "host": [],
+  "prefers": ["quibbel", "knurr"],
+  "trains": ["punctuation", "accuracy"],
+  "contributions": 1,
+  "expect": 40,
+  "native": true,
+  "texts": {
+    "en": {
+      "name": "Magic spell",
+      "offer": "I have found an old treasure chest! It only opens when someone types the magic spell exactly right. Will you try?",
+      "direction": "A treasure chest opens only when the magic spell is typed exactly, with every letter, every comma and the exclamation mark. {host} makes it exciting. What is in the chest is something small and funny that fits {host}. It is never money and nothing one could buy.",
+      "targets": [
+        "Abra, kadabra, open up!",
+        "One, two, three: chest, open for me!",
+        "Hocus pocus, lid and lock, open now at twelve o'clock!",
+        "Tick, tock, click, clock: open up, you little lock!",
+        "Stars above and sea below: chest, show me what you know!",
+        "Wiggle, waggle, creak and squeak: open, chest, and let me peek!"
+      ]
+    },
+    "de": {
+      "name": "Zauberspruch",
+      "offer": "Ich habe eine alte Schatzkiste gefunden! Sie geht nur auf, wenn man den Zauberspruch genau tippt. Machst du mit?",
+      "direction": "Eine Schatzkiste geht nur auf, wenn der Zauberspruch genau getippt wird, mit jedem Buchstaben, jedem Komma und dem Ausrufezeichen. {host} macht es spannend. In der Kiste ist etwas Kleines, Lustiges, das zu {host} passt. Es ist nie Geld und nichts, was man kaufen könnte.",
+      "targets": [
+        "Abrakadabra, Deckel, spring auf!",
+        "Eins, zwei, drei: Kiste, werde frei!",
+        "Hokus, pokus, Fidibus, dreimal schwarzer Kater!",
+        "Simsalabim, die Kiste geht jetzt auf!",
+        "Sonne, Mond und Sternenlicht: Kiste, zeig mir dein Gesicht!",
+        "Knarre, Schloss, und quietsche sehr: Kiste, gib den Schatz jetzt her!"
+      ]
+    }
+  }
+}

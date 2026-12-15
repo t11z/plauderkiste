@@ -1713,6 +1713,91 @@
   top: 23%;
 }
 
+/* ------------------------------------------------------------------ stars */
+.star path {
+  fill: var(--sun);
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+/* A completed quest: the stars pop up in the middle of the room and drop towards the counter. */
+.star-burst {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.2cqw;
+  pointer-events: none;
+}
+.star-row {
+  display: flex;
+  gap: 1.6cqw;
+}
+.burst-star {
+  width: 15cqw;
+  height: 15cqw;
+  overflow: visible;
+  filter: drop-shadow(0 0.7cqw 0 rgb(30 36 82 / 20%));
+  animation: star-pop 3s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.burst-star:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.burst-star:nth-child(3) {
+  animation-delay: 0.4s;
+}
+.star-burst p {
+  margin: 0;
+  padding: 0.5em 1.1em 0.55em;
+  background: #ffffff;
+  color: var(--ink);
+  border: max(3px, 0.28cqw) solid var(--ink);
+  border-radius: 2em;
+  font: 800 max(22px, 2.6cqw) / 1.2 var(--font-display);
+  box-shadow: 0 0.55cqw 0 rgb(30 36 82 / 18%);
+  animation: star-word 3s ease-out both;
+}
+@keyframes star-pop {
+  0% {
+    transform: translateY(5cqw) scale(0) rotate(-50deg);
+    opacity: 0;
+  }
+  12% {
+    transform: translateY(0) scale(1.18) rotate(9deg);
+    opacity: 1;
+  }
+  20% {
+    transform: scale(0.94) rotate(-5deg);
+  }
+  28%,
+  78% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(16cqw) scale(0.35) rotate(24deg);
+    opacity: 0;
+  }
+}
+@keyframes star-word {
+  0%,
+  14% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  24%,
+  80% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+}
+
 /* ---------------------------------------------------------- picture board */
 .board {
   width: min(1120px, 100vw - 24px);
@@ -2197,13 +2282,52 @@
   background: #ffffff;
   border-top: 4px solid var(--ink);
 }
-.me-avatar {
+.me {
+  position: relative;
   flex: none;
+}
+.me-avatar {
+  display: block;
   width: 56px;
   height: 56px;
   border: 3px solid var(--sun-deep);
   border-radius: 50%;
   overflow: hidden;
+}
+/* The stars the child has collected ride on the lower edge of its picture. */
+.star-count {
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  margin: 0;
+  padding: 1px 9px 2px 4px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: #ffffff;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  font: 800 18px / 1 var(--font-display);
+  white-space: nowrap;
+  translate: -50% 0;
+  animation: star-bump 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.star-count .star {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+@keyframes star-bump {
+  0% {
+    scale: 0.5;
+  }
+  60% {
+    scale: 1.25;
+  }
+  100% {
+    scale: 1;
+  }
 }
 .me-avatar svg {
   display: block;
@@ -2366,6 +2490,17 @@
   .me-avatar {
     display: none;
   }
+  /* Without the picture the counter stands in the row of buttons by itself. */
+  .me:not(:has(.star-count)) {
+    display: none;
+  }
+  .star-count {
+    position: static;
+    height: 52px;
+    padding: 0 12px 0 8px;
+    font-size: 20px;
+    translate: none;
+  }
   .composer-box {
     order: -1;
     flex-basis: 100%;
@@ -2390,6 +2525,9 @@
   .bubble,
   .bubble-badge,
   .child-bubble,
+  .burst-star,
+  .star-burst p,
+  .star-count,
   .bubble-text .w {
     /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to win over every animation in the room */
     animation: none !important;

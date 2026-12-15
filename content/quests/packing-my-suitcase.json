@@ -1,0 +1,23 @@
+{
+  "id": "packing-my-suitcase",
+  "number": 12,
+  "type": "word-games",
+  "mechanic": "free",
+  "host": [],
+  "prefers": ["hugo"],
+  "trains": ["repetition"],
+  "contributions": 3,
+  "expect": 100,
+  "texts": {
+    "en": {
+      "name": "Packing my suitcase",
+      "offer": "I am packing my suitcase and taking along a toothbrush. Now you: say my thing and add one of yours!",
+      "direction": "The game of the growing list: every turn repeats the whole list and adds one thing. A character starts with one thing. The child writes the list plus a new thing, a character repeats it all and adds another, and so on for three turns of the child. If the child leaves something out, the character slips it back in without making a point of it."
+    },
+    "de": {
+      "name": "Koffer packen",
+      "offer": "Ich packe meinen Koffer und nehme eine Zahnbürste mit. Jetzt du: Sag mein Ding und häng eins von dir an!",
+      "direction": "Das Spiel mit der wachsenden Liste: Jede Runde wiederholt die ganze Liste und hängt ein Ding an. Eine Figur beginnt mit einem Ding. Das Kind schreibt die Liste und ein neues Ding, eine Figur wiederholt alles und hängt noch eins an, und so weiter für drei Runden des Kindes. Lässt das Kind etwas aus, schmuggelt die Figur es wieder hinein, ohne darauf herumzureiten."
+    }
+  }
+}

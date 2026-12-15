@@ -2,8 +2,9 @@ import type { Content } from '../content.ts';
 import type { Db } from '../db.ts';
 import type { LlmService } from '../llm/service.ts';
 import * as memories from '../memory-store.ts';
+import * as quests from '../quest-store.ts';
 import * as store from '../store.ts';
-import { buildDigestPrompt, cleanDigest, digestSchema, type SessionDigest } from './memory.ts';
+import { buildDigestPrompt, cleanDigest, digestSchema, type FollowUp, type SessionDigest } from './memory.ts';
 import { loadStage } from './stage.ts';
 
 /**
@@ -108,6 +109,12 @@ export class Digester {
     }
     const memory = memories.loadMemory(db, child.id, now());
     const castIds = cast.map((persona) => persona.id);
+    // A letter that waits for its answer and a story that is to go on need the memory to carry them over.
+    const followUps = quests.followUps(db, session.id).flatMap((run): FollowUp[] => {
+      const kind = content.quests.get(run.quest)?.days;
+      if (kind === 'bottle' && run.params.traveller) return [{ kind: 'letter', to: run.params.traveller }];
+      return kind === 'chapters' ? [{ kind: 'story', chapter: run.params.chapter ?? 1 }] : [];
+    });
     const { system, prompt, labels, hint } = buildDigestPrompt({
       child,
       cast,
@@ -115,6 +122,7 @@ export class Digester {
       memory,
       messages,
       personas: content.personas,
+      followUps,
     });
     const schema = digestSchema(castIds);
     const result = await llm.generate('summary', child.id, { system, prompt, schema, hint });

@@ -1,0 +1,26 @@
+{
+  "id": "to-be-continued",
+  "number": 25,
+  "type": "planning",
+  "mechanic": "free",
+  "host": [],
+  "prefers": ["theo"],
+  "trains": ["long-sentences"],
+  "contributions": 3,
+  "expect": 200,
+  "days": "chapters",
+  "texts": {
+    "en": {
+      "name": "To be continued",
+      "offer": "I know a story that is far too long for one day. Shall we write one chapter of it today?",
+      "offerNext": "Our story is not finished yet! Shall we write the next chapter today?",
+      "direction": "A story in chapters, one per day, written together. The chapter of today has three contributions of the child: how it begins or goes on, what happens then, and a surprise. The characters weave in what the child writes and end the chapter on an open question, with the promise that it goes on next time."
+    },
+    "de": {
+      "name": "Fortsetzung folgt",
+      "offer": "Ich kenne eine Geschichte, die für einen Tag viel zu lang ist. Wollen wir heute ein Kapitel davon schreiben?",
+      "offerNext": "Unsere Geschichte ist noch nicht zu Ende! Wollen wir heute das nächste Kapitel schreiben?",
+      "direction": "Eine Geschichte in Kapiteln, eins pro Tag, gemeinsam geschrieben. Das Kapitel von heute hat drei Beiträge des Kindes: wie es anfängt oder weitergeht, was dann passiert, und eine Überraschung. Die Figuren flechten ein, was das Kind schreibt, und beenden das Kapitel mit einer offenen Frage und dem Versprechen, dass es beim nächsten Mal weitergeht."
+    }
+  }
+}

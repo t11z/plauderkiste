@@ -246,6 +246,8 @@ export function resetMemory(db: Db, childId: string, now: number): void {
     db.prepare(
       'UPDATE play_sessions SET digested_at = ? WHERE child_id = ? AND ended_at IS NOT NULL AND digested_at IS NULL',
     ).run(now, childId);
+    // A letter that waits for its answer and a story that is to go on lived in this memory. Stars stay.
+    db.prepare('UPDATE quest_runs SET due = 0 WHERE child_id = ? AND due = 1').run(childId);
   });
 }
 

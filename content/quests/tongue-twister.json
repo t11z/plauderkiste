@@ -1,0 +1,40 @@
+{
+  "id": "tongue-twister",
+  "number": 16,
+  "type": "word-games",
+  "mechanic": "exact",
+  "host": [],
+  "prefers": ["kiki"],
+  "trains": ["accuracy"],
+  "contributions": 1,
+  "expect": 40,
+  "native": true,
+  "texts": {
+    "en": {
+      "name": "Tongue twister",
+      "offer": "I know a tongue twister that makes fingers stumble! Can you type it without a slip?",
+      "direction": "A tongue twister to type exactly. The characters try to say it themselves and get into a funny muddle. Nobody is in a hurry, and a slip is something to laugh about together.",
+      "targets": [
+        "She sells seashells by the seashore.",
+        "Red lorry, yellow lorry, red lorry, yellow lorry.",
+        "A proper copper coffee pot.",
+        "Fresh fried fish, fish fresh fried.",
+        "Six slippery snails slid slowly seaward.",
+        "Toy boat, toy boat, toy boat."
+      ]
+    },
+    "de": {
+      "name": "Zungenbrecher",
+      "offer": "Ich kenne einen Zungenbrecher, bei dem die Finger stolpern! Kannst du ihn ohne Fehler tippen?",
+      "direction": "Ein Zungenbrecher zum genauen Abtippen. Die Figuren versuchen selbst, ihn zu sagen, und verhaspeln sich dabei lustig. Niemand hat es eilig, und über einen Stolperer wird zusammen gelacht.",
+      "targets": [
+        "Fischers Fritz fischt frische Fische.",
+        "Blaukraut bleibt Blaukraut und Brautkleid bleibt Brautkleid.",
+        "Zehn zahme Ziegen zogen zehn Zentner Zucker zum Zoo.",
+        "Zwischen zwei Zwetschgenzweigen zwitschern zwei Schwalben.",
+        "Wenn Fliegen hinter Fliegen fliegen, fliegen Fliegen Fliegen nach.",
+        "Bäcker Braun backt braune Brezeln."
+      ]
+    }
+  }
+}
