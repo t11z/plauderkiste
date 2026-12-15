@@ -62,6 +62,12 @@ describe('instance key', () => {
     expect(instanceVault(dir, { INSTANCE_KEY: `${env.INSTANCE_KEY}4` }).open('a', sealed)).toBeNull();
   });
 
+  it('treats an empty INSTANCE_KEY as not set, the way Compose passes on a variable nobody filled in', () => {
+    const sealed = instanceVault(dir, { INSTANCE_KEY: '' }).seal('a', SECRET);
+    expect(existsSync(join(dir, INSTANCE_KEY_FILE))).toBe(true);
+    expect(instanceVault(dir, {}).open('a', sealed)).toBe(SECRET);
+  });
+
   it('refuses a short INSTANCE_KEY and a damaged key file', () => {
     expect(() => instanceVault(dir, { INSTANCE_KEY: 'too-short' })).toThrow(/at least 32 characters/);
     writeFileSync(join(dir, INSTANCE_KEY_FILE), 'half a key');

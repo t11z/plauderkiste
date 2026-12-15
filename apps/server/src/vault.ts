@@ -78,7 +78,8 @@ function keyFromFile(dataDir: string): Uint8Array {
  * An instance that takes its provider keys from the environment never writes a key file.
  */
 export function instanceVault(dataDir: string, env: Record<string, string | undefined> = process.env): Vault {
-  const secret = env.INSTANCE_KEY;
+  // An empty value counts as not set: Compose passes the variable on even when .env leaves it out.
+  const secret = env.INSTANCE_KEY || undefined;
   if (secret !== undefined && secret.length < 32) {
     throw new Error('INSTANCE_KEY must be at least 32 characters long, for example from "openssl rand -base64 32".');
   }

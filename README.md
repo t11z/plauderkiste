@@ -6,7 +6,12 @@ A room full of computer characters that children between six and ten write with.
 
 ## Status
 
-Implementation proceeds in five phases ([specification, section 19](docs/SPECIFICATION.md#19-implementation-phases)). The first one is in place: the skeleton with sign-in. An instance can be set up, parents sign in with passkeys, create child profiles and pair devices, and a child opens the room. The room is still empty: characters, conversations, quests and the rest of the parent area follow in phases 2 to 5.
+Implementation proceeds in five phases ([specification, section 19](docs/SPECIFICATION.md#19-implementation-phases)). Two are in place:
+
+1. **Skeleton with sign-in.** An instance can be set up, parents sign in with passkeys, create child profiles and pair devices.
+2. **Room with director.** A child opens the room and talks with five characters: speech bubbles that fill word by word, reactions, a history, addressing one character. Parents connect a language model in the parent area; without one the room runs in a demo mode with prepared answers.
+
+Memory across days, quests and stars, the typing measurement with the rest of the parent area, and the remaining languages, characters and sound follow in phases 3 to 5.
 
 - [Specification](docs/SPECIFICATION.md)
 - [Appendix A: Quest catalogue](docs/appendix/quests.md)
@@ -63,6 +68,24 @@ Operation in the home network or behind a VPN is recommended. An instance expose
 
 Everything the instance stores lives in the volume mounted at `/data`. The container runs without root and with a read-only file system.
 
+### Language model
+
+The characters are played by a language model, one call per scene. Parents choose the provider and the model in the parent area under "Language model": Anthropic, OpenAI, Google, or a local model through [Ollama](https://ollama.com). The list of models comes live from the provider, the small and fast class is suggested, and saving runs one test call. Until a model is chosen the room runs in a demo mode with prepared answers, which is enough to look around and sends nothing anywhere.
+
+The server talks to the provider directly; the browser never sees a key. Keys entered in the parent area are stored encrypted and never shown again. Alternatively they come from the environment:
+
+| Variable                       | Meaning                                                                                                   |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`            | Key for Anthropic. A key from the environment wins over a stored one.                                     |
+| `OPENAI_API_KEY`               | Key for OpenAI.                                                                                           |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Key for the Gemini API.                                                                                   |
+| `OLLAMA_BASE_URL`              | Address of an Ollama server as the container reaches it, for example `http://ollama:11434`.               |
+| `INSTANCE_KEY`                 | Secret of at least 32 characters that encrypts stored keys. Without it a key file in the volume is used. |
+
+With a cloud provider, what the child writes leaves your network and is processed under that provider's terms. The parent area shows what each provider's terms say about use by children; reading them is up to you. A local model keeps everything at home.
+
+The address of the Ollama server is something the Plauderkiste server sends requests to. Only a signed-in parent can set it.
+
 ### Commands for the operator
 
 ```sh
@@ -97,6 +120,7 @@ npm run dev:web       # interface on http://localhost:5173
 | `npm test`          | Unit and integration tests of the server                                   |
 | `npm run build`     | Builds all packages                                                        |
 | `npm run e2e`       | Browser tests against the build, with a virtual passkey (Playwright)       |
+| `npm run measure`   | Plays a scripted conversation of 30 steps against a model and reports response times and voice consistency (`-- --help` lists the options) |
 
 Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org); releases are cut by release-please from them. The repository contains neutral example names only; tests and sample data use the placeholder "Kim".
 
