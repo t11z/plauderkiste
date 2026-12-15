@@ -34,6 +34,7 @@ describe('migrations', () => {
       'device_profiles',
       'episodes',
       'flags',
+      'key_stats',
       'memory_facts',
       'memory_threads',
       'message_reactions',
@@ -51,6 +52,8 @@ describe('migrations', () => {
       'sessions',
       'settings',
       'tokens',
+      'typing_milestones',
+      'typing_weeks',
       'unlocks',
       'usage',
     ]);

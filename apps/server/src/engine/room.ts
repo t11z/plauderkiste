@@ -13,6 +13,7 @@ import {
   readingPause,
   revealDuration,
   type Scene,
+  type TypingSums,
 } from '@plauderkiste/shared';
 import type { Content, Occasion } from '../content.ts';
 import type { Db } from '../db.ts';
@@ -28,6 +29,7 @@ import { QuestDesk } from './quest-desk.ts';
 import { type BuyResult, buy, shopView, starsLeft, use } from './shop.ts';
 import { castAllowed, drawOccasion, isOpen, loadStage, occasionDue, type Stage, stageView } from './stage.ts';
 import type { SceneEvent } from './types.ts';
+import { record as recordTyping } from './typing.ts';
 
 /**
  * Turn-taking (specification section 5.4). One Room object exists per child while a session runs.
@@ -214,7 +216,8 @@ export class Room {
 
   /* ------------------------------------------------------- what the child does */
 
-  message(text: string, to: string | null): RoomMessage | null {
+  /** typing: what the browser measured while the message was written, if it measures (section 9.2). */
+  message(text: string, to: string | null, typing?: TypingSums): RoomMessage | null {
     if (this.ended || this.sessionId === null) return null;
     const clean = text
       .replace(/\p{Cc}+/gu, ' ')
@@ -231,6 +234,8 @@ export class Room {
       to: target,
     });
     this.lastChildMessageId = message.id;
+    // Before the quests look at the message: what was measured may change which one is drawn next.
+    if (typing) recordTyping(this.deps.db, this.child, this.sessionId, typing, this.deps.now());
     this.emit({ type: 'message', message, revealMs: 0 });
     this.typing = { hasText: false, at: this.deps.now() };
     this.idleScenes = 0;

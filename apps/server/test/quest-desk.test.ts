@@ -5,10 +5,12 @@ import { migrate, openDb } from '../src/db.ts';
 import { QuestDesk } from '../src/engine/quest-desk.ts';
 import { MAX_CHAPTERS, type QuestCue } from '../src/engine/quests.ts';
 import type { SceneEvent } from '../src/engine/types.ts';
+import { record } from '../src/engine/typing.ts';
 import * as memories from '../src/memory-store.ts';
 import * as runs from '../src/quest-store.ts';
 import * as store from '../src/store.ts';
-import { CONTENT_DIR, kim, onlyQuests } from './helpers.ts';
+import * as typing from '../src/typing-store.ts';
+import { CONTENT_DIR, kim, onlyQuests, typed } from './helpers.ts';
 
 const content = loadContent(CONTENT_DIR);
 const DAY = 24 * 60 * 60_000;
@@ -29,7 +31,7 @@ function sceneThat(state: Said, counts = false, level: Scene['assessment']['leve
   };
 }
 
-function setup(catalogue: Content = content, profile: Partial<typeof kim> = {}) {
+function setup(catalogue: Content = content, profile: Partial<typeof kim> = {}, random: () => number = () => 0) {
   const db = openDb(':memory:');
   migrate(db);
   const clock = { now: MONDAY };
@@ -46,7 +48,7 @@ function setup(catalogue: Content = content, profile: Partial<typeof kim> = {}) 
       db,
       content: catalogue,
       now: () => clock.now,
-      random: () => 0,
+      random,
       // The second number is what the child has earned in all.
       onStars: (earned) => {
         stars.push([earned, desk.stars()]);
@@ -572,5 +574,65 @@ describe('a story in chapters', () => {
     s.clock.now += 15 * DAY;
     chapter(s);
     expect(s.last()?.params).toEqual({ chapter: 1 });
+  });
+});
+
+describe('what the typing measurement brings to the draw', () => {
+  const full = 'Der Hund lief 2 Mal um das Haus. Er fand 1 Ball im Gras!';
+  /** Enough typed in earlier visits for the measurement to have something to say. */
+  function typedBefore(s: ReturnType<typeof setup>, text: string, options: Parameters<typeof typed>[1] = {}) {
+    for (let message = 0; message < 10; message += 1)
+      record(s.db, s.child, 'earlier', typed(text, options), MONDAY - DAY);
+  }
+
+  it('takes a letter the child is slow on for the letter hunt', () => {
+    // The same draw for two children: one the measurement knows nothing about, one that is slow on D.
+    const anyChild = setup(onlyQuests('letter-hunt'), {}, () => 0.2);
+    anyChild.visit().until('offer');
+    expect(anyChild.last()?.params.variant).toBe('E');
+
+    const slowOnD = setup(onlyQuests('letter-hunt'), {}, () => 0.2);
+    typedBefore(slowOnD, full, { slow: { d: 900 } });
+    slowOnD.visit().until('offer');
+    expect(slowOnD.last()?.params.variant).toBe('D');
+  });
+
+  it('brings a game for a key the child goes around up more often', () => {
+    const pool = onlyQuests('naming', 'what-if');
+    const drawn = (prepare: (s: ReturnType<typeof setup>) => void) => {
+      const s = setup(pool, {}, () => 0.5);
+      prepare(s);
+      s.visit().until('offer');
+      return s.last()?.quest;
+    };
+    expect(drawn(() => {})).toBe('what-if');
+    // Everything is there but the capitals: naming things, which asks for them, moves forward.
+    expect(drawn((s) => typedBefore(s, full.toLowerCase()))).toBe('naming');
+    // A child that uses the whole keyboard is offered what any child is.
+    expect(drawn((s) => typedBefore(s, full))).toBe('what-if');
+  });
+
+  it('measures the first try at words against them, and no later try', () => {
+    const target = 'Abrakadabra, Deckel, spring auf!';
+    const s = setup(onlyQuests('magic-spell'));
+    const { say, until } = s.visit();
+    const sums = () => typing.weeksSince(s.db, s.child.id, '2000-01-01').at(0);
+    until('offer');
+    say('Ja!', 'active');
+    expect(sums()).toBeUndefined();
+    say('Abrakadabra, Dekel, sprin auf!', 'active');
+    expect(sums()).toMatchObject({ targetChars: [...target].length, targetErrors: 2 });
+    say(target, 'none');
+    expect(s.last()).toMatchObject({ state: 'completed', attempts: 2 });
+    expect(sums()).toMatchObject({ targetChars: [...target].length, targetErrors: 2 });
+  });
+
+  it('measures nothing against the words when the message was no try at them', () => {
+    const s = setup(onlyQuests('magic-spell'));
+    const { say, until } = s.visit();
+    until('offer');
+    say('Ja!', 'active');
+    say('Ich mag Pizza', 'active');
+    expect(typing.weeksSince(s.db, s.child.id, '2000-01-01')).toEqual([]);
   });
 });

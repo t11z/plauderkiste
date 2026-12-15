@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { IDLE_AFTER } from '../src/engine/room.ts';
 import * as memories from '../src/memory-store.ts';
 import * as rooms from '../src/room-store.ts';
-import { answer, type Harness, harness, MINUTE } from './helpers.ts';
+import * as typing from '../src/typing-store.ts';
+import { answer, type Harness, harness, MINUTE, typed } from './helpers.ts';
 
 let h: Harness;
 const streams: Array<{ close(): void }> = [];
@@ -254,6 +255,102 @@ describe('room over the wire', () => {
     }
     expect(codes.filter((code) => code === 200)).toHaveLength(30);
     expect(codes.at(-1)).toBe(429);
+  });
+});
+
+describe('what the browser measured, sent along with a message', () => {
+  const text = 'Ich habe 2 Hunde, und du?';
+  const weeks = (childId: string) => typing.weeksSince(h.db, childId, '2000-01-01');
+  const written = (childId: string) =>
+    rooms.history(h.db, childId, 20).flatMap((message) => (message.author === 'child' ? [message.text] : []));
+
+  it('is kept as sums of the week, of each key and of the visit', async () => {
+    h = await harness();
+    const { child, device } = h.addChild();
+    const { connection } = await connected(child.id, device);
+    const sums = typed(text);
+    expect((await post(child.id, 'messages', device, { connection, text, to: null, typing: sums })).statusCode).toBe(
+      200,
+    );
+    expect(weeks(child.id)).toMatchObject([
+      { strokes: sums.strokes, deleted: 0, activeMs: sums.activeMs, messages: 1 },
+    ]);
+    expect(typing.keysSince(h.db, child.id, '2000-01-01')).toHaveLength(sums.keys.length);
+    expect(h.db.prepare('SELECT typed_strokes, typed_deleted, typed_ms FROM play_sessions').get()).toEqual({
+      typed_strokes: sums.strokes,
+      typed_deleted: 0,
+      typed_ms: sums.activeMs,
+    });
+    // The rows hold numbers per key. What was written is in the conversation and nowhere in them.
+    const kept = JSON.stringify([
+      h.db.prepare('SELECT * FROM typing_weeks').all(),
+      h.db.prepare('SELECT * FROM key_stats ORDER BY code, char').all(),
+    ]);
+    for (const word of ['Hunde', 'habe', 'Ich']) expect(kept).not.toContain(word);
+  });
+
+  it('never turns a message away: sums that do not add up or are no sums are dropped, and the message is taken', async () => {
+    h = await harness();
+    const { child, device } = h.addChild();
+    const { connection } = await connected(child.id, device);
+    const good = typed(text);
+    const odd: unknown[] = [
+      { ...good, strokes: good.strokes + 40 },
+      { ...good, keys: good.keys.map((key) => ({ ...key, code: '<script>' })) },
+      { ...good, keys: good.keys.map((key) => ({ ...key, char: 'Hunde' })) },
+      { strokes: -1 },
+      'nonsense',
+      null,
+    ];
+    for (const [index, sums] of odd.entries()) {
+      const sent = await post(child.id, 'messages', device, {
+        connection,
+        text: `Nummer ${index}`,
+        to: null,
+        typing: sums,
+      });
+      expect(sent.statusCode).toBe(200);
+    }
+    expect(written(child.id)).toEqual(odd.map((_, index) => `Nummer ${index}`));
+    expect(weeks(child.id)).toEqual([]);
+    expect(typing.keysSince(h.db, child.id, '2000-01-01')).toEqual([]);
+  });
+
+  it('tells the model nothing: the scene is asked for in the same words with or without it', async () => {
+    const prompts: string[] = [];
+    for (const sums of [undefined, typed(text, { slow: { h: 2000 }, undone: 'u' })]) {
+      h = await harness();
+      const { child, device } = h.addChild();
+      const { stream, connection } = await connected(child.id, device);
+      await h.clock.advance(MINUTE / 2);
+      await stream.until(() => stream.lines().length === 3);
+      const body = { connection, text, to: null, ...(sums ? { typing: sums } : {}) };
+      expect((await post(child.id, 'messages', device, body)).statusCode).toBe(200);
+      await h.clock.advance(MINUTE / 2);
+      await stream.until(() => stream.lines().length > 4);
+      const request = h.llm.calls.at(-1)?.request;
+      prompts.push(`${request?.system}\n${request?.prompt}`);
+      stream.close();
+      await h.app.close();
+    }
+    expect(prompts[0]).toContain(text);
+    expect(prompts[1]).toBe(prompts[0]);
+  });
+
+  it('stays when the parents reset the memory, and goes with the profile', async () => {
+    h = await harness();
+    const { child, device } = h.addChild();
+    const { connection } = await connected(child.id, device);
+    await post(child.id, 'messages', device, { connection, text, to: null, typing: typed(text) });
+    const parent = h.signIn(h.parentId);
+    expect(
+      (await h.request('POST', `/api/parent/children/${child.id}/memory/reset`, { cookie: parent })).statusCode,
+    ).toBe(200);
+    expect(weeks(child.id)).toHaveLength(1);
+    expect((await h.request('DELETE', `/api/parent/children/${child.id}`, { cookie: parent })).statusCode).toBe(200);
+    expect(weeks(child.id)).toEqual([]);
+    expect(h.db.prepare('SELECT count(*) AS rows FROM key_stats').get()).toEqual({ rows: 0 });
+    expect(h.db.prepare('SELECT count(*) AS rows FROM typing_milestones').get()).toEqual({ rows: 0 });
   });
 });
 

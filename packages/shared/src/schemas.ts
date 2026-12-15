@@ -15,6 +15,7 @@ import {
   QUEST_STATES,
   QUEST_TYPES,
   TOPICS,
+  TYPING_KEYS_MAX,
 } from './index.ts';
 
 const name = z.string().trim().min(1).max(NAME_MAX_LENGTH);
@@ -42,11 +43,40 @@ export type InvitationKind = z.infer<typeof invitationInput>['kind'];
 
 const connection = z.string().min(1).max(60);
 
+const tally = (max: number) => z.number().int().min(0).max(max);
+/**
+ * What the browser measured while a message was typed (section 9.2): sums, and nothing that tells
+ * in which order or at what moment a key was pressed. The server checks that they add up.
+ */
+export const typingSumsInput = z.object({
+  strokes: tally(5000),
+  deleted: tally(5000),
+  activeMs: tally(3_600_000),
+  soft: tally(5000),
+  keys: z
+    .array(
+      z.object({
+        code: z.string().regex(/^[A-Za-z0-9]{1,24}$/),
+        char: z.string().min(1).max(4),
+        count: tally(5000).min(1),
+        ms: tally(3_600_000),
+        timed: tally(5000),
+        undone: tally(5000),
+      }),
+    )
+    .max(TYPING_KEYS_MAX),
+});
+
 export const roomMessageInput = z.object({
   connection,
   text: z.string().min(1).max(MESSAGE_MAX_LENGTH),
   /** The character the child addressed by clicking it, if any. */
   to: z.string().min(1).max(40).nullable(),
+  /**
+   * Left out by a client that does not measure. The message is taken either way: sums that are
+   * not well-formed are dropped here and never turn a message away.
+   */
+  typing: typingSumsInput.optional().catch(undefined),
 });
 export const roomTypingInput = z.object({ connection, hasText: z.boolean() });
 export const roomReactionInput = z.object({

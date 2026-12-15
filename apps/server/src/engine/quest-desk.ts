@@ -25,9 +25,11 @@ import {
   type QuestRun,
   runTexts,
   starsForAmount,
+  targetAccuracy,
   type Verdict,
 } from './quests.ts';
 import type { SceneEvent } from './types.ts';
+import { recordTarget, weaknesses } from './typing.ts';
 
 /**
  * The quests of one room while a session runs (specification section 8.1): when one is drawn,
@@ -111,6 +113,11 @@ export class QuestDesk {
     if (this.owed?.gate) return;
     const step = judgeMessage(run, quest, text);
     if (step.verdict === null) return;
+    // The first try at words whose text is known is the calibrated measure of accuracy (section 9.1).
+    if (step.verdict.kind === 'words' && step.verdict.attempt === 1 && step.verdict.result !== 'other') {
+      const { chars, errors } = targetAccuracy(run.params.target ?? '', text);
+      recordTarget(this.deps.db, this.child.id, chars, errors, this.deps.now());
+    }
     this.judged = { run: step.run, quest, verdict: step.verdict };
     if (step.verdict.kind === 'words' && step.verdict.result === 'other') {
       const left = missed(step.run);
@@ -292,6 +299,7 @@ export class QuestDesk {
     const counts = store.sessionCounts(db, this.sessionId);
     if (counts.offered >= MAX_OFFERS || counts.refused >= MAX_REFUSALS) return null;
     const due = store.dueRuns(db, this.child.id, now() - FOLLOW_UP_WITHIN);
+    const weak = weaknesses(db, this.child, now());
     const quest = drawQuest(
       content.quests.values(),
       {
@@ -304,6 +312,7 @@ export class QuestDesk {
         facts: memories.loadMemory(db, this.child.id, now()).facts.length,
         last: store.lastRuns(db, this.child.id),
         due: new Set(due.map((run) => run.quest)),
+        practice: weak.trains,
       },
       random,
     );
@@ -312,7 +321,7 @@ export class QuestDesk {
     if (!quest || !text || host === null) return null;
     const earlier = due.find((run) => run.quest === quest.id);
     const chapter = (earlier?.params.chapter ?? 0) + 1;
-    const params = prepare(quest, text, { cast, host, chapter }, random);
+    const params = prepare(quest, text, { cast, host, chapter, weakLetters: weak.letters }, random);
     if (quest.days === 'bottle' && params.traveller === undefined) return null;
     this.run = store.createRun(db, {
       childId: this.child.id,

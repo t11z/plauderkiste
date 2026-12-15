@@ -19,7 +19,7 @@ Implementation proceeds in six phases ([specification, section 19](docs/SPECIFIC
 
    The child's own picture with its stars opens the star shop: thirty things for one to ten stars. Decoration goes into the room and is there in every place, a character can be given something to wear, and stickers go into an album. What is taken is kept. Nothing runs out, and no character talks about stars or prices.
 
-The typing measurement with the rest of the parent area, and the remaining languages, characters, backdrops and sound follow in phases 5 and 6. Worries the director notices are stored already, but parents are shown them only from phase 5 on. The quests and the star shop have been played with the demo mode only, not yet with a language model.
+Of phase 5 the typing measurement is in place: the browser sums up what the keyboard did per message, the server keeps sums per week and key, and what a child goes around on the keyboard shifts which small games come up. Parents do not see any of it yet. The parent area per child and the cost overview follow in phase 5, the remaining languages, characters, backdrops and sound in phase 6. Worries the director notices are stored already, but parents are shown them only from phase 5 on. The quests and the star shop have been played with the demo mode only, not yet with a language model.
 
 - [Specification](docs/SPECIFICATION.md)
 - [Appendix A: Quest catalogue](docs/appendix/quests.md)

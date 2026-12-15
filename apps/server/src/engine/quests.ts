@@ -35,6 +35,10 @@ export const MAX_CHAPTERS = 5;
 export const FOLLOW_UP_WITHIN = 14 * DAY;
 /** From here on a session counts as late, for quests that fit its end. */
 export const LATE_AFTER = 10 * 60_000;
+/** How much more likely a quest is drawn that trains what the typing measurement sees room for (section 9.4). */
+export const PRACTICE_WEIGHT = 2;
+/** How much more likely a letter game takes a letter the child is slow or unsure on. */
+export const WEAK_LETTER_WEIGHT = 4;
 
 /**
  * drawn: the server picked the quest and asked the director to offer it. offered: a character
@@ -192,6 +196,17 @@ export function judgeExact(target: string, text: string): ExactResult {
 }
 
 /**
+ * How far a try is from the words it was meant to be, for the typing measurement (section 9.1):
+ * the characters there were to type, and how many of them differ. Typographic variants of the
+ * same key do not differ, as in judgeExact.
+ */
+export function targetAccuracy(target: string, text: string): { chars: number; errors: number } {
+  const want = tidy(target);
+  const chars = [...want].length;
+  return { chars, errors: Math.min(editDistance(want, tidy(text)), chars) };
+}
+
+/**
  * Whether a message holds one of the answers that count. Capitals and punctuation do not matter,
  * and a longer word may have a slip or two: the child is learning to type, not to spell. A number
  * has to be the number.
@@ -226,6 +241,8 @@ export type DrawContext = {
   last: ReadonlyMap<string, { state: RunState; at: number }>;
   /** The quests of which something is still to come: a letter waiting for its answer, a story for its next chapter. */
   due: ReadonlySet<string>;
+  /** Where the typing measurement sees room for practice, in the words of `trains` (section 9.4). Empty if it has nothing to say. */
+  practice: ReadonlySet<string>;
 };
 
 const sameDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString();
@@ -275,6 +292,8 @@ export function weight(quest: Quest, context: DrawContext): number {
   if (when?.late) value *= context.sessionAge >= LATE_AFTER ? 3 : 0.5;
   // A story that is to be continued comes back the next day rather than something new.
   if (quest.days === 'chapters' && context.due.has(quest.id)) value *= 6;
+  // What the child goes around on the keyboard comes up more often, and is never the only thing on offer.
+  if (quest.trains.some((what) => context.practice.has(what))) value *= PRACTICE_WEIGHT;
   return value;
 }
 
@@ -297,6 +316,25 @@ function pick<T>(list: readonly T[], random: () => number): T | undefined {
 }
 
 /**
+ * The letter of a letter game. A letter the child is slow or unsure on is this many times as
+ * likely as another one of the file. The file decides which letters can be played at all, because
+ * a hunt for words with X would be no fun in any language.
+ */
+export function pickLetter(
+  variants: readonly string[],
+  weak: readonly string[],
+  random: () => number,
+): string | undefined {
+  const weights = variants.map((variant) => (weak.includes(variant.toLowerCase()) ? WEAK_LETTER_WEIGHT : 1));
+  let point = random() * weights.reduce((sum, value) => sum + value, 0);
+  for (const [index, variant] of variants.entries()) {
+    point -= weights[index] ?? 0;
+    if (point < 0) return variant;
+  }
+  return variants.at(-1);
+}
+
+/**
  * Who offers a quest: its host or a substitute, a character it prefers, a character whose kind of
  * quest it is, or anyone in the room, in that order. null if a fixed host is not there.
  */
@@ -313,11 +351,16 @@ export function hostFor(quest: Quest, cast: readonly Persona[], random: () => nu
 export function prepare(
   quest: Quest,
   text: QuestText,
-  setting: { cast: readonly Persona[]; host: string; chapter: number },
+  setting: { cast: readonly Persona[]; host: string; chapter: number; weakLetters?: readonly string[] },
   random: () => number,
 ): RunParams {
   const params: RunParams = {};
-  if (text.variants.length > 0) params.variant = pick(text.variants, random);
+  if (text.variants.length > 0) {
+    const letters = quest.trains.includes('target-keys') && text.variants.every((variant) => [...variant].length === 1);
+    params.variant = letters
+      ? pickLetter(text.variants, setting.weakLetters ?? [], random)
+      : pick(text.variants, random);
+  }
   if (quest.mechanic === 'exact') params.target = pick(text.targets, random);
   if (quest.mechanic === 'rounds') {
     const pool = [...text.rounds];
