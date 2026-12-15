@@ -11,14 +11,16 @@ const PARENTS_NOTICE: Partial<Record<Language, string>> & { en: string } = {
   de: 'Bei großen Sorgen um dich sagen wir es deinen Eltern. Weil wir dich mögen.',
 };
 
-/** Said by a character that has not spoken in the greeting yet, so it does not sound like an afterthought. */
+/**
+ * Said by the character that opened the greeting. A measurement run had a character say it that
+ * had not introduced itself yet: the one serious sentence should come from someone the child has met.
+ */
 export function parentsNotice(
   greeting: Scene['bubbles'],
   castIds: readonly string[],
   language: Language,
 ): Scene['bubbles'][number] {
-  const spoke = new Set(greeting.map((bubble) => bubble.speaker));
-  const speaker = castIds.find((id) => !spoke.has(id)) ?? greeting.at(-1)?.speaker ?? castIds[0];
+  const speaker = greeting[0]?.speaker ?? castIds[0];
   if (speaker === undefined) throw new Error('A room needs characters.');
   return { speaker, text: PARENTS_NOTICE[language] ?? PARENTS_NOTICE.en, to: 'child' };
 }

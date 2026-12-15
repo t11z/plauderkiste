@@ -127,7 +127,7 @@ describe('room over the wire', () => {
     expect(stream.lines()).toEqual([
       'bolle: Hallo Kim! Ich bin Bolle. Schön, dich kennenzulernen!',
       'pixel: Und ich bin Pixel. Schön, dass du da bist.',
-      'flora: Bei großen Sorgen um dich sagen wir es deinen Eltern. Weil wir dich mögen.',
+      'bolle: Bei großen Sorgen um dich sagen wir es deinen Eltern. Weil wir dich mögen.',
     ]);
     expect(stream.of('message')[0]?.revealMs).toBeGreaterThan(0);
 
@@ -169,7 +169,7 @@ describe('room over the wire', () => {
     expect(after.history.map((message: { author: string }) => message.author)).toEqual([
       'bolle',
       'pixel',
-      'flora',
+      'bolle',
       'child',
       'flora',
     ]);

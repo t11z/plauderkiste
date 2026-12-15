@@ -76,9 +76,9 @@ describe('a session', () => {
     expect(device.lines()).toEqual(['bolle: Hallo Kim!', 'flora: Schön, dass du da bist.']);
     expect(device.phases()).toEqual(['thinking', 'playing']);
 
-    // The first visit ends with the fixed sentence about the parents, said by someone who has not spoken yet.
+    // The first visit ends with the fixed sentence about the parents, said by the character that opened the greeting.
     await h.clock.advance(revealDuration('Schön, dass du da bist.', 2) + readingPause('Schön, dass du da bist.', 2));
-    expect(device.lines().at(-1)).toBe(`pixel: ${NOTICE}`);
+    expect(device.lines().at(-1)).toBe(`bolle: ${NOTICE}`);
     expect(rooms.isIntroduced(h.db, child.id)).toBe(true);
 
     await h.clock.advance(revealDuration(NOTICE, 2));
@@ -103,7 +103,7 @@ describe('a session', () => {
     h.app.rooms.enter(child).attach(again.subscriber);
     await h.clock.advance(20_000);
     expect(promptOf(1)).toContain('for the very first time');
-    expect(again.lines().at(-1)).toBe(`pixel: ${NOTICE}`);
+    expect(again.lines().at(-1)).toBe(`bolle: ${NOTICE}`);
     expect(rooms.isIntroduced(h.db, child.id)).toBe(true);
   });
 
