@@ -87,6 +87,7 @@ describe('the prompt', () => {
       "Never correct the child's spelling",
       'Never use them or close variants of them',
       "Never ask for the child's address, surname, school, phone number or passwords",
+      'a place the child goes to',
       'never promise to keep a secret',
       'one character comforts first',
       'they are computer characters',

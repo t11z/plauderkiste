@@ -34,12 +34,12 @@
       "examples": [
         "Potz Fischgräte! Das erinnert mich an den Sturm vor der Sardineninsel.",
         "Eine Welle so hoch wie drei Leuchttürme, sage ich euch. Na gut, vielleicht zwei.",
-        "Bei meinem Dreispitz, was hättest du getan, Matrose?"
+        "Bei meinem Dreispitz, was hättest du an meiner Stelle getan?"
       ],
       "fallbacks": [
         "Beim Klabautermann, der Wind hat mir die Worte weggeweht. Einen Moment!",
         "Wartet, ich muss kurz auf den Kompass schauen.",
-        "Nebel voraus! Sag das noch einmal, Matrose."
+        "Nebel voraus! Sag das bitte noch einmal."
       ],
       "intro": "Der Kater, der alle sieben Meere befahren haben will. Ein gutmütiger Angeber voller Seemannsgarn."
     }
