@@ -21,6 +21,16 @@ export type TokenUsage = {
 /** format: answered, but not with the object asked for. aborted: we cancelled the call ourselves. */
 export type LlmProblem = 'format' | 'credentials' | 'unreachable' | 'aborted' | 'other';
 
+/**
+ * How much a model thinks before it answers. Whatever is left out stays at the provider's default.
+ * Only Anthropic models take these settings so far; the other providers ignore them.
+ */
+export type Reasoning = {
+  /** off: the model answers without thinking first, where it allows that to be switched off. */
+  thinking?: 'off';
+  effort?: 'low' | 'medium' | 'high';
+};
+
 export type ObjectRequest<T> = {
   /** Rules and persona cards. Stays the same within a session, so providers can cache it. */
   system: string;
@@ -29,6 +39,7 @@ export type ObjectRequest<T> = {
   schema: z.ZodType<T>;
   signal?: AbortSignal;
   timeoutMs?: number;
+  reasoning?: Reasoning;
   /** Real providers ignore this. It tells the built-in fake which prepared scene is wanted. */
   hint?: SceneHint;
 };

@@ -311,31 +311,34 @@ function recordingFetch(respond: (call: Recorded) => { status?: number; body: un
 
 const SCENE_JSON = JSON.stringify(SCENE);
 
+/** What Anthropic answers, whichever of its two ways the library asks for the object. */
+function anthropicAnswer(call: { body: Record<string, unknown> }): { body: unknown } {
+  const tools = Array.isArray(call.body.tools) ? (call.body.tools as { name: string }[]) : [];
+  const viaTool = tools.find((tool) => tool.name === 'json');
+  return {
+    body: {
+      id: 'msg_1',
+      type: 'message',
+      role: 'assistant',
+      model: 'claude-haiku-5-5',
+      content: viaTool
+        ? [{ type: 'tool_use', id: 'toolu_1', name: 'json', input: SCENE }]
+        : [{ type: 'text', text: SCENE_JSON }],
+      stop_reason: viaTool ? 'tool_use' : 'end_turn',
+      stop_sequence: null,
+      usage: {
+        input_tokens: 1200,
+        output_tokens: 80,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 900,
+      },
+    },
+  };
+}
+
 describe('requests to the providers', () => {
   it('reach Anthropic with the key, a cacheable system prompt and no sampling parameters', async () => {
-    const { calls, fetcher } = recordingFetch((call) => {
-      const tools = Array.isArray(call.body.tools) ? (call.body.tools as { name: string }[]) : [];
-      const viaTool = tools.find((tool) => tool.name === 'json');
-      return {
-        body: {
-          id: 'msg_1',
-          type: 'message',
-          role: 'assistant',
-          model: 'claude-haiku-5-5',
-          content: viaTool
-            ? [{ type: 'tool_use', id: 'toolu_1', name: 'json', input: SCENE }]
-            : [{ type: 'text', text: SCENE_JSON }],
-          stop_reason: viaTool ? 'tool_use' : 'end_turn',
-          stop_sequence: null,
-          usage: {
-            input_tokens: 1200,
-            output_tokens: 80,
-            cache_creation_input_tokens: 0,
-            cache_read_input_tokens: 900,
-          },
-        },
-      };
-    });
+    const { calls, fetcher } = recordingFetch(anthropicAnswer);
     const result = await createBackend({ fetch: fetcher }).generateObject(
       { provider: 'anthropic', model: 'claude-haiku-5-5' },
       { apiKey: KEY, baseUrl: null },
@@ -353,6 +356,36 @@ describe('requests to the providers', () => {
     ]);
     expect(call?.body.max_tokens).toBe(2000);
     for (const parameter of ['temperature', 'top_p', 'top_k']) expect(call?.body).not.toHaveProperty(parameter);
+  });
+
+  it('carry a setting for thinking to Anthropic, and only when a caller asks for one', async () => {
+    const { calls, fetcher } = recordingFetch(anthropicAnswer);
+    const backend = createBackend({ fetch: fetcher });
+    const ask = (reasoning?: ObjectRequest<Scene>['reasoning']) =>
+      backend.generateObject(
+        { provider: 'anthropic', model: 'claude-haiku-5-5' },
+        { apiKey: KEY, baseUrl: null },
+        { ...request(), ...(reasoning ? { reasoning } : {}) },
+      );
+    for (const reasoning of [
+      undefined,
+      {},
+      { thinking: 'off' },
+      { effort: 'low' },
+      { thinking: 'off', effort: 'high' },
+    ] as const) {
+      expect(await ask(reasoning)).toMatchObject({ ok: true, object: SCENE });
+    }
+    const [plain, empty, off, low, both] = calls.map((call) => call.body as Record<string, { effort?: string }>);
+    expect(plain).not.toHaveProperty('thinking');
+    expect(plain?.output_config?.effort).toBeUndefined();
+    expect(empty).toEqual(plain);
+    expect(off?.thinking).toEqual({ type: 'disabled' });
+    expect(off?.output_config?.effort).toBeUndefined();
+    expect(low).not.toHaveProperty('thinking');
+    expect(low?.output_config?.effort).toBe('low');
+    expect(both?.thinking).toEqual({ type: 'disabled' });
+    expect(both?.output_config?.effort).toBe('high');
   });
 
   it('reach OpenAI and Google with their keys and ask for the scene as structured output', async () => {

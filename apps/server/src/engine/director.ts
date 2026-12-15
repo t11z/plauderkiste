@@ -2,9 +2,9 @@ import type { Child, RoomMessage, Scene } from '@plauderkiste/shared';
 import { sceneSchema } from '@plauderkiste/shared/schemas';
 import { type Persona, personaText } from '../content.ts';
 import type { LlmService } from '../llm/service.ts';
-import type { LlmProblem, LlmTask } from '../llm/types.ts';
-import { buildPrompt, RETRY_NOTE } from './prompt.ts';
-import { applyHardRules } from './rules.ts';
+import type { LlmProblem, LlmTask, Reasoning } from '../llm/types.ts';
+import { buildPrompt, catchphrasesOf, RETRY_NOTE } from './prompt.ts';
+import { applyHardRules, limitCatchphrases } from './rules.ts';
 import type { SceneEvent } from './types.ts';
 
 /**
@@ -23,6 +23,8 @@ export type DirectorInput = {
   /** A number from 0 up to, but not including, 1. Chooses the fallback line and its speaker. */
   random: () => number;
   task?: LlmTask;
+  /** Left out in the room: the provider's default applies. The measurement compares settings with it. */
+  reasoning?: Reasoning;
   /** Null for calls that belong to no child, such as the test call. */
   usageChildId?: string | null;
 };
@@ -40,6 +42,8 @@ export type DirectorResult =
       /** Time the model took for the answer that was used, or for the last attempt. */
       ms: number;
       attempts: number;
+      /** Bubbles from which the room took a catchphrase the director was not meant to use. */
+      catchphrasesCut: number;
     };
 
 /** True if the provider itself failed, as opposed to answering with something unusable. */
@@ -83,7 +87,12 @@ export function fallbackScene(input: Pick<DirectorInput, 'cast' | 'child' | 'eve
 
 export async function direct(llm: LlmService, input: DirectorInput): Promise<DirectorResult> {
   const castIds = input.cast.map((persona) => persona.id);
-  const { system, prompt, hint } = buildPrompt(input);
+  const { system, prompt, hint, rested } = buildPrompt(input);
+  const catchphrases = {
+    phrases: catchphrasesOf(input.cast, input.child.language),
+    rested,
+    locale: input.child.language,
+  };
   const schema = sceneSchema(castIds);
   const childId = input.usageChildId === undefined ? input.child.id : input.usageChildId;
   const rules = { castIds, readingLevel: input.child.readingLevel, reactions: mayReact(input) };
@@ -98,13 +107,25 @@ export async function direct(llm: LlmService, input: DirectorInput): Promise<Dir
       prompt: attempt === 1 ? prompt : prompt + RETRY_NOTE,
       schema,
       signal: input.signal,
+      reasoning: input.reasoning,
       hint,
     });
     ms = result.ms;
     if (!result.ok && result.problem === 'aborted') return { kind: 'aborted' };
     if (result.ok) {
       const scene = applyHardRules(result.object as Scene, rules);
-      if (scene) return { kind: 'scene', scene, source: 'model', problem, ms, attempts: attempt };
+      if (scene) {
+        const { bubbles, cut } = limitCatchphrases(scene.bubbles, catchphrases);
+        return {
+          kind: 'scene',
+          scene: { ...scene, bubbles },
+          source: 'model',
+          problem,
+          ms,
+          attempts: attempt,
+          catchphrasesCut: cut,
+        };
+      }
       problem = 'format';
     } else {
       problem = result.problem;
@@ -112,5 +133,5 @@ export async function direct(llm: LlmService, input: DirectorInput): Promise<Dir
       if (isProviderFailure(problem)) break;
     }
   }
-  return { kind: 'scene', scene: fallbackScene(input), source: 'fallback', problem, ms, attempts };
+  return { kind: 'scene', scene: fallbackScene(input), source: 'fallback', problem, ms, attempts, catchphrasesCut: 0 };
 }

@@ -1,6 +1,16 @@
 import type { Scene } from '@plauderkiste/shared';
 import { describe, expect, it } from 'vitest';
-import { applyHardRules, cutAtSentence, hasContactDetail, plainText } from '../src/engine/rules.ts';
+import {
+  applyHardRules,
+  CATCHPHRASE_REST,
+  cutAtSentence,
+  hasCatchphrase,
+  hasContactDetail,
+  limitCatchphrases,
+  plainText,
+  restedCharacters,
+  withoutCatchphrase,
+} from '../src/engine/rules.ts';
 
 const cast = ['bolle', 'pixel', 'flora'];
 
@@ -176,5 +186,83 @@ describe('the assessment', () => {
       state: 'none',
       contributionCounts: false,
     });
+  });
+});
+
+describe('catchphrases', () => {
+  const phrases = new Map<string, readonly string[]>([
+    ['bolle', []],
+    ['pixel', ['Piep']],
+    ['flora', ['Aha']],
+    ['knurr', ['Potz Fischgräte', 'Bei meinem Dreispitz']],
+    ['mimi', ['Ähm']],
+  ]);
+  const said = (author: string, text: string) => ({ author, text });
+  const bubble = (speaker: string, text: string) => ({ speaker, text, to: null });
+
+  it('are found as words of their own, in any case and anywhere in a line', () => {
+    expect(hasCatchphrase('Piep! Ich zähle.', ['Piep'])).toBe(true);
+    expect(hasCatchphrase('Mein Motor macht piep.', ['Piep'])).toBe(true);
+    expect(hasCatchphrase('Der Piepmatz singt.', ['Piep'])).toBe(false);
+    expect(hasCatchphrase('Ich bin ein Lumpensammler.', ['Um'])).toBe(false);
+    expect(hasCatchphrase('Oho, bei meinem Dreispitz!', ['Potz Fischgräte', 'Bei meinem Dreispitz'])).toBe(true);
+    expect(hasCatchphrase('Piep!', [])).toBe(false);
+  });
+
+  it('are taken from the opening of a sentence, which then begins with what follows', () => {
+    const cut = (text: string, own: string[]) => withoutCatchphrase(text, own, 'de');
+    expect(cut('Piep! ich habe 12 Schrauben gezählt.', ['Piep'])).toBe('Ich habe 12 Schrauben gezählt.');
+    expect(cut('Ähm ... ich glaube schon.', ['Ähm'])).toBe('Ich glaube schon.');
+    expect(cut('Potz Fischgräte, das war knapp!', ['Potz Fischgräte'])).toBe('Das war knapp!');
+    expect(cut('Hallo, Kim! Piep! Ich zähle gern.', ['Piep'])).toBe('Hallo, Kim! Ich zähle gern.');
+    expect(cut('Piep piep! 7 mal 3 ist 21.', ['Piep'])).toBe('7 mal 3 ist 21.');
+    expect(cut('Das war lustig. Piep!', ['Piep'])).toBe('Das war lustig.');
+    expect(withoutCatchphrase('Bip! iyi fikir.', ['Bip'], 'tr')).toBe('İyi fikir.');
+  });
+
+  it('stay where cutting would break the sentence, and in a line that is nothing else', () => {
+    expect(withoutCatchphrase('Mein Motor macht Piep, wenn ich lache.', ['Piep'], 'de')).toBe(
+      'Mein Motor macht Piep, wenn ich lache.',
+    );
+    expect(withoutCatchphrase('Piep!', ['Piep'], 'de')).toBe('Piep!');
+    expect(withoutCatchphrase('Kuchen ist fertig.', [], 'de')).toBe('Kuchen ist fertig.');
+  });
+
+  it(`are allowed again after ${CATCHPHRASE_REST} lines of the character without one`, () => {
+    const history = [
+      said('pixel', 'Piep! Hallo.'),
+      said('flora', 'Schau, ein Käfer.'),
+      said('child', 'Piep'),
+      said('pixel', 'Ich zähle Wolken.'),
+    ];
+    expect([...restedCharacters(phrases, history)].sort()).toEqual(['flora', 'knurr', 'mimi']);
+    expect(restedCharacters(phrases, [...history, said('pixel', 'Es sind 7.')]).has('pixel')).toBe(true);
+    expect(restedCharacters(phrases, []).has('bolle')).toBe(false);
+  });
+
+  it('are kept in one bubble of a scene at most, and only for a character that has rested', () => {
+    const rules = { phrases, rested: new Set(['flora', 'mimi']), locale: 'de' };
+    const result = limitCatchphrases(
+      [
+        bubble('pixel', 'Piep! Ich habe gezählt.'),
+        bubble('flora', 'Aha! Ein Käfer.'),
+        bubble('mimi', 'Ähm ... der ist aber klein.'),
+        bubble('bolle', 'Aha, der mag Kuchen.'),
+      ],
+      rules,
+    );
+    expect(result.bubbles.map((entry) => entry.text)).toEqual([
+      'Ich habe gezählt.',
+      'Aha! Ein Käfer.',
+      'Der ist aber klein.',
+      'Aha, der mag Kuchen.',
+    ]);
+    expect(result.cut).toBe(2);
+  });
+
+  it('do not count as cut where nothing could be taken out', () => {
+    const rules = { phrases, rested: new Set<string>(), locale: 'de' };
+    const lines = [bubble('pixel', 'Piep!'), bubble('pixel', 'Ich mache gern Piep beim Zählen.')];
+    expect(limitCatchphrases(lines, rules)).toEqual({ bubbles: lines, cut: 0 });
   });
 });

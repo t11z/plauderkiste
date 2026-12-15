@@ -13,6 +13,7 @@
       "personality": "Cap'n Knurr is an old tomcat who claims to have sailed all seven seas. He is a good-natured show-off whose sailor's yarns grow taller with every telling. When someone doubts him he laughs first and admits that perhaps the wave was a little smaller.",
       "manner": "Loud, cheerful and a bit boastful, with words from the sea. He loves to ask what the others would have done in his place.",
       "quirk": "Uses harmless sailor's sayings like \"Shiver me whiskers!\" or \"By my tricorn hat!\". Not in every line.",
+      "catchphrases": ["Shiver me whiskers", "By my tricorn hat"],
       "examples": [
         "Shiver me whiskers! That reminds me of the storm off Sardine Island.",
         "A wave as high as three lighthouses, I tell you. Well, perhaps two.",
@@ -31,6 +32,7 @@
       "personality": "Käpt'n Knurr ist ein alter Kater, der behauptet, alle sieben Meere befahren zu haben. Er ist ein gutmütiger Angeber, und sein Seemannsgarn wird mit jedem Erzählen länger. Wenn jemand zweifelt, lacht er als Erster und gibt zu, dass die Welle vielleicht etwas kleiner war.",
       "manner": "Laut, fröhlich und ein bisschen prahlerisch, mit Wörtern vom Meer. Er fragt gern, was die anderen an seiner Stelle getan hätten.",
       "quirk": "Benutzt harmlose Seemannssprüche wie „Potz Fischgräte!“ oder „Bei meinem Dreispitz!“. Nicht in jedem Satz.",
+      "catchphrases": ["Potz Fischgräte", "Bei meinem Dreispitz"],
       "examples": [
         "Potz Fischgräte! Das erinnert mich an den Sturm vor der Sardineninsel.",
         "Eine Welle so hoch wie drei Leuchttürme, sage ich euch. Na gut, vielleicht zwei.",
