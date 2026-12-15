@@ -1,3 +1,4 @@
 {
-  "starter": ["bolle", "pixel", "flora", "knurr", "mimi"]
+  "starter": ["bolle", "pixel", "flora", "knurr", "mimi"],
+  "backdrop": "box-room"
 }

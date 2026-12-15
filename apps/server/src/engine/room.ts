@@ -1,5 +1,4 @@
 import {
-  type Character,
   type Child,
   type Emoji,
   type PersonaId,
@@ -11,7 +10,7 @@ import {
   revealDuration,
   type Scene,
 } from '@plauderkiste/shared';
-import { type Content, characterOf, type Persona } from '../content.ts';
+import type { Content, Occasion } from '../content.ts';
 import type { Db } from '../db.ts';
 import type { LlmService } from '../llm/service.ts';
 import type { LlmProblem } from '../llm/types.ts';
@@ -19,6 +18,7 @@ import * as rooms from '../room-store.ts';
 import { type DirectorResult, direct, isProviderFailure } from './director.ts';
 import { parentsNotice } from './notice.ts';
 import { HISTORY_LENGTH } from './prompt.ts';
+import { castAllowed, drawOccasion, isOpen, loadStage, occasionDue, type Stage, stageView } from './stage.ts';
 import type { SceneEvent } from './types.ts';
 
 /**
@@ -39,6 +39,12 @@ export const FAILURES_BEFORE_REST = 3;
 export const REST_SPAN = 60_000;
 /** How much of the history a device gets when it opens the room. */
 export const SNAPSHOT_LENGTH = 200;
+/**
+ * A change of place or cast is followed by a scene this many times per session (section 4.8).
+ * Further changes take effect without one. Every request counts, also one the child cut short by
+ * moving on, because the cap is there for the cost.
+ */
+export const MAX_ARRIVAL_SCENES = 3;
 
 /** Injected so tests can move time by hand. */
 export type Timers = { set(callback: () => void, ms: number): unknown; clear(handle: unknown): void };
@@ -61,7 +67,7 @@ export type Subscriber = { id: string; send(event: RoomEvent): void; close(): vo
 export type RoomDeps = {
   db: Db;
   llm: LlmService;
-  cast: readonly Persona[];
+  content: Content;
   timers: Timers;
   now: () => number;
   random: () => number;
@@ -75,7 +81,12 @@ type TimerName = 'idle' | 'reaction' | 'silence' | 'step' | 'typing';
 export class Room {
   readonly child: Child;
   private readonly deps: RoomDeps;
-  private readonly cast: Character[];
+  /** Place and cast. The child changes them on the picture board, the parents by excluding a character. */
+  private stage: Stage;
+  /** The first visit has no signpost and so no picture board (section 4.8). Fixed for the life of the room. */
+  private readonly signpost: boolean;
+  private boardOpen = false;
+  private arrivals = 0;
   private phase: RoomPhase = 'waiting';
   private sessionId: string | null = null;
   private ended = false;
@@ -85,6 +96,8 @@ export class Room {
   /** Grows whenever a director call or a scene is superseded. Whatever still carries an older number is dropped. */
   private run = 0;
   private call: AbortController | null = null;
+  /** What the running director call is for, so it can be asked again if the cast changes under it. */
+  private calling: SceneEvent | null = null;
   private queue: Scene['bubbles'] = [];
   private paused = false;
   /** The scene being shown is the introduction of the first visit, written by the model, plus the fixed notice. */
@@ -99,7 +112,8 @@ export class Room {
   constructor(child: Child, deps: RoomDeps) {
     this.child = child;
     this.deps = deps;
-    this.cast = deps.cast.map((persona) => characterOf(persona, child.language));
+    this.stage = loadStage(deps.db, deps.content, child.id);
+    this.signpost = rooms.isIntroduced(deps.db, child.id);
   }
 
   /* ------------------------------------------------------------- connections */
@@ -108,7 +122,7 @@ export class Room {
     return {
       child: this.child,
       language: this.child.language,
-      cast: this.cast,
+      ...stageView(this.deps.content, this.stage, this.child.language, this.signpost),
       history: rooms.history(this.deps.db, this.child.id, SNAPSHOT_LENGTH),
       phase: this.phase,
     };
@@ -123,6 +137,7 @@ export class Room {
     const previous = this.owner;
     this.owner = subscriber;
     this.visible = true;
+    this.boardOpen = false;
     this.typing = { hasText: false, at: 0 };
     if (previous && previous !== subscriber) {
       previous.send({ type: 'taken-over' });
@@ -155,7 +170,7 @@ export class Room {
       .replace(/\s+/g, ' ')
       .trim();
     if (!clean) return null;
-    const target = this.cast.some((character) => character.id === to) ? to : null;
+    const target = this.stage.cast.some((persona) => persona.id === to) ? to : null;
     const message = rooms.addMessage(this.deps.db, {
       childId: this.child.id,
       sessionId: this.sessionId,
@@ -221,6 +236,102 @@ export class Room {
     }
   }
 
+  /**
+   * The child opened the picture board, or closed it without choosing. Nothing new appears behind
+   * an open board: a scene waits, as it does while the child types.
+   */
+  board(open: boolean): boolean {
+    if (this.ended || !this.signpost) return false;
+    this.boardOpen = open;
+    this.touch();
+    if (open) {
+      if (!this.stage.boardOpened) {
+        rooms.markBoardOpened(this.deps.db, this.child.id, this.deps.now());
+        this.stage = { ...this.stage, boardOpened: true };
+      }
+      // Whoever is choosing gets no scene about a reaction from before.
+      this.pendingReaction = null;
+      this.clear('reaction');
+    } else {
+      this.poke();
+    }
+    this.armIdle();
+    return true;
+  }
+
+  /**
+   * The child confirmed a place and a cast on the picture board (section 4.8). Moving counts like
+   * sending: a running call is aborted and bubbles not yet shown are dropped. An arrival scene
+   * follows, at most MAX_ARRIVAL_SCENES times per session. Returns false for a choice that is not on offer.
+   */
+  move(backdropId: string, castIds: readonly string[]): boolean {
+    if (this.ended || this.sessionId === null || !this.signpost) return false;
+    const { content, db, now } = this.deps;
+    const backdrop = content.backdrops.get(backdropId);
+    if (!backdrop || !isOpen(backdrop) || !castAllowed(content, castIds, this.stage.excluded)) return false;
+    const before = this.stage.cast.map((persona) => persona.id);
+    const placeChanged = backdrop.id !== this.stage.backdrop.id;
+    const newcomers = castIds.filter((id) => !before.includes(id));
+    const sameOrder = castIds.length === before.length && castIds.every((id, index) => before[index] === id);
+    this.boardOpen = false;
+    this.touch();
+    if (!placeChanged && sameOrder) {
+      // The board was confirmed as it was: nothing happened.
+      this.poke();
+      this.armIdle();
+      return true;
+    }
+    rooms.saveRoomChoice(db, this.child.id, backdrop.id, castIds);
+    this.stage = loadStage(db, content, this.child.id);
+    this.emitStage();
+    if (!placeChanged && newcomers.length === 0 && castIds.length === before.length) {
+      // Only the seats were swapped. That needs no scene.
+      this.poke();
+      this.armIdle();
+      return true;
+    }
+    this.idleScenes = 0;
+    this.pendingReaction = null;
+    this.clear('reaction');
+    this.supersede();
+    if (this.phase === 'resting' && now() < this.restUntil) return true;
+    if (this.arrivals >= MAX_ARRIVAL_SCENES) {
+      this.settle();
+      return true;
+    }
+    this.arrivals += 1;
+    void this.direct({ type: 'arrived', placeChanged, newcomers });
+    return true;
+  }
+
+  /**
+   * The parents changed whom the child may use (section 6.1). An excluded character has left
+   * before the next scene: what was about to be shown is dropped, and a scene the director was
+   * still writing is asked for again with the cast that is left.
+   */
+  restage(): void {
+    if (this.ended) return;
+    const before = this.stage.cast.map((persona) => persona.id).join();
+    this.stage = loadStage(this.deps.db, this.deps.content, this.child.id);
+    this.emitStage();
+    const present = new Set(this.stage.cast.map((persona) => persona.id));
+    if (before === [...present].join()) return;
+    const event = this.calling;
+    this.supersede();
+    if (this.phase === 'resting') return;
+    if (event === null) {
+      this.settle();
+      return;
+    }
+    if (event.type === 'child-wrote') {
+      void this.direct({ type: 'child-wrote', to: event.to !== null && present.has(event.to) ? event.to : null });
+    } else if (event.type === 'arrived') {
+      void this.direct({ ...event, newcomers: event.newcomers.filter((id) => present.has(id)) });
+    } else {
+      void this.direct(event);
+    }
+  }
+
   /** The child leaves through the door, or the session ends for another reason. */
   end(reason: rooms.EndReason): void {
     if (this.ended) return;
@@ -245,7 +356,17 @@ export class Room {
       type: 'session-start',
       firstVisit: !rooms.isIntroduced(db, this.child.id),
       awayMs: previous === null ? null : now() - previous,
+      // A character points to the signpost once, unless the child has found it already.
+      signpost: this.signpost && !this.stage.boardOpened && !this.stage.boardPointed,
     });
+  }
+
+  /** The one occasion of the place that goes with a scene, where one is due (section 6.3). */
+  private occasionFor(event: SceneEvent): Occasion | null {
+    if (!occasionDue(event)) return null;
+    const { db, now, random } = this.deps;
+    const { backdrop } = this.stage;
+    return drawOccasion(backdrop, rooms.occasionsMet(db, this.child.id, backdrop.id), now(), random);
   }
 
   private async direct(event: SceneEvent): Promise<void> {
@@ -255,10 +376,16 @@ export class Room {
     this.setPhase('thinking');
     const controller = new AbortController();
     this.call = controller;
+    this.calling = event;
+    const { backdrop } = this.stage;
+    const occasion = this.occasionFor(event);
     let result: DirectorResult | null = null;
     try {
       result = await direct(this.deps.llm, {
-        cast: this.deps.cast,
+        cast: this.stage.cast,
+        backdrop,
+        occasion,
+        personas: this.deps.content.personas,
         child: this.child,
         now: this.deps.now(),
         history: rooms.history(this.deps.db, this.child.id, HISTORY_LENGTH),
@@ -272,6 +399,7 @@ export class Room {
     }
     if (run !== this.run || this.ended) return;
     this.call = null;
+    this.calling = null;
     if (!result || result.kind === 'aborted') {
       this.settle();
       return;
@@ -290,6 +418,14 @@ export class Room {
       this.settle();
       return;
     }
+    if (result.source === 'model') {
+      // Only what the director really got to work with counts as met.
+      if (occasion) rooms.markOccasion(this.deps.db, this.child.id, backdrop.id, occasion.id, this.deps.now());
+      if (event.type === 'session-start' && event.signpost) {
+        rooms.markBoardPointed(this.deps.db, this.child.id, this.deps.now());
+        this.stage = { ...this.stage, boardPointed: true };
+      }
+    }
     this.play(result.scene, event, result.source === 'model');
   }
 
@@ -307,7 +443,7 @@ export class Room {
           ...scene.bubbles,
           parentsNotice(
             scene.bubbles,
-            this.cast.map((character) => character.id),
+            this.stage.cast.map((persona) => persona.id),
             this.child.language,
           ),
         ]
@@ -374,6 +510,7 @@ export class Room {
     this.run += 1;
     this.call?.abort();
     this.call = null;
+    this.calling = null;
     this.queue = [];
     this.paused = false;
     this.introducing = false;
@@ -387,7 +524,7 @@ export class Room {
   }
 
   private canShow(): boolean {
-    return this.owner !== null && this.visible && !this.isTyping();
+    return this.owner !== null && this.visible && !this.boardOpen && !this.isTyping();
   }
 
   private armIdle(): void {
@@ -442,6 +579,11 @@ export class Room {
   private emit(event: RoomEvent): void {
     this.owner?.send(event);
   }
+
+  private emitStage(): void {
+    const { place, cast, board } = stageView(this.deps.content, this.stage, this.child.language, this.signpost);
+    this.emit({ type: 'stage', place, cast, board });
+  }
 }
 
 export type HubDeps = {
@@ -463,10 +605,23 @@ export class RoomHub {
     this.deps = deps;
   }
 
-  /** The cast of a child's room. Until parents can choose, every room has the starter cast. */
-  castOf(_child: Child): Persona[] {
-    const { personas, starterCast } = this.deps.content;
-    return starterCast.flatMap((id) => personas.get(id) ?? []);
+  /** What a child's room looks like while nobody is in it. Looking does not start a session. */
+  snapshotOf(child: Child): RoomSnapshot {
+    const open = this.open.get(child.id);
+    if (open) return open.snapshot();
+    const { db, content } = this.deps;
+    return {
+      child,
+      language: child.language,
+      ...stageView(content, loadStage(db, content, child.id), child.language, rooms.isIntroduced(db, child.id)),
+      history: rooms.history(db, child.id, SNAPSHOT_LENGTH),
+      phase: 'waiting',
+    };
+  }
+
+  /** Tells an open room that the parents changed whom the child may use. */
+  restage(childId: string): void {
+    this.open.get(childId)?.restage();
   }
 
   enter(child: Child): Room {
@@ -475,7 +630,7 @@ export class RoomHub {
     const room = new Room(child, {
       db: this.deps.db,
       llm: this.deps.llm,
-      cast: this.castOf(child),
+      content: this.deps.content,
       timers: this.deps.timers,
       now: this.deps.now,
       random: this.deps.random ?? Math.random,

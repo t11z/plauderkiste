@@ -2,6 +2,8 @@ import { z } from 'zod';
 import {
   ASSESSMENT_LEVELS,
   AVATARS,
+  CAST_MAX,
+  CAST_MIN,
   EMOJIS,
   FORMS_OF_ADDRESS,
   LABEL_MAX_LENGTH,
@@ -54,6 +56,19 @@ export const roomReactionInput = z.object({
 });
 export const roomVisibilityInput = z.object({ connection, visible: z.boolean() });
 export const roomLeaveInput = z.object({ connection });
+/** The picture board was opened or closed without a choice. */
+export const roomBoardInput = z.object({ connection, open: z.boolean() });
+const contentId = z.string().min(1).max(40);
+/** The child's choice on the picture board: a place and three to seven characters, in seating order. */
+export const roomMoveInput = z.object({
+  connection,
+  backdrop: contentId,
+  cast: z.array(contentId).min(CAST_MIN).max(CAST_MAX),
+});
+
+/** The characters a child is not to use (section 6.1). The server checks that enough stay allowed. */
+export const exclusionsInput = z.object({ excluded: z.array(contentId).max(40) });
+export const overviewQuery = z.object({ language: z.enum(LANGUAGES).optional() });
 
 /**
  * What the director has to return for a room with the given cast (specification section 5.2).

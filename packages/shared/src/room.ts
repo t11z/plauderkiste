@@ -97,6 +97,28 @@ export type Character = {
   rig: string;
 };
 
+export type BackdropId = string;
+
+/** A backdrop as the child view needs it. Description and occasions stay on the server. */
+export type Place = {
+  id: BackdropId;
+  /** Shown name in the play language, for example "Backstube". */
+  name: string;
+  /** Which drawing to use. */
+  art: string;
+  /** Price in stars. 0 for the places that are free. */
+  price: number;
+};
+
+/** What the picture board offers the child (section 4.8). */
+export type Board = {
+  places: Place[];
+  /** Everyone the child may seat: the shipped characters that the parents have not excluded. */
+  characters: Character[];
+  /** The signpost has never been opened. It wiggles until it has been. */
+  fresh: boolean;
+};
+
 export type RoomReaction = { by: 'child' | PersonaId; emoji: Emoji };
 
 export type RoomMessage = {
@@ -117,7 +139,13 @@ export type RoomPhase = 'waiting' | 'thinking' | 'playing' | 'resting';
 export type RoomSnapshot = {
   child: Child;
   language: Language;
+  /** Where the room plays. */
+  place: Place;
   cast: Character[];
+  /** Everyone who can appear in the history, also those who are not in the room right now. */
+  characters: Character[];
+  /** null on the first visit, which has no signpost. */
+  board: Board | null;
   history: RoomMessage[];
   phase: RoomPhase;
 };
@@ -129,6 +157,8 @@ export type RoomEvent =
   /** A new entry. For a character's line, revealMs says how long the bubble takes to fill. */
   | { type: 'message'; message: RoomMessage; revealMs: number }
   | { type: 'reaction'; messageId: string; by: 'child' | PersonaId; emoji: Emoji | null }
+  /** Place, cast or what the board offers changed: the child moved, or the parents excluded a character. */
+  | { type: 'stage'; place: Place; cast: Character[]; board: Board | null }
   /** The same profile was opened on another device, which now owns the room. */
   | { type: 'taken-over' }
   | { type: 'closed'; reason: 'left' | 'silence' };

@@ -4,6 +4,7 @@ import fastifyStatic from '@fastify/static';
 import {
   type AppState,
   type Child,
+  type ChildRoom,
   type Flow,
   type Invitation,
   type InvitationKind,
@@ -20,16 +21,20 @@ import {
 } from '@plauderkiste/shared';
 import {
   childInput,
+  exclusionsInput,
   flowVerifyInput,
   invitationInput,
   invitationOptionsInput,
   modelChoiceInput,
   ollamaInput,
+  overviewQuery,
   pairingInput,
   pairingRedeemInput,
   providerKeyInput,
+  roomBoardInput,
   roomLeaveInput,
   roomMessageInput,
+  roomMoveInput,
   roomReactionInput,
   roomTypingInput,
   roomVisibilityInput,
@@ -47,10 +52,11 @@ import {
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest, LogController } from 'fastify';
 import { ZodError } from 'zod';
 import type { Config } from './config.ts';
-import { type Content, characterOf, loadContent } from './content.ts';
+import { type Content, characterOf, loadContent, personaText, placeOf } from './content.ts';
 import { type Db, tx } from './db.ts';
 import { direct } from './engine/director.ts';
-import { type Room, RoomHub, realTimers, SNAPSHOT_LENGTH, type Subscriber, type Timers } from './engine/room.ts';
+import { type Room, RoomHub, realTimers, type Subscriber, type Timers } from './engine/room.ts';
+import { exclusionsAllowed, loadStage, resolveBackdrop, resolveCast } from './engine/stage.ts';
 import { createBackend } from './llm/backend.ts';
 import { createLlmService, type LlmService, normalizeBaseUrl } from './llm/service.ts';
 import { type LlmBackend, LlmFailure } from './llm/types.ts';
@@ -404,13 +410,33 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
 
   /* --------------------------------------------------------------- parent area */
 
+  /** Where a child's room plays, who is in it and whom the parents excluded. */
+  function childRoom(childId: string): ChildRoom {
+    const stage = loadStage(db, content, childId);
+    return {
+      childId,
+      place: stage.backdrop.id,
+      cast: stage.cast.map((persona) => persona.id),
+      excluded: stage.excluded,
+    };
+  }
+
+  /** language: the language the parent reads in. Names and introductions of characters and places come in it. */
   app.get('/api/parent/overview', async (request): Promise<ParentOverview> => {
     const session = requireParent(request);
     const device = currentDevice(request);
+    const language = overviewQuery.parse(request.query).language ?? 'en';
+    const children = store.listChildren(db);
     return {
       parents: store.listParents(db, session.parentId),
       passkeys: store.listPasskeySummaries(db, session.parentId),
-      children: store.listChildren(db),
+      children,
+      rooms: children.map((child) => childRoom(child.id)),
+      characters: [...content.personas.values()].map((persona) => ({
+        ...characterOf(persona, language),
+        intro: personaText(persona, language).text.intro,
+      })),
+      places: [...content.backdrops.values()].map((backdrop) => placeOf(backdrop, language)),
       devices: store.listDevices(db, now(), device?.hash ?? null),
       notices: rooms.listNotices(db),
     };
@@ -460,6 +486,25 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     // An open room still holds the old language and reading level. It closes, and the next visit starts fresh.
     hub.close(child.id);
     return child;
+  });
+
+  /**
+   * Sets the characters a child is not to use (specification section 6.1). At least three must stay
+   * allowed. Whoever is excluded leaves the child's room, which fills up again if it gets too small.
+   */
+  app.put<{ Params: { id: string } }>('/api/parent/children/:id/exclusions', async (request): Promise<ChildRoom> => {
+    requireParent(request);
+    const child = store.findChild(db, request.params.id);
+    if (!child) throw new HttpError(404, 'not_found', 'This child profile does not exist.');
+    const { excluded } = exclusionsInput.parse(request.body);
+    if (!exclusionsAllowed(content, excluded)) {
+      throw new HttpError(409, 'too_few_characters', 'At least three characters must stay allowed.');
+    }
+    // The cast is written down as it is from now on, so a character that is allowed again later does not walk back in by itself.
+    const chosen = rooms.getRoomSetup(db, child.id).cast;
+    rooms.saveExclusions(db, child.id, excluded, resolveCast(content, chosen, excluded));
+    hub.restage(child.id);
+    return childRoom(child.id);
   });
 
   app.delete<{ Params: { id: string } }>('/api/parent/children/:id', async (request) => {
@@ -587,7 +632,8 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     }
     llm.select(choice);
     const result = await direct(llm, {
-      cast: hub.castOf(TEST_CHILD),
+      cast: resolveCast(content, null, []).flatMap((id) => content.personas.get(id) ?? []),
+      backdrop: resolveBackdrop(content, null),
       child: TEST_CHILD,
       now: now(),
       history: [],
@@ -706,16 +752,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
 
   /** What the room looks like right now. Looking does not start a session; opening the event stream does. */
   app.get('/api/room/:childId', async (request: RoomRequest): Promise<RoomSnapshot> => {
-    const child = roomChild(request);
-    return (
-      hub.find(child.id)?.snapshot() ?? {
-        child,
-        language: child.language,
-        cast: hub.castOf(child).map((persona) => characterOf(persona, child.language)),
-        history: rooms.history(db, child.id, SNAPSHOT_LENGTH),
-        phase: 'waiting',
-      }
-    );
+    return hub.snapshotOf(roomChild(request));
   });
 
   /**
@@ -778,6 +815,27 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
   app.post('/api/room/:childId/visibility', signalLimit, async (request: RoomRequest) => {
     const input = roomVisibilityInput.parse(request.body);
     ownedRoom(request, input.connection).setVisible(input.visible);
+    return { ok: true };
+  });
+
+  /** The picture board was opened, or closed without a choice. While it is open, no new bubble appears behind it. */
+  app.post('/api/room/:childId/board', signalLimit, async (request: RoomRequest) => {
+    const input = roomBoardInput.parse(request.body);
+    if (!ownedRoom(request, input.connection).board(input.open)) {
+      throw new HttpError(409, 'not_on_offer', 'There is no picture board in this room yet.');
+    }
+    return { ok: true };
+  });
+
+  /**
+   * The child's choice on the picture board: a place and a cast. Both are identifiers of shipped
+   * content, checked against what is on offer for this child. No text of the child is involved.
+   */
+  app.post('/api/room/:childId/move', messageLimit, async (request: RoomRequest) => {
+    const input = roomMoveInput.parse(request.body);
+    if (!ownedRoom(request, input.connection).move(input.backdrop, input.cast)) {
+      throw new HttpError(409, 'not_on_offer', 'This place or one of these characters is not on offer.');
+    }
     return { ok: true };
   });
 

@@ -1,6 +1,6 @@
 import { type Child, LANGUAGES, type RoomMessage } from '@plauderkiste/shared';
 import { describe, expect, it } from 'vitest';
-import { loadContent, personaText } from '../src/content.ts';
+import { type Backdrop, loadContent, personaText } from '../src/content.ts';
 import { asData, buildPrompt, catchphrasesOf } from '../src/engine/prompt.ts';
 import type { SceneEvent } from '../src/engine/types.ts';
 import { CONTENT_DIR } from './helpers.ts';
@@ -20,8 +20,15 @@ const line = (author: string, text: string, extra: Partial<RoomMessage> = {}): R
   ...extra,
 });
 
+const place = (id: string): Backdrop => {
+  const backdrop = content.backdrops.get(id);
+  if (!backdrop) throw new Error(`No backdrop "${id}".`);
+  return backdrop;
+};
+const boxRoom = place('box-room');
+
 const build = (event: SceneEvent, history: RoomMessage[] = [], profile: Child = child) =>
-  buildPrompt({ cast, child: profile, now: NOON, history, event });
+  buildPrompt({ cast, backdrop: boxRoom, child: profile, now: NOON, history, event });
 
 describe('the persona cards', () => {
   it('exist for the five characters of the starter cast, in English and German', () => {
@@ -207,8 +214,137 @@ describe('the prompt', () => {
       ],
       childName: 'Kim',
       language: 'de',
+      place: 'Kistenzimmer',
+      host: null,
+      occasion: false,
       event: { type: 'child-wrote', to: 'mimi' },
       turn: 1,
     });
+  });
+});
+
+describe('the place in the prompt', () => {
+  const bakery = place('bakery');
+  const timer = bakery.occasions[0];
+  const at = (
+    backdrop: Backdrop,
+    event: SceneEvent,
+    extra: Partial<Parameters<typeof buildPrompt>[0]> = {},
+  ): ReturnType<typeof buildPrompt> =>
+    buildPrompt({ cast, backdrop, child, now: NOON, history: [], event, occasion: timer, ...extra });
+  const greeting: SceneEvent = { type: 'session-start', firstVisit: false, awayMs: 60_000 };
+
+  it('describes the place after the persona cards, in the part that can be cached', () => {
+    const { system, prompt } = at(bakery, { type: 'child-wrote', to: null });
+    expect(system).toContain(
+      '# The place\nThe room plays here: Bakery (the child knows the place as "Backstube").\nBolle\'s bakery: a big oven',
+    );
+    expect(system).toContain('At home here: Bolle. The others are guests.');
+    expect(system.indexOf('# Characters in the room')).toBeLessThan(system.indexOf('# The place'));
+    expect(system.indexOf('# The place')).toBeLessThan(system.indexOf('# The child'));
+    expect(prompt).not.toContain('bakery');
+    expect(at(bakery, greeting, { child: { ...child, language: 'en' } }).system).toContain(
+      'The room plays here: Bakery.\n',
+    );
+  });
+
+  it('says when nobody of the room is at home in the place', () => {
+    expect(build({ type: 'idle', count: 1 }).system).toContain(
+      'Nobody in particular is at home here: the room belongs to everyone.',
+    );
+    const guests = cast.filter((persona) => persona.id !== 'bolle');
+    expect(at(bakery, greeting, { cast: guests }).system).toContain(
+      'None of the characters in the room is at home here. They are all guests.',
+    );
+  });
+
+  it('holds the rule that the place colours the conversation and never confines it', () => {
+    const { system } = build({ type: 'idle', count: 1 });
+    expect(system).toContain('colours the conversation and never confines it');
+    expect(system).toContain('nobody steers the talk back to the place or to an occasion');
+  });
+
+  it('hands the one occasion over with the greeting, an arrival and the first idle scene', () => {
+    const words = 'Occasion in this place: The oven timer rings.';
+    for (const event of [
+      greeting,
+      { type: 'arrived', placeChanged: true, newcomers: [] },
+      { type: 'idle', count: 1 },
+    ] satisfies SceneEvent[]) {
+      const { prompt, hint } = at(bakery, event);
+      expect(prompt, event.type).toContain(words);
+      expect(prompt, event.type).toContain('if the child writes about something else, that wins');
+      expect(hint.occasion).toBe(true);
+    }
+  });
+
+  it('keeps the occasion out of every other scene, whatever the caller hands in', () => {
+    for (const event of [
+      { type: 'child-wrote', to: null },
+      { type: 'idle', count: 2 },
+      { type: 'reaction', emoji: '❤️', author: 'bolle', text: 'Hallo' },
+      { type: 'session-start', firstVisit: true, awayMs: null },
+    ] satisfies SceneEvent[]) {
+      const { prompt, system, hint } = at(bakery, event);
+      expect(prompt + system, event.type).not.toContain('timer');
+      expect(prompt, event.type).not.toContain('Occasion in this place');
+      expect(hint.occasion).toBe(false);
+    }
+    expect(at(bakery, greeting, { occasion: null }).prompt).not.toContain('Occasion in this place');
+  });
+
+  it('never shows the director the list of occasions', () => {
+    const { system, prompt } = at(bakery, greeting);
+    for (const occasion of bakery.occasions.slice(1)) {
+      expect(system + prompt, occasion.id).not.toContain(occasion.text);
+    }
+  });
+
+  it('gives the host the first word in the greeting and the arrival, and only there', () => {
+    const first = 'Bolle is at home here and has the first word.';
+    expect(at(bakery, greeting).prompt).toContain(first);
+    expect(at(bakery, greeting).hint.host).toBe('bolle');
+    expect(at(bakery, { type: 'arrived', placeChanged: true, newcomers: [] }).prompt).toContain(first);
+    expect(at(bakery, { type: 'session-start', firstVisit: true, awayMs: null }).prompt).toContain(first);
+    for (const event of [
+      { type: 'child-wrote', to: null },
+      { type: 'idle', count: 1 },
+    ] satisfies SceneEvent[]) {
+      expect(at(bakery, event).prompt).not.toContain('has the first word');
+      expect(at(bakery, event).hint.host).toBeNull();
+    }
+    // In the box room nobody is at home, and anyone greets.
+    expect(at(boxRoom, greeting).prompt).not.toContain('has the first word');
+    expect(at(place('cutter'), greeting).prompt).toContain("Käpt'n Knurr is at home here and has the first word.");
+  });
+
+  it('tells an arrival in a new place from a change of cast, and names who is new', () => {
+    const moved = at(bakery, { type: 'arrived', placeChanged: true, newcomers: ['mimi', 'pixel'] }).prompt;
+    expect(moved).toContain('The child has just moved the room to this place.');
+    expect(moved).toContain('New in the room: Mimi, Pixel. They say hello to the child');
+    expect(moved).toContain('Nobody remarks on who is no longer in the room.');
+    const recast = at(bakery, { type: 'arrived', placeChanged: false, newcomers: [] }).prompt;
+    expect(recast).toContain('The child has just changed who is in the room.');
+    expect(recast).not.toContain('New in the room');
+  });
+
+  it('lets a character point to the signpost on the day it is new', () => {
+    expect(at(bakery, { ...greeting, signpost: true }).prompt).toContain(
+      'a signpost stands in the room. One character points to it once',
+    );
+    expect(at(bakery, greeting).prompt).not.toContain('signpost');
+  });
+
+  it('marks lines of characters that are not in the room any more', () => {
+    const three = cast.filter((persona) => ['bolle', 'pixel', 'flora'].includes(persona.id));
+    const history = [line('mimi', 'Ähm, hallo.'), line('bolle', 'Hallo Mimi!', { to: 'mimi' }), line('ghost', 'Buh')];
+    const { prompt } = at(
+      bakery,
+      { type: 'child-wrote', to: null },
+      { cast: three, history, personas: content.personas },
+    );
+    expect(prompt).toContain('Mimi (not in the room now): Ähm, hallo.');
+    expect(prompt).toContain('Bolle (to Mimi (not in the room now)): Hallo Mimi!');
+    expect(prompt).toContain('ghost (not in the room now): Buh');
   });
 });

@@ -1,6 +1,14 @@
 import { type Child, type Emoji, readingPause, revealDuration, type Scene } from '@plauderkiste/shared';
 import { afterEach, describe, expect, it } from 'vitest';
-import { IDLE_AFTER, REACTION_WAIT, REST_SPAN, type Room, SILENCE_END, TYPING_SPAN } from '../src/engine/room.ts';
+import {
+  IDLE_AFTER,
+  MAX_ARRIVAL_SCENES,
+  REACTION_WAIT,
+  REST_SPAN,
+  type Room,
+  SILENCE_END,
+  TYPING_SPAN,
+} from '../src/engine/room.ts';
 import * as rooms from '../src/room-store.ts';
 import { answer, type Harness, harness, listener } from './helpers.ts';
 
@@ -44,6 +52,32 @@ async function entered(
 }
 
 const promptOf = (index: number) => h.llm.calls[index]?.request.prompt ?? '';
+const systemOf = (index: number) => h.llm.calls[index]?.request.system ?? '';
+
+const DAY = 24 * 60 * 60_000;
+
+/**
+ * A room of a child that has been here before, so the signpost stands in it. The greeting has been shown.
+ * before: what happened to the profile since the last visit, for example a choice of the parents.
+ */
+async function returning(
+  before: (child: Child) => void = () => {},
+  greeting: Scene = GREETING,
+): Promise<{ room: Room; child: Child; device: ReturnType<typeof listener> }> {
+  h = await harness();
+  const { child } = h.addChild();
+  rooms.markIntroduced(h.db, child.id, h.clock.now - DAY);
+  before(child);
+  h.llm.next(answer.ok(greeting));
+  const room = h.app.rooms.enter(child);
+  const device = listener();
+  room.attach(device.subscriber);
+  await h.clock.advance(20_000);
+  expect(device.phases().at(-1)).toBe('waiting');
+  return { room, child, device };
+}
+
+const castOf = (room: Room) => room.snapshot().cast.map((character) => character.id);
 
 describe('a session', () => {
   it('starts with a greeting whose bubbles follow each other at reading speed', async () => {
@@ -404,6 +438,330 @@ describe('catchphrases', () => {
   it('leave the provider settings for thinking alone', async () => {
     await entered();
     expect(h.llm.calls[0]?.request.reasoning).toBeUndefined();
+  });
+});
+
+describe('place and cast', () => {
+  it('has no signpost on the first visit: no board to open and nowhere to move', async () => {
+    const { room, device } = await entered();
+    expect(device.of('ready')[0]?.snapshot).toMatchObject({
+      place: { id: 'box-room', name: 'Kistenzimmer' },
+      board: null,
+    });
+    expect(room.board(true)).toBe(false);
+    expect(room.move('bakery', ['bolle', 'pixel', 'mimi'])).toBe(false);
+    expect(room.snapshot().place.id).toBe('box-room');
+    expect(promptOf(0)).not.toContain('signpost');
+    expect(promptOf(0)).not.toContain('Occasion in this place');
+  });
+
+  it('offers the picture board from the second visit on, and remembers that it was opened', async () => {
+    const { room, child, device } = await returning();
+    const board = device.of('ready')[0]?.snapshot.board;
+    expect(board?.fresh).toBe(true);
+    expect(board?.places.map((place) => place.id)).toEqual(['box-room', 'bakery', 'tree-house', 'cutter']);
+    expect(board?.characters.map((character) => character.id)).toEqual(['bolle', 'pixel', 'flora', 'knurr', 'mimi']);
+
+    expect(room.board(true)).toBe(true);
+    expect(room.snapshot().board?.fresh).toBe(false);
+    expect(rooms.getRoomSetup(h.db, child.id).boardOpenedAt).toBe(h.clock.now);
+    // Opening and closing calls no model.
+    room.board(false);
+    await h.clock.advance(0);
+    expect(h.llm.calls).toHaveLength(1);
+  });
+
+  it('lets a character point to the signpost once, unless the child has found it already', async () => {
+    const { room, child } = await returning();
+    expect(promptOf(0)).toContain('a signpost stands in the room. One character points to it once');
+    expect(rooms.getRoomSetup(h.db, child.id).boardPointedAt).not.toBeNull();
+    room.end('left');
+    h.llm.next(answer.ok(GREETING));
+    h.app.rooms.enter(child).attach(listener('connection-2').subscriber);
+    await h.clock.advance(0);
+    expect(promptOf(1)).not.toContain('signpost');
+    await h.app.close();
+
+    await returning((other) => rooms.markBoardOpened(h.db, other.id, 5));
+    expect(promptOf(0)).not.toContain('signpost');
+  });
+
+  it('points to the signpost again if the director never got to do it', async () => {
+    h = await harness();
+    const { child } = h.addChild();
+    rooms.markIntroduced(h.db, child.id, h.clock.now - DAY);
+    h.llm.next(answer.fail('format'), answer.fail('format'));
+    h.app.rooms.enter(child).attach(listener().subscriber);
+    await h.clock.advance(20_000);
+    expect(rooms.getRoomSetup(h.db, child.id).boardPointedAt).toBeNull();
+  });
+
+  it('moves into the bakery with a cast of its own, and the host opens the arrival with an occasion', async () => {
+    const { room, child, device } = await returning();
+    h.llm.next(
+      answer.ok(
+        scene([
+          ['flora', 'Ich bin gar nicht mehr da.'],
+          ['bolle', 'Willkommen in meiner Backstube!'],
+          ['mimi', 'Ähm, hier riecht es gut.'],
+        ]),
+      ),
+    );
+    expect(room.move('bakery', ['mimi', 'bolle', 'pixel'])).toBe(true);
+
+    const [stage] = device.of('stage');
+    expect(stage?.place).toEqual({ id: 'bakery', name: 'Backstube', art: 'bakery', price: 0 });
+    expect(stage?.cast.map((character) => character.id)).toEqual(['mimi', 'bolle', 'pixel']);
+    expect(device.phases().at(-1)).toBe('thinking');
+
+    await h.clock.advance(20_000);
+    // Whoever is not in the room cannot speak, whatever the model returns.
+    expect(device.lines().slice(-2)).toEqual([
+      'bolle: Willkommen in meiner Backstube!',
+      'mimi: Ähm, hier riecht es gut.',
+    ]);
+    expect(systemOf(1)).toContain('The room plays here: Bakery (the child knows the place as "Backstube").');
+    expect(systemOf(1)).not.toContain('## flora');
+    expect(promptOf(1)).toContain('The child has just moved the room to this place.');
+    expect(promptOf(1)).toContain('Bolle is at home here and has the first word.');
+    expect(promptOf(1)).toContain('Occasion in this place: The oven timer rings.');
+    expect(promptOf(1)).not.toContain('New in the room');
+    expect(promptOf(1)).toContain('Flora (not in the room now) (to Kim): Schön, dass du da bist.');
+
+    expect(rooms.getRoomSetup(h.db, child.id)).toMatchObject({ backdrop: 'bakery', cast: ['mimi', 'bolle', 'pixel'] });
+    expect([...rooms.occasionsMet(h.db, child.id, 'bakery').keys()]).toEqual(['timer']);
+    // The next visit starts where the child left.
+    room.end('left');
+    expect(h.app.rooms.snapshotOf(child)).toMatchObject({ place: { id: 'bakery' }, cast: [{ id: 'mimi' }, {}, {}] });
+  });
+
+  it('lets characters that are new in the room say hello', async () => {
+    const { room } = await returning(
+      (child) => rooms.saveRoomChoice(h.db, child.id, 'cutter', ['knurr', 'mimi', 'pixel']),
+      scene([['knurr', 'Ahoi Kim!']]),
+    );
+    expect(promptOf(0)).toContain("Käpt'n Knurr is at home here and has the first word.");
+    expect(room.move('cutter', ['knurr', 'mimi', 'pixel', 'flora', 'bolle'])).toBe(true);
+    await h.clock.advance(0);
+    expect(promptOf(1)).toContain('The child has just changed who is in the room.');
+    expect(promptOf(1)).toContain('New in the room: Flora, Bolle. They say hello to the child');
+  });
+
+  it('takes up one occasion with the greeting and the first idle scene, a different one each time', async () => {
+    const { room, child } = await returning();
+    expect(promptOf(0)).toContain('Occasion in this place: Something small lies under the rug');
+    await h.clock.advance(IDLE_AFTER);
+    expect(promptOf(1)).toContain('Occasion in this place: The window shows the weather.');
+    await h.clock.advance(20_000 + IDLE_AFTER);
+    expect(promptOf(2)).toContain('for the second time in a row');
+    expect(promptOf(2)).not.toContain('Occasion in this place');
+    // An answer to the child never carries one: the scene is about what the child wrote.
+    room.message('Ich mag Dinosaurier', null);
+    await h.clock.advance(0);
+    expect(promptOf(3)).not.toContain('Occasion in this place');
+    expect([...rooms.occasionsMet(h.db, child.id, 'box-room').keys()]).toEqual(['under-rug', 'window-weather']);
+  });
+
+  it('does not count an occasion as met when the director never got to use it', async () => {
+    h = await harness();
+    const { child } = h.addChild();
+    rooms.markIntroduced(h.db, child.id, h.clock.now - DAY);
+    h.llm.next(answer.fail('format'), answer.fail('format'));
+    const device = listener();
+    h.app.rooms.enter(child).attach(device.subscriber);
+    await h.clock.advance(20_000);
+    expect(device.lines()).toHaveLength(1);
+    expect(rooms.occasionsMet(h.db, child.id, 'box-room').size).toBe(0);
+  });
+
+  it('plays an arrival scene three times per session and lets further moves take effect without one', async () => {
+    const { room, device } = await returning();
+    const three = ['bolle', 'pixel', 'mimi'];
+    const places = ['bakery', 'cutter', 'tree-house'];
+    for (const [index, place] of places.entries()) {
+      expect(room.move(place, three)).toBe(true);
+      await h.clock.advance(20_000);
+      expect(h.llm.calls).toHaveLength(2 + index);
+    }
+    expect(MAX_ARRIVAL_SCENES).toBe(3);
+
+    expect(room.move('box-room', three)).toBe(true);
+    await h.clock.advance(20_000);
+    expect(h.llm.calls).toHaveLength(4);
+    expect(device.of('stage').at(-1)?.place.id).toBe('box-room');
+    expect(device.phases().at(-1)).toBe('waiting');
+    // The next scene simply plays there.
+    await h.clock.advance(IDLE_AFTER);
+    expect(h.llm.calls).toHaveLength(5);
+    expect(systemOf(4)).toContain('The room plays here: Box room');
+    expect(promptOf(4)).toContain('It has been quiet for a while.');
+  });
+
+  it('treats a move like sending: the running call is aborted and what was not shown is dropped', async () => {
+    const { room, device } = await returning();
+    h.llm.next(answer.hang());
+    room.message('Wartet mal', null);
+    await h.clock.advance(0);
+    expect(h.llm.calls[1]?.request.signal?.aborted).toBe(false);
+    h.llm.next(
+      answer.ok(
+        scene([
+          ['knurr', 'Alle Mann an Deck!'],
+          ['mimi', 'Hier schaukelt es.'],
+        ]),
+      ),
+    );
+    room.move('cutter', ['knurr', 'mimi', 'pixel']);
+    await h.clock.advance(0);
+    expect(h.llm.calls[1]?.request.signal?.aborted).toBe(true);
+    expect(device.lines().at(-1)).toBe('knurr: Alle Mann an Deck!');
+
+    // The child moves on before the second bubble: it is never shown.
+    room.move('tree-house', ['flora', 'mimi', 'pixel']);
+    await h.clock.advance(20_000);
+    expect(device.lines()).not.toContain('mimi: Hier schaukelt es.');
+    expect(rooms.history(h.db, room.child.id, 50).map((message) => message.text)).not.toContain('Hier schaukelt es.');
+  });
+
+  it('needs no scene when the board is confirmed as it was or only the seats are swapped', async () => {
+    const { room, child, device } = await returning();
+    room.board(true);
+    expect(room.move('box-room', ['bolle', 'pixel', 'flora', 'knurr', 'mimi'])).toBe(true);
+    await h.clock.advance(20_000);
+    expect(device.of('stage')).toHaveLength(0);
+    expect(rooms.getRoomSetup(h.db, child.id).cast).toBeNull();
+
+    expect(room.move('box-room', ['mimi', 'pixel', 'flora', 'knurr', 'bolle'])).toBe(true);
+    await h.clock.advance(20_000);
+    expect(device.of('stage')[0]?.cast.map((character) => character.id)).toEqual([
+      'mimi',
+      'pixel',
+      'flora',
+      'knurr',
+      'bolle',
+    ]);
+    expect(h.llm.calls).toHaveLength(1);
+    // Neither used up one of the three arrival scenes.
+    for (const place of ['bakery', 'cutter', 'tree-house']) {
+      room.move(place, ['bolle', 'pixel', 'mimi']);
+      await h.clock.advance(20_000);
+    }
+    expect(h.llm.calls).toHaveLength(4);
+  });
+
+  it('refuses a choice that is not on offer and leaves the room as it is', async () => {
+    const { room, child, device } = await returning((kid) =>
+      rooms.saveExclusions(h.db, kid.id, ['knurr'], ['bolle', 'pixel', 'flora', 'mimi']),
+    );
+    for (const [place, cast] of [
+      ['moon-base', ['bolle', 'pixel', 'mimi']],
+      ['bakery', ['bolle', 'pixel']],
+      ['bakery', ['bolle', 'pixel', 'pixel']],
+      ['bakery', ['bolle', 'pixel', 'ghost']],
+      ['bakery', ['bolle', 'pixel', 'knurr']],
+    ] as const) {
+      expect(room.move(place, cast), `${place} ${cast}`).toBe(false);
+    }
+    expect(device.of('stage')).toHaveLength(0);
+    expect(h.llm.calls).toHaveLength(1);
+    expect(rooms.getRoomSetup(h.db, child.id).backdrop).toBeNull();
+    expect(room.snapshot().board?.characters.map((character) => character.id)).toEqual([
+      'bolle',
+      'pixel',
+      'flora',
+      'mimi',
+    ]);
+  });
+
+  it('shows nothing new behind the open picture board', async () => {
+    const { room, device } = await returning();
+    h.llm.next(
+      answer.ok(
+        scene([
+          ['bolle', 'Erster Satz.'],
+          ['flora', 'Zweiter Satz.'],
+        ]),
+      ),
+    );
+    room.message('Hallo', null);
+    await h.clock.advance(0);
+    room.board(true);
+    await h.clock.advance(2 * 60_000);
+    expect(device.lines().at(-1)).toBe('bolle: Erster Satz.');
+    // Nobody starts talking among themselves while the child is choosing either.
+    expect(h.llm.calls).toHaveLength(2);
+    room.board(false);
+    expect(device.lines().at(-1)).toBe('flora: Zweiter Satz.');
+  });
+
+  it('lets an excluded character leave before the next scene', async () => {
+    h = await harness();
+    const { child } = h.addChild();
+    rooms.markIntroduced(h.db, child.id, h.clock.now - DAY);
+    h.llm.next(answer.ok(GREETING));
+    const room = h.app.rooms.enter(child);
+    const device = listener();
+    room.attach(device.subscriber);
+    await h.clock.advance(0);
+    expect(device.lines()).toEqual(['bolle: Hallo Kim!']);
+
+    // Flora's line of the greeting is still waiting when the parents exclude her.
+    rooms.saveExclusions(h.db, child.id, ['flora'], ['bolle', 'pixel', 'knurr', 'mimi']);
+    h.app.rooms.restage(child.id);
+    const stage = device.of('stage').at(-1);
+    expect(stage?.cast.map((character) => character.id)).toEqual(['bolle', 'pixel', 'knurr', 'mimi']);
+    expect(stage?.board?.characters.map((character) => character.id)).toEqual(['bolle', 'pixel', 'knurr', 'mimi']);
+    await h.clock.advance(20_000);
+    expect(device.lines()).toEqual(['bolle: Hallo Kim!']);
+    expect(device.phases().at(-1)).toBe('waiting');
+
+    room.message('Wo ist Flora?', 'flora');
+    await h.clock.advance(0);
+    expect(systemOf(1)).not.toContain('## flora');
+    expect(promptOf(1)).not.toContain('The child clicked on');
+    expect(castOf(room)).toEqual(['bolle', 'pixel', 'knurr', 'mimi']);
+  });
+
+  it('asks the director again when the cast changes under a scene it is still writing', async () => {
+    const { room, child, device } = await returning();
+    h.llm.next(answer.hang(), answer.ok(scene([['bolle', 'Da bin ich.']])));
+    room.message('Hallo Flora', 'flora');
+    await h.clock.advance(0);
+    rooms.saveExclusions(h.db, child.id, ['flora'], ['bolle', 'pixel', 'knurr', 'mimi']);
+    h.app.rooms.restage(child.id);
+    await h.clock.advance(0);
+    expect(h.llm.calls[1]?.request.signal?.aborted).toBe(true);
+    expect(systemOf(2)).not.toContain('## flora');
+    expect(promptOf(2)).toContain('The child has just written.');
+    expect(promptOf(2)).not.toContain('The child clicked on');
+    expect(device.lines().at(-1)).toBe('bolle: Da bin ich.');
+  });
+
+  it('only updates the board when the parents exclude someone who is not in the room', async () => {
+    const { room, child, device } = await returning((kid) =>
+      rooms.saveRoomChoice(h.db, kid.id, 'bakery', ['bolle', 'pixel', 'mimi']),
+    );
+    h.llm.next(
+      answer.ok(
+        scene([
+          ['bolle', 'Erster Satz.'],
+          ['mimi', 'Zweiter Satz.'],
+        ]),
+      ),
+    );
+    room.message('Hallo', null);
+    await h.clock.advance(0);
+    rooms.saveExclusions(h.db, child.id, ['flora'], ['bolle', 'pixel', 'mimi']);
+    h.app.rooms.restage(child.id);
+    expect(
+      device
+        .of('stage')
+        .at(-1)
+        ?.board?.characters.map((character) => character.id),
+    ).toEqual(['bolle', 'pixel', 'knurr', 'mimi']);
+    // The scene that was playing goes on.
+    await h.clock.advance(20_000);
+    expect(device.lines().at(-1)).toBe('mimi: Zweiter Satz.');
   });
 });
 

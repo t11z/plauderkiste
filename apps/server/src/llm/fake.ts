@@ -14,6 +14,11 @@ type Line = { by: 0 | 1; to: 'child' | 'other' | null; text: string };
 type Lines = {
   first: Line[];
   back: Line[];
+  /** Replaces the second line of the greeting on the day the signpost is new. */
+  signpost: Line;
+  arrived: Line[];
+  /** The second line of an arrival when the second speaker is new in the room. */
+  newcomer: Line;
   wrote: Line[][];
   idle: Line[][];
   reaction: Line[];
@@ -26,9 +31,15 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
       { by: 1, to: 'child', text: 'And I am {b}. We are glad you are here.' },
     ],
     back: [
-      { by: 0, to: 'child', text: 'Hello {child}! Good to see you again.' },
+      { by: 0, to: 'child', text: 'Hello {child}! Good to see you again. We are here: {place}.' },
       { by: 1, to: 'child', text: 'What shall we talk about today?' },
     ],
+    signpost: { by: 1, to: 'child', text: 'Look, a signpost! Tap it and choose a place and friends.' },
+    arrived: [
+      { by: 0, to: 'child', text: 'Here we are, {child}! This is: {place}.' },
+      { by: 1, to: 'other', text: 'I like it here, {a}.' },
+    ],
+    newcomer: { by: 1, to: 'child', text: 'Hello {child}! I am {b}, and I am new in the room.' },
     wrote: [
       [
         { by: 0, to: 'child', text: 'Thank you, {child}! I only know a few prepared sentences so far.' },
@@ -47,10 +58,10 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
     idle: [
       [
         { by: 0, to: 'other', text: '{b}, what is your favourite colour?' },
-        { by: 1, to: 'child', text: 'Blue, like the wall here. And yours, {child}?' },
+        { by: 1, to: 'child', text: 'Blue, like the sky. And yours, {child}?' },
       ],
       [
-        { by: 0, to: 'other', text: 'It is so quiet. Shall we count the planks, {b}?' },
+        { by: 0, to: 'other', text: 'It is so quiet. Shall we count to three, {b}?' },
         { by: 1, to: 'other', text: 'Good idea. One, two, three ...' },
       ],
     ],
@@ -62,9 +73,15 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
       { by: 1, to: 'child', text: 'Und ich bin {b}. Schön, dass du da bist.' },
     ],
     back: [
-      { by: 0, to: 'child', text: 'Hallo {child}! Schön, dass du wieder da bist.' },
+      { by: 0, to: 'child', text: 'Hallo {child}! Schön, dass du wieder da bist. Wir sind hier: {place}.' },
       { by: 1, to: 'child', text: 'Worüber wollen wir heute reden?' },
     ],
+    signpost: { by: 1, to: 'child', text: 'Schau, ein Wegweiser! Tipp ihn an und such dir Ort und Freunde aus.' },
+    arrived: [
+      { by: 0, to: 'child', text: 'Da sind wir, {child}! Hier ist: {place}.' },
+      { by: 1, to: 'other', text: 'Hier gefällt es mir, {a}.' },
+    ],
+    newcomer: { by: 1, to: 'child', text: 'Hallo {child}! Ich bin {b} und neu im Zimmer.' },
     wrote: [
       [
         { by: 0, to: 'child', text: 'Danke, {child}! Ich kenne bisher nur ein paar vorbereitete Sätze.' },
@@ -83,10 +100,10 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
     idle: [
       [
         { by: 0, to: 'other', text: '{b}, was ist deine Lieblingsfarbe?' },
-        { by: 1, to: 'child', text: 'Blau, wie die Wand hier. Und deine, {child}?' },
+        { by: 1, to: 'child', text: 'Blau, wie der Himmel. Und deine, {child}?' },
       ],
       [
-        { by: 0, to: 'other', text: 'Es ist so still. Wollen wir die Bretter zählen, {b}?' },
+        { by: 0, to: 'other', text: 'Es ist so still. Wollen wir bis drei zählen, {b}?' },
         { by: 1, to: 'other', text: 'Gute Idee. Eins, zwei, drei ...' },
       ],
     ],
@@ -103,26 +120,33 @@ function pick<T>(list: readonly T[], index: number): T {
 export function fakeScene(hint: SceneHint): Scene {
   const { cast, event, turn } = hint;
   const texts = TEXTS[hint.language] ?? TEXTS.en;
-  const first = event.type === 'child-wrote' && event.to ? cast.findIndex((member) => member.id === event.to) : -1;
+  // Whoever the child clicked answers first. In a greeting or an arrival the host of the place does.
+  const asked = event.type === 'child-wrote' ? event.to : hint.host;
+  const first = asked ? cast.findIndex((member) => member.id === asked) : -1;
   const a = pick(cast, first >= 0 ? first : turn);
-  // The second speaker is always someone else, also in the smallest room.
-  const b = pick(
-    cast.filter((member) => member.id !== a.id),
-    turn,
-  );
+  const others = cast.filter((member) => member.id !== a.id);
+  // The second speaker is always someone else, also in the smallest room. After a move it is someone new, if anyone is.
+  const newcomer = event.type === 'arrived' ? others.find((member) => event.newcomers.includes(member.id)) : undefined;
+  const b = newcomer ?? pick(others, turn);
+  const [opening, second] = texts.arrived;
   const lines =
     event.type === 'session-start'
       ? event.firstVisit
         ? texts.first
-        : texts.back
-      : event.type === 'idle'
-        ? pick(texts.idle, event.count - 1)
-        : event.type === 'reaction'
-          ? texts.reaction
-          : pick(texts.wrote, turn);
+        : event.signpost
+          ? [...texts.back.slice(0, 1), texts.signpost]
+          : texts.back
+      : event.type === 'arrived'
+        ? [opening, newcomer ? texts.newcomer : second].flatMap((line) => line ?? [])
+        : event.type === 'idle'
+          ? pick(texts.idle, event.count - 1)
+          : event.type === 'reaction'
+            ? texts.reaction
+            : pick(texts.wrote, turn);
   const fill = (text: string) =>
     text
       .replaceAll('{child}', hint.childName)
+      .replaceAll('{place}', hint.place)
       .replaceAll('{a}', a.name)
       .replaceAll('{b}', b.name)
       .replaceAll('{emoji}', event.type === 'reaction' ? event.emoji : '');

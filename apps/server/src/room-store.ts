@@ -92,6 +92,90 @@ export function markIntroduced(db: Db, childId: string, now: number): void {
   db.prepare('UPDATE children SET introduced_at = ? WHERE id = ? AND introduced_at IS NULL').run(now, childId);
 }
 
+/* -------------------------------------------------------------- place and cast */
+
+export type RoomSetup = {
+  /** null until the child has chosen a place. */
+  backdrop: string | null;
+  /** null until the child has chosen a cast, or the parents' exclusions changed it. */
+  cast: string[] | null;
+  excluded: string[];
+  boardOpenedAt: number | null;
+  boardPointedAt: number | null;
+};
+
+function idList(json: string | null): string[] | null {
+  if (json === null) return null;
+  const value: unknown = JSON.parse(json);
+  return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : null;
+}
+
+export function getRoomSetup(db: Db, childId: string): RoomSetup {
+  const row = db
+    .prepare(
+      'SELECT backdrop, cast_ids, excluded_ids, board_opened_at, board_pointed_at FROM room_setups WHERE child_id = ?',
+    )
+    .get(childId) as
+    | {
+        backdrop: string | null;
+        cast_ids: string | null;
+        excluded_ids: string;
+        board_opened_at: number | null;
+        board_pointed_at: number | null;
+      }
+    | undefined;
+  if (!row) return { backdrop: null, cast: null, excluded: [], boardOpenedAt: null, boardPointedAt: null };
+  return {
+    backdrop: row.backdrop,
+    cast: idList(row.cast_ids),
+    excluded: idList(row.excluded_ids) ?? [],
+    boardOpenedAt: row.board_opened_at,
+    boardPointedAt: row.board_pointed_at,
+  };
+}
+
+/** What the child chose on the picture board. */
+export function saveRoomChoice(db: Db, childId: string, backdrop: string, cast: readonly string[]): void {
+  db.prepare(
+    `INSERT INTO room_setups (child_id, backdrop, cast_ids) VALUES (?, ?, ?)
+     ON CONFLICT (child_id) DO UPDATE SET backdrop = excluded.backdrop, cast_ids = excluded.cast_ids`,
+  ).run(childId, backdrop, JSON.stringify(cast));
+}
+
+/** What the parents excluded, together with the cast that is left in the room afterwards. */
+export function saveExclusions(db: Db, childId: string, excluded: readonly string[], cast: readonly string[]): void {
+  db.prepare(
+    `INSERT INTO room_setups (child_id, excluded_ids, cast_ids) VALUES (?, ?, ?)
+     ON CONFLICT (child_id) DO UPDATE SET excluded_ids = excluded.excluded_ids, cast_ids = excluded.cast_ids`,
+  ).run(childId, JSON.stringify(excluded), JSON.stringify(cast));
+}
+
+function stampOnce(db: Db, childId: string, column: 'board_opened_at' | 'board_pointed_at', now: number): void {
+  db.prepare(
+    `INSERT INTO room_setups (child_id, ${column}) VALUES (?, ?)
+     ON CONFLICT (child_id) DO UPDATE SET ${column} = COALESCE(${column}, excluded.${column})`,
+  ).run(childId, now);
+}
+
+export const markBoardOpened = (db: Db, childId: string, now: number) => stampOnce(db, childId, 'board_opened_at', now);
+export const markBoardPointed = (db: Db, childId: string, now: number) =>
+  stampOnce(db, childId, 'board_pointed_at', now);
+
+/** When the child last met each occasion of a place. An occasion that is missing was never met. */
+export function occasionsMet(db: Db, childId: string, backdrop: string): Map<string, number> {
+  const rows = db
+    .prepare('SELECT occasion, at FROM occasions_met WHERE child_id = ? AND backdrop = ?')
+    .all(childId, backdrop) as { occasion: string; at: number }[];
+  return new Map(rows.map((row) => [row.occasion, row.at]));
+}
+
+export function markOccasion(db: Db, childId: string, backdrop: string, occasion: string, now: number): void {
+  db.prepare(
+    `INSERT INTO occasions_met (child_id, backdrop, occasion, at) VALUES (?, ?, ?, ?)
+     ON CONFLICT (child_id, backdrop, occasion) DO UPDATE SET at = excluded.at`,
+  ).run(childId, backdrop, occasion, now);
+}
+
 /* -------------------------------------------------------------------- messages */
 
 type MessageRow = { id: string; at: number; author: string; text: string; addressee: string | null };

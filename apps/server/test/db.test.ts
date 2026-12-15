@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { backupTo, LATEST_SCHEMA_VERSION, MIGRATIONS, migrate, openDb, schemaVersion } from '../src/db.ts';
+import * as rooms from '../src/room-store.ts';
 import * as store from '../src/store.ts';
 
 let dir: string;
@@ -33,10 +34,12 @@ describe('migrations', () => {
       'message_reactions',
       'messages',
       'notices',
+      'occasions_met',
       'parents',
       'passkeys',
       'play_sessions',
       'provider_keys',
+      'room_setups',
       'sessions',
       'settings',
       'tokens',
@@ -57,6 +60,31 @@ describe('migrations', () => {
     expect(result.backup).toBe(join(dir, 'backups', 'before-schema-2-20260105T120000Z.sqlite'));
     expect(store.listChildren(db).map((child) => child.nickname)).toEqual(['Kim']);
     expect(db.prepare('SELECT introduced_at FROM children').get()).toEqual({ introduced_at: null });
+    db.close();
+  });
+
+  it('carry the rooms of the second release over to place and cast', () => {
+    const db = openDb(join(dir, 'a.sqlite'));
+    migrate(db, { migrations: MIGRATIONS.slice(0, 2) });
+    const child = store.createChild(
+      db,
+      { nickname: 'Kim', address: 'neutral', avatar: 'star', language: 'en', readingLevel: 2 },
+      1,
+    );
+    rooms.markIntroduced(db, child.id, 2);
+
+    const result = migrate(db, { backupDir: join(dir, 'backups'), now: Date.UTC(2026, 0, 5, 12) });
+    expect(result).toMatchObject({ from: 2, to: LATEST_SCHEMA_VERSION });
+    expect(result.backup).toBe(join(dir, 'backups', 'before-schema-3-20260105T120000Z.sqlite'));
+    expect(rooms.isIntroduced(db, child.id)).toBe(true);
+    // A child from before the picture board has chosen nothing yet.
+    expect(rooms.getRoomSetup(db, child.id)).toEqual({
+      backdrop: null,
+      cast: null,
+      excluded: [],
+      boardOpenedAt: null,
+      boardPointedAt: null,
+    });
     db.close();
   });
 

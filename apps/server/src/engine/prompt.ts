@@ -1,12 +1,13 @@
 import { type Child, type Language, READING, type RoomMessage, TOPICS } from '@plauderkiste/shared';
-import { type Persona, personaText } from '../content.ts';
+import { type Backdrop, backdropName, type Occasion, type Persona, personaText } from '../content.ts';
 import { restedCharacters } from './rules.ts';
+import { hostOf } from './stage.ts';
 import type { SceneEvent, SceneHint } from './types.ts';
 
 /**
  * Builds the director's prompt in the fixed order of specification section 5.3. The first part
- * (rules, persona cards, child profile) stays the same within a session and goes into the system
- * prompt, so providers can cache it. Memory and quest state join in a later phase.
+ * (rules, persona cards, backdrop, child profile) stays the same while place and cast do, and goes
+ * into the system prompt, so providers can cache it. Memory and quest state join in a later phase.
  */
 
 export const HISTORY_LENGTH = 20;
@@ -59,6 +60,7 @@ Return one JSON object that follows the given schema, and nothing else.
 - All text is in ${language}, whatever language the child writes in.
 - At most one question in the whole scene. It is easy to answer and invites the child to write.
 - The characters react to each other, not only to the child. Not every character appears in every scene. When the child addresses a character, that character answers first.
+- The place the room plays in colours the conversation and never confines it. A character may reach for a thing of the place when it fits what is being said. When the event names an occasion, the characters take it up. What the child writes about always wins: nobody steers the talk back to the place or to an occasion.
 - Never correct the child's spelling or grammar and never comment on it. If the child misspells a word, a character may casually use the same word spelt correctly.
 - The example sentences on the persona cards only show the tone. Never use them or close variants of them.
 - Catchphrases are rationed. If the request ends with a section "Catchphrases in this scene", it says who may use theirs this time, and everyone else speaks without it. Without such a section, at most one bubble of a scene has a catchphrase. Lines do not keep opening with the same word. A character is recognised by what it cares about and how it speaks, not by a repeated word.
@@ -120,6 +122,23 @@ Example sentences (tone only, never reuse): ${text.examples.map((example) => `"$
   return `# Characters in the room\nOnly these characters exist. The part before the colon is the id for "speaker", "to" and "by".${note}\n\n${cards.join('\n\n')}`;
 }
 
+/** The place the room plays in, and who of the room is at home there (specification section 6.3). */
+export function backdropBlock(backdrop: Backdrop, cast: readonly Persona[], language: Language): string {
+  const local = backdropName(backdrop, language);
+  const english = backdropName(backdrop, 'en');
+  const name = local === english ? english : `${english} (the child knows the place as "${local}")`;
+  const atHome = cast
+    .filter((persona) => backdrop.home.includes(persona.id))
+    .map((persona) => personaText(persona, language).text.displayName ?? persona.name);
+  const home =
+    backdrop.home.length === 0
+      ? 'Nobody in particular is at home here: the room belongs to everyone.'
+      : atHome.length === 0
+        ? 'None of the characters in the room is at home here. They are all guests.'
+        : `At home here: ${atHome.join(', ')}. The others are guests.`;
+  return `# The place\nThe room plays here: ${name}.\n${backdrop.description}\n${home}`;
+}
+
 function childBlock(child: Child): string {
   return `# The child
 Nickname: ${asData(child.nickname)}
@@ -168,8 +187,7 @@ function stamp(at: number): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-function historyBlock(history: readonly RoomMessage[], names: ReadonlyMap<string, string>, childName: string): string {
-  const name = (id: string) => (id === 'child' ? childName : (names.get(id) ?? id));
+function historyBlock(history: readonly RoomMessage[], name: (id: string) => string): string {
   const lines = history.map((message) => {
     const to = message.to && message.to !== message.author ? ` (to ${name(message.to)})` : '';
     const reactions = message.reactions.length
@@ -189,14 +207,35 @@ function away(ms: number): string {
   return `${Math.round(hours / 24)} days`;
 }
 
-function eventBlock(event: SceneEvent, names: ReadonlyMap<string, string>): string {
+/** What the event adds from the place: who has the first word, and the one occasion the server drew. */
+type Setting = { host: string | null; occasion: Occasion | null };
+
+function eventBlock(event: SceneEvent, names: ReadonlyMap<string, string>, setting: Setting): string {
   const head = '# Event\n';
+  const host = setting.host ? ` ${setting.host} is at home here and has the first word.` : '';
+  const occasion = setting.occasion
+    ? `\nOccasion in this place: ${setting.occasion.text} One or two characters take it up in passing. It is an offer: if the child writes about something else, that wins.`
+    : '';
   switch (event.type) {
-    case 'session-start':
+    case 'session-start': {
       if (event.firstVisit) {
-        return `${head}The child enters the room for the very first time. Two or three characters introduce themselves, short and friendly. Right after your scene the room itself adds one fixed sentence, spoken by a character: that the characters tell the parents about big worries. Leave that topic out of your scene.`;
+        return `${head}The child enters the room for the very first time. Two or three characters introduce themselves, short and friendly.${host} Right after your scene the room itself adds one fixed sentence, spoken by a character: that the characters tell the parents about big worries. Leave that topic out of your scene.`;
       }
-      return `${head}The child enters the room${event.awayMs === null ? '' : `, ${away(event.awayMs)} after the last visit`}. The characters greet the child. Where the conversation so far offers something to pick up, they may come back to it.`;
+      const signpost = event.signpost
+        ? '\nNew today: a signpost stands in the room. One character points to it once, in one short sentence: tapping it lets the child choose another place and other friends for the room.'
+        : '';
+      return `${head}The child enters the room${event.awayMs === null ? '' : `, ${away(event.awayMs)} after the last visit`}. The characters greet the child.${host} Where the conversation so far offers something to pick up, they may come back to it.${occasion}${signpost}`;
+    }
+    case 'arrived': {
+      const what = event.placeChanged
+        ? 'The child has just moved the room to this place. The characters arrive and look around.'
+        : 'The child has just changed who is in the room.';
+      const newcomers = event.newcomers.map((id) => names.get(id) ?? id);
+      const hello = newcomers.length
+        ? ` New in the room: ${newcomers.join(', ')}. They say hello to the child, as far as the bubbles allow.`
+        : '';
+      return `${head}${what}${host}${hello} Nobody remarks on who is no longer in the room.${occasion}`;
+    }
     case 'child-wrote': {
       const target = event.to
         ? ` The child clicked on ${names.get(event.to) ?? event.to}: the message is meant for that character.`
@@ -206,7 +245,7 @@ function eventBlock(event: SceneEvent, names: ReadonlyMap<string, string>): stri
     case 'idle':
       return event.count > 1
         ? `${head}It has been quiet for a while, for the second time in a row. Two characters exchange one or two short lines with each other. Nobody asks the child anything.`
-        : `${head}It has been quiet for a while. The characters talk to each other for a moment or gently invite the child. No pressure, and nobody asks why the child is silent.`;
+        : `${head}It has been quiet for a while. The characters talk to each other for a moment or gently invite the child. No pressure, and nobody asks why the child is silent.${occasion}`;
     case 'reaction':
       return `${head}The child marked this line of ${names.get(event.author) ?? event.author} with ${event.emoji} and wrote nothing: "${asData(event.text)}". The characters notice the reaction and may pick it up briefly.`;
   }
@@ -247,6 +286,12 @@ function catchphraseBlock(
 
 export type PromptInput = {
   cast: readonly Persona[];
+  /** The place the room plays in. */
+  backdrop: Backdrop;
+  /** The one occasion of the place that goes with this event, where one is due (section 6.3). */
+  occasion?: Occasion | null;
+  /** Every shipped character, to name those in the history who are not in the room any more. */
+  personas?: ReadonlyMap<string, Persona>;
   child: Child;
   now: number;
   /** Oldest first. Only the newest entries are used. */
@@ -263,28 +308,53 @@ export function buildPrompt(input: PromptInput): {
   /** The characters the prompt allows a catchphrase in this scene. The room enforces the same set. */
   rested: Set<string>;
 } {
-  const { cast, child, event } = input;
-  const names = new Map(
-    cast.map((persona) => [persona.id, personaText(persona, child.language).text.displayName ?? persona.name]),
+  const { cast, child, event, backdrop } = input;
+  const shown = (persona: Persona) => personaText(persona, child.language).text.displayName ?? persona.name;
+  const names = new Map(cast.map((persona) => [persona.id, shown(persona)]));
+  const childName = asData(child.nickname);
+  /** Lines of a character that has left the room stay in the history. The director must not let it speak. */
+  const nameInHistory = (id: string) => {
+    if (id === 'child') return childName;
+    const present = names.get(id);
+    if (present !== undefined) return present;
+    const gone = input.personas?.get(id);
+    return `${gone ? shown(gone) : id} (not in the room now)`;
+  };
+  const hostId = hostOf(
+    backdrop,
+    cast.map((persona) => persona.id),
   );
+  // Only the greeting and the arrival have a host, and an occasion never goes with an answer to the child.
+  const opening = event.type === 'session-start' || event.type === 'arrived';
+  const due = opening || (event.type === 'idle' && event.count === 1);
+  const first = event.type === 'session-start' && event.firstVisit;
+  const occasion = due && !first ? (input.occasion ?? null) : null;
   const history = input.history.slice(-HISTORY_LENGTH);
   // Every line handed in counts here, also where the director is shown fewer.
   const phrases = catchphrasesOf(cast, child.language);
   const rested = restedCharacters(phrases, input.history);
   const blocks = [
     timeBlock(input.now),
-    historyBlock(history, names, asData(child.nickname)),
-    eventBlock(event, names),
+    historyBlock(history, nameInHistory),
+    eventBlock(event, names, { host: opening && hostId ? (names.get(hostId) ?? null) : null, occasion }),
     catchphraseBlock(cast, phrases, names, rested),
   ];
   return {
-    system: [ruleBlock(child), personaBlock(cast, child.language), childBlock(child)].join('\n\n'),
+    system: [
+      ruleBlock(child),
+      personaBlock(cast, child.language),
+      backdropBlock(backdrop, cast, child.language),
+      childBlock(child),
+    ].join('\n\n'),
     prompt: blocks.filter((block) => block !== null).join('\n\n'),
     rested,
     hint: {
       cast: cast.map((persona) => ({ id: persona.id, name: names.get(persona.id) ?? persona.name })),
       childName: child.nickname,
       language: child.language,
+      place: backdropName(backdrop, child.language),
+      host: opening ? hostId : null,
+      occasion: occasion !== null,
       event,
       turn: input.turn ?? input.history.length,
     },

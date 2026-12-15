@@ -1,6 +1,6 @@
 import type { Child, RoomMessage, Scene } from '@plauderkiste/shared';
 import { sceneSchema } from '@plauderkiste/shared/schemas';
-import { type Persona, personaText } from '../content.ts';
+import { type Backdrop, type Occasion, type Persona, personaText } from '../content.ts';
 import type { LlmService } from '../llm/service.ts';
 import type { LlmProblem, LlmTask, Reasoning } from '../llm/types.ts';
 import { buildPrompt, catchphrasesOf, RETRY_NOTE } from './prompt.ts';
@@ -14,6 +14,10 @@ import type { SceneEvent } from './types.ts';
 
 export type DirectorInput = {
   cast: readonly Persona[];
+  backdrop: Backdrop;
+  /** The occasion the server drew for this scene, or none. */
+  occasion?: Occasion | null;
+  personas?: ReadonlyMap<string, Persona>;
   child: Child;
   now: number;
   history: readonly RoomMessage[];
