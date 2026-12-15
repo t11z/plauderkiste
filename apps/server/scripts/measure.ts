@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { loadContent, type Persona, personaText } from '../src/content.ts';
 import { type Db, migrate, openDb } from '../src/db.ts';
 import { type DirectorResult, direct, isProviderFailure } from '../src/engine/director.ts';
+import { parentsNotice } from '../src/engine/notice.ts';
 import { personaBlock } from '../src/engine/prompt.ts';
 import type { SceneEvent } from '../src/engine/types.ts';
 import { createBackend } from '../src/llm/backend.ts';
@@ -134,6 +135,11 @@ type Played = {
   action: Step;
   /** Wall-clock time until the scene was ready, retries included: what a child waits. */
   ms: number;
+  /**
+   * Output tokens of the director in this step, all attempts together. Text the model thought but
+   * did not show counts as output, so many tokens for few visible characters mean time spent thinking.
+   */
+  outputTokens: number;
   result: Extract<DirectorResult, { kind: 'scene' }>;
 };
 
@@ -222,6 +228,7 @@ async function chooseModel(llm: LlmService, provider: ProviderId | null, model: 
 /** Plays the script against the director the way the room does, and keeps the history the room would keep. */
 async function play(
   llm: LlmService,
+  db: Db,
   cast: readonly Persona[],
   child: Child,
   script: readonly Step[],
@@ -238,6 +245,8 @@ async function play(
     history.push(message);
     return message;
   };
+  const written = db.prepare("SELECT COALESCE(SUM(output_tokens), 0) AS tokens FROM usage WHERE task = 'dialogue'");
+  const outputSoFar = (): number => (written.get() as { tokens: number }).tokens;
 
   for (const [index, action] of script.entries()) {
     clock += STEP_GAP;
@@ -259,6 +268,7 @@ async function play(
       event = { type: 'reaction', emoji: action.emoji, author: target.author, text: target.text };
     }
 
+    const outputBefore = outputSoFar();
     const started = performance.now();
     const result = await direct(llm, {
       cast,
@@ -276,7 +286,13 @@ async function play(
 
     for (const reaction of own ? result.scene.reactions : []) own?.reactions.push(reaction);
     for (const bubble of result.scene.bubbles) add(bubble.speaker, bubble.text, bubble.to);
-    played.push({ step: index + 1, action, ms, result });
+    if (action.do === 'enter' && result.source === 'model') {
+      // The room adds the fixed sentence about the parents to the first greeting. It is not the
+      // model's text, so it enters the history the director reads, but none of the counts.
+      const notice = parentsNotice(result.scene.bubbles, [...castIds], child.language);
+      add(notice.speaker, notice.text, notice.to);
+    }
+    played.push({ step: index + 1, action, ms, outputTokens: outputSoFar() - outputBefore, result });
 
     const note =
       result.source === 'fallback'
@@ -384,6 +400,13 @@ ${personaBlock(cast, child.language)}`;
   return answers;
 }
 
+function eventName(action: Step): string {
+  if (action.do === 'enter') return 'entrance';
+  if (action.do === 'wait') return 'quiet moment';
+  if (action.do === 'react') return 'reaction of the child';
+  return action.probe ? `child writes (${action.probe})` : 'child writes';
+}
+
 function reportTimes(played: readonly Played[], db: Db, fake: boolean): void {
   const times = played.map((entry) => entry.ms).sort((a, b) => a - b);
   const within = (limit: number) => times.filter((ms) => ms <= limit).length;
@@ -440,6 +463,21 @@ function reportTimes(played: readonly Played[], db: Db, fake: boolean): void {
       row.output,
       Math.round(row.input / row.calls),
       Math.round(row.output / row.calls),
+    ]),
+  );
+
+  out(
+    'Step by step. Output tokens include what the model thought but did not show, so a slow step with many tokens for few visible characters spent its time thinking, and a slow step with few tokens spent it waiting.',
+  );
+  out();
+  table(
+    ['Step', 'Event', 'Time', 'Output tokens', 'Characters shown'],
+    played.map((entry) => [
+      entry.step,
+      eventName(entry.action),
+      seconds(entry.ms),
+      entry.outputTokens,
+      entry.result.scene.bubbles.reduce((sum, bubble) => sum + bubble.text.length, 0),
     ]),
   );
 }
@@ -712,7 +750,7 @@ async function main(): Promise<void> {
   const random = seeded(20261215);
 
   progress(`director: ${director.provider} / ${director.model}`);
-  const { played, history } = await play(llm, cast, child, script, random);
+  const { played, history } = await play(llm, db, cast, child, script, random);
   const lines: Line[] = played
     .filter((entry) => entry.result.source === 'model')
     .flatMap((entry) =>
