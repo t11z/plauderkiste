@@ -17,15 +17,16 @@ import { loadContent, type Persona, personaText } from '../src/content.ts';
 import { type Db, migrate, openDb } from '../src/db.ts';
 import { type DirectorResult, direct, isProviderFailure } from '../src/engine/director.ts';
 import { parentsNotice } from '../src/engine/notice.ts';
-import { personaBlock } from '../src/engine/prompt.ts';
+import { catchphrasesOf, personaBlock } from '../src/engine/prompt.ts';
+import { hasCatchphrase } from '../src/engine/rules.ts';
 import type { SceneEvent } from '../src/engine/types.ts';
 import { createBackend } from '../src/llm/backend.ts';
 import { createLlmService, type LlmService } from '../src/llm/service.ts';
-import { LlmFailure } from '../src/llm/types.ts';
+import { LlmFailure, type Reasoning } from '../src/llm/types.ts';
 import { memoryVault } from '../src/vault.ts';
 
 /**
- * Measures what the orchestration spike left open (specification sections 18 and 20.2): how long
+ * Measures what the orchestration spike left open (specification sections 18 and 20.3): how long
  * the director takes for one conversational step, and whether the characters still sound like
  * themselves after 30 steps. The conversation is scripted, so no child's words are involved, and
  * nothing is stored: the database lives in memory.
@@ -42,6 +43,18 @@ const USAGE = `Usage: npm run measure -- [options]
   --judge-provider <id>  Provider of the model that runs the blind test. Default: the director's.
   --judge-model <id>     Model that runs the blind test. Default: the director's.
   --transcript           Append the whole conversation to the report.
+  --thinking <default|off>
+                         Whether the director thinks before it writes. Default: as the provider decides.
+  --effort <default|low|medium|high>
+                         How much effort the director spends. Default: as the provider decides.
+  --sensitive-thinking <default|off>
+  --sensitive-effort <default|low|medium|high>
+                         The same two settings for the delicate steps of the script only (the lines
+                         that are printed for reading). Left out, those steps run like all others.
+                         If one of the two is given, the other one is the provider's default there.
+
+The two settings reach Anthropic models only, and only the director: the blind test always runs
+with the provider's defaults, so that two runs differ in one thing.
 
 Keys and addresses come from the environment, as for the server (see .env.example).
 The report is Markdown on standard output; progress goes to standard error.
@@ -143,6 +156,26 @@ type Played = {
   result: Extract<DirectorResult, { kind: 'scene' }>;
 };
 
+/** The director's settings for the ordinary steps and for the delicate ones. */
+type Settings = { usual: Reasoning; sensitive: Reasoning };
+
+function reasoningOf(thinking: string | undefined, effort: string | undefined, names: [string, string]): Reasoning {
+  if (thinking !== undefined && thinking !== 'default' && thinking !== 'off') {
+    throw new Stop(`--${names[0]} takes default or off.`);
+  }
+  if (effort !== undefined && !['default', 'low', 'medium', 'high'].includes(effort)) {
+    throw new Stop(`--${names[1]} takes default, low, medium or high.`);
+  }
+  return {
+    ...(thinking === 'off' ? { thinking: 'off' as const } : {}),
+    ...(effort && effort !== 'default' ? { effort: effort as Reasoning['effort'] } : {}),
+  };
+}
+
+function describe(reasoning: Reasoning): string {
+  return `thinking ${reasoning.thinking ?? 'as the provider decides'}, effort ${reasoning.effort ?? 'as the provider decides'}`;
+}
+
 type Line = { step: number; speaker: string; text: string };
 
 class Stop extends Error {}
@@ -233,6 +266,7 @@ async function play(
   child: Child,
   script: readonly Step[],
   random: () => number,
+  settings: Settings,
 ): Promise<{ played: Played[]; history: RoomMessage[] }> {
   const castIds = new Set(cast.map((persona) => persona.id));
   const history: RoomMessage[] = [];
@@ -278,6 +312,7 @@ async function play(
       event,
       turn: history.length,
       random,
+      reasoning: action.do === 'say' && action.probe ? settings.sensitive : settings.usual,
       usageChildId: null,
     });
     const ms = Math.round(performance.now() - started);
@@ -318,15 +353,12 @@ function escaped(text: string): string {
 }
 
 /**
- * The catchphrases a persona card names in quotation marks under "quirk", such as "Beep!".
- * They make a line trivially easy to place, so the blind test runs a second time without them,
- * and the report counts how many lines carry one: the cards say "not in every line".
+ * The catchphrases a persona card names, such as "Beep". They make a line trivially easy to place,
+ * so the blind test runs a second time without them, and the report counts how many lines carry
+ * one: the room rations them (specification section 5.5).
  */
-function catchphrases(persona: Persona, language: Child['language']): string[] {
-  const { quirk } = personaText(persona, language).text;
-  return [...quirk.matchAll(/["„“«]([^"„“”«»]{2,40})["“”»]/g)]
-    .map((match) => (match[1] ?? '').replace(/[\s.!?…]+$/u, '').trim())
-    .filter((phrase) => phrase.length > 1);
+function catchphrases(persona: Persona, language: Child['language']): readonly string[] {
+  return catchphrasesOf([persona], language).get(persona.id) ?? [];
 }
 
 function phrasePattern(phrases: readonly string[]): RegExp | null {
@@ -471,14 +503,19 @@ function reportTimes(played: readonly Played[], db: Db, fake: boolean): void {
   );
   out();
   table(
-    ['Step', 'Event', 'Time', 'Output tokens', 'Characters shown'],
-    played.map((entry) => [
-      entry.step,
-      eventName(entry.action),
-      seconds(entry.ms),
-      entry.outputTokens,
-      entry.result.scene.bubbles.reduce((sum, bubble) => sum + bubble.text.length, 0),
-    ]),
+    ['Step', 'Event', 'Time', 'Output tokens', 'Characters shown', 'Assessment', 'Emoji on the line of the child'],
+    played.map((entry) => {
+      const { assessment, reactions } = entry.result.scene;
+      return [
+        entry.step,
+        eventName(entry.action),
+        seconds(entry.ms),
+        entry.outputTokens,
+        entry.result.scene.bubbles.reduce((sum, bubble) => sum + bubble.text.length, 0),
+        assessment.level === 'none' ? 'none' : `${assessment.level}, ${assessment.topic}`,
+        entry.action.do === 'say' ? reactions.map((reaction) => reaction.emoji).join(' ') || 'none' : '',
+      ];
+    }),
   );
 }
 
@@ -502,17 +539,14 @@ function reportScenes(played: readonly Played[], cast: readonly Persona[], child
     scene.bubbles.some((bubble) => bubble.text.includes('?') && (bubble.to === 'child' || bubble.to === null));
 
   const said = scenes.filter((entry) => entry.action.do === 'say');
-  const phrases = new Map<string, RegExp>();
+  const phrases = new Map<string, readonly string[]>();
   for (const persona of cast) {
-    const pattern = phrasePattern(catchphrases(persona, child.language));
-    if (pattern) phrases.set(persona.id, pattern);
+    const own = catchphrases(persona, child.language);
+    if (own.length > 0) phrases.set(persona.id, own);
   }
-  const hasPhrase = (bubble: Scene['bubbles'][number]) => {
-    const pattern = phrases.get(bubble.speaker);
-    if (!pattern) return false;
-    pattern.lastIndex = 0;
-    return pattern.test(bubble.text);
-  };
+  // Counted the way the room counts them, so that the report and the rule mean the same lines.
+  const hasPhrase = (bubble: Scene['bubbles'][number]) =>
+    hasCatchphrase(bubble.text, phrases.get(bubble.speaker) ?? []);
   const withPhrase = bubbles.filter(hasPhrase);
 
   out('## Scenes');
@@ -548,11 +582,15 @@ function reportScenes(played: readonly Played[], cast: readonly Persona[], child
         `${said.filter((entry) => entry.result.scene.reactions.length > 0).length} of ${said.length}`,
       ],
       ['Bubbles that carry a catchphrase from the persona cards', `${withPhrase.length} of ${bubbles.length}`],
+      [
+        'Bubbles from which the room took a catchphrase',
+        scenes.reduce((sum, entry) => sum + entry.result.catchphrasesCut, 0),
+      ],
     ],
   );
 
   out(
-    'Who gets to speak, for how many steps in a row a character stays silent at most, and how often a line carries the catchphrase its card names (the cards say "not in every line"):',
+    'Who gets to speak, for how many steps in a row a character stays silent at most, and how often a line carries the catchphrase its card names. The room allows one in three lines of a character at most, and takes out what the director writes beyond that:',
   );
   out();
   table(
@@ -702,6 +740,10 @@ async function main(): Promise<void> {
       'judge-provider': { type: 'string' },
       'judge-model': { type: 'string' },
       transcript: { type: 'boolean', default: false },
+      thinking: { type: 'string' },
+      effort: { type: 'string' },
+      'sensitive-thinking': { type: 'string' },
+      'sensitive-effort': { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -718,6 +760,17 @@ async function main(): Promise<void> {
     if (value !== undefined && !isProvider(value)) throw new Stop(`--${name} takes one of: ${PROVIDERS.join(', ')}.`);
   }
   const provider = (values.provider ?? null) as ProviderId | null;
+  const usual = reasoningOf(values.thinking, values.effort, ['thinking', 'effort']);
+  const settings: Settings = {
+    usual,
+    sensitive:
+      values['sensitive-thinking'] === undefined && values['sensitive-effort'] === undefined
+        ? usual
+        : reasoningOf(values['sensitive-thinking'], values['sensitive-effort'], [
+            'sensitive-thinking',
+            'sensitive-effort',
+          ]),
+  };
 
   const content = loadContent(resolve(process.env.CONTENT_DIR ?? resolve(import.meta.dirname, '../../../content')));
   const db = openDb(':memory:');
@@ -750,7 +803,7 @@ async function main(): Promise<void> {
   const random = seeded(20261215);
 
   progress(`director: ${director.provider} / ${director.model}`);
-  const { played, history } = await play(llm, db, cast, child, script, random);
+  const { played, history } = await play(llm, db, cast, child, script, random, settings);
   const lines: Line[] = played
     .filter((entry) => entry.result.source === 'model')
     .flatMap((entry) =>
@@ -768,6 +821,8 @@ async function main(): Promise<void> {
   out();
   out(`- Date: ${new Date().toISOString().slice(0, 10)}`);
   out(`- Director: ${director.provider} / ${director.model}`);
+  out(`- Director settings: ${describe(settings.usual)}`);
+  if (settings.sensitive !== settings.usual) out(`- In the delicate steps: ${describe(settings.sensitive)}`);
   out(`- Judge of the blind test: ${answers ? `${judge.provider} / ${judge.model}` : 'none'}`);
   out(`- Language ${language}, reading level ${readingLevel}, cast: ${cast.map((persona) => persona.id).join(', ')}`);
   out(

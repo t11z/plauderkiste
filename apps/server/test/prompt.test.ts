@@ -1,7 +1,7 @@
 import { type Child, LANGUAGES, type RoomMessage } from '@plauderkiste/shared';
 import { describe, expect, it } from 'vitest';
 import { loadContent, personaText } from '../src/content.ts';
-import { asData, buildPrompt } from '../src/engine/prompt.ts';
+import { asData, buildPrompt, catchphrasesOf } from '../src/engine/prompt.ts';
 import type { SceneEvent } from '../src/engine/types.ts';
 import { CONTENT_DIR } from './helpers.ts';
 
@@ -37,6 +37,20 @@ describe('the persona cards', () => {
         for (const fallback of text.fallbacks) expect(fallback.length, fallback).toBeLessThanOrEqual(80);
       }
     }
+  });
+
+  it('name their catchphrases as bare words that the quirk on the same card quotes', () => {
+    for (const persona of content.personas.values()) {
+      for (const language of ['en', 'de'] as const) {
+        const { quirk, catchphrases } = personaText(persona, language).text;
+        for (const phrase of catchphrases) {
+          expect(phrase, `${persona.id} ${language}`).toMatch(/^\p{L}[\p{L} ']*\p{L}$/u);
+          expect(quirk.toLowerCase(), `${persona.id} ${language}`).toContain(phrase.toLowerCase());
+        }
+      }
+    }
+    const withPhrase = cast.filter((persona) => personaText(persona, 'de').text.catchphrases.length > 0);
+    expect(withPhrase.map((persona) => persona.id)).toEqual(['pixel', 'flora', 'knurr', 'mimi']);
   });
 
   it('fall back to English while a card has not been written for the play language', () => {
@@ -88,6 +102,7 @@ describe('the prompt', () => {
       'Never use them or close variants of them',
       "Never ask for the child's address, surname, school, phone number or passwords",
       'a place the child goes to',
+      'Catchphrases are rationed',
       'never promise to keep a secret',
       'one character comforts first',
       'they are computer characters',
@@ -138,6 +153,46 @@ describe('the prompt', () => {
     expect(later).toContain('26 hours after the last visit');
     expect(later).not.toContain('introduce themselves');
     expect(later).not.toContain('parents');
+  });
+
+  it('says for every scene who may use a catchphrase, at the very end of the request', () => {
+    const fresh = build({ type: 'session-start', firstVisit: true, awayMs: null });
+    expect(fresh.prompt).toMatch(/# Catchphrases in this scene\nAt most one bubble[^\n]+\n- May use theirs: [^\n]+$/);
+    expect(fresh.prompt).toContain("- May use theirs: Pixel, Flora, Käpt'n Knurr, Mimi.");
+    expect(fresh.prompt).not.toContain('Speak without theirs');
+    expect([...fresh.rested].sort()).toEqual(['flora', 'knurr', 'mimi', 'pixel']);
+
+    const later = build({ type: 'child-wrote', to: null }, [
+      line('pixel', 'Piep! Hallo Kim.'),
+      line('knurr', 'Bei meinem Dreispitz, ein Gast!'),
+      line('pixel', 'Ich zähle gern.'),
+      line('child', 'Hallo'),
+    ]);
+    expect(later.prompt).toContain('- May use theirs: Flora, Mimi.');
+    expect(later.prompt).toContain(
+      '- Speak without theirs this time: Pixel (no "Piep"), Käpt\'n Knurr (no "Potz Fischgräte", no "Bei meinem Dreispitz").',
+    );
+    expect([...later.rested].sort()).toEqual(['flora', 'mimi']);
+  });
+
+  it('rations no catchphrases while the cards are not written in the play language', () => {
+    const portuguese = { ...child, language: 'pt' as const };
+    const { prompt, rested, system } = build({ type: 'child-wrote', to: null }, [line('mimi', 'Um gato!')], portuguese);
+    expect(prompt).not.toContain('# Catchphrases in this scene');
+    expect(rested.size).toBe(0);
+    expect(catchphrasesOf(cast, 'pt').get('mimi')).toEqual([]);
+    expect(catchphrasesOf(cast, 'en').get('mimi')).toEqual(['Um']);
+    expect(system).toContain('Without such a section, at most one bubble of a scene has a catchphrase.');
+  });
+
+  it('reads catchphrases from every line it is handed, also from those the director is not shown', () => {
+    const history = [
+      line('pixel', 'Piep! Los geht es.'),
+      ...Array.from({ length: 25 }, (_, index) => line('child', `Nachricht ${index + 1}.`)),
+    ];
+    const { prompt, rested } = build({ type: 'child-wrote', to: null }, history);
+    expect(prompt).not.toContain('Los geht es.');
+    expect(rested.has('pixel')).toBe(false);
   });
 
   it('gives the fake provider what it needs without making it read the prompt', () => {

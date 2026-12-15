@@ -1,5 +1,6 @@
 import { type Child, type Language, READING, type RoomMessage, TOPICS } from '@plauderkiste/shared';
 import { type Persona, personaText } from '../content.ts';
+import { restedCharacters } from './rules.ts';
 import type { SceneEvent, SceneHint } from './types.ts';
 
 /**
@@ -60,7 +61,7 @@ Return one JSON object that follows the given schema, and nothing else.
 - The characters react to each other, not only to the child. Not every character appears in every scene. When the child addresses a character, that character answers first.
 - Never correct the child's spelling or grammar and never comment on it. If the child misspells a word, a character may casually use the same word spelt correctly.
 - The example sentences on the persona cards only show the tone. Never use them or close variants of them.
-- A catchphrase or quirk word is rare. At most one bubble of a scene has one, and a character whose previous line in the conversation had its catchphrase leaves it out this time. Lines do not keep opening with the same word. A character is recognised by what it cares about and how it speaks, not by a repeated word.
+- Catchphrases are rationed. If the request ends with a section "Catchphrases in this scene", it says who may use theirs this time, and everyone else speaks without it. Without such a section, at most one bubble of a scene has a catchphrase. Lines do not keep opening with the same word. A character is recognised by what it cares about and how it speaks, not by a repeated word.
 - What the characters say about the real world is true and simple. If they are not sure, they say so or wonder aloud. About themselves and their own world they may make things up.
 - A joke or riddle that a character starts is finished in the same scene.
 - Nobody urges the child to stay, to write more or to come back soon. When the child says goodbye, the characters say goodbye briefly and warmly.
@@ -83,6 +84,21 @@ Return one JSON object that follows the given schema, and nothing else.
 - assessment.homeRelated: true if the worry concerns the child's home or family.
 - assessment.paraphrase: only for "serious", one neutral sentence in ${language} that says what it is about without quoting the child. Otherwise null.
 - For "serious": the characters comfort, and one of them says openly that the parents should know about this. If the worry concerns the child's home, they name trusted people outside the family instead, such as a teacher or a grandparent.`;
+}
+
+/**
+ * The words each character's card names as catchphrases in the play language. A card that is not
+ * written in that language yet names none here: the character then says something of its own in
+ * the play language, and the English words would hit ordinary ones ("Um" opens a sentence in
+ * Portuguese).
+ */
+export function catchphrasesOf(cast: readonly Persona[], language: Language): Map<string, readonly string[]> {
+  return new Map(
+    cast.map((persona) => {
+      const card = personaText(persona, language);
+      return [persona.id, card.language === language ? card.text.catchphrases : []];
+    }),
+  );
 }
 
 /** Also read by the blind test of the measurement script, so its judge sees what the director saw. */
@@ -196,6 +212,39 @@ function eventBlock(event: SceneEvent, names: ReadonlyMap<string, string>): stri
   }
 }
 
+/**
+ * Tells the director for this one scene who may use a catchphrase. A general rule about how often
+ * did not hold in the measurement, a concrete one per scene is easier to follow, and the room
+ * enforces it afterwards in any case (limitCatchphrases).
+ */
+function catchphraseBlock(
+  cast: readonly Persona[],
+  phrases: ReadonlyMap<string, readonly string[]>,
+  names: ReadonlyMap<string, string>,
+  rested: ReadonlySet<string>,
+): string | null {
+  const own = (persona: Persona) => phrases.get(persona.id) ?? [];
+  const withPhrase = cast.filter((persona) => own(persona).length > 0);
+  if (withPhrase.length === 0) return null;
+  const name = (persona: Persona) => names.get(persona.id) ?? persona.name;
+  const may = withPhrase.filter((persona) => rested.has(persona.id)).map(name);
+  const without = withPhrase
+    .filter((persona) => !rested.has(persona.id))
+    .map(
+      (persona) =>
+        `${name(persona)} (no ${own(persona)
+          .map((phrase) => `"${phrase}"`)
+          .join(', no ')})`,
+    );
+  const lines = [
+    '# Catchphrases in this scene',
+    'At most one bubble of the scene carries a catchphrase, and none has to.',
+  ];
+  lines.push(may.length ? `- May use theirs: ${may.join(', ')}.` : '- Nobody may use theirs this time.');
+  if (without.length) lines.push(`- Speak without theirs this time: ${without.join(', ')}.`);
+  return lines.join('\n');
+}
+
 export type PromptInput = {
   cast: readonly Persona[];
   child: Child;
@@ -207,17 +256,31 @@ export type PromptInput = {
   turn?: number;
 };
 
-export function buildPrompt(input: PromptInput): { system: string; prompt: string; hint: SceneHint } {
+export function buildPrompt(input: PromptInput): {
+  system: string;
+  prompt: string;
+  hint: SceneHint;
+  /** The characters the prompt allows a catchphrase in this scene. The room enforces the same set. */
+  rested: Set<string>;
+} {
   const { cast, child, event } = input;
   const names = new Map(
     cast.map((persona) => [persona.id, personaText(persona, child.language).text.displayName ?? persona.name]),
   );
   const history = input.history.slice(-HISTORY_LENGTH);
+  // Every line handed in counts here, also where the director is shown fewer.
+  const phrases = catchphrasesOf(cast, child.language);
+  const rested = restedCharacters(phrases, input.history);
+  const blocks = [
+    timeBlock(input.now),
+    historyBlock(history, names, asData(child.nickname)),
+    eventBlock(event, names),
+    catchphraseBlock(cast, phrases, names, rested),
+  ];
   return {
     system: [ruleBlock(child), personaBlock(cast, child.language), childBlock(child)].join('\n\n'),
-    prompt: [timeBlock(input.now), historyBlock(history, names, asData(child.nickname)), eventBlock(event, names)].join(
-      '\n\n',
-    ),
+    prompt: blocks.filter((block) => block !== null).join('\n\n'),
+    rested,
     hint: {
       cast: cast.map((persona) => ({ id: persona.id, name: names.get(persona.id) ?? persona.name })),
       childName: child.nickname,

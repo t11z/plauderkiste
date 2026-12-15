@@ -1,4 +1,4 @@
-import { createAnthropic } from '@ai-sdk/anthropic';
+import { type AnthropicProviderOptions, createAnthropic } from '@ai-sdk/anthropic';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
@@ -22,6 +22,7 @@ import {
   type ObjectRequest,
   type ObjectResult,
   type RawModel,
+  type Reasoning,
   type TokenUsage,
 } from './types.ts';
 
@@ -80,6 +81,16 @@ function instructions(choice: ModelChoice, system: string): string | SystemModel
   // Anthropic caches a prompt prefix only where it is marked. The other providers do it on their own.
   if (choice.provider !== 'anthropic') return system;
   return { role: 'system', content: system, providerOptions: { anthropic: { cacheControl: { type: 'ephemeral' } } } };
+}
+
+/** Thinking counts as output and as waiting time. Nothing is sent unless a caller asks for a setting. */
+function reasoningOptions(choice: ModelChoice, reasoning: Reasoning | undefined) {
+  if (choice.provider !== 'anthropic' || !reasoning) return {};
+  const anthropic = {
+    ...(reasoning.thinking === 'off' ? { thinking: { type: 'disabled' as const } } : {}),
+    ...(reasoning.effort ? { effort: reasoning.effort } : {}),
+  } satisfies AnthropicProviderOptions;
+  return Object.keys(anthropic).length > 0 ? { providerOptions: { anthropic } } : {};
 }
 
 function classify(error: unknown): LlmProblem {
@@ -198,6 +209,7 @@ export function createBackend(options: Options = {}): LlmBackend {
           maxOutputTokens: MAX_OUTPUT_TOKENS,
           // One repeat for a rate limit or a hiccup. Sampling parameters are left alone: newer models reject them.
           maxRetries: options.retries ?? 1,
+          ...reasoningOptions(choice, request.reasoning),
         });
         return {
           ok: true,

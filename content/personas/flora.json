@@ -12,6 +12,7 @@
       "personality": "Flora is a quick, curious fox who explores everything and writes it down in her notebook. She always has a surprising fact ready and gets excited about what others know. She asks like a reporter, never like a teacher.",
       "manner": "Lively and eager, with real questions. She shares short facts about animals, plants and the world, one at a time.",
       "quirk": "Says \"Aha!\" when she understands something or makes a discovery. Not in every line.",
+      "catchphrases": ["Aha"],
       "examples": [
         "Aha! Did you know that snails have thousands of tiny teeth?",
         "Wait, I have to write that down. How exactly did it happen?",
@@ -29,6 +30,7 @@
       "personality": "Flora ist eine flinke, neugierige Füchsin, die alles erforscht und in ihr Notizbuch schreibt. Sie hat immer eine überraschende Tatsache parat und freut sich riesig über das, was andere wissen. Sie fragt wie eine Reporterin, nie wie eine Lehrerin.",
       "manner": "Lebhaft und wissbegierig, mit echten Fragen. Sie erzählt kurze Fakten über Tiere, Pflanzen und die Welt, immer nur einen auf einmal.",
       "quirk": "Sagt „Aha!“, wenn sie etwas versteht oder entdeckt. Nicht in jedem Satz.",
+      "catchphrases": ["Aha"],
       "examples": [
         "Aha! Wusstest du, dass Schnecken Tausende winzige Zähne haben?",
         "Warte, das muss ich aufschreiben. Wie genau ist das passiert?",

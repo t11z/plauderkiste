@@ -129,3 +129,93 @@ export function applyHardRules(scene: Scene, context: RuleContext): Scene | null
     },
   };
 }
+
+/**
+ * Catchphrases are rationed in code (specification section 5.5). Three measurement runs showed
+ * that a rule in the prompt does not keep a model from opening most lines with "Beep!".
+ */
+
+/** After a line with its catchphrase a character speaks this many lines of its own without one. */
+export const CATCHPHRASE_REST = 2;
+
+function escaped(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function phraseSource(phrases: readonly string[]): string {
+  // Longest first, so that a phrase is not cut short by another that begins the same way.
+  return `(?:${[...phrases]
+    .sort((a, b) => b.length - a.length)
+    .map(escaped)
+    .join('|')})(?!\\p{L})`;
+}
+
+/** True if the text carries one of the phrases as words of their own, wherever it stands. */
+export function hasCatchphrase(text: string, phrases: readonly string[]): boolean {
+  return phrases.length > 0 && new RegExp(`(?<!\\p{L})${phraseSource(phrases)}`, 'iu').test(text);
+}
+
+/**
+ * Takes the phrases out where a sentence opens with one, together with the punctuation behind
+ * them, and lets the sentence begin with what follows. A phrase in the middle of a sentence stays:
+ * nothing can be cut there without breaking the sentence. So does a line that is nothing else.
+ */
+export function withoutCatchphrase(text: string, phrases: readonly string[], locale: string): string {
+  if (phrases.length === 0) return text;
+  // A phrase said twice in a row ("Beep beep!") goes as a whole.
+  const opening = new RegExp(`(^|[.!?…]\\s+)(?:${phraseSource(phrases)}[\\s.!?,;:…-]*)+(\\p{L})?`, 'giu');
+  const result = text
+    .replace(opening, (_match, before: string, next: string | undefined) => {
+      return before + (next ?? '').toLocaleUpperCase(locale);
+    })
+    .trim();
+  return result || text;
+}
+
+/** The characters whose last lines were free of their catchphrase, so that the next one may carry it. */
+export function restedCharacters(
+  phrases: ReadonlyMap<string, readonly string[]>,
+  history: readonly { author: string; text: string }[],
+): Set<string> {
+  const rested = new Set<string>();
+  for (const [id, own] of phrases) {
+    if (own.length === 0) continue;
+    const lines = history.filter((message) => message.author === id).slice(-CATCHPHRASE_REST);
+    if (!lines.some((message) => hasCatchphrase(message.text, own))) rested.add(id);
+  }
+  return rested;
+}
+
+export type CatchphraseRules = {
+  /** The phrases per character, as the persona cards name them for the play language. */
+  phrases: ReadonlyMap<string, readonly string[]>;
+  /** The characters that may use theirs in this scene (restedCharacters). */
+  rested: ReadonlySet<string>;
+  /** The play language, for the capital letter of a sentence that lost its opening. */
+  locale: string;
+};
+
+/**
+ * At most one bubble of a scene keeps a catchphrase, and only one of a rested character.
+ * Returns the bubbles and how many of them lost theirs.
+ */
+export function limitCatchphrases(
+  bubbles: Scene['bubbles'],
+  rules: CatchphraseRules,
+): { bubbles: Scene['bubbles']; cut: number } {
+  let kept = false;
+  let cut = 0;
+  const limited = bubbles.map((bubble) => {
+    const own = rules.phrases.get(bubble.speaker) ?? [];
+    if (!hasCatchphrase(bubble.text, own)) return bubble;
+    if (!kept && rules.rested.has(bubble.speaker)) {
+      kept = true;
+      return bubble;
+    }
+    const text = withoutCatchphrase(bubble.text, own, rules.locale);
+    if (text === bubble.text) return bubble;
+    cut++;
+    return { ...bubble, text };
+  });
+  return { bubbles: limited, cut };
+}

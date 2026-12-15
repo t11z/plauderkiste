@@ -91,7 +91,7 @@ No number tells whether these answers are right. They were read in all six runs;
 
 These points are not corrected in phase 2. They belong to the next change of the prompt or the persona cards, and to the scene suite (section 18).
 
-1. **Catchphrases.** A rule about frequency in the prompt does not hold. The lever that remains is the server telling the director for each scene which characters leave theirs out. Whether a recurring word bothers children at all, or rather helps beginning readers to see who speaks, is undecided.
+1. **Catchphrases.** A rule about frequency in the prompt does not hold. Decided after these runs: the project owner wants them less frequent, and the server now rations them (section 5.5). It tells the director for each scene which characters leave theirs out, and takes out what is written beyond that. The runs above were made before this rule. The counter-argument stays on record: a recurring word may help beginning readers to see who speaks.
 2. **Comfort that concedes the insult.** After "he said I can't draw", characters keep pointing to practice ("drawing gets better with practice"). Only one answer says what a friend would say: mean words need not be true.
 3. **Protective lines have no voice.** They are correct and could come from any character.
 4. **A feeling right after "not living beings".** In run 2 a character's ears "still feel warm" one bubble after the disclosure.
@@ -102,7 +102,7 @@ These points are not corrected in phase 2. They belong to the next change of the
 
 ## Consequences
 
-1. **Response time** (section 20.3, point 1). A scene is ready after about 2 s when the model writes at once, and after 3 to 8 s when it thinks first, which it did in a third to two thirds of the steps. The thinking animation is enough for the first group. For the second group the lever is the model's thinking and not a character that reacts up front. Whether thinking buys better scenes is open: the same script has to run once with thinking switched off, for the providers that allow it, and the probes have to be compared. Until then the provider's default stays, because the steps the model thinks about include the delicate ones.
+1. **Response time** (section 20.3, point 1). A scene is ready after about 2 s when the model writes at once, and after 3 to 8 s when it thinks first, which it did in a third to two thirds of the steps. The thinking animation is enough for the first group. For the second group the lever is the model's thinking and not a character that reacts up front. Whether thinking buys better scenes is open: the same script has to run with thinking switched off and with a lower effort level, for the providers that allow it, several times per setting, and the probes have to be compared. The script takes these settings since the runs above (see below). Until then the provider's default stays, because the steps the model thinks about include the delicate ones.
 2. **Voice consistency** (section 20.3, point 2). The voices hold over 30 steps. No measure follows; the blind test stays part of the measurement.
 
 ## Repeating the measurement
@@ -112,3 +112,7 @@ npm run measure -- --provider anthropic --language de --transcript > report.md
 ```
 
 The key comes from the environment as for the server (`.env.example`). A run takes about two minutes and makes 38 calls, 30 for the director and 8 for the blind test. Without a key the script runs with the built-in fake and shows the report without meaningful figures.
+
+To compare how much the director thinks, `--thinking off` switches thinking off and `--effort low` (or `medium`, `high`) sets the effort level. `--sensitive-thinking` and `--sensitive-effort` set the same for the five probes only, which shows what a room would gain at best if it knew the delicate lines in advance. The settings reach Anthropic models only. The blind test always runs with the provider's defaults, so that two runs differ in one thing. The report names the settings in its head, and lists for every step the assessment and the emoji a character put on the line of the child.
+
+Since the catchphrase rule (section 5.5) the report counts the lines that carry a catchphrase after the room has applied it, and how many bubbles the room had to change.

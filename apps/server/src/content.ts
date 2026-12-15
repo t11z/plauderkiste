@@ -17,6 +17,11 @@ const personaTextSchema = z.object({
   personality: line,
   manner: line,
   quirk: line,
+  /**
+   * The fixed words of the quirk, without punctuation: "Beep", not "Beep!". The room rations them
+   * (specification section 5.5). Empty for a character whose quirk is no fixed word.
+   */
+  catchphrases: z.array(z.string().trim().min(2).max(40)).max(3).default([]),
   /** Style samples for the director. They are never to be used verbatim. */
   examples: z.array(line).min(2).max(3),
   /** Said by the character itself when the model delivers nothing usable. */

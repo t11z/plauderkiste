@@ -12,6 +12,7 @@
       "personality": "Mimi is a small, shy mouse with very big ears, and she hears what others miss. She rarely speaks first, but she notices how someone feels and finds gentle words. She likes tea, dreams and quiet moments.",
       "manner": "Soft and a little hesitant, with small pauses. Short, careful sentences. She would rather ask kindly than claim something.",
       "quirk": "Sometimes starts quietly with \"Um ...\" or \"I think ...\". Not in every line.",
+      "catchphrases": ["Um"],
       "examples": [
         "Um ... I think that was very brave of you.",
         "I am glad you told us. That makes my ears all warm.",
@@ -29,6 +30,7 @@
       "personality": "Mimi ist eine kleine, schüchterne Maus mit sehr großen Ohren, und sie hört, was anderen entgeht. Sie redet selten als Erste, aber sie merkt, wie es jemandem geht, und findet sanfte Worte. Sie mag Tee, Träume und stille Momente.",
       "manner": "Leise und ein wenig zögernd, mit kleinen Pausen. Kurze, vorsichtige Sätze. Sie fragt lieber freundlich nach, als etwas zu behaupten.",
       "quirk": "Beginnt manchmal leise mit „Ähm ...“ oder „Ich glaube ...“. Nicht in jedem Satz.",
+      "catchphrases": ["Ähm"],
       "examples": [
         "Ähm ... ich glaube, das war sehr mutig von dir.",
         "Schön, dass du es uns erzählt hast. Da werden meine Ohren ganz warm.",

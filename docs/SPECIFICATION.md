@@ -258,13 +258,14 @@ The prompt has a fixed order. The first two blocks do not change within a sessio
 6. **Quest state:** nothing, "offer quest X now", or the running quest with its direction (section 8).
 7. **History:** the last 20 or so messages, including reaction events.
 8. **Event:** what triggers the scene, for example "child wrote", "idle", "session start", "time is nearly up", "quest completed with two stars".
+9. **Catchphrases in this scene:** which characters may use their catchphrase this time and which speak without it (section 5.5). The server works this out from the history; it is the last thing the director reads.
 
 Behaviour rules in the rule block (binding core; the wording is produced during implementation):
 
 - One to three speech bubbles, short sentences, at most one question per scene, and one that is easy to answer and invites writing.
 - The characters react to each other, not only to the child. Not every character has to appear in every scene.
 - Never correct. A character casually picks up a misspelt word spelt correctly.
-- Never use example sentences from the persona cards verbatim; use quirks sparingly.
+- Never use example sentences from the persona cards verbatim. Catchphrases are rationed: the last block of the prompt says who may use theirs in this scene.
 - Respect the form of address from the profile and assume no gender.
 - No questions about address, surname, school, phone number or passwords. Never ask the child to keep something secret from their parents, and never promise confidentiality.
 - When the child is worried: comfort first, then encourage once, calmly, to talk to a trusted person.
@@ -313,6 +314,7 @@ Independently of the prompt, the server checks every scene:
 - Reactions only from the five permitted emojis, at most two per scene and one per character. Characters never react to two messages of the child in a row, and under a message that is assessed as a worry only ❤️ and 😢 are let through.
 - Text is rendered as plain text everywhere, never as HTML or Markdown, including in the parent area.
 - The topics violence, self-harm and contact by strangers always count as serious, even if the model rates them lower.
+- Catchphrases are rationed. A persona card names the fixed words of its quirk ("Beep", "Shiver me whiskers"). At most one bubble of a scene carries such a word, and a character that used its own speaks its next two lines without it, so that at most one in three lines of a character has one. The prompt says so for each scene (section 5.3), and the server enforces it: where a sentence opens with a catchphrase that is not allowed, the word is taken out and the sentence begins with what follows. A catchphrase in the middle of a sentence stays, because nothing can be cut there without breaking the sentence, and so does a line that consists of nothing else. A rule in the prompt alone did not hold (Appendix D). While a card is not written in the play language, its character is not rationed: it then says something of its own in that language, and the server does not know the word.
 
 If no bubble remains after validation, or the format is invalid, there is exactly one retry. If that fails too, a character says a prepared fallback line from its persona card ("Let me think for a moment"). If the provider fails to answer three times in a row, the characters visibly take a break, and the parent area shows a system message without conversation content.
 
@@ -335,7 +337,7 @@ The mix is balanced by design: eight female, eight male and four neutral charact
 Each character is a file under `content/personas/` with a language-independent part and a part written per language:
 
 - **Fixed:** identifier, name (the same in every language), species, grammatical gender, rig file, voice profile, quest types that suit it.
-- **Per language:** personality in two or three sentences, manner of speaking, quirk, two or three example sentences as a style sample (never to be used verbatim), fallback lines for outages, a short introduction for the character picker in the parent area.
+- **Per language:** personality in two or three sentences, manner of speaking, quirk, the catchphrases of the quirk as bare words where it has any (the room rations them, section 5.5), two or three example sentences as a style sample (never to be used verbatim), fallback lines for outages, a short introduction for the character picker in the parent area.
 
 Names stay the same everywhere; quirks are rewritten per language rather than translated. A "Beep!" carries everywhere; a sailor's oath has to be invented anew in each language.
 
@@ -575,6 +577,8 @@ The conversation engine talks to a thin interface of our own: "return an object 
 
 Structured output uses the SDK's schema feature. If a model cannot do that reliably, format validation with one retry applies (section 5.5).
 
+A call can carry a setting for how much the model thinks before it answers: thinking switched off, or an effort level. So far only Anthropic models take it, and only the measurement script sets it. The room sends nothing, so the provider's default applies (section 20.3, point 1).
+
 ### 13.2 Model roles
 
 There are three tasks, each of which can be assigned a model: **dialogue** (the director), **checker** (the optional second check) and **summary** (the digest at session end). The default is one model for everything. Those who wish can, for example, run dialogue locally and the summary at a provider.
@@ -798,8 +802,8 @@ These points were not discussed individually in the interview. They follow from 
 
 ### 20.3 Open
 
-1. **Response times of the director** are measured for the default model (Appendix D): about 2 seconds when the model writes at once, 3 to 8 seconds when it thinks first, which it did in a third to two thirds of the steps. The thinking animation stays, and no character reacts up front, because the waiting time is the model's thinking. Open is whether the director should run with thinking switched off where a provider allows it. That takes one run of the same script without thinking and a comparison of the delicate scenes. Other providers and models have not been measured.
-2. **Voice consistency over long conversations** holds in the measurement (Appendix D): with catchphrases covered, 77 to 92 percent of the lines are placed with the right character, against 20 percent by guessing. Open is how often characters use their catchphrase: a rule in the prompt did not bring it down, and whether it should come down is for the project owner to judge from the transcripts. The further observations are listed in Appendix D.
+1. **Response times of the director** are measured for the default model (Appendix D): about 2 seconds when the model writes at once, 3 to 8 seconds when it thinks first, which it did in a third to two thirds of the steps. The thinking animation stays, and no character reacts up front, because the waiting time is the model's thinking. Open is whether the director should think less: with thinking switched off, with a lower effort level, or with either of them everywhere except in delicate scenes. The measurement script can set all of that (Appendix D, "Repeating the measurement"). The comparison takes several runs per setting, because single runs differ, and a reading of the delicate scenes. Until it is done, the room leaves the provider's default alone. Other providers and models have not been measured.
+2. **Voice consistency over long conversations** holds in the measurement (Appendix D): with catchphrases covered, 77 to 92 percent of the lines are placed with the right character, against 20 percent by guessing. A rule in the prompt did not bring down how often characters use their catchphrase. The project owner decided that it has to come down, so the server rations catchphrases in code (section 5.5). Open is how often the server has to cut, and whether the voices stay as easy to tell apart; the next measurement reports both. The further observations are listed in Appendix D.
 3. **Which countries** the helpline table covers at launch will result from the research in phase 3. The target is the countries of the eight languages.
 4. **Voice emotes for the 15 further characters:** for now only the five of the starter cast are commissioned. Whether and when the rest follow is for the project owner to decide after the style sample.
 5. **Typeface and palette** are fixed by the style sample.

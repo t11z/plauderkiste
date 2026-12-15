@@ -375,6 +375,38 @@ describe('turn-taking', () => {
   });
 });
 
+describe('catchphrases', () => {
+  it('stay in one bubble of a scene, and a character that used its own speaks two lines without', async () => {
+    const { room, device } = await entered();
+    expect(promptOf(0)).toContain("- May use theirs: Pixel, Flora, Käpt'n Knurr, Mimi.");
+
+    h.llm.next(
+      answer.ok(
+        scene([
+          ['pixel', 'Piep! Ein Hund hat 4 Beine.'],
+          ['flora', 'Aha! Hunde mag ich auch.'],
+        ]),
+      ),
+    );
+    room.message('Ich habe einen Hund', null);
+    await h.clock.advance(20_000);
+    expect(device.lines().slice(-2)).toEqual(['pixel: Piep! Ein Hund hat 4 Beine.', 'flora: Hunde mag ich auch.']);
+
+    h.llm.next(answer.ok(scene([['pixel', 'Piep! wie heißt dein Hund?']])));
+    room.message('Er ist braun', null);
+    await h.clock.advance(20_000);
+    expect(promptOf(2)).toContain("- May use theirs: Flora, Käpt'n Knurr, Mimi.");
+    expect(promptOf(2)).toContain('- Speak without theirs this time: Pixel (no "Piep").');
+    expect(device.lines().at(-1)).toBe('pixel: Wie heißt dein Hund?');
+    expect(room.snapshot().history.at(-1)).toMatchObject({ author: 'pixel', text: 'Wie heißt dein Hund?' });
+  });
+
+  it('leave the provider settings for thinking alone', async () => {
+    await entered();
+    expect(h.llm.calls[0]?.request.reasoning).toBeUndefined();
+  });
+});
+
 describe('when the model lets the room down', () => {
   it('asks once more after an unusable answer and uses the second one', async () => {
     const { room, device } = await entered();
