@@ -648,6 +648,7 @@ Decided on 2026-12-14:
 
 - **Interface sounds** (send, speech bubble, reaction, quest, stars) are synthesised in the browser from code. There are no audio files for them.
 - **Babble voices:** while a speech bubble fills, the character babbles in its own pitch and timbre. This is language-independent and likewise produced in the browser.
+- **Signature tones:** where a character's own sound is a tone and not a voice, the style of that tone (timbre, envelope, tone set) is fixed for the character and is the same in its voice emotes and in its babble voice. This applies to Pixel's beep, defined in Appendix B.
 - **Voice emotes:** each character gets its own voice and six short, language-independent sounds (greeting, laughing, amazement, thinking, cheering, comforting) as audio files in the repository. They are generated once with ElevenLabs text-to-speech, initially for the five characters of the starter cast. At runtime there is no connection to ElevenLabs.
 - **Read-aloud:** a button on the speech bubble reads the text aloud using the browser's speech synthesis; it can be switched off in the parent area. Only voices that work locally on the device are used. If the browser only offers voices that send text to a service, the button does not appear.
 
