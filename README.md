@@ -6,18 +6,19 @@ A room full of computer characters that children between six and ten write with.
 
 ## Status
 
-Implementation proceeds in five phases ([specification, section 19](docs/SPECIFICATION.md#19-implementation-phases)). Two are in place:
+Implementation proceeds in six phases ([specification, section 19](docs/SPECIFICATION.md#19-implementation-phases)). Two are in place:
 
 1. **Skeleton with sign-in.** An instance can be set up, parents sign in with passkeys, create child profiles and pair devices.
 2. **Room with director.** A child opens the room and talks with five characters: speech bubbles that fill word by word, reactions, a history, addressing one character. Parents connect a language model in the parent area; without one the room runs in a demo mode with prepared answers.
 
-Memory across days, quests and stars, the typing measurement with the rest of the parent area, and the remaining languages, characters and sound follow in phases 3 to 5.
+Backdrops and a cast that the child puts together, memory across days, quests and stars, the typing measurement with the rest of the parent area, and the remaining languages, characters and sound follow in phases 3 to 6.
 
 - [Specification](docs/SPECIFICATION.md)
 - [Appendix A: Quest catalogue](docs/appendix/quests.md)
 - [Appendix B: Characters](docs/appendix/characters.md)
 - [Appendix C: Orchestration spike](docs/spikes/orchestration.md)
 - [Appendix D: Measurement in phase 2](docs/measurements/phase-2.md)
+- [Appendix E: Backdrops](docs/appendix/backdrops.md)
 
 ## Key points
 

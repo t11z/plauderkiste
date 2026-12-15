@@ -10,6 +10,7 @@ The quests were designed in German, the first test language. The German name is 
 - Completion after three to four contributions by the child that fit the topic meaningfully. Deviations are noted in the tables.
 - Declining and ignoring have no consequences.
 - **Host:** "any" means every character in the room can offer the quest, preferably one that the quest type suits (Appendix B). With a fixed host, the quest is only offered when that character, or its named substitute, is in the room.
+- **Place:** quests that fit the backdrop the room plays in are drawn more often (Appendix E). No quest needs a particular place.
 - **Native per language:** quests with rhymes, tongue twisters, magic spells or letter games are rewritten per language, not translated.
 
 ## Telling (volume and writing flow)
@@ -64,7 +65,7 @@ The quests were designed in German, the first test language. The German name is 
 | No. | Identifier | Name (German) | Core | Host | Notes |
 |---|---|---|---|---|---|
 | 23 | `plan-a-party` | Plan a party (Party planen) | Guest list, food and games. | any, preferably Hugo | (enumerations) |
-| 24 | `message-in-a-bottle` | Message in a bottle (Flaschenpost) | A character from the room is away travelling. The child writes it a short letter; it answers in the next session. | any; Piko delivers if he is in the room | (salutation, closing), multi-day, only with at least four characters in the room |
+| 24 | `message-in-a-bottle` | Message in a bottle (Flaschenpost) | A character from the room is away travelling. The child writes it a short letter; it answers in the next session. | any; Piko delivers if he is in the room | (salutation, closing), multi-day, only with at least four characters in the room, never to a character the parents excluded |
 | 25 | `to-be-continued` | To be continued (Fortsetzung folgt) | A story with one chapter per day and an open ending. | any, preferably Theo | multi-day, at most five chapters |
 
 ## Implementation notes
@@ -77,7 +78,7 @@ The quests were designed in German, the first test language. The German name is 
 
 ## Format of a quest file
 
-An abridged example. The final field names are settled in phase 3.
+An abridged example. The final field names are settled in phase 4.
 
 ```yaml
 id: letter-hunt

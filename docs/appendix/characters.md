@@ -1,6 +1,6 @@
 # Appendix B: Characters
 
-Part of the [specification](../SPECIFICATION.md), sections 6 and 15.2. The application ships with 20 characters. Parents choose three to seven of them into each child's room. The first five are the starter cast of a new child profile.
+Part of the [specification](../SPECIFICATION.md), sections 6 and 15.2. The application ships with 20 characters. The child puts three to seven of them into the room, and parents can exclude characters (specification, section 6.1). The first five are the starter cast of a new child profile. Where each character is at home is listed in Appendix E.
 
 Personality, quirk and quest preference are agreed. The column "Signature look" is a proposal for the drawing and becomes final with the style sample. Gender means the grammatical gender of the character: f female, m male, n neutral. Neutral characters are referred to by name, without pronouns.
 
