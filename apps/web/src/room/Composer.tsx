@@ -1,0 +1,187 @@
+import { type Character, type Child, MESSAGE_MAX_LENGTH } from '@plauderkiste/shared';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Failure } from '../api.ts';
+import { AvatarPicture } from '../components/Avatar.tsx';
+import type { TextKey, Translate } from '../i18n.tsx';
+import { rigOf } from './rigs.ts';
+
+/**
+ * Every character is meant to be typed. These kinds of input would put text into the box that
+ * nobody typed: pasting, dropping, and replacements by spell checkers or suggestion bars.
+ * Composed input (accents through dead keys, input methods) is none of them and keeps working.
+ */
+const NOT_TYPED = new Set(['insertFromPaste', 'insertFromDrop', 'insertFromYank', 'insertReplacementText']);
+
+type ComposerProps = {
+  child: Child;
+  /** The character the next message is meant for. */
+  to: Character | null;
+  /** False while the room cannot take messages: no connection, another device, everyone asleep. */
+  ready: boolean;
+  historyOpen: boolean;
+  /** Changes whenever the box should get the keyboard back, for example after a character was clicked. */
+  focusSignal: number;
+  onSend: (text: string) => Promise<void>;
+  onKey: (hasText: boolean) => void;
+  onClearTo: () => void;
+  onToggleHistory: () => void;
+  onLeave: () => void;
+  t: Translate;
+};
+
+export function Composer({
+  child,
+  to,
+  ready,
+  historyOpen,
+  focusSignal,
+  onSend,
+  onKey,
+  onClearTo,
+  onToggleHistory,
+  onLeave,
+  t,
+}: ComposerProps) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<TextKey | null>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const field = box.current;
+    if (!field) return;
+    const refuse = (event: InputEvent) => {
+      if (NOT_TYPED.has(event.inputType)) event.preventDefault();
+    };
+    field.addEventListener('beforeinput', refuse);
+    return () => field.removeEventListener('beforeinput', refuse);
+  }, []);
+
+  // The box grows with the text, up to the height the stylesheet allows.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the text is what changes the height
+  useLayoutEffect(() => {
+    const field = box.current;
+    if (!field) return;
+    field.style.height = 'auto';
+    field.style.height = `${field.scrollHeight + 6}px`;
+  }, [text]);
+
+  // A beginner should not have to find the box with the mouse first.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the signal is the request to focus
+  useEffect(() => {
+    if (ready) box.current?.focus();
+  }, [ready, focusSignal]);
+
+  const submit = async (event: { preventDefault: () => void }) => {
+    event.preventDefault();
+    const clean = text.trim();
+    if (!clean || busy || !ready) return;
+    setBusy(true);
+    setNote(null);
+    try {
+      await onSend(clean);
+      setText('');
+    } catch (failure) {
+      // The text stays in the box: what was typed with effort is not lost to a hiccup.
+      setNote(failure instanceof Failure && failure.code === 'rate_limited' ? 'room.slow' : 'room.failed');
+    } finally {
+      setBusy(false);
+      box.current?.focus();
+    }
+  };
+
+  const refuse = (event: { preventDefault: () => void }) => event.preventDefault();
+
+  return (
+    <form className="composer" autoComplete="off" onSubmit={submit}>
+      <button type="button" className="btn-icon" onClick={onLeave}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" fill="none" stroke="#1E2452" strokeWidth="2" />
+          <path d="M3.5 21h17" stroke="#1E2452" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="14.5" cy="12.5" r="1.4" fill="#1E2452" />
+        </svg>
+        <span>{t('room.leave')}</span>
+      </button>
+      <span className="me-avatar" aria-hidden="true">
+        <AvatarPicture avatar={child.avatar} size={56} />
+      </span>
+      <div className="composer-box">
+        {note && (
+          <p className="composer-note" role="alert">
+            {t(note)}
+          </p>
+        )}
+        {to && (
+          <button
+            type="button"
+            className="to-chip"
+            style={{ '--who': rigOf(to.rig).color } as CSSProperties}
+            aria-label={t('room.toClear', { name: to.name })}
+            onClick={onClearTo}
+          >
+            {t('room.to', { name: to.name })}
+            <span aria-hidden="true">×</span>
+          </button>
+        )}
+        <label className="visually-hidden" htmlFor="room-say">
+          {t('room.say')}
+        </label>
+        <textarea
+          id="room-say"
+          ref={box}
+          rows={1}
+          value={text}
+          maxLength={MESSAGE_MAX_LENGTH}
+          placeholder={to ? t('room.placeholderTo', { name: to.name }) : t('room.placeholder')}
+          readOnly={busy}
+          spellCheck={false}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          enterKeyHint="send"
+          onChange={(event) => {
+            const value = event.target.value.replace(/[\r\n]+/g, ' ');
+            setText(value);
+            setNote(null);
+            onKey(value.length > 0);
+          }}
+          onKeyDown={(event) => {
+            // While a character is being composed, Enter belongs to the input method.
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing) void submit(event);
+          }}
+          onPaste={refuse}
+          onDrop={refuse}
+          onDragOver={refuse}
+        />
+      </div>
+      <button type="submit" className="btn-send" aria-label={t('room.send')} disabled={!ready}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            d="M3.5 11.2 19.8 4.2c.7-.3 1.4.4 1.1 1.1L13.9 21.6c-.3.8-1.4.7-1.6-.1l-1.7-6.1-6.1-1.7c-.8-.2-.9-1.3-.1-1.6z"
+            fill="#1E2452"
+          />
+          <path d="M10.8 15.2l4.4-4.4" stroke="#FFD24A" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        className="btn-icon"
+        aria-expanded={historyOpen}
+        aria-controls="room-history"
+        onClick={onToggleHistory}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"
+            fill="none"
+            stroke="#1E2452"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <path d="M9 9h6M9 13h6" stroke="#1E2452" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+        <span>{t('room.history')}</span>
+      </button>
+    </form>
+  );
+}

@@ -1,0 +1,140 @@
+<!-- Mimi: mouse, the smallest in the room, so she stands on a stack of books. Local origin = centre of the stack on the floor. -->
+  <ellipse class="floor-shadow" cx="0" cy="-3" rx="118" ry="15"/>
+  <!-- the stack of books stays put when she hops -->
+  <g class="books">
+    <rect x="-96" y="-34" width="190" height="34" rx="6" fill="#D8527A"/>
+    <rect x="-96" y="-34" width="22" height="34" rx="6" fill="#B63C63"/>
+    <rect x="-70" y="-28" width="160" height="22" rx="3" fill="#FFF8EC"/>
+    <path d="M-66,-21 L88,-21 M-66,-14 L88,-14" stroke="#E9DEC9" stroke-width="2"/>
+    <rect x="-96" y="-34" width="190" height="7" rx="3.500" fill="#E86A8F"/>
+    <rect x="-82" y="-64" width="168" height="30" rx="6" fill="#27BFB0"/>
+    <rect x="64" y="-64" width="22" height="30" rx="6" fill="#1C9C90"/>
+    <rect x="-78" y="-59" width="140" height="20" rx="3" fill="#FFF8EC"/>
+    <path d="M-74,-52 L60,-52 M-74,-46 L60,-46" stroke="#E9DEC9" stroke-width="2"/>
+    <rect x="-82" y="-64" width="168" height="6" rx="3" fill="#63DCCF"/>
+    <g transform="rotate(-3 0 -78)">
+      <rect x="-90" y="-92" width="166" height="28" rx="6" fill="#8C9BF2"/>
+      <rect x="-90" y="-92" width="20" height="28" rx="6" fill="#5C6BD0"/>
+      <rect x="-66" y="-87" width="138" height="18" rx="3" fill="#FFF8EC"/>
+      <rect x="-90" y="-92" width="166" height="6" rx="3" fill="#B4BEFA"/>
+      <path d="M40,-92 L40,-104 L46,-99 L52,-104 L52,-92 Z" fill="#FFD24A"/>
+    </g>
+  </g>
+  <g class="rig-hop">
+    <!-- thin tail with a bow (viewer's right) -->
+    <g class="tail">
+      <path d="M30,-118 C96,-108 134,-146 122,-188 C112,-214 82,-212 82,-190" fill="none" stroke="#F0A9A0" stroke-width="7" stroke-linecap="round"/>
+      <g transform="translate(121 -180) rotate(18)">
+        <path d="M0,0 L-15,-9 L-15,9 Z M0,0 L15,-9 L15,9 Z" fill="#E0527B"/><circle cx="0" cy="0" r="4.500" fill="#B63C63"/>
+      </g>
+    </g>
+
+    <!-- feet -->
+    <g class="legs">
+      <ellipse cx="-27" cy="-98" rx="22" ry="10" fill="#F6B9B4"/>
+      <ellipse cx="27" cy="-98" rx="22" ry="10" fill="#EFA7A1"/>
+      <g stroke="#D98A86" stroke-width="2.200" stroke-linecap="round"><path d="M-40,-96 l0,-5"/><path d="M-30,-93 l0,-6"/><path d="M40,-96 l0,-5"/><path d="M30,-93 l0,-6"/></g>
+    </g>
+
+    <g class="rig-body">
+      <!-- pinafore dress -->
+      <path d="M-40,-226 C-68,-192 -78,-142 -70,-104 C-42,-94 42,-94 70,-104 C78,-142 68,-192 40,-226 Z" fill="#8F7AD6"/>
+      <path d="M40,-226 C68,-192 78,-142 70,-104 C56,-99 40,-96 24,-95 C46,-120 52,-178 26,-226 Z" fill="#7561BF" opacity=".6"/>
+      <path d="M-73,-122 C-44,-110 44,-110 73,-122 L70,-104 C42,-94 -42,-94 -70,-104 Z" fill="#7561BF"/>
+      <path d="M-72,-124 C-44,-112 44,-112 72,-124" fill="none" stroke="#FFF8EC" stroke-width="2.600" stroke-dasharray="1 8" stroke-linecap="round"/>
+      <!-- pocket with a stitched daisy -->
+      <rect x="-34" y="-164" width="34" height="30" rx="8" fill="#A693E6"/>
+      <path d="M-34,-156 L0,-156" stroke="#7561BF" stroke-width="2.400" stroke-linecap="round"/>
+      <g fill="#FFF8EC"><circle cx="-17" cy="-151" r="3.400"/><circle cx="-23" cy="-146" r="3.400"/><circle cx="-11" cy="-146" r="3.400"/><circle cx="-21" cy="-139" r="3.400"/><circle cx="-13" cy="-139" r="3.400"/></g>
+      <circle cx="-17" cy="-144" r="3.200" fill="#FFD24A"/>
+      <!-- cream collar fur -->
+      <path d="M-30,-228 L30,-228 L22,-210 L14,-220 L7,-206 L0,-220 L-7,-206 L-14,-220 L-22,-210 Z" fill="#F3E9DC"/>
+    </g>
+
+    <!-- long scarf: one end trails down over the books -->
+    <g class="scarf">
+      <path d="M-48,-214 C-66,-176 -62,-128 -78,-92 C-84,-76 -98,-66 -104,-52 L-80,-44 C-74,-60 -58,-70 -52,-90 C-40,-130 -42,-176 -26,-208 Z" fill="#E0527B"/>
+      <g stroke="#FFF8EC" stroke-width="6" stroke-linecap="butt">
+        <path d="M-58,-178 L-36,-172"/><path d="M-62,-140 L-40,-136"/><path d="M-72,-104 L-48,-98"/><path d="M-94,-70 L-72,-60"/>
+      </g>
+      <g stroke="#B63C63" stroke-width="3.400" stroke-linecap="round"><path d="M-102,-50 l-5,12"/><path d="M-95,-47 l-3,13"/><path d="M-88,-45 l-1,13"/><path d="M-82,-43 l2,12"/></g>
+      <path d="M-50,-234 C-22,-214 22,-214 50,-234 L48,-206 C22,-190 -22,-190 -48,-206 Z" fill="#E0527B"/>
+      <path d="M-48,-206 C-22,-190 22,-190 48,-206 L48.500,-213 C22,-198 -22,-198 -48.500,-213 Z" fill="#B63C63"/>
+      <g stroke="#FFF8EC" stroke-width="5"><path d="M-24,-221 L-25,-197"/><path d="M0,-218 L0,-193"/><path d="M24,-221 L25,-197"/></g>
+    </g>
+
+    <!-- waving arm (viewer's left) -->
+    <g class="arm arm-l">
+      <path d="M-44,-204 C-60,-190 -68,-172 -66,-158" fill="none" stroke="#F3E9DC" stroke-width="15" stroke-linecap="round"/>
+      <circle cx="-66" cy="-152" r="10" fill="#F6B9B4"/>
+    </g>
+
+    <!-- head -->
+    <g class="rig-head">
+      <g class="ear ear-l"><circle cx="-82" cy="-364" r="60" fill="#E9DCCB"/><circle cx="-80" cy="-360" r="43" fill="#F6B9B4"/><path d="M-112,-384 q10,-22 34,-26" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".5"/></g>
+      <g class="ear ear-r"><circle cx="82" cy="-364" r="60" fill="#DCCDB9"/><circle cx="80" cy="-360" r="43" fill="#EFA7A1"/></g>
+      <path d="M0,-358 C54,-358 88,-328 88,-290 C88,-256 54,-232 0,-232 C-54,-232 -88,-256 -88,-290 C-88,-328 -54,-358 0,-358 Z" fill="#F3E9DC"/>
+      <path d="M0,-358 C54,-358 88,-328 88,-290 C88,-256 54,-232 0,-232 C40,-246 64,-268 64,-296 C64,-326 40,-350 0,-358 Z" fill="#E4D6C4" opacity=".7"/>
+      <path d="M-10,-356 q4,-16 11,-3 q5,-14 10,2" fill="none" stroke="#F3E9DC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse class="blush" cx="-54" cy="-270" rx="15" ry="9.500" fill="#F7A7A0" opacity=".8"/>
+      <ellipse class="blush" cx="54" cy="-270" rx="15" ry="9.500" fill="#F7A7A0" opacity=".8"/>
+      <g stroke="#C7B39B" stroke-width="2.200" stroke-linecap="round" opacity=".9">
+        <path d="M-20,-262 L-74,-254"/><path d="M-20,-256 L-70,-240"/><path d="M20,-262 L74,-254"/><path d="M20,-256 L70,-240"/>
+      </g>
+
+      <!-- mouth shapes -->
+      <g class="mouth" stroke-linecap="round" stroke-linejoin="round">
+        <path class="mo mo-smile" d="M-10,-254 Q-5,-247 0,-255 Q5,-247 10,-254" fill="none" stroke="#5A3A3A" stroke-width="3"/>
+        <g class="mo mo-grin">
+          <path d="M-12,-256 Q0,-253 12,-256 Q9,-242 0,-241 Q-9,-242 -12,-256 Z" fill="#5A2418"/>
+          <rect x="-4.500" y="-255.500" width="9" height="6" rx="1.600" fill="#FFFFFF" stroke="none"/>
+        </g>
+        <ellipse class="mo mo-o" cx="0" cy="-248" rx="5.500" ry="6.500" fill="#5A2418"/>
+        <path class="mo mo-hm" d="M-7,-250 Q1,-254 9,-249" fill="none" stroke="#5A3A3A" stroke-width="3"/>
+        <path class="mo mo-soft" d="M-8,-253 Q0,-247 8,-253" fill="none" stroke="#5A3A3A" stroke-width="3"/>
+        <ellipse class="mo mo-a" cx="0" cy="-249" rx="6.500" ry="4.500" fill="#5A2418"/>
+        <g class="mo mo-b">
+          <path d="M-9,-256 Q0,-258 9,-256 Q8,-243 0,-242 Q-8,-243 -9,-256 Z" fill="#5A2418"/>
+          <rect x="-4" y="-256" width="8" height="5" rx="1.500" fill="#FFFFFF" stroke="none"/>
+        </g>
+      </g>
+      <g class="nose">
+        <ellipse cx="0" cy="-265" rx="8" ry="6" fill="#E8868A"/>
+        <ellipse cx="-2.500" cy="-267" rx="3" ry="1.600" fill="#FFFFFF" opacity=".6"/>
+      </g>
+
+      <!-- eyes -->
+      <g class="eye eye-l">
+        <ellipse cx="-34" cy="-296" rx="14.500" ry="17" fill="#FFFFFF"/>
+        <g class="pupil"><circle cx="-34" cy="-294" r="11.500" fill="#3A2530"/><circle cx="-38" cy="-299" r="4.200" fill="#FFFFFF"/><circle cx="-30" cy="-289" r="1.800" fill="#FFFFFF" opacity=".7"/></g>
+        <path class="m m-happy" d="M-51,-282 Q-34,-297 -17,-282 L-17,-275 L-51,-275 Z" fill="#F3E9DC"/>
+        <ellipse class="lid" cx="-34" cy="-296" rx="16.500" ry="19" fill="#F3E9DC"/>
+        <path d="M-49,-300 l-9,-4 M-46,-307 l-7,-7" stroke="#5A3A3A" stroke-width="2.800" stroke-linecap="round"/>
+      </g>
+      <g class="eye eye-r">
+        <ellipse cx="34" cy="-296" rx="14.500" ry="17" fill="#FFFFFF"/>
+        <g class="pupil"><circle cx="34" cy="-294" r="11.500" fill="#3A2530"/><circle cx="30" cy="-299" r="4.200" fill="#FFFFFF"/><circle cx="38" cy="-289" r="1.800" fill="#FFFFFF" opacity=".7"/></g>
+        <path class="m m-happy" d="M17,-282 Q34,-297 51,-282 L51,-275 L17,-275 Z" fill="#F3E9DC"/>
+        <ellipse class="lid" cx="34" cy="-296" rx="16.500" ry="19" fill="#F3E9DC"/>
+        <path d="M49,-300 l9,-4 M46,-307 l7,-7" stroke="#5A3A3A" stroke-width="2.800" stroke-linecap="round"/>
+      </g>
+      <path class="brow brow-l" d="M-48,-322 Q-34,-329 -20,-324" fill="none" stroke="#C7B39B" stroke-width="4.200" stroke-linecap="round"/>
+      <path class="brow brow-r" d="M48,-322 Q34,-329 20,-324" fill="none" stroke="#C7B39B" stroke-width="4.200" stroke-linecap="round"/>
+    </g>
+
+    <!-- arm with the teacup (viewer's right) -->
+    <g class="arm arm-cup">
+      <path d="M44,-204 C58,-192 60,-176 52,-164" fill="none" stroke="#E4D6C4" stroke-width="15" stroke-linecap="round"/>
+      <g class="steam" fill="none" stroke="#FFFFFF" stroke-width="3.400" stroke-linecap="round" opacity=".85">
+        <path d="M34,-190 c-6,-8 6,-13 0,-22"/><path d="M48,-192 c-6,-8 6,-13 0,-22"/>
+      </g>
+      <ellipse cx="42" cy="-148" rx="27" ry="6.500" fill="#E9DEC9"/>
+      <ellipse cx="42" cy="-150" rx="27" ry="6" fill="#FFF8EC"/>
+      <path d="M61,-176 C75,-176 75,-158 59,-159" fill="none" stroke="#FFF8EC" stroke-width="5" stroke-linecap="round"/>
+      <path d="M22,-180 L62,-180 C62,-160 56,-151 42,-151 C28,-151 22,-160 22,-180 Z" fill="#FFF8EC"/>
+      <path d="M23,-173 L61,-173 L60,-166 L24,-166 Z" fill="#27BFB0"/>
+      <ellipse cx="42" cy="-180" rx="20" ry="4.500" fill="#E9DEC9"/>
+      <ellipse cx="42" cy="-180" rx="17" ry="3.400" fill="#C98B4B"/>
+      <circle cx="52" cy="-160" r="10" fill="#EFA7A1"/>
+    </g>
+  </g>

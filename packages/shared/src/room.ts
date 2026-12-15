@@ -63,17 +63,22 @@ export const MESSAGE_MAX_LENGTH = 500;
 export const CAST_MIN = 3;
 export const CAST_MAX = 7;
 
+export const splitWords = (text: string): string[] => text.split(/\s+/).filter(Boolean);
+
+/** The time each word of a bubble takes to appear: longer words and sentence ends take longer. */
+export function wordTimes(text: string, level: ReadingLevel): number[] {
+  const base = READING[level].wordMs;
+  return splitWords(text).map((word) => {
+    let time = base * (0.55 + Math.min(word.length, 12) * 0.075);
+    if (/[.!?…]$/.test(word)) time += base * 0.7;
+    else if (/[,:;]$/.test(word)) time += base * 0.35;
+    return time;
+  });
+}
+
 /** How long a bubble takes to fill, so server and browser agree on when the next one may follow. */
 export function revealDuration(text: string, level: ReadingLevel): number {
-  const words = text.split(/\s+/).filter(Boolean);
-  const base = READING[level].wordMs;
-  let total = 0;
-  for (const word of words) {
-    total += base * (0.55 + Math.min(word.length, 12) * 0.075);
-    if (/[.!?…]$/.test(word)) total += base * 0.7;
-    else if (/[,:;]$/.test(word)) total += base * 0.35;
-  }
-  return Math.round(total);
+  return Math.round(wordTimes(text, level).reduce((sum, time) => sum + time, 0));
 }
 
 /** Time to finish reading a bubble before the next one starts. Grows with the length of the text. */

@@ -1,0 +1,357 @@
+import { type Character, type Emoji, type ReadingLevel, splitWords, wordTimes } from '@plauderkiste/shared';
+import { type CSSProperties, Fragment, type ReactNode, type SVGProps, useEffect, useMemo, useRef } from 'react';
+import type { Translate } from '../i18n.tsx';
+import { childReaction, ReactBar } from './reactions.tsx';
+import { type BubbleBox, bubbleBox, castSpots, hasRig, type Rig, ROOM, ROOM_ART, rigOf } from './rigs.ts';
+import type { Mood, RoomState, StageBubble } from './useRoom.ts';
+
+type Look = 'child' | 'left' | 'right';
+export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';
+
+export const timeOfDay = (hour: number): TimeOfDay =>
+  hour >= 6 && hour < 10 ? 'morning' : hour >= 10 && hour < 17 ? 'day' : hour >= 17 && hour < 21 ? 'evening' : 'night';
+
+/** Custom properties for the stylesheet. React sets them through the style object, which the content security policy allows. */
+const vars = (values: Record<`--${string}`, string>) => values as CSSProperties;
+
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const between = (low: number, high: number) => low + Math.random() * (high - low);
+
+/**
+ * One of the drawings. The markup is a file of this repository that the build puts into the bundle;
+ * nothing a person typed, a model wrote or the network delivered ever gets here.
+ */
+function Art({ markup, ...rest }: { markup: string } & SVGProps<SVGGElement>) {
+  // biome-ignore lint/security/noDangerouslySetInnerHtml: static artwork from the bundle, see above
+  return <g {...rest} dangerouslySetInnerHTML={{ __html: markup }} />;
+}
+
+const MOUTHS = ['a', 'b', 'a', 'n', 'b', 'a', 'b', 'n'] as const;
+
+/** Lets other parts of the room move a character for a moment by adding a class to its drawing. */
+export type Figures = Map<string, SVGGElement>;
+
+export function pulse(figures: Figures, id: string, name: string, ms: number): void {
+  const figure = figures.get(id);
+  if (!figure || calm()) return;
+  figure.classList.add(name);
+  window.setTimeout(() => figure.classList.remove(name), ms);
+}
+
+type FigureProps = { character: Character; rig: Rig; mood: Mood; look: Look; talking: boolean; figures: Figures };
+
+/**
+ * A character on stage. Mood and gaze come from the room's state; everything short-lived (mouth
+ * shapes while talking, blinking, the small habits) is done by hand on the element, so that
+ * React and those effects never fight over the same attribute.
+ */
+function Figure({ character, rig, mood, look, talking, figures }: FigureProps) {
+  const ref = useRef<SVGGElement>(null);
+
+  useEffect(() => {
+    const figure = ref.current;
+    if (!figure) return;
+    figures.set(character.id, figure);
+    return () => {
+      figures.delete(character.id);
+    };
+  }, [character.id, figures]);
+
+  useEffect(() => {
+    const figure = ref.current;
+    if (!figure || !talking) return;
+    figure.classList.add('is-talking');
+    let step = 0;
+    const timer = window.setInterval(() => {
+      figure.dataset.mouth = MOUTHS[step % MOUTHS.length];
+      step += 1;
+    }, 130);
+    return () => {
+      window.clearInterval(timer);
+      figure.classList.remove('is-talking');
+      figure.dataset.mouth = 'n';
+    };
+  }, [talking]);
+
+  useEffect(() => {
+    const figure = ref.current;
+    if (!figure || calm()) return;
+    const timers = new Set<number>();
+    const later = (task: () => void, ms: number) => {
+      const timer = window.setTimeout(() => {
+        timers.delete(timer);
+        task();
+      }, ms);
+      timers.add(timer);
+    };
+    const show = (name: string, ms: number) => {
+      figure.classList.add(name);
+      later(() => figure.classList.remove(name), ms);
+    };
+    const blink = () => {
+      show('blink', 130);
+      if (Math.random() < 0.18) later(() => show('blink', 120), 260);
+      later(blink, between(2300, 5600));
+    };
+    const twitch = () => {
+      show(Math.random() < 0.5 ? 'twitch' : 'twitch-r', 520);
+      later(twitch, between(3800, 8200));
+    };
+    const habit = () => {
+      if (!figure.classList.contains('is-talking')) show(rig.habit.name, rig.habit.ms);
+      later(habit, between(18_000, 42_000));
+    };
+    later(blink, between(900, 3000));
+    later(twitch, between(2600, 6000));
+    later(habit, between(9000, 30_000));
+    return () => {
+      for (const timer of timers) window.clearTimeout(timer);
+    };
+  }, [rig]);
+
+  return (
+    <Art
+      ref={ref}
+      markup={rig.markup}
+      className="char"
+      data-char={hasRig(character.rig) ? character.rig : 'pixel'}
+      data-mood={mood}
+      data-look={look}
+      data-mouth="n"
+    />
+  );
+}
+
+type BubbleProps = {
+  bubble: StageBubble;
+  box: BubbleBox;
+  rig: Rig;
+  name: string;
+  level: ReadingLevel;
+  latest: boolean;
+  onReact: (emoji: Emoji | null) => void;
+  t: Translate;
+};
+
+function Bubble({ bubble, box, rig, name, level, latest, onReact, t }: BubbleProps) {
+  const { message, revealMs } = bubble;
+  // Every word gets its moment: the server says how long the whole line takes, the reading level how the time is shared.
+  const words = useMemo(() => {
+    const times = wordTimes(message.text, level);
+    const stretch = revealMs / (times.reduce((sum, time) => sum + time, 0) || 1);
+    let at = 0;
+    return splitWords(message.text).map((word, index) => {
+      const start = Math.round(at);
+      at += (times[index] ?? 0) * stretch;
+      return { word, start, key: `${index}` };
+    });
+  }, [message.text, level, revealMs]);
+  const mine = childReaction(message);
+
+  return (
+    <div
+      className={`bubble-slot${latest ? ' is-latest' : ''}`}
+      style={vars({ '--bx': `${box.left}%`, '--bw': `${box.width}%`, '--bb': `${box.bottom}%` })}
+    >
+      <div
+        className={`bubble${message.text.length > 110 ? ' long' : ''}`}
+        style={vars({ '--speaker': rig.color, '--tail': `${box.tail}%` })}
+      >
+        <span className="bubble-name">{name}</span>
+        <p className="bubble-text">
+          {words.map(({ word, start, key }) => (
+            <Fragment key={key}>
+              <span className="w" style={{ animationDelay: `${start}ms` }}>
+                {word}
+              </span>{' '}
+            </Fragment>
+          ))}
+        </p>
+        {mine && (
+          <span className="bubble-badge" aria-hidden="true">
+            {mine}
+          </span>
+        )}
+        <ReactBar className="bubble-reacts" current={mine} onReact={onReact} t={t} />
+      </div>
+    </div>
+  );
+}
+
+type StageProps = {
+  state: RoomState;
+  /** The character the child is talking to, if one is picked. */
+  picked: string | null;
+  /** A key was pressed a moment ago: everyone listens. */
+  typing: boolean;
+  figures: Figures;
+  onPick: (id: string) => void;
+  onReact: (messageId: string, emoji: Emoji | null) => void;
+  t: Translate;
+  /** Whatever lies over the room: notes, notices, the history. */
+  children?: ReactNode;
+};
+
+/** A line that ends on an exclamation mark is said with a smile, one that trails off with a thoughtful face. */
+function speakingMood(text: string): Mood {
+  if (/!\s*$/.test(text)) return 'happy';
+  if (/…\s*$/.test(text)) return 'thinking';
+  return 'neutral';
+}
+
+export function Stage({ state, picked, typing, figures, onPick, onReact, t, children }: StageProps) {
+  const { snapshot, bubbles, childBubble, speaking, pondering, phase, flashes } = state;
+  const cast = snapshot?.cast ?? [];
+  const spots = useMemo(() => castSpots(cast.length), [cast.length]);
+  const level = snapshot?.child.readingLevel ?? 2;
+
+  // While the director works, not everyone ponders at once: the one who was asked does, or two who take turns.
+  const lastChild = childBubble?.message ?? null;
+  const thinkers = useMemo(() => {
+    if (cast.length === 0) return [];
+    if (lastChild?.to && lastChild.to !== 'child' && cast.some((character) => character.id === lastChild.to)) {
+      return [lastChild.to];
+    }
+    const turn = state.messages.length;
+    return [cast[turn % cast.length]?.id, cast[(turn + 2) % cast.length]?.id];
+  }, [cast, lastChild, state.messages.length]);
+
+  const indexOf = (id: string) => cast.findIndex((character) => character.id === id);
+  const toward = (from: number, to: number): Look => (to < from ? 'left' : to > from ? 'right' : 'child');
+
+  const moodOf = (id: string): Mood => {
+    const flash = flashes[id];
+    if (flash) return flash;
+    if (speaking?.author === id) return speakingMood(speaking.text);
+    if (phase === 'resting') return 'caring';
+    if (pondering && thinkers.includes(id)) return 'thinking';
+    return 'neutral';
+  };
+
+  const lookOf = (id: string, index: number): Look => {
+    if (typing || !speaking) return 'child';
+    if (speaking.author !== id) return toward(index, indexOf(speaking.author));
+    const partner = speaking.to && speaking.to !== 'child' ? indexOf(speaking.to) : -1;
+    return partner >= 0 ? toward(index, partner) : 'child';
+  };
+
+  // Those standing a step further forward are drawn last, so they overlap their neighbours and not the other way round.
+  const order = cast.map((_, index) => index).sort((a, b) => (spots[a]?.y ?? 0) - (spots[b]?.y ?? 0));
+
+  return (
+    <div className={`stage${typing ? ' child-typing' : ''}`}>
+      <svg className="room-sprite" aria-hidden="true" focusable="false">
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static artwork from the bundle, as in Art */}
+        <defs dangerouslySetInnerHTML={{ __html: ROOM_ART.defs }} />
+        {cast.map((character) => {
+          const rig = rigOf(character.rig);
+          return (
+            <symbol key={character.id} id={`face-${character.id}`} viewBox={rig.portrait}>
+              <Art
+                markup={rig.markup}
+                className="char still"
+                data-char={hasRig(character.rig) ? character.rig : 'pixel'}
+                data-mood="neutral"
+                data-look="child"
+                data-mouth="n"
+              />
+            </symbol>
+          );
+        })}
+      </svg>
+
+      <svg
+        className="room"
+        viewBox={`0 0 ${ROOM.width} ${ROOM.height}`}
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <Art markup={ROOM_ART.back} />
+        <g className="cast">
+          {order.map((index) => {
+            const character = cast[index];
+            const spot = spots[index];
+            if (!character || !spot) return null;
+            const rig = rigOf(character.rig);
+            return (
+              <g
+                key={character.id}
+                className="spot"
+                data-picked={picked === character.id}
+                transform={`translate(${spot.x} ${spot.y}) scale(${spot.scale})`}
+              >
+                <ellipse className="pick-ring" cx="0" cy="-6" rx={rig.reach + 34} ry="36" />
+                <Figure
+                  character={character}
+                  rig={rig}
+                  mood={moodOf(character.id)}
+                  look={lookOf(character.id, index)}
+                  talking={speaking?.author === character.id}
+                  figures={figures}
+                />
+              </g>
+            );
+          })}
+        </g>
+        <Art markup={ROOM_ART.front} />
+      </svg>
+
+      {cast.map((character, index) => {
+        const spot = spots[index];
+        if (!spot) return null;
+        const rig = rigOf(character.rig);
+        const width = 2 * rig.reach * spot.scale;
+        const height = rig.top * spot.scale + 12;
+        return (
+          <button
+            key={character.id}
+            type="button"
+            className="spot-button"
+            aria-pressed={picked === character.id}
+            aria-label={t('room.pick', { name: character.name, role: character.role })}
+            style={{
+              left: `${((spot.x - width / 2) / ROOM.width) * 100}%`,
+              width: `${(width / ROOM.width) * 100}%`,
+              top: `${((spot.y - rig.top * spot.scale) / ROOM.height) * 100}%`,
+              height: `${(height / ROOM.height) * 100}%`,
+            }}
+            onClick={() => onPick(character.id)}
+          />
+        );
+      })}
+
+      {bubbles.map((bubble, position) => {
+        const index = indexOf(bubble.message.author);
+        const character = cast[index];
+        const spot = spots[index];
+        if (!character || !spot) return null;
+        const rig = rigOf(character.rig);
+        return (
+          <Bubble
+            key={bubble.message.id}
+            bubble={bubble}
+            box={bubbleBox(spot, rig)}
+            rig={rig}
+            name={character.name}
+            level={level}
+            latest={position === bubbles.length - 1}
+            onReact={(emoji) => onReact(bubble.message.id, emoji)}
+            t={t}
+          />
+        );
+      })}
+
+      {childBubble && (
+        <div key={childBubble.message.id} className={`child-bubble${childBubble.leaving ? ' leave' : ''}`}>
+          <p>{childBubble.message.text}</p>
+          {childBubble.message.reactions.length > 0 && (
+            <span className="bubble-badge">{childBubble.message.reactions.map((reaction) => reaction.emoji)}</span>
+          )}
+        </div>
+      )}
+
+      {children}
+    </div>
+  );
+}

@@ -1,0 +1,133 @@
+import back from './art/back.svg?raw';
+import bolle from './art/bolle.svg?raw';
+import defs from './art/defs.svg?raw';
+import flora from './art/flora.svg?raw';
+import front from './art/front.svg?raw';
+import knurr from './art/knurr.svg?raw';
+import mimi from './art/mimi.svg?raw';
+import pixel from './art/pixel.svg?raw';
+
+/**
+ * The drawings. Each character is an SVG rig with movable parts: the files under art/ are the
+ * source, CSS moves the parts. A rig's origin lies between its feet, the body reaches into negative y.
+ */
+export type Rig = {
+  /** The inside of the rig's root group, as shipped SVG markup. */
+  markup: string;
+  /** Colour of the character's speech bubble and name tag. White text must stay readable on it. */
+  color: string;
+  /** How far the figure reaches up, hat included. Speech bubbles sit just above. */
+  top: number;
+  /** Where the head is, for effects that start at the face. */
+  face: number;
+  /** A square around the head, for the history and other small pictures. */
+  portrait: string;
+  /** Half the width of the figure, for the area that reacts to a click. */
+  reach: number;
+  /** The small habit the character shows now and then: a class name and how long it stays. */
+  habit: { name: string; ms: number };
+};
+
+const RIGS: Record<string, Rig> = {
+  bolle: {
+    markup: bolle,
+    color: '#94561F',
+    top: 590,
+    face: 360,
+    portrait: '-150 -560 300 300',
+    reach: 190,
+    habit: { name: 'sniff', ms: 1500 },
+  },
+  pixel: {
+    markup: pixel,
+    color: '#0F857B',
+    top: 398,
+    face: 250,
+    portrait: '-135 -395 270 270',
+    reach: 130,
+    habit: { name: 'measure', ms: 1600 },
+  },
+  flora: {
+    markup: flora,
+    color: '#CF5F14',
+    top: 484,
+    face: 340,
+    portrait: '-135 -500 270 270',
+    reach: 150,
+    habit: { name: 'peer', ms: 1900 },
+  },
+  knurr: {
+    markup: knurr,
+    color: '#B5372F',
+    top: 500,
+    face: 350,
+    portrait: '-145 -512 290 290',
+    reach: 150,
+    habit: { name: 'tip', ms: 1400 },
+  },
+  mimi: {
+    markup: mimi,
+    color: '#7B4FB8',
+    top: 428,
+    face: 290,
+    portrait: '-145 -440 290 290',
+    reach: 130,
+    habit: { name: 'shy', ms: 1600 },
+  },
+};
+
+/** Until every character has a drawing of its own, an unknown one borrows Pixel's. */
+export const rigOf = (id: string): Rig => RIGS[id] ?? (RIGS.pixel as Rig);
+export const hasRig = (id: string): boolean => id in RIGS;
+
+export const ROOM_ART = { defs, back, front };
+
+/** The room drawing is 1600 by 900 units. Characters stand on the rug. */
+export const ROOM = { width: 1600, height: 900 };
+
+export type Spot = { x: number; y: number; scale: number };
+
+/**
+ * Where the characters stand: in a row on the rug, a little smaller the more of them there are,
+ * and alternately a step forward so the row does not look like a line-up.
+ */
+export function castSpots(count: number): Spot[] {
+  const scale = Math.min(0.86, 3.3 / Math.max(count, 1));
+  const margin = 110;
+  const lane = (ROOM.width - 2 * margin) / Math.max(count, 1);
+  return Array.from({ length: count }, (_, index) => ({
+    x: Math.round(margin + lane * (index + 0.5)),
+    y: index % 2 === 0 ? 792 : 818,
+    scale,
+  }));
+}
+
+/** Width of a speech bubble in percent of the stage. */
+const BUBBLE_WIDTH = 30;
+const EDGE = 1.5;
+
+export type BubbleBox = {
+  /** Left edge and width in percent of the stage width. */
+  left: number;
+  width: number;
+  /** Distance of the stage's bottom edge to the bubble's, in percent of the stage height. */
+  bottom: number;
+  /** Where the tail points down, in percent of the bubble's width. */
+  tail: number;
+};
+
+/** A bubble hangs above its speaker, as centred as the edges of the stage allow. */
+export function bubbleBox(spot: Spot, rig: Rig): BubbleBox {
+  const centre = (spot.x / ROOM.width) * 100;
+  const left = Math.min(Math.max(centre - BUBBLE_WIDTH / 2, EDGE), 100 - EDGE - BUBBLE_WIDTH);
+  const head = spot.y - rig.top * spot.scale;
+  return {
+    left,
+    width: BUBBLE_WIDTH,
+    bottom: 100 - ((head - 30) / ROOM.height) * 100,
+    tail: Math.min(Math.max(((centre - left) / BUBBLE_WIDTH) * 100, 14), 86),
+  };
+}
+
+export const boxesCollide = (a: BubbleBox, b: BubbleBox): boolean =>
+  a.left < b.left + b.width && b.left < a.left + a.width;

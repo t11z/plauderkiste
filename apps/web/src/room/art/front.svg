@@ -1,0 +1,27 @@
+<!-- foreground -->
+<g class="decor front">
+  <g class="plant">
+    <g fill="#3D9467">
+      <path d="M70,800 C30,760 10,700 22,640 C56,676 76,730 78,800 Z"/>
+      <path d="M84,800 C110,750 150,716 196,706 C180,756 140,790 92,806 Z"/>
+    </g>
+    <g fill="#4FAE7A">
+      <path d="M74,800 C62,730 78,650 118,600 C132,668 116,744 84,804 Z"/>
+      <path d="M66,804 C30,790 -4,760 -14,720 C30,724 60,760 74,800 Z"/>
+    </g>
+    <g fill="none" stroke="#2F7F56" stroke-width="3" stroke-linecap="round" opacity=".7">
+      <path d="M78,798 C82,730 96,664 116,612"/><path d="M72,798 C56,750 40,700 26,654"/><path d="M90,800 C120,760 150,730 188,712"/>
+    </g>
+    <path d="M30,796 L128,796 L116,880 L42,880 Z" fill="#FFF8EC"/>
+    <path d="M33,820 L125,820 L122,842 L36,842 Z" fill="#27BFB0"/>
+    <rect x="24" y="786" width="110" height="16" rx="8" fill="#E9DEC9"/>
+  </g>
+  <g class="blocks">
+    <rect x="1456" y="828" width="50" height="50" rx="8" fill="#27BFB0"/><rect x="1456" y="828" width="50" height="10" rx="5" fill="#63DCCF"/>
+    <circle cx="1481" cy="856" r="12" fill="#FFF8EC"/>
+    <rect x="1510" y="836" width="46" height="46" rx="8" fill="#FFD24A" transform="rotate(6 1533 859)"/>
+    <path d="M1533,846 l3.800,8.200 9,1.100 -6.600,6.200 1.700,8.900 -7.900,-4.400 -7.900,4.400 1.700,-8.900 -6.600,-6.200 9,-1.100 Z" fill="#FFF8EC" transform="rotate(6 1533 859)"/>
+    <rect x="1478" y="784" width="46" height="46" rx="8" fill="#8C9BF2" transform="rotate(-8 1501 807)"/>
+    <path d="M1501,822 c-18,-12 -16,-26 -7,-27 c4,0 6,2 7,5 c1,-3 3,-5 7,-5 c9,1 11,15 -7,27 Z" fill="#FFF8EC" transform="rotate(-8 1501 807)"/>
+  </g>
+</g>

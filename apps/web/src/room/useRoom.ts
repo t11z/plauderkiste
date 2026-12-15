@@ -1,0 +1,311 @@
+import type { Emoji, RoomEvent, RoomMessage, RoomPhase, RoomSnapshot } from '@plauderkiste/shared';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { Failure, roomApi, roomEventsPath } from '../api.ts';
+import { boxesCollide, bubbleBox, castSpots, rigOf } from './rigs.ts';
+
+export type Mood = 'neutral' | 'happy' | 'amazed' | 'thinking' | 'caring';
+export type Gesture = 'wave' | 'hop' | 'nod' | 'giggle';
+
+/** A character's line on stage. revealMs is how long its words take to appear. */
+export type StageBubble = { message: RoomMessage; revealMs: number };
+
+/**
+ * connecting: no live channel yet, or it broke and the browser is trying again.
+ * moved: the profile was opened on another device. asleep: the session ended after a long silence.
+ */
+export type RoomStatus = 'connecting' | 'live' | 'moved' | 'asleep';
+
+export type RoomState = {
+  status: RoomStatus;
+  /** Signs this device's requests. Changes with every (re)connection. */
+  connection: string | null;
+  snapshot: RoomSnapshot | null;
+  messages: RoomMessage[];
+  phase: RoomPhase;
+  /** At most two character lines, the older one first. */
+  bubbles: StageBubble[];
+  /** What the child wrote last. It stays until the scene that answers it is over. */
+  childBubble: { message: RoomMessage; leaving: boolean } | null;
+  /** The line whose words are appearing right now. */
+  speaking: RoomMessage | null;
+  /** The director has been working for a moment, and the characters show it. */
+  pondering: boolean;
+  /** Short moods after a reaction, by character. */
+  flashes: Record<string, Mood>;
+};
+
+type Action =
+  | { type: 'event'; event: RoomEvent }
+  | { type: 'reconnecting' }
+  | { type: 'ponder' }
+  | { type: 'spoken'; id: string }
+  | { type: 'flash'; id: string; mood: Mood | null };
+
+const INITIAL: RoomState = {
+  status: 'connecting',
+  connection: null,
+  snapshot: null,
+  messages: [],
+  phase: 'waiting',
+  bubbles: [],
+  childBubble: null,
+  speaking: null,
+  pondering: false,
+  flashes: {},
+};
+
+/** Two characters standing close cannot both keep a bubble: the older one would cover the newer. */
+function wouldCollide(snapshot: RoomSnapshot | null, older: string, newer: string): boolean {
+  if (!snapshot) return true;
+  const spots = castSpots(snapshot.cast.length);
+  const boxOf = (id: string) => {
+    const index = snapshot.cast.findIndex((character) => character.id === id);
+    const spot = spots[index];
+    const character = snapshot.cast[index];
+    return spot && character ? bubbleBox(spot, rigOf(character.rig)) : null;
+  };
+  const a = boxOf(older);
+  const b = boxOf(newer);
+  return !a || !b || boxesCollide(a, b);
+}
+
+function withReaction(message: RoomMessage, event: Extract<RoomEvent, { type: 'reaction' }>): RoomMessage {
+  if (message.id !== event.messageId) return message;
+  const others = message.reactions.filter((reaction) => reaction.by !== event.by);
+  return { ...message, reactions: event.emoji ? [...others, { by: event.by, emoji: event.emoji }] : others };
+}
+
+function onEvent(state: RoomState, event: RoomEvent): RoomState {
+  switch (event.type) {
+    case 'ready':
+      return {
+        ...INITIAL,
+        status: 'live',
+        connection: event.connection,
+        snapshot: event.snapshot,
+        messages: event.snapshot.history,
+        phase: event.snapshot.phase,
+      };
+    case 'phase': {
+      const over = event.phase === 'waiting' || event.phase === 'resting';
+      return {
+        ...state,
+        phase: event.phase,
+        pondering: false,
+        speaking: event.phase === 'playing' ? state.speaking : null,
+        childBubble: state.childBubble && over ? { ...state.childBubble, leaving: true } : state.childBubble,
+      };
+    }
+    case 'message': {
+      const { message, revealMs } = event;
+      const messages = [...state.messages, message];
+      if (message.author === 'child') {
+        return { ...state, messages, bubbles: [], speaking: null, childBubble: { message, leaving: false } };
+      }
+      const previous = state.bubbles.at(-1);
+      const keep = previous && !wouldCollide(state.snapshot, previous.message.author, message.author) ? [previous] : [];
+      return { ...state, messages, bubbles: [...keep, { message, revealMs }], speaking: message };
+    }
+    case 'reaction':
+      return {
+        ...state,
+        messages: state.messages.map((message) => withReaction(message, event)),
+        bubbles: state.bubbles.map((bubble) => ({ ...bubble, message: withReaction(bubble.message, event) })),
+        childBubble: state.childBubble && {
+          ...state.childBubble,
+          message: withReaction(state.childBubble.message, event),
+        },
+      };
+    case 'taken-over':
+      return { ...state, status: 'moved', connection: null, speaking: null, pondering: false };
+    case 'closed':
+      return event.reason === 'silence'
+        ? { ...state, status: 'asleep', connection: null, speaking: null, pondering: false, bubbles: [] }
+        : state;
+  }
+}
+
+function reduce(state: RoomState, action: Action): RoomState {
+  switch (action.type) {
+    case 'event':
+      return onEvent(state, action.event);
+    case 'reconnecting':
+      return { ...state, status: 'connecting', connection: null, speaking: null, pondering: false };
+    case 'ponder':
+      return state.phase === 'thinking' ? { ...state, pondering: true } : state;
+    case 'spoken':
+      return state.speaking?.id === action.id ? { ...state, speaking: null } : state;
+    case 'flash': {
+      const flashes = { ...state.flashes };
+      if (action.mood) flashes[action.id] = action.mood;
+      else delete flashes[action.id];
+      return { ...state, flashes };
+    }
+  }
+}
+
+/** The thinking animation starts only after this long, so that quick answers do not flicker. */
+const PONDER_AFTER = 450;
+const FLASH_SPAN = 2600;
+/** While the child types, the server hears of it at least this often. */
+const TYPING_EVERY = 3000;
+
+/** What a reaction does to the character it concerns. */
+const RESPONSES: Record<Emoji, { mood: Mood; gesture: Gesture | null }> = {
+  '👍': { mood: 'happy', gesture: 'nod' },
+  '❤️': { mood: 'happy', gesture: 'hop' },
+  '😂': { mood: 'happy', gesture: 'giggle' },
+  '😮': { mood: 'amazed', gesture: null },
+  '😢': { mood: 'caring', gesture: 'nod' },
+};
+
+type Options = {
+  /** The room cannot be used from here any more: the profile is gone, the device unpaired, or the child left. */
+  onGone: () => void;
+  /** A character should move: it waves, hops or nods. */
+  onCue: (id: string, gesture: Gesture) => void;
+};
+
+/**
+ * One device's view of a room. Opening the live channel enters the room; from then on the server
+ * says what happens, one event at a time, and this hook turns the events into what is on stage.
+ */
+export function useRoom(childId: string, { onGone, onCue }: Options) {
+  const [state, dispatch] = useReducer(reduce, INITIAL);
+  /** Counts the times the channel was opened on purpose: taking the room back, waking everyone up. */
+  const [attempt, setAttempt] = useState(0);
+  const current = useRef(state);
+  current.current = state;
+  const handlers = useRef({ onGone, onCue });
+  handlers.current = { onGone, onCue };
+  const typed = useRef({ hasText: false, at: 0 });
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt is the request to open the channel again
+  useEffect(() => {
+    const timers = new Set<number>();
+    const later = (task: () => void, ms: number) => {
+      const timer = window.setTimeout(() => {
+        timers.delete(timer);
+        task();
+      }, ms);
+      timers.add(timer);
+    };
+    let gone = false;
+    const leave = () => {
+      if (gone) return;
+      gone = true;
+      handlers.current.onGone();
+    };
+    const flash = (id: string, emoji: Emoji) => {
+      const { mood, gesture } = RESPONSES[emoji];
+      dispatch({ type: 'flash', id, mood });
+      later(() => dispatch({ type: 'flash', id, mood: null }), FLASH_SPAN);
+      if (gesture) handlers.current.onCue(id, gesture);
+    };
+    /** Who has spoken since this device entered: everyone waves with their first line. */
+    const greeted = new Set<string>();
+
+    const source = new EventSource(roomEventsPath(childId));
+    source.onmessage = (incoming) => {
+      const event = JSON.parse(incoming.data as string) as RoomEvent;
+      // Without this the browser would reconnect by itself, take the room back or start a new session.
+      if (event.type === 'taken-over' || event.type === 'closed') source.close();
+      if (event.type === 'closed' && event.reason !== 'silence') {
+        leave();
+        return;
+      }
+      if (event.type === 'ready') {
+        greeted.clear();
+        typed.current = { hasText: false, at: 0 };
+      }
+      if (event.type === 'phase' && event.phase === 'thinking') later(() => dispatch({ type: 'ponder' }), PONDER_AFTER);
+      if (event.type === 'message' && event.message.author !== 'child') {
+        const { id, author } = event.message;
+        later(() => dispatch({ type: 'spoken', id }), event.revealMs);
+        if (!greeted.has(author)) {
+          greeted.add(author);
+          handlers.current.onCue(author, 'wave');
+        }
+      }
+      if (event.type === 'reaction' && event.emoji) {
+        // The child marked a character's line, or a character marked the child's.
+        const target = current.current.messages.find((message) => message.id === event.messageId);
+        const moved = event.by === 'child' ? target?.author : event.by;
+        if (moved && moved !== 'child') flash(moved, event.emoji);
+      }
+      dispatch({ type: 'event', event });
+    };
+    source.onerror = () => {
+      // Closed for good means the server refused: no such profile on this device any more.
+      if (source.readyState === EventSource.CLOSED) leave();
+      else dispatch({ type: 'reconnecting' });
+    };
+    return () => {
+      gone = true;
+      source.close();
+      for (const timer of timers) window.clearTimeout(timer);
+    };
+  }, [childId, attempt]);
+
+  const { connection } = state;
+
+  /** There are no scenes among the characters while nobody can see the room. */
+  useEffect(() => {
+    if (!connection) return;
+    const report = () =>
+      void roomApi(childId, connection)
+        .visible(!document.hidden)
+        .catch(() => undefined);
+    document.addEventListener('visibilitychange', report);
+    return () => document.removeEventListener('visibilitychange', report);
+  }, [childId, connection]);
+
+  const say = useCallback(
+    async (text: string, to: string | null) => {
+      if (!connection) throw new Failure('network');
+      await roomApi(childId, connection).say(text, to);
+      typed.current = { hasText: false, at: 0 };
+    },
+    [childId, connection],
+  );
+
+  /** Tells the server that a key was pressed, so nobody talks over a child who is typing. */
+  const typing = useCallback(
+    (hasText: boolean) => {
+      if (!connection) return;
+      const now = Date.now();
+      const last = typed.current;
+      if (hasText === last.hasText && (!hasText || now - last.at < TYPING_EVERY)) return;
+      typed.current = { hasText, at: now };
+      void roomApi(childId, connection)
+        .typing(hasText)
+        .catch(() => undefined);
+    },
+    [childId, connection],
+  );
+
+  const react = useCallback(
+    (messageId: string, emoji: Emoji | null) => {
+      if (!connection) return;
+      void roomApi(childId, connection)
+        .react(messageId, emoji)
+        .catch(() => undefined);
+    },
+    [childId, connection],
+  );
+
+  /** Through the door: this ends the session. The room answers with "closed", which leads home. */
+  const leave = useCallback(async () => {
+    if (connection)
+      await roomApi(childId, connection)
+        .leave()
+        .catch(() => undefined);
+    handlers.current.onGone();
+  }, [childId, connection]);
+
+  const reopen = useCallback(() => setAttempt((count) => count + 1), []);
+
+  return { state, say, typing, react, leave, reopen };
+}
+
+export type RoomPhaseName = RoomPhase;
