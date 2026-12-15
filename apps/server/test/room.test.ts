@@ -21,6 +21,8 @@ function scene(bubbles: Array<[string, string]>, reactions: Array<[string, Emoji
   };
 }
 
+const NOTICE = 'Bei großen Sorgen um dich sagen wir es deinen Eltern. Weil wir dich mögen.';
+
 const GREETING = scene([
   ['bolle', 'Hallo Kim!'],
   ['flora', 'Schön, dass du da bist.'],
@@ -74,9 +76,35 @@ describe('a session', () => {
     expect(device.lines()).toEqual(['bolle: Hallo Kim!', 'flora: Schön, dass du da bist.']);
     expect(device.phases()).toEqual(['thinking', 'playing']);
 
-    await h.clock.advance(revealDuration('Schön, dass du da bist.', 2));
+    // The first visit ends with the fixed sentence about the parents, said by someone who has not spoken yet.
+    await h.clock.advance(revealDuration('Schön, dass du da bist.', 2) + readingPause('Schön, dass du da bist.', 2));
+    expect(device.lines().at(-1)).toBe(`pixel: ${NOTICE}`);
+    expect(rooms.isIntroduced(h.db, child.id)).toBe(true);
+
+    await h.clock.advance(revealDuration(NOTICE, 2));
     expect(device.phases()).toEqual(['thinking', 'playing', 'waiting']);
     expect(promptOf(0)).toContain('enters the room for the very first time');
+  });
+
+  it('does not count the introduction while the sentence about the parents has not been shown', async () => {
+    h = await harness();
+    const { child } = h.addChild();
+    h.llm.next(answer.ok(GREETING));
+    const device = listener();
+    const room = h.app.rooms.enter(child);
+    room.attach(device.subscriber);
+    await h.clock.advance(0);
+    expect(device.lines()).toEqual(['bolle: Hallo Kim!']);
+    room.end('left');
+    expect(rooms.isIntroduced(h.db, child.id)).toBe(false);
+
+    h.llm.next(answer.ok(GREETING));
+    const again = listener('connection-2');
+    h.app.rooms.enter(child).attach(again.subscriber);
+    await h.clock.advance(20_000);
+    expect(promptOf(1)).toContain('for the very first time');
+    expect(again.lines().at(-1)).toBe(`pixel: ${NOTICE}`);
+    expect(rooms.isIntroduced(h.db, child.id)).toBe(true);
   });
 
   it('counts as introduced only once the introduction written by the model was shown', async () => {
@@ -142,6 +170,7 @@ describe('a session', () => {
     expect(second.of('ready')[0]?.snapshot.history.map((message) => message.text)).toEqual([
       'Hallo Kim!',
       'Schön, dass du da bist.',
+      NOTICE,
     ]);
     await h.clock.advance(1000);
     expect(h.llm.calls).toHaveLength(1);
@@ -290,6 +319,27 @@ describe('turn-taking', () => {
     expect(promptOf(1)).toContain('reactions: Kim 😂');
   });
 
+  it('lets the characters react to a message of the child, but not to two in a row', async () => {
+    const { room, device } = await entered();
+    const reacting = () => answer.ok(scene([['bolle', 'Oh, schön!']], [['flora', '❤️']]));
+    const byCharacters = () => device.of('reaction').filter((event) => event.by !== 'child');
+
+    h.llm.next(reacting());
+    room.message('Ich war im Zoo', null);
+    await h.clock.advance(20_000);
+    expect(byCharacters()).toHaveLength(1);
+
+    h.llm.next(reacting());
+    room.message('Da waren Affen', null);
+    await h.clock.advance(20_000);
+    expect(byCharacters()).toHaveLength(1);
+
+    h.llm.next(reacting());
+    room.message('Und ein Tiger', null);
+    await h.clock.advance(20_000);
+    expect(byCharacters()).toHaveLength(2);
+  });
+
   it('skips the reaction scene when the child starts to type or takes the reaction back', async () => {
     const { room, device } = await entered();
     const id = device.of('message')[0]?.message.id ?? '';
@@ -350,7 +400,7 @@ describe('when the model lets the room down', () => {
     h.llm.next(answer.fail('format'), answer.fail('format'));
     await h.clock.advance(IDLE_AFTER);
     expect(h.llm.calls).toHaveLength(3);
-    expect(device.lines()).toHaveLength(2);
+    expect(device.lines()).toHaveLength(3);
     expect(device.phases().at(-1)).toBe('waiting');
   });
 

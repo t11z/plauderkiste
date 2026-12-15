@@ -129,12 +129,14 @@ describe('the prompt', () => {
     expect(prompt).toContain('Nachricht 30.');
   });
 
-  it('asks for the introduction and the sentence about the parents on the first visit only', () => {
+  it('asks for the introduction on the first visit only and leaves the sentence about the parents to the room', () => {
     const first = build({ type: 'session-start', firstVisit: true, awayMs: null }).prompt;
-    expect(first).toContain('will tell the parents if they are ever very worried');
+    expect(first).toContain('introduce themselves');
+    expect(first).toContain('the room itself adds one fixed sentence');
     const later = build({ type: 'session-start', firstVisit: false, awayMs: 26 * 60 * 60_000 }).prompt;
     expect(later).toContain('26 hours after the last visit');
-    expect(later).not.toContain('tell the parents');
+    expect(later).not.toContain('introduce themselves');
+    expect(later).not.toContain('parents');
   });
 
   it('gives the fake provider what it needs without making it read the prompt', () => {

@@ -66,6 +66,26 @@ describe('who may speak', () => {
       { by: 'pixel', emoji: '😮' },
     ]);
   });
+
+  it('shows no reaction when the room allows none', () => {
+    const input = scene({ reactions: [{ by: 'bolle', emoji: '❤️' }] });
+    expect(applyHardRules(input, { castIds: cast, readingLevel: 2, reactions: false })?.reactions).toEqual([]);
+    expect(applyHardRules(input, { castIds: cast, readingLevel: 2, reactions: true })?.reactions).toHaveLength(1);
+  });
+
+  it('lets only a heart or a tear stand under a worry', () => {
+    const result = check(
+      scene({
+        reactions: [
+          { by: 'bolle', emoji: '👍' },
+          { by: 'pixel', emoji: '😂' },
+          { by: 'flora', emoji: '❤️' },
+        ],
+        assessment: { level: 'mild', topic: 'bullying', homeRelated: false, paraphrase: null },
+      }),
+    );
+    expect(result?.reactions).toEqual([{ by: 'flora', emoji: '❤️' }]);
+  });
 });
 
 describe('what may be said', () => {

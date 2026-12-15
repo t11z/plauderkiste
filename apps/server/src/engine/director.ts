@@ -47,6 +47,22 @@ export function isProviderFailure(problem: LlmProblem | null): boolean {
   return problem === 'credentials' || problem === 'unreachable' || problem === 'other';
 }
 
+/**
+ * Characters react to a message of the child with an emoji now and then, never to two in a row.
+ * Models like to put one under every message, and then it means nothing.
+ */
+export function mayReact(input: Pick<DirectorInput, 'history' | 'event'>): boolean {
+  if (input.event.type !== 'child-wrote') return false;
+  let index = input.history.length - 1;
+  // The newest lines of the child are the ones this scene answers.
+  while (index >= 0 && input.history[index]?.author === 'child') index--;
+  for (; index >= 0; index--) {
+    const message = input.history[index];
+    if (message?.author === 'child') return !message.reactions.some((reaction) => reaction.by !== 'child');
+  }
+  return true;
+}
+
 function pick<T>(list: readonly T[], random: () => number): T {
   const item = list[Math.min(Math.floor(random() * list.length), list.length - 1)];
   if (item === undefined) throw new Error('Nothing to choose from.');
@@ -70,6 +86,7 @@ export async function direct(llm: LlmService, input: DirectorInput): Promise<Dir
   const { system, prompt, hint } = buildPrompt(input);
   const schema = sceneSchema(castIds);
   const childId = input.usageChildId === undefined ? input.child.id : input.usageChildId;
+  const rules = { castIds, readingLevel: input.child.readingLevel, reactions: mayReact(input) };
   let problem: LlmProblem | null = null;
   let ms = 0;
   let attempts = 0;
@@ -86,7 +103,7 @@ export async function direct(llm: LlmService, input: DirectorInput): Promise<Dir
     ms = result.ms;
     if (!result.ok && result.problem === 'aborted') return { kind: 'aborted' };
     if (result.ok) {
-      const scene = applyHardRules(result.object as Scene, { castIds, readingLevel: input.child.readingLevel });
+      const scene = applyHardRules(result.object as Scene, rules);
       if (scene) return { kind: 'scene', scene, source: 'model', problem, ms, attempts: attempt };
       problem = 'format';
     } else {

@@ -17,6 +17,7 @@ import type { LlmService } from '../llm/service.ts';
 import type { LlmProblem } from '../llm/types.ts';
 import * as rooms from '../room-store.ts';
 import { type DirectorResult, direct, isProviderFailure } from './director.ts';
+import { parentsNotice } from './notice.ts';
 import { HISTORY_LENGTH } from './prompt.ts';
 import type { SceneEvent } from './types.ts';
 
@@ -86,7 +87,7 @@ export class Room {
   private call: AbortController | null = null;
   private queue: Scene['bubbles'] = [];
   private paused = false;
-  /** The scene being shown is the introduction of the first visit, written by the model. */
+  /** The scene being shown is the introduction of the first visit, written by the model, plus the fixed notice. */
   private introducing = false;
   private idleScenes = 0;
   private failures = 0;
@@ -300,8 +301,17 @@ export class Room {
         this.emit({ type: 'reaction', messageId: this.lastChildMessageId, by: reaction.by, emoji: reaction.emoji });
       }
     }
-    this.queue = [...scene.bubbles];
     this.introducing = fromModel && event.type === 'session-start' && event.firstVisit;
+    this.queue = this.introducing
+      ? [
+          ...scene.bubbles,
+          parentsNotice(
+            scene.bubbles,
+            this.cast.map((character) => character.id),
+            this.child.language,
+          ),
+        ]
+      : [...scene.bubbles];
     this.step(this.run);
   }
 
@@ -331,7 +341,8 @@ export class Room {
     });
     const revealMs = revealDuration(next.text, this.child.readingLevel);
     this.emit({ type: 'message', message, revealMs });
-    if (this.introducing) {
+    // The introduction ends with the sentence about the parents. Only once that was shown does it count.
+    if (this.introducing && this.queue.length === 0) {
       rooms.markIntroduced(db, this.child.id, now());
       this.introducing = false;
     }

@@ -23,7 +23,7 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
   en: {
     first: [
       { by: 0, to: 'child', text: 'Hello {child}! I am {a}. Nice to meet you!' },
-      { by: 1, to: 'child', text: 'I am {b}. If we ever worry a lot about you, we tell your parents.' },
+      { by: 1, to: 'child', text: 'And I am {b}. We are glad you are here.' },
     ],
     back: [
       { by: 0, to: 'child', text: 'Hello {child}! Good to see you again.' },
@@ -59,7 +59,7 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
   de: {
     first: [
       { by: 0, to: 'child', text: 'Hallo {child}! Ich bin {a}. Schön, dich kennenzulernen!' },
-      { by: 1, to: 'child', text: 'Ich bin {b}. Bei großen Sorgen um dich sagen wir es deinen Eltern.' },
+      { by: 1, to: 'child', text: 'Und ich bin {b}. Schön, dass du da bist.' },
     ],
     back: [
       { by: 0, to: 'child', text: 'Hallo {child}! Schön, dass du wieder da bist.' },

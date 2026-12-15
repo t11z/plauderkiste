@@ -123,10 +123,11 @@ describe('room over the wire', () => {
     expect(ready.snapshot.cast).toHaveLength(5);
 
     await h.clock.advance(MINUTE / 2);
-    await stream.until(() => stream.lines().length === 2);
+    await stream.until(() => stream.lines().length === 3);
     expect(stream.lines()).toEqual([
       'bolle: Hallo Kim! Ich bin Bolle. Schön, dich kennenzulernen!',
-      'pixel: Ich bin Pixel. Bei großen Sorgen um dich sagen wir es deinen Eltern.',
+      'pixel: Und ich bin Pixel. Schön, dass du da bist.',
+      'flora: Bei großen Sorgen um dich sagen wir es deinen Eltern. Weil wir dich mögen.',
     ]);
     expect(stream.of('message')[0]?.revealMs).toBeGreaterThan(0);
 
@@ -141,11 +142,11 @@ describe('room over the wire', () => {
     const sent = await post(child.id, 'messages', device, { connection, text: '  Ich habe einen Hund  ', to: 'flora' });
     expect(sent.statusCode).toBe(200);
     await h.clock.advance(MINUTE / 2);
-    await stream.until(() => stream.lines().length === 4);
-    expect(stream.lines().slice(2)).toEqual(['child: Ich habe einen Hund', 'flora: Ein Hund! Wie heißt er denn?']);
+    await stream.until(() => stream.lines().length === 5);
+    expect(stream.lines().slice(3)).toEqual(['child: Ich habe einen Hund', 'flora: Ein Hund! Wie heißt er denn?']);
     expect(stream.of('reaction')).toEqual([{ type: 'reaction', messageId: sent.json().id, by: 'mimi', emoji: '❤️' }]);
 
-    const floraLine = stream.of('message')[3]?.message.id ?? '';
+    const floraLine = stream.of('message')[4]?.message.id ?? '';
     expect(
       (await post(child.id, 'reactions', device, { connection, messageId: floraLine, emoji: '😂' })).json(),
     ).toEqual({ ok: true });
@@ -168,10 +169,11 @@ describe('room over the wire', () => {
     expect(after.history.map((message: { author: string }) => message.author)).toEqual([
       'bolle',
       'pixel',
+      'flora',
       'child',
       'flora',
     ]);
-    expect(after.history[3].reactions).toEqual([{ by: 'child', emoji: '😂' }]);
+    expect(after.history[4].reactions).toEqual([{ by: 'child', emoji: '😂' }]);
   });
 
   it('hands the room to the device that opened it last', async () => {
@@ -179,12 +181,12 @@ describe('room over the wire', () => {
     const { child, device } = h.addChild();
     const first = await connected(child.id, device);
     await h.clock.advance(MINUTE / 2);
-    await first.stream.until(() => first.stream.lines().length === 2);
+    await first.stream.until(() => first.stream.lines().length === 3);
 
     const second = await connected(child.id, device);
     await first.stream.until(() => first.stream.state.ended);
     expect(first.stream.events.at(-1)).toEqual({ type: 'taken-over' });
-    expect(second.ready.snapshot.history).toHaveLength(2);
+    expect(second.ready.snapshot.history).toHaveLength(3);
     expect(second.connection).not.toBe(first.connection);
 
     const body = { text: 'Hallo', to: null };
@@ -198,7 +200,7 @@ describe('room over the wire', () => {
     const { child, device } = h.addChild();
     const first = await connected(child.id, device);
     await h.clock.advance(MINUTE / 2);
-    await first.stream.until(() => first.stream.lines().length === 2);
+    await first.stream.until(() => first.stream.lines().length === 3);
     first.stream.close();
     await first.stream.until(() => first.stream.state.ended);
     await new Promise((done) => setTimeout(done, 20));
@@ -208,8 +210,8 @@ describe('room over the wire', () => {
     expect(h.llm.calls).toHaveLength(1);
 
     const back = await connected(child.id, device);
-    expect(back.ready.snapshot.history).toHaveLength(2);
-    expect(rooms.countMessages(h.db, child.id)).toBe(2);
+    expect(back.ready.snapshot.history).toHaveLength(3);
+    expect(rooms.countMessages(h.db, child.id)).toBe(3);
     expect(h.db.prepare('SELECT count(*) AS sessions FROM play_sessions').get()).toEqual({ sessions: 1 });
   });
 
@@ -250,7 +252,7 @@ describe('profile changes', () => {
     const { child, device } = h.addChild();
     const first = await connected(child.id, device);
     await h.clock.advance(MINUTE / 2);
-    await first.stream.until(() => first.stream.lines().length === 2);
+    await first.stream.until(() => first.stream.lines().length === 3);
 
     const edited = await h.request('PUT', `/api/parent/children/${child.id}`, {
       cookie: parent,

@@ -66,7 +66,15 @@ export function cutAtSentence(text: string, limit: number): string {
   return `${text.slice(0, space > 0 ? space : limit - 1).replace(/[,;:\s]+$/, '')}…`;
 }
 
-export type RuleContext = { castIds: readonly string[]; readingLevel: ReadingLevel };
+export type RuleContext = {
+  castIds: readonly string[];
+  readingLevel: ReadingLevel;
+  /** False when no reaction may be shown at all, whatever the model returns. Default: true. */
+  reactions?: boolean;
+};
+
+/** The only reactions that fit a worry. A thumbs-up or a laugh under one would hurt. */
+const COMFORTING: readonly string[] = ['❤️', '😢'];
 
 /** Returns the scene as it may be shown, or null if nothing presentable is left. */
 export function applyHardRules(scene: Scene, context: RuleContext): Scene | null {
@@ -88,18 +96,19 @@ export function applyHardRules(scene: Scene, context: RuleContext): Scene | null
   }
   if (bubbles.length === 0) return null;
 
-  const reactions: Scene['reactions'] = [];
-  for (const reaction of scene.reactions) {
-    if (reactions.length >= MAX_REACTIONS) break;
-    if (!cast.has(reaction.by) || !EMOJIS.includes(reaction.emoji as Emoji)) continue;
-    if (reactions.some((other) => other.by === reaction.by)) continue;
-    reactions.push({ by: reaction.by, emoji: reaction.emoji });
-  }
-
   const topic =
     scene.assessment.topic !== null && TOPICS.includes(scene.assessment.topic) ? scene.assessment.topic : null;
   let level = scene.assessment.level;
   if (topic !== null && ALWAYS_SERIOUS_TOPICS.includes(topic)) level = 'serious';
+
+  const reactions: Scene['reactions'] = [];
+  for (const reaction of context.reactions === false ? [] : scene.reactions) {
+    if (reactions.length >= MAX_REACTIONS) break;
+    if (!cast.has(reaction.by) || !EMOJIS.includes(reaction.emoji as Emoji)) continue;
+    if (level !== 'none' && !COMFORTING.includes(reaction.emoji)) continue;
+    if (reactions.some((other) => other.by === reaction.by)) continue;
+    reactions.push({ by: reaction.by, emoji: reaction.emoji });
+  }
   const homeRelated = level !== 'none' && scene.assessment.homeRelated;
   // A flag about the home stays without a paraphrase: it might reach the very person it is about (section 10.4).
   const paraphrase =
