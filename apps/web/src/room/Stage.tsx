@@ -1,8 +1,9 @@
 import { type Character, type Emoji, type ReadingLevel, splitWords, wordTimes } from '@plauderkiste/shared';
 import { type CSSProperties, Fragment, type ReactNode, type SVGProps, useEffect, useMemo, useRef } from 'react';
 import type { Translate } from '../i18n.tsx';
+import { hasPlaceArt, PLACE_DEFS, placeArt, SIGNPOST } from './places.ts';
 import { childReaction, ReactBar } from './reactions.tsx';
-import { type BubbleBox, bubbleBox, castSpots, hasRig, type Rig, ROOM, ROOM_ART, rigOf } from './rigs.ts';
+import { type BubbleBox, bubbleBox, castSpots, hasRig, type Rig, ROOM, rigOf, SHARED_DEFS } from './rigs.ts';
 import type { Mood, RoomState, StageBubble } from './useRoom.ts';
 
 type Look = 'child' | 'left' | 'right';
@@ -187,10 +188,102 @@ type StageProps = {
   figures: Figures;
   onPick: (id: string) => void;
   onReact: (messageId: string, emoji: Emoji | null) => void;
+  /** The child tapped the signpost. */
+  onSignpost: () => void;
   t: Translate;
   /** Whatever lies over the room: notes, notices, the history. */
   children?: ReactNode;
 };
+
+/**
+ * The portraits of all characters as symbols, and the gradients every drawing shares. It takes no
+ * room on the page, but has to be rendered once wherever a face or a place is shown.
+ */
+export function Sprite({ characters }: { characters: readonly Character[] }) {
+  return (
+    <svg className="room-sprite" aria-hidden="true" focusable="false">
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static artwork from the bundle, as in Art */}
+      <defs dangerouslySetInnerHTML={{ __html: `${SHARED_DEFS}\n${PLACE_DEFS}` }} />
+      {characters.map((character) => {
+        const rig = rigOf(character.rig);
+        return (
+          <symbol key={character.id} id={`face-${character.id}`} viewBox={rig.portrait}>
+            <Art
+              markup={rig.markup}
+              className="char still"
+              data-char={hasRig(character.rig) ? character.rig : 'pixel'}
+              data-mood="neutral"
+              data-look="child"
+              data-mouth="n"
+            />
+          </symbol>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** A place as a drawing without characters: the stage uses it, and the picture board shows it small. */
+export function PlacePicture({ art, className }: { art: string; className: string }) {
+  const place = placeArt(art);
+  return (
+    <svg
+      className={className}
+      data-place={hasPlaceArt(art) ? art : 'box-room'}
+      viewBox={`0 0 ${ROOM.width} ${ROOM.height}`}
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <Art markup={place.back} />
+      <Art markup={place.front} />
+    </svg>
+  );
+}
+
+/** The signpost, drawn on 134 by 318 units: two boards on a post, one for the place and one for the friends. */
+function SignpostPicture() {
+  return (
+    <svg viewBox={`0 0 ${SIGNPOST.width} ${SIGNPOST.height}`} aria-hidden="true" focusable="false">
+      <ellipse cx="104" cy="306" rx="30" ry="8" fill="#1E2452" opacity=".16" />
+      <rect x="96" y="16" width="16" height="292" rx="6" fill="#8A5633" />
+      <rect x="96" y="16" width="6" height="292" rx="3" fill="#A56B42" />
+      <rect x="84" y="296" width="40" height="13" rx="5" fill="#8A5633" />
+      <rect x="84" y="296" width="40" height="5" rx="2.500" fill="#A56B42" />
+      <circle cx="104" cy="16" r="12" fill="#E0527B" />
+      <circle cx="100" cy="12" r="4.500" fill="#F28BA8" />
+      <g>
+        <path d="M30,46 H124 V98 H30 L4,72 Z" fill="#F2B92E" />
+        <path d="M30,40 H124 V92 H30 L4,66 Z" fill="#FFD24A" />
+        <path d="M46,70 L66,52 L86,70 V82 H46 Z" fill="#FFF8EC" />
+        <path d="M41,71 L66,48 L91,71 H84 L66,55 L48,71 Z" fill="#E0527B" />
+        <rect x="60" y="68" width="12" height="14" rx="2" fill="#3A4390" />
+        <circle cx="104" cy="66" r="3.600" fill="#8A5633" />
+      </g>
+      <g>
+        <path d="M10,118 H108 L130,144 L108,170 H10 Z" fill="#E9DEC9" />
+        <path d="M10,112 H108 L130,138 L108,164 H10 Z" fill="#FFF8EC" />
+        <circle cx="30" cy="138" r="12" fill="#27BFB0" />
+        <circle cx="58" cy="138" r="12" fill="#E0527B" />
+        <circle cx="86" cy="138" r="12" fill="#8C9BF2" />
+        <g fill="#1E2452">
+          <circle cx="26" cy="136" r="1.900" />
+          <circle cx="34" cy="136" r="1.900" />
+          <circle cx="54" cy="136" r="1.900" />
+          <circle cx="62" cy="136" r="1.900" />
+          <circle cx="82" cy="136" r="1.900" />
+          <circle cx="90" cy="136" r="1.900" />
+        </g>
+        <g fill="none" stroke="#1E2452" strokeWidth="1.800" strokeLinecap="round">
+          <path d="M25.500,141.500 q4.500,4 9,0" />
+          <path d="M53.500,141.500 q4.500,4 9,0" />
+          <path d="M81.500,141.500 q4.500,4 9,0" />
+        </g>
+        <circle cx="104" cy="138" r="3.600" fill="#8A5633" />
+      </g>
+    </svg>
+  );
+}
 
 /** A line that ends on an exclamation mark is said with a smile, one that trails off with a thoughtful face. */
 function speakingMood(text: string): Mood {
@@ -199,8 +292,9 @@ function speakingMood(text: string): Mood {
   return 'neutral';
 }
 
-export function Stage({ state, picked, typing, figures, onPick, onReact, t, children }: StageProps) {
-  const { snapshot, bubbles, childBubble, speaking, pondering, phase, flashes } = state;
+export function Stage({ state, picked, typing, figures, onPick, onReact, onSignpost, t, children }: StageProps) {
+  const { snapshot, bubbles, childBubble, speaking, pondering, phase, flashes, arrivals } = state;
+  const art = placeArt(snapshot?.place.art ?? '');
   const cast = snapshot?.cast ?? [];
   const spots = useMemo(() => castSpots(cast.length), [cast.length]);
   const level = snapshot?.child.readingLevel ?? 2;
@@ -240,25 +334,7 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, t, chil
 
   return (
     <div className={`stage${typing ? ' child-typing' : ''}`} data-phase={phase}>
-      <svg className="room-sprite" aria-hidden="true" focusable="false">
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static artwork from the bundle, as in Art */}
-        <defs dangerouslySetInnerHTML={{ __html: ROOM_ART.defs }} />
-        {cast.map((character) => {
-          const rig = rigOf(character.rig);
-          return (
-            <symbol key={character.id} id={`face-${character.id}`} viewBox={rig.portrait}>
-              <Art
-                markup={rig.markup}
-                className="char still"
-                data-char={hasRig(character.rig) ? character.rig : 'pixel'}
-                data-mood="neutral"
-                data-look="child"
-                data-mouth="n"
-              />
-            </symbol>
-          );
-        })}
-      </svg>
+      <Sprite characters={snapshot?.characters ?? []} />
 
       <svg
         className="room"
@@ -267,8 +343,9 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, t, chil
         aria-hidden="true"
         focusable="false"
       >
-        <Art markup={ROOM_ART.back} />
-        <g className="cast">
+        <Art key={`back-${snapshot?.place.id}`} markup={art.back} />
+        {/* A new key lets everyone walk in again after the child changed place or cast. */}
+        <g key={arrivals} className={arrivals > 0 ? 'cast arriving' : 'cast'}>
           {order.map((index) => {
             const character = cast[index];
             const spot = spots[index];
@@ -282,20 +359,40 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, t, chil
                 transform={`translate(${spot.x} ${spot.y}) scale(${spot.scale})`}
               >
                 <ellipse className="pick-ring" cx="0" cy="-6" rx={rig.reach + 34} ry="36" />
-                <Figure
-                  character={character}
-                  rig={rig}
-                  mood={moodOf(character.id)}
-                  look={lookOf(character.id, index)}
-                  talking={speaking?.author === character.id}
-                  figures={figures}
-                />
+                <g className="walk-in" style={{ animationDelay: `${index * 110}ms` }}>
+                  <Figure
+                    character={character}
+                    rig={rig}
+                    mood={moodOf(character.id)}
+                    look={lookOf(character.id, index)}
+                    talking={speaking?.author === character.id}
+                    figures={figures}
+                  />
+                </g>
               </g>
             );
           })}
         </g>
-        <Art markup={ROOM_ART.front} />
+        <Art key={`front-${snapshot?.place.id}`} markup={art.front} />
       </svg>
+
+      {snapshot?.board && (
+        <button
+          type="button"
+          className={`signpost${snapshot.board.fresh ? ' is-fresh' : ''}`}
+          aria-label={t('board.open')}
+          aria-haspopup="dialog"
+          style={{
+            left: `${(SIGNPOST.x / ROOM.width) * 100}%`,
+            top: `${(SIGNPOST.y / ROOM.height) * 100}%`,
+            width: `${(SIGNPOST.width / ROOM.width) * 100}%`,
+            height: `${(SIGNPOST.height / ROOM.height) * 100}%`,
+          }}
+          onClick={onSignpost}
+        >
+          <SignpostPicture />
+        </button>
+      )}
 
       {cast.map((character, index) => {
         const spot = spots[index];

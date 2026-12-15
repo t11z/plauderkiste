@@ -72,6 +72,20 @@ const en = {
   'room.wake': 'Wake them up',
   'room.slow': 'Not so fast! Wait a moment.',
   'room.failed': 'That did not arrive. Try again.',
+  'board.open': 'Signpost: choose a place and friends',
+  'board.where': 'Where do we play?',
+  'board.who': 'Who comes along?',
+  'board.here': 'You are here',
+  'board.price': '{price} stars',
+  'board.seat': '{name} ({role}): take a seat',
+  'board.unseat': '{name}: get up again',
+  'board.emptyChair': 'Empty chair',
+  'board.few': 'Seat at least three friends.',
+  'board.full': 'All seven chairs are taken.',
+  'board.go': 'Off we go!',
+  'board.close': 'Close without changing anything',
+  'board.changed': 'Something has changed here. Look again and choose.',
+  'board.failed': 'That did not work. Try again.',
   'emoji.like': 'Thumbs up',
   'emoji.love': 'Heart',
   'emoji.laugh': 'Laughing',
@@ -108,6 +122,15 @@ const en = {
   'children.readingLevel.2': 'simple sentences',
   'children.readingLevel.3': 'fluent',
   'children.removeQuestion': 'Remove {name} for good? Everything that belongs to the profile is deleted.',
+  'children.room': 'In the room: {cast}. Place: {place}.',
+  'children.characters': 'Characters',
+  'exclusions.title': 'Characters for {name}',
+  'exclusions.intro':
+    'Your child puts the room together: it picks the place and three to seven of these characters. Untick a character, and your child cannot choose it. You need not give a reason. At least three stay allowed.',
+  'exclusions.leaving':
+    'A character that is in the room when you exclude it has left before the next scene. For your child it is away travelling.',
+  'exclusions.allowed': '{count} of {total} allowed',
+  'exclusions.inRoom': 'in the room now',
 
   'devices.title': 'Devices',
   'devices.intro':
@@ -219,6 +242,7 @@ const en = {
   'error.provider_unreachable': 'The provider cannot be reached from the server. Check the address and the network.',
   'error.provider_error': 'The provider answered with an error. Try again in a moment.',
   'error.provider_not_ready': 'This provider has no key or address yet.',
+  'error.too_few_characters': 'At least three characters must stay allowed.',
   'error.passkey_unsupported':
     'This browser cannot use passkeys here. It needs a current browser and an https address.',
 } as const;
@@ -293,6 +317,20 @@ const de: Record<TextKey, string> = {
   'room.wake': 'Aufwecken',
   'room.slow': 'Nicht so schnell! Warte kurz.',
   'room.failed': 'Das kam nicht an. Versuch es noch einmal.',
+  'board.open': 'Wegweiser: Ort und Freunde aussuchen',
+  'board.where': 'Wo spielen wir?',
+  'board.who': 'Wer kommt mit?',
+  'board.here': 'Hier seid ihr',
+  'board.price': '{price} Sterne',
+  'board.seat': '{name} ({role}): hinsetzen',
+  'board.unseat': '{name}: wieder aufstehen',
+  'board.emptyChair': 'Freier Stuhl',
+  'board.few': 'Setz mindestens drei Freunde auf die Stühle.',
+  'board.full': 'Alle sieben Stühle sind besetzt.',
+  'board.go': 'Los geht’s!',
+  'board.close': 'Schließen, ohne etwas zu ändern',
+  'board.changed': 'Hier hat sich etwas geändert. Schau noch einmal und such aus.',
+  'board.failed': 'Das hat nicht geklappt. Versuch es noch einmal.',
   'emoji.like': 'Daumen hoch',
   'emoji.love': 'Herz',
   'emoji.laugh': 'Lachen',
@@ -329,6 +367,15 @@ const de: Record<TextKey, string> = {
   'children.readingLevel.2': 'einfache Sätze',
   'children.readingLevel.3': 'flüssig',
   'children.removeQuestion': '{name} endgültig entfernen? Alles, was zum Profil gehört, wird gelöscht.',
+  'children.room': 'Im Zimmer: {cast}. Ort: {place}.',
+  'children.characters': 'Figuren',
+  'exclusions.title': 'Figuren für {name}',
+  'exclusions.intro':
+    'Dein Kind stellt das Zimmer selbst zusammen: Es sucht den Ort aus und drei bis sieben dieser Figuren. Nimm den Haken bei einer Figur weg, und dein Kind kann sie nicht auswählen. Einen Grund musst du nicht angeben. Mindestens drei bleiben erlaubt.',
+  'exclusions.leaving':
+    'Ist eine Figur gerade im Zimmer, wenn du sie abwählst, ist sie vor der nächsten Szene gegangen. Für dein Kind ist sie verreist.',
+  'exclusions.allowed': '{count} von {total} erlaubt',
+  'exclusions.inRoom': 'gerade im Zimmer',
 
   'devices.title': 'Geräte',
   'devices.intro':
@@ -444,6 +491,7 @@ const de: Record<TextKey, string> = {
   'error.provider_unreachable': 'Der Anbieter ist vom Server aus nicht erreichbar. Prüfe die Adresse und das Netzwerk.',
   'error.provider_error': 'Der Anbieter hat mit einem Fehler geantwortet. Versuch es gleich noch einmal.',
   'error.provider_not_ready': 'Für diesen Anbieter fehlt noch der Schlüssel oder die Adresse.',
+  'error.too_few_characters': 'Mindestens drei Figuren müssen erlaubt bleiben.',
   'error.passkey_unsupported':
     'Dieser Browser kann hier keine Passkeys nutzen. Nötig sind ein aktueller Browser und eine https-Adresse.',
 };

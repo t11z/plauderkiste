@@ -1,7 +1,9 @@
 import {
   AVATARS,
+  CAST_MIN,
   type Child,
   type ChildInput,
+  type ChildRoom,
   FORMS_OF_ADDRESS,
   type Invitation,
   type InvitationKind,
@@ -19,6 +21,7 @@ import { AvatarPicture } from '../components/Avatar.tsx';
 import { Qr } from '../components/Qr.tsx';
 import { Button, ConfirmRemove, ErrorNote, Field, Sheet, useTask } from '../components/ui.tsx';
 import { PLAY_LANGUAGE_NAMES, useI18n } from '../i18n.tsx';
+import { Sprite } from '../room/Stage.tsx';
 import { ModelSection } from './ModelSection.tsx';
 
 const isUnauthorized = (error: unknown) => error instanceof Failure && error.status === 401;
@@ -34,14 +37,15 @@ type Props = {
 };
 
 export function ParentArea({ onLeave, onDeviceChange, onRecover }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [overview, setOverview] = useState<ParentOverview | null>(null);
   const [locked, setLocked] = useState(false);
   const [loadError, setLoadError] = useState<unknown>(null);
 
+  // Characters and places come with their texts in the language the parent reads in.
   const load = useCallback(async () => {
     try {
-      setOverview(await api.overview());
+      setOverview(await api.overview(language));
       setLocked(false);
       setLoadError(null);
     } catch (error) {
@@ -49,7 +53,7 @@ export function ParentArea({ onLeave, onDeviceChange, onRecover }: Props) {
       if (isUnauthorized(error)) setLocked(true);
       else setLoadError(error);
     }
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     void load();
@@ -145,28 +149,53 @@ function Gate({
 function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act }) {
   const { t } = useI18n();
   const [editing, setEditing] = useState<string | 'new' | null>(null);
+  /** The child whose characters are being allowed or excluded. */
+  const [choosing, setChoosing] = useState<string | null>(null);
   const { busy, error, run } = useTask();
-  const { children } = overview;
+  const { children, characters, places } = overview;
+  const roomOf = (childId: string) => overview.rooms.find((room) => room.childId === childId);
+  const nameOf = (id: string) => characters.find((character) => character.id === id)?.name ?? id;
 
   return (
     <section aria-labelledby="children-title">
+      <Sprite characters={characters} />
       <h2 id="children-title">{t('children.title')}</h2>
       <p>{t('children.intro')}</p>
       {children.length === 0 && editing !== 'new' && <p className="empty">{t('children.none')}</p>}
       <ul className="rows">
-        {children.map((child) =>
-          editing === child.id ? (
-            <li key={child.id}>
-              <ChildForm
-                initial={child}
-                onCancel={() => setEditing(null)}
-                onSubmit={async (input) => {
-                  await act(() => api.updateChild(child.id, input));
-                  setEditing(null);
-                }}
-              />
-            </li>
-          ) : (
+        {children.map((child) => {
+          const room = roomOf(child.id);
+          if (editing === child.id) {
+            return (
+              <li key={child.id}>
+                <ChildForm
+                  initial={child}
+                  onCancel={() => setEditing(null)}
+                  onSubmit={async (input) => {
+                    await act(() => api.updateChild(child.id, input));
+                    setEditing(null);
+                  }}
+                />
+              </li>
+            );
+          }
+          if (choosing === child.id && room) {
+            return (
+              <li key={child.id}>
+                <CharactersForm
+                  child={child}
+                  room={room}
+                  characters={characters}
+                  onCancel={() => setChoosing(null)}
+                  onSubmit={async (excluded) => {
+                    await act(() => api.setExclusions(child.id, excluded));
+                    setChoosing(null);
+                  }}
+                />
+              </li>
+            );
+          }
+          return (
             <li key={child.id} className="row">
               <AvatarPicture avatar={child.avatar} size={56} />
               <div className="row-text">
@@ -175,9 +204,18 @@ function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act
                   {PLAY_LANGUAGE_NAMES[child.language]} · {t('children.readingLevel')}:{' '}
                   {t(`children.readingLevel.${child.readingLevel}`)}
                 </span>
+                {room && (
+                  <span>
+                    {t('children.room', {
+                      cast: room.cast.map(nameOf).join(', '),
+                      place: places.find((place) => place.id === room.place)?.name ?? room.place,
+                    })}
+                  </span>
+                )}
               </div>
               <div className="row-actions">
                 <Button onClick={() => setEditing(child.id)}>{t('children.edit')}</Button>
+                <Button onClick={() => setChoosing(child.id)}>{t('children.characters')}</Button>
                 <ConfirmRemove
                   label={t('app.remove')}
                   question={t('children.removeQuestion', { name: child.nickname })}
@@ -186,8 +224,8 @@ function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act
                 />
               </div>
             </li>
-          ),
-        )}
+          );
+        })}
       </ul>
       <ErrorNote error={error} />
       {editing === 'new' ? (
@@ -326,6 +364,82 @@ function ChildForm({
         </div>
       </fieldset>
 
+      <ErrorNote error={error} />
+      <div className="actions">
+        <Button look="primary" type="submit" disabled={busy}>
+          {t('app.save')}
+        </Button>
+        <Button onClick={onCancel}>{t('app.cancel')}</Button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * Whom a child may put into its room (specification section 6.1). Parents do not fill the room;
+ * they only take characters out of the choice, and at least three stay in it.
+ */
+function CharactersForm({
+  child,
+  room,
+  characters,
+  onSubmit,
+  onCancel,
+}: {
+  child: Child;
+  room: ChildRoom;
+  characters: ParentOverview['characters'];
+  onSubmit: (excluded: string[]) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const { t } = useI18n();
+  const [excluded, setExcluded] = useState<string[]>(room.excluded);
+  const { busy, error, run } = useTask();
+  const allowed = characters.length - excluded.length;
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void run(() => onSubmit(excluded));
+  };
+
+  return (
+    <form onSubmit={submit} className="stack panel">
+      <h3>{t('exclusions.title', { name: child.nickname })}</h3>
+      <p>{t('exclusions.intro')}</p>
+      <ul className="character-choice">
+        {characters.map((character) => {
+          const isAllowed = !excluded.includes(character.id);
+          return (
+            <li key={character.id}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={isAllowed}
+                  // The last three cannot be taken out: a room needs three characters.
+                  disabled={isAllowed && allowed <= CAST_MIN}
+                  onChange={(event) =>
+                    setExcluded((current) =>
+                      event.target.checked ? current.filter((id) => id !== character.id) : [...current, character.id],
+                    )
+                  }
+                />
+                <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <use href={`#face-${character.id}`} width="100" height="100" />
+                </svg>
+                <span>
+                  <strong>{character.name}</strong> · {character.role}
+                  {room.cast.includes(character.id) && <em> · {t('exclusions.inRoom')}</em>}
+                  <br />
+                  {character.intro}
+                </span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="hint">
+        {t('exclusions.allowed', { count: allowed, total: characters.length })}. {t('exclusions.leaving')}
+      </p>
       <ErrorNote error={error} />
       <div className="actions">
         <Button look="primary" type="submit" disabled={busy}>

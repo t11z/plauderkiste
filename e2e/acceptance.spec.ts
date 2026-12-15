@@ -314,3 +314,89 @@ test('a parent connects a model server, and the characters speak through it', as
     model.server.close();
   }
 });
+
+test('the child moves into the bakery with a cast of its own, without the character the parents took out', async () => {
+  await parent.reload();
+  await confirmWithPasskey(parent);
+  const children = parent.getByRole('region', { name: 'Children' });
+  const kim = children.getByRole('listitem').filter({ hasText: 'Kim' });
+  await expect(kim).toContainText("In the room: Bolle, Pixel, Flora, Cap'n Knurr, Mimi. Place: Box room.");
+
+  // The parents take one character out. They give no reason, and at least three stay allowed.
+  await kim.getByRole('button', { name: 'Characters' }).click();
+  await expect(heading(parent, 'Characters for Kim')).toBeVisible();
+  await expect(children.getByText('5 of 5 allowed')).toBeVisible();
+  await children.getByRole('checkbox', { name: /Mimi/ }).uncheck();
+  await expect(children.getByText('4 of 5 allowed')).toBeVisible();
+  await children.getByRole('checkbox', { name: /Flora/ }).uncheck();
+  await expect(children.getByRole('checkbox', { name: /Bolle/ })).toBeDisabled();
+  await children.getByRole('checkbox', { name: /Flora/ }).check();
+  await button(parent, 'Save').click();
+  await expect(kim).toContainText("In the room: Bolle, Pixel, Flora, Cap'n Knurr. Place: Box room.");
+
+  // The child has been here before, so the signpost stands in the room. Mimi is away.
+  const room = await parent.context().newPage();
+  await room.goto('/');
+  await button(room, 'Kim').click();
+  await expect(button(room, /^Write to /)).toHaveCount(4);
+  await expect(button(room, /^Write to Mimi/)).toHaveCount(0);
+  await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+  await button(room, /^Write to Flora/).click();
+  await room.keyboard.type('Hello Flora');
+  await room.keyboard.press('Enter');
+  await expect(bubbles(room).filter({ hasText: 'Flora' }).first()).toBeVisible(SCENE);
+  await expect(room.locator('.child-bubble.leave')).toHaveCount(1, SCENE);
+  await button(room, 'Signpost: choose a place and friends').click();
+
+  // The picture board: four places, and the characters the child may seat on the chairs.
+  const board = room.getByRole('dialog');
+  await expect(heading(room, 'Where do we play?')).toBeVisible();
+  await expect(board.getByRole('button', { name: 'Box room', pressed: true })).toContainText('You are here');
+  for (const place of ['Bakery', 'Tree house', 'Cutter in the harbour']) {
+    await expect(board.getByRole('button', { name: place })).toBeEnabled();
+  }
+  await expect(board.getByRole('button', { name: /Mimi/ })).toHaveCount(0);
+
+  // A room needs three friends: with two on the chairs the door stays shut.
+  await board.getByRole('button', { name: 'Flora: get up again' }).last().click();
+  await board.getByRole('button', { name: 'Pixel: get up again' }).last().click();
+  await expect(board.getByText('Seat at least three friends.')).toBeVisible();
+  await expect(board.getByRole('button', { name: 'Off we go!' })).toBeDisabled();
+  await board.getByRole('button', { name: 'Pixel (small robot): take a seat' }).click();
+
+  await board.getByRole('button', { name: 'Bakery' }).click();
+  await board.getByRole('button', { name: 'Off we go!' }).click();
+  await expect(board).toBeHidden();
+
+  // Everyone arrives in the bakery, and the one who is at home there has the first word.
+  await expect(room.locator('.room-view')).toHaveAttribute('data-place', 'bakery');
+  await expect(button(room, /^Write to /)).toHaveCount(3);
+  await expect(button(room, /^Write to Flora/)).toHaveCount(0);
+  const arrival = bubbles(room).filter({ hasText: 'Here we are, Kim! This is: Bakery.' });
+  await expect(arrival).toBeVisible(SCENE);
+  await expect(arrival).toContainText('Bolle');
+  await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+
+  // The place is where they are, not what they must talk about: the scene follows the child.
+  await messageBox(room).click();
+  await room.keyboard.type('I got a new bike');
+  await room.keyboard.press('Enter');
+  await expect(ownLine(room)).toHaveText('I got a new bike');
+  await expect(room.locator('.child-bubble.leave')).toHaveCount(1, SCENE);
+
+  // Place and cast stay as the child chose them, also after going out and coming back.
+  await button(room, 'Go out').click();
+  await button(room, 'Kim').click();
+  await expect(room.locator('.room-view')).toHaveAttribute('data-place', 'bakery');
+  await expect(button(room, /^Write to /)).toHaveCount(3);
+  await button(room, 'History').click();
+  const history = room.getByRole('complementary', { name: 'History' });
+  // What a character said keeps its name when the character is no longer in the room.
+  await expect(history.locator('.who').filter({ hasText: 'Flora' }).first()).toBeVisible();
+  await room.close();
+
+  await parent.reload();
+  await confirmWithPasskey(parent);
+  // The parents see the place and the cast in the order of the chairs: Pixel sat down last.
+  await expect(kim).toContainText("In the room: Bolle, Cap'n Knurr, Pixel. Place: Bakery.");
+});

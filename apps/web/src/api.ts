@@ -3,6 +3,7 @@ import type {
   AppState,
   Child,
   ChildInput,
+  ChildRoom,
   Emoji,
   Flow,
   Invitation,
@@ -104,7 +105,12 @@ export const api = {
   /** For the moment the page goes away: the request survives the page, a normal one may not. */
   logoutOnLeave: () => navigator.sendBeacon('/api/auth/logout'),
 
-  overview: () => call<ParentOverview>('GET', '/api/parent/overview'),
+  /** language: the language names and introductions of characters and places come in. */
+  overview: (language: string) =>
+    call<ParentOverview>('GET', `/api/parent/overview?language=${encodeURIComponent(language)}`),
+  /** Which characters a child may not put into its room. */
+  setExclusions: (id: string, excluded: string[]) =>
+    call<ChildRoom>('PUT', `/api/parent/children/${encodeURIComponent(id)}/exclusions`, { excluded }),
   createChild: (input: ChildInput) => call<Child>('POST', '/api/parent/children', input),
   updateChild: (id: string, input: ChildInput) =>
     call<Child>('PUT', `/api/parent/children/${encodeURIComponent(id)}`, input),
@@ -146,6 +152,8 @@ export const roomApi = (childId: string, connection: string) => ({
   react: (messageId: string, emoji: Emoji | null) =>
     call('POST', roomPath(childId, '/reactions'), { connection, messageId, emoji }),
   visible: (visible: boolean) => call('POST', roomPath(childId, '/visibility'), { connection, visible }),
+  board: (open: boolean) => call('POST', roomPath(childId, '/board'), { connection, open }),
+  move: (backdrop: string, cast: string[]) => call('POST', roomPath(childId, '/move'), { connection, backdrop, cast }),
   leave: () => call('POST', roomPath(childId, '/leave'), { connection }),
 });
 
@@ -165,6 +173,7 @@ const KNOWN_ERRORS = new Set<string>([
   'provider_unreachable',
   'provider_error',
   'provider_not_ready',
+  'too_few_characters',
 ]);
 
 export function errorKey(error: unknown): TextKey {

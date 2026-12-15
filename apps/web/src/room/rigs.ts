@@ -1,8 +1,6 @@
-import back from './art/back.svg?raw';
 import bolle from './art/bolle.svg?raw';
 import defs from './art/defs.svg?raw';
 import flora from './art/flora.svg?raw';
-import front from './art/front.svg?raw';
 import knurr from './art/knurr.svg?raw';
 import mimi from './art/mimi.svg?raw';
 import pixel from './art/pixel.svg?raw';
@@ -80,9 +78,10 @@ const RIGS: Record<string, Rig> = {
 export const rigOf = (id: string): Rig => RIGS[id] ?? (RIGS.pixel as Rig);
 export const hasRig = (id: string): boolean => id in RIGS;
 
-export const ROOM_ART = { defs, back, front };
+/** Gradients, patterns and clip paths the characters and all places share. */
+export const SHARED_DEFS = defs;
 
-/** The room drawing is 1600 by 900 units. Characters stand on the rug. */
+/** Every place is drawn on 1600 by 900 units. Characters stand on its floor, which begins at 640. */
 export const ROOM = { width: 1600, height: 900 };
 
 export type Spot = { x: number; y: number; scale: number };

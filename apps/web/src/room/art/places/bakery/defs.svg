@@ -1,0 +1,8 @@
+<clipPath id="bkWindowClip"><rect x="82" y="142" width="316" height="246" rx="6"/></clipPath>
+  <radialGradient id="bkFire" cx=".5" cy="1" r=".9">
+    <stop offset="0" stop-color="#FFE27A"/><stop offset=".5" stop-color="#FF9F4A"/><stop offset="1" stop-color="#8A3B2A"/>
+  </radialGradient>
+  <radialGradient id="bkOvenGlow" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#FFC46B" stop-opacity=".75"/><stop offset=".5" stop-color="#FF9F4A" stop-opacity=".3"/><stop offset="1" stop-color="#FF9F4A" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="bkMouthClip"><path d="M595,548 V430 A85,85 0 0 1 765,430 V548 Z"/></clipPath>

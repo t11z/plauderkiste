@@ -4,8 +4,10 @@ import type { Emoji } from '@plauderkiste/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../components/ui.tsx';
 import { isUiLanguage, translator, useI18n } from '../i18n.tsx';
+import { PictureBoard } from '../room/Board.tsx';
 import { Composer } from '../room/Composer.tsx';
 import { History } from '../room/History.tsx';
+import { hasPlaceArt } from '../room/places.ts';
 import { type Figures, pulse, Stage, timeOfDay } from '../room/Stage.tsx';
 import { type Gesture, useRoom } from '../room/useRoom.ts';
 
@@ -22,11 +24,12 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
     (id: string, gesture: Gesture) => pulse(figures, id, gesture, GESTURES[gesture]),
     [figures],
   );
-  const { state, say, typing, react, leave, reopen } = useRoom(childId, { onGone: onLeave, onCue });
+  const { state, say, typing, react, board, move, leave, reopen } = useRoom(childId, { onGone: onLeave, onCue });
   const { snapshot, status } = state;
 
   const [picked, setPicked] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [boardOpen, setBoardOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [focusSignal, setFocusSignal] = useState(0);
   const [tod, setTod] = useState(() => timeOfDay(new Date().getHours()));
@@ -49,14 +52,44 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
     [typing],
   );
 
+  // Whoever is addressed has to be in the room still: the child may have sent it travelling since.
+  const to = snapshot?.cast.find((character) => character.id === picked) ?? null;
+  const toId = to?.id ?? null;
   const onSend = useCallback(
     async (text: string) => {
-      await say(text, picked);
+      await say(text, toId);
       // The addressee holds for one message; the next one is for everybody again.
       setPicked(null);
       setListening(false);
     },
-    [say, picked],
+    [say, toId],
+  );
+
+  const canChoose = status === 'live' && snapshot?.board != null;
+  // The board closes by itself when the room is no longer this device's to change.
+  useEffect(() => {
+    if (!canChoose) setBoardOpen(false);
+  }, [canChoose]);
+
+  const openBoard = useCallback(() => {
+    setHistoryOpen(false);
+    setBoardOpen(true);
+    board(true);
+  }, [board]);
+
+  const closeBoard = useCallback(() => {
+    setBoardOpen(false);
+    board(false);
+    setFocusSignal((count) => count + 1);
+  }, [board]);
+
+  const onMove = useCallback(
+    async (backdrop: string, cast: string[]) => {
+      await move(backdrop, cast);
+      setBoardOpen(false);
+      setFocusSignal((count) => count + 1);
+    },
+    [move],
   );
 
   const onPick = useCallback((id: string) => {
@@ -81,12 +114,12 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
   }
 
   const live = status === 'live';
-  const to = snapshot.cast.find((character) => character.id === picked) ?? null;
   const lastLine = state.messages.findLast((message) => message.author !== 'child');
-  const lastSpeaker = snapshot.cast.find((character) => character.id === lastLine?.author);
+  const lastSpeaker = snapshot.characters.find((character) => character.id === lastLine?.author);
+  const placeLook = hasPlaceArt(snapshot.place.art) ? snapshot.place.art : 'box-room';
 
   return (
-    <main className="room-view" data-tod={tod} lang={roomLanguage}>
+    <main className="room-view" data-tod={tod} data-place={placeLook} lang={roomLanguage}>
       <div className="stage-frame">
         <Stage
           state={state}
@@ -95,6 +128,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
           figures={figures}
           onPick={onPick}
           onReact={onReact}
+          onSignpost={openBoard}
           t={t}
         >
           {live && state.phase === 'resting' && (
@@ -110,7 +144,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
           <History
             open={historyOpen}
             messages={state.messages}
-            cast={snapshot.cast}
+            characters={snapshot.characters}
             child={snapshot.child}
             language={roomLanguage}
             onClose={() => {
@@ -135,6 +169,16 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
           )}
         </Stage>
       </div>
+      {boardOpen && canChoose && snapshot.board && (
+        <PictureBoard
+          board={snapshot.board}
+          place={snapshot.place}
+          cast={snapshot.cast}
+          onConfirm={onMove}
+          onClose={closeBoard}
+          t={t}
+        />
+      )}
       {/* Screen readers hear each new line once, whether or not the history is open. */}
       <p className="visually-hidden" role="status">
         {lastLine && lastSpeaker ? `${lastSpeaker.name}: ${lastLine.text}` : ''}
