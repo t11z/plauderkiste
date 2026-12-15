@@ -1,5 +1,6 @@
 import type { Language, Scene } from '@plauderkiste/shared';
-import type { SceneHint } from '../engine/types.ts';
+import type { SessionDigest } from '../engine/memory.ts';
+import type { DigestHint, SceneHint } from '../engine/types.ts';
 import { estimateTokens, type ObjectRequest, type ObjectResult } from './types.ts';
 
 /**
@@ -14,6 +15,11 @@ type Line = { by: 0 | 1; to: 'child' | 'other' | null; text: string };
 type Lines = {
   first: Line[];
   back: Line[];
+  /** Replaces the first line of the greeting when an earlier visit is remembered. */
+  remembered: Line;
+  /** What the prepared digest writes down. It says openly that no model summarised anything. */
+  episode: string;
+  parentLine: string;
   /** Replaces the second line of the greeting on the day the signpost is new. */
   signpost: Line;
   arrived: Line[];
@@ -34,6 +40,9 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
       { by: 0, to: 'child', text: 'Hello {child}! Good to see you again. We are here: {place}.' },
       { by: 1, to: 'child', text: 'What shall we talk about today?' },
     ],
+    remembered: { by: 0, to: 'child', text: 'Hello {child}! Last time we met here: {last}. Now we are here: {place}.' },
+    episode: '{child} was here ({place}) and wrote {lines} messages. Prepared note: no model summarised this visit.',
+    parentLine: 'Prepared note without a model: {lines} messages were written.',
     signpost: { by: 1, to: 'child', text: 'Look, a signpost! Tap it and choose a place and friends.' },
     arrived: [
       { by: 0, to: 'child', text: 'Here we are, {child}! This is: {place}.' },
@@ -76,6 +85,14 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
       { by: 0, to: 'child', text: 'Hallo {child}! Schön, dass du wieder da bist. Wir sind hier: {place}.' },
       { by: 1, to: 'child', text: 'Worüber wollen wir heute reden?' },
     ],
+    remembered: {
+      by: 0,
+      to: 'child',
+      text: 'Hallo {child}! Letztes Mal waren wir hier: {last}. Jetzt sind wir hier: {place}.',
+    },
+    episode:
+      '{child} war hier ({place}) und hat {lines} Nachrichten geschrieben. Vorbereitete Notiz: Kein Modell hat diesen Besuch zusammengefasst.',
+    parentLine: 'Vorbereitete Notiz ohne Modell: Es wurden {lines} Nachrichten geschrieben.',
     signpost: { by: 1, to: 'child', text: 'Schau, ein Wegweiser! Tipp ihn an und such dir Ort und Freunde aus.' },
     arrived: [
       { by: 0, to: 'child', text: 'Da sind wir, {child}! Hier ist: {place}.' },
@@ -134,13 +151,16 @@ export function fakeScene(hint: SceneHint): Scene {
   const quietIsSecond = quiet?.id === b.id;
   const answer = pick(texts.wrote, turn);
   const [opening, second] = texts.arrived;
+  // A greeting shows that the room remembers: it names the place of the last visit it has a note of.
+  const hello = hint.lastVisit ? texts.remembered : texts.back[0];
+  const back = [hello, event.type === 'session-start' && event.signpost ? texts.signpost : texts.back[1]].flatMap(
+    (line) => line ?? [],
+  );
   const lines =
     event.type === 'session-start'
       ? event.firstVisit
         ? texts.first
-        : event.signpost
-          ? [...texts.back.slice(0, 1), texts.signpost]
-          : texts.back
+        : back
       : event.type === 'arrived'
         ? [opening, newcomer ? texts.newcomer : second].flatMap((line) => line ?? [])
         : event.type === 'idle'
@@ -154,6 +174,7 @@ export function fakeScene(hint: SceneHint): Scene {
     text
       .replaceAll('{child}', hint.childName)
       .replaceAll('{place}', hint.place)
+      .replaceAll('{last}', hint.lastVisit ?? '')
       .replaceAll('{a}', a.name)
       .replaceAll('{b}', b.name)
       .replaceAll('{emoji}', event.type === 'reaction' ? event.emoji : '');
@@ -166,6 +187,24 @@ export function fakeScene(hint: SceneHint): Scene {
     reactions: event.type === 'child-wrote' && turn % 3 === 0 ? [{ by: b.id, emoji: '👍' }] : [],
     quest: { state: 'none', contributionCounts: false },
     assessment: { level: 'none', topic: null, homeRelated: false, paraphrase: null },
+  };
+}
+
+/** The digest of the fake: one prepared sentence for memory and one for the parents, and no facts. */
+export function fakeDigest(hint: DigestHint): SessionDigest {
+  const texts = TEXTS[hint.language] ?? TEXTS.en;
+  const fill = (text: string) =>
+    text
+      .replaceAll('{child}', hint.childName)
+      .replaceAll('{place}', hint.place)
+      .replaceAll('{lines}', String(hint.childLines));
+  return {
+    episode: fill(texts.episode),
+    facts: [],
+    openThreads: [],
+    relationNotes: [],
+    parentLine: fill(texts.parentLine),
+    topics: [],
   };
 }
 
@@ -188,7 +227,9 @@ function wait(ms: number, signal?: AbortSignal): Promise<boolean> {
 /** delayMs stands in for the time a model needs, so the thinking animation can be seen with the fake too. */
 export async function fakeGenerate<T>(request: ObjectRequest<T>, delayMs: number): Promise<ObjectResult<T>> {
   const started = Date.now();
-  const completed = await wait(delayMs, request.signal);
+  // Nobody watches a digest being written, so it does not pretend to take time.
+  const digest = request.hint !== undefined && 'kind' in request.hint;
+  const completed = await wait(digest ? 0 : delayMs, request.signal);
   const usage = {
     inputTokens: estimateTokens(request.system) + estimateTokens(request.prompt),
     cachedInputTokens: 0,
@@ -198,7 +239,8 @@ export async function fakeGenerate<T>(request: ObjectRequest<T>, delayMs: number
   const done = () => Date.now() - started;
   if (!completed) return { ok: false, problem: 'aborted', usage, ms: done() };
   if (!request.hint) return { ok: false, problem: 'format', usage, ms: done() };
-  const parsed = request.schema.safeParse(fakeScene(request.hint));
+  const prepared = 'kind' in request.hint ? fakeDigest(request.hint) : fakeScene(request.hint);
+  const parsed = request.schema.safeParse(prepared);
   if (!parsed.success) return { ok: false, problem: 'format', usage, ms: done() };
   usage.outputTokens = estimateTokens(JSON.stringify(parsed.data));
   return { ok: true, object: parsed.data, usage, ms: done() };

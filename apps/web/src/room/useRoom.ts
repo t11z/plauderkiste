@@ -137,6 +137,9 @@ function onEvent(state: RoomState, event: RoomEvent): RoomState {
         arrivals: same ? state.arrivals : state.arrivals + 1,
       };
     }
+    case 'helpline':
+      // The card stays for the rest of the session. A device that joins later gets it with the snapshot.
+      return state.snapshot ? { ...state, snapshot: { ...state.snapshot, helpline: event.card } } : state;
     case 'taken-over':
       return { ...state, status: 'moved', connection: null, speaking: null, pondering: false };
     case 'closed':

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { backupTo, LATEST_SCHEMA_VERSION, MIGRATIONS, migrate, openDb, schemaVersion } from '../src/db.ts';
+import * as memories from '../src/memory-store.ts';
 import * as rooms from '../src/room-store.ts';
 import * as store from '../src/store.ts';
 
@@ -31,14 +32,20 @@ describe('migrations', () => {
     expect(tables(db)).toEqual([
       'children',
       'device_profiles',
+      'episodes',
+      'flags',
+      'memory_facts',
+      'memory_threads',
       'message_reactions',
       'messages',
       'notices',
       'occasions_met',
+      'parent_actions',
       'parents',
       'passkeys',
       'play_sessions',
       'provider_keys',
+      'relation_notes',
       'room_setups',
       'sessions',
       'settings',
@@ -85,6 +92,33 @@ describe('migrations', () => {
       boardOpenedAt: null,
       boardPointedAt: null,
     });
+    db.close();
+  });
+
+  it('carry the sessions of the third release over to memory: they count as waiting for a digest', () => {
+    const db = openDb(join(dir, 'a.sqlite'));
+    migrate(db, { migrations: MIGRATIONS.slice(0, 3) });
+    const child = store.createChild(
+      db,
+      { nickname: 'Kim', address: 'neutral', avatar: 'star', language: 'en', readingLevel: 2 },
+      1,
+    );
+    db.prepare(
+      "INSERT INTO play_sessions (id, child_id, started_at, ended_at, end_reason) VALUES ('s1', ?, 10, 20, 'left')",
+    ).run(child.id);
+    db.prepare(
+      "INSERT INTO messages (id, child_id, session_id, at, author, text) VALUES ('m1', ?, 's1', 11, 'child', 'Hello')",
+    ).run(child.id);
+
+    const result = migrate(db, { backupDir: join(dir, 'backups'), now: Date.UTC(2026, 0, 5, 12) });
+    expect(result).toMatchObject({ from: 3, to: LATEST_SCHEMA_VERSION });
+    expect(result.backup).toBe(join(dir, 'backups', 'before-schema-4-20260105T120000Z.sqlite'));
+    // Where it ended is not known, so the digest takes the room as it stands.
+    expect(memories.sessionsToDigest(db, child.id)).toEqual([
+      { id: 's1', childId: child.id, endedAt: 20, backdrop: null, cast: null },
+    ]);
+    expect(memories.sessionMessages(db, 's1').map((message) => message.text)).toEqual(['Hello']);
+    expect(memories.loadMemory(db, child.id, 30)).toEqual(memories.EMPTY_MEMORY);
     db.close();
   });
 

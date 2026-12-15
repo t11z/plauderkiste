@@ -176,6 +176,82 @@ export const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (child_id, backdrop, occasion)
   ) STRICT;
   `,
+  `
+  -- The digest at the end of a session. digested_at: the summary was made, or given up on after digest_attempts tries.
+  -- parent_line and topics are for the parents' log: one sentence about the topics, never content or quotes.
+  -- backdrop and cast_ids: where the session ended and who was in the room, for the summary.
+  ALTER TABLE play_sessions ADD COLUMN digested_at INTEGER;
+  ALTER TABLE play_sessions ADD COLUMN digest_attempts INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE play_sessions ADD COLUMN parent_line TEXT;
+  ALTER TABLE play_sessions ADD COLUMN topics TEXT;
+  ALTER TABLE play_sessions ADD COLUMN backdrop TEXT;
+  ALTER TABLE play_sessions ADD COLUMN cast_ids TEXT;
+
+  -- Memory, layer two: a short summary per session, with the place it happened in.
+  CREATE TABLE episodes (
+    id TEXT PRIMARY KEY,
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    at INTEGER NOT NULL,
+    backdrop TEXT NOT NULL,
+    text TEXT NOT NULL
+  ) STRICT;
+  CREATE INDEX episodes_child ON episodes(child_id, at);
+
+  -- Memory, layer three: short statements about the child, things still open, and a note per character.
+  -- seq keeps the order in which statements were written down: one digest stores several at the same moment.
+  CREATE TABLE memory_facts (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX memory_facts_child ON memory_facts(child_id, seq);
+
+  -- sensitive: a worry, kept without details and only for a short time.
+  CREATE TABLE memory_threads (
+    seq INTEGER PRIMARY KEY,
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    sensitive INTEGER NOT NULL CHECK (sensitive IN (0, 1)),
+    created_at INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX memory_threads_child ON memory_threads(child_id, created_at, seq);
+
+  CREATE TABLE relation_notes (
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    persona TEXT NOT NULL,
+    note TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (child_id, persona)
+  ) STRICT;
+
+  -- What the director assessed as a worry. paraphrase is one sentence of the model without a quote, and only
+  -- for a serious flag that does not concern the home.
+  CREATE TABLE flags (
+    id TEXT PRIMARY KEY,
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    at INTEGER NOT NULL,
+    level TEXT NOT NULL CHECK (level IN ('mild', 'serious')),
+    topic TEXT NOT NULL,
+    home_related INTEGER NOT NULL CHECK (home_related IN (0, 1)),
+    paraphrase TEXT
+  ) STRICT;
+  CREATE INDEX flags_child ON flags(child_id, at);
+  CREATE INDEX flags_at ON flags(at);
+
+  -- Actions of parents that have consequences, with time and account. subject names what was acted on,
+  -- as it was called at the time: the profile may be gone afterwards.
+  CREATE TABLE parent_actions (
+    seq INTEGER PRIMARY KEY,
+    at INTEGER NOT NULL,
+    parent_id TEXT NOT NULL,
+    parent_name TEXT NOT NULL,
+    action TEXT NOT NULL,
+    subject TEXT NOT NULL
+  ) STRICT;
+  `,
 ];
 
 export function schemaVersion(db: Db): number {

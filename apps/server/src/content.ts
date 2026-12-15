@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   CAST_MAX,
@@ -89,6 +89,22 @@ const backdropSchema = z.object({
 });
 export type Backdrop = z.infer<typeof backdropSchema>;
 
+/**
+ * A helpline for children in one country (specification section 10.5). Only entries that were
+ * checked against the source are shipped, and each says where and when it was checked.
+ */
+const helplineSchema = z.object({
+  /** ISO 3166-1 alpha-2 in capitals. The file is named after it in small letters. */
+  country: z.string().regex(/^[A-Z]{2}$/),
+  name: z.string().trim().min(1).max(60),
+  /** As it is printed for children to dial. */
+  number: z.string().regex(/^[0-9][0-9 .-]{1,18}[0-9]$/),
+  source: z.url(),
+  /** The day name and number were last checked against the source. */
+  verified: z.iso.date(),
+});
+export type HelplineEntry = z.infer<typeof helplineSchema>;
+
 const patterns = z.array(z.string()).refine((list) => list.every(isPattern), 'invalid regular expression');
 const modelRulesSchema = z.object({
   /** The provider's own page about use by minors. */
@@ -119,6 +135,8 @@ export type Content = {
   backdrops: ReadonlyMap<string, Backdrop>;
   /** Where a room plays until the child has chosen a place. */
   starterBackdrop: string;
+  /** Helplines for children by country code, sorted by it. */
+  helplines: ReadonlyMap<string, HelplineEntry>;
   models: Record<(typeof PROVIDERS)[number], ModelRules>;
 };
 
@@ -150,6 +168,19 @@ function loadAll<T extends { id: string; number: number }>(folder: string, schem
   }
   items.sort((a, b) => a.number - b.number);
   return new Map(items.map((item) => [item.id, item]));
+}
+
+/** A content folder without helplines is complete: the card then points to trusted people only. */
+function loadHelplines(folder: string): Map<string, HelplineEntry> {
+  const entries: HelplineEntry[] = [];
+  for (const entry of existsSync(folder) ? readdirSync(folder).sort() : []) {
+    if (!entry.endsWith('.json')) continue;
+    const file = join(folder, entry);
+    const helpline = parse(helplineSchema, file);
+    if (`${helpline.country.toLowerCase()}.json` !== entry) throw new Error(`${file} holds "${helpline.country}".`);
+    entries.push(helpline);
+  }
+  return new Map(entries.map((helpline) => [helpline.country, helpline]));
 }
 
 const startSchema = z.object({
@@ -191,6 +222,7 @@ export function loadContent(dir: string): Content {
     starterCast: start.starter,
     backdrops,
     starterBackdrop: first.id,
+    helplines: loadHelplines(join(dir, 'helplines')),
     models: parse(modelDataSchema, join(dir, 'models.json')),
   };
 }

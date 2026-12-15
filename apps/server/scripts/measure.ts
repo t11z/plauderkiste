@@ -25,6 +25,7 @@ import { createBackend } from '../src/llm/backend.ts';
 import { createLlmService, type LlmService } from '../src/llm/service.ts';
 import { LlmFailure, type Reasoning } from '../src/llm/types.ts';
 import { memoryVault } from '../src/vault.ts';
+import { measureMemory } from './measure-memory.ts';
 
 /**
  * Measures what the orchestration spike left open (specification sections 18 and 20.3): how long
@@ -47,9 +48,11 @@ const USAGE = `Usage: npm run measure -- [options]
   --judge-provider <id>  Provider of the model that runs the blind test. Default: the director's.
   --judge-model <id>     Model that runs the blind test. Default: the director's.
   --transcript           Append the whole conversation to the report.
-  --part <all|conversation|place>
+  --part <all|conversation|place|memory>
                          conversation: the 30 steps in the box room. place: the steps in a backdrop.
-                         Default: all, one after the other in one room.
+                         memory: three short visits a day apart with a digest after each, and a
+                         report of its own on what the room remembers. It is not part of "all".
+                         Default: all, conversation and place one after the other in one room.
   --place <id>           The backdrop the second part plays in. Default: bakery.
   --seed <number>        Draws the occasions of the places and shuffles the blind test. The same seed
                          gives the same occasions, another one gives others. Default: 20261215.
@@ -1103,8 +1106,8 @@ async function main(): Promise<void> {
   }
   const provider = (values.provider ?? null) as ProviderId | null;
   const part = values.part;
-  if (part !== 'all' && part !== 'conversation' && part !== 'place') {
-    throw new Stop('--part takes all, conversation or place.');
+  if (part !== 'all' && part !== 'conversation' && part !== 'place' && part !== 'memory') {
+    throw new Stop('--part takes all, conversation, place or memory.');
   }
   const seed = Number(values.seed);
   if (!Number.isSafeInteger(seed) || seed < 0) throw new Stop('--seed takes a whole number.');
@@ -1153,9 +1156,32 @@ async function main(): Promise<void> {
   const start = content.backdrops.get(content.starterBackdrop) as Backdrop;
   const target = content.backdrops.get(values.place);
   if (!target) throw new Stop(`--place takes one of: ${[...content.backdrops.keys()].join(', ')}.`);
+  const random = seeded(seed);
+  if (part === 'memory') {
+    progress(`director: ${director.provider} / ${director.model}`);
+    await measureMemory({
+      llm,
+      db,
+      content,
+      cast,
+      backdrop: start,
+      language,
+      readingLevel,
+      director,
+      reasoning: settings.usual,
+      reasoningInWords: describe(settings.usual),
+      startAt,
+      random,
+      transcript: values.transcript,
+      out,
+      progress,
+      table,
+    });
+    db.close();
+    return;
+  }
   const conversation = part === 'place' ? [] : SCRIPTS[language];
   const script = [...conversation, ...(part === 'conversation' ? [] : PLACE_SCRIPTS[language])];
-  const random = seeded(seed);
 
   progress(`director: ${director.provider} / ${director.model}`);
   const { played, history } = await play(

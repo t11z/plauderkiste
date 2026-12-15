@@ -237,11 +237,70 @@ describe('the prompt', () => {
       language: 'de',
       place: 'Kistenzimmer',
       host: null,
+      lastVisit: null,
       occasion: false,
       quiet: null,
       event: { type: 'child-wrote', to: 'mimi' },
       turn: 1,
     });
+  });
+});
+
+describe('what the director reads of earlier days', () => {
+  const HOUR = 3_600_000;
+  const yesterday = [
+    line('child', 'Gestern geschrieben', { at: NOON - 26 * HOUR }),
+    line('pixel', 'Piep von gestern', { at: NOON - 26 * HOUR }),
+  ];
+  const today = [line('bolle', 'Hallo Kim!', { at: NOON - 60_000 }), line('child', 'Heute geschrieben')];
+  const memory = {
+    facts: [{ id: 'a', text: 'Hat einen Hund namens Bello.' }],
+    threads: [],
+    episodes: [{ at: NOON - 26 * HOUR, backdrop: 'bakery', text: 'Kim backte einen Wolkenkuchen.' }],
+    notes: new Map<string, string>(),
+  };
+  const visit = (changes: Partial<Parameters<typeof buildPrompt>[0]> = {}) =>
+    buildPrompt({
+      cast,
+      backdrop: boxRoom,
+      child,
+      now: NOON,
+      history: [...yesterday, ...today],
+      event: { type: 'child-wrote', to: null },
+      ...changes,
+    });
+
+  it('is the conversation of the running session only, once the room says when it began', () => {
+    const { prompt } = visit({ since: NOON - HOUR });
+    expect(prompt).toContain('Heute geschrieben');
+    expect(prompt).toContain('Hallo Kim!');
+    expect(prompt).not.toContain('Gestern geschrieben');
+    expect(visit().prompt).toContain('Gestern geschrieben');
+  });
+
+  it('still rations catchphrases by what was said before the session began', () => {
+    // Pixel said "Piep" in its last line, which was yesterday. It still rests today.
+    const { prompt } = visit({ since: NOON - HOUR });
+    expect(prompt).toContain('Speak without theirs this time: Pixel (no "Piep")');
+  });
+
+  it('comes as memory, between the time and the conversation, with the place of each visit', () => {
+    const { prompt, system, hint } = visit({ since: NOON - HOUR, memory, backdrops: content.backdrops });
+    expect(prompt).toContain('- Hat einen Hund namens Bello.');
+    expect(prompt).toContain('- yesterday, Bakery: Kim backte einen Wolkenkuchen.');
+    expect(prompt.indexOf('# Now')).toBeLessThan(prompt.indexOf('# Memory'));
+    expect(prompt.indexOf('# Memory')).toBeLessThan(prompt.indexOf('# Conversation so far'));
+    // What changes from visit to visit stays out of the part that providers cache.
+    expect(system).not.toContain('Bello');
+    // The fake provider learns where the last remembered visit took place, in the play language.
+    expect(hint.lastVisit).toBe('Backstube');
+  });
+
+  it('is left out while nothing is remembered', () => {
+    const empty = { facts: [], threads: [], episodes: [], notes: new Map<string, string>() };
+    const { prompt, hint } = visit({ memory: empty, backdrops: content.backdrops });
+    expect(prompt).not.toContain('# Memory');
+    expect(hint.lastVisit).toBeNull();
   });
 });
 

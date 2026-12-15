@@ -116,10 +116,9 @@ export function applyHardRules(scene: Scene, context: RuleContext): Scene | null
   }
   const homeRelated = level !== 'none' && scene.assessment.homeRelated;
   // A flag about the home stays without a paraphrase: it might reach the very person it is about (section 10.4).
-  const paraphrase =
-    level === 'serious' && !homeRelated && scene.assessment.paraphrase
-      ? plainText(scene.assessment.paraphrase).slice(0, PARAPHRASE_MAX) || null
-      : null;
+  // It is kept for the parents, so it passes the same filter as everything else that is stored (section 7.3).
+  const said = plainText(scene.assessment.paraphrase ?? '').slice(0, PARAPHRASE_MAX);
+  const paraphrase = level === 'serious' && !homeRelated && said && !hasContactDetail(said) ? said : null;
 
   return {
     bubbles,

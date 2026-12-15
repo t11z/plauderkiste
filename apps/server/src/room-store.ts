@@ -26,6 +26,16 @@ export function deleteSetting(db: Db, key: string): void {
   db.prepare('DELETE FROM settings WHERE key = ?').run(key);
 }
 
+/** The country whose helpline the child view shows after a serious worry (section 10.5). */
+const HELPLINE_COUNTRY = 'helpline.country';
+
+export const helplineCountry = (db: Db): string | null => getSetting<string>(db, HELPLINE_COUNTRY);
+
+export function setHelplineCountry(db: Db, country: string | null): void {
+  if (country === null) deleteSetting(db, HELPLINE_COUNTRY);
+  else setSetting(db, HELPLINE_COUNTRY, country);
+}
+
 /* --------------------------------------------------------------- provider keys */
 
 export function getSealedKey(db: Db, provider: ProviderId): Uint8Array | null {
@@ -55,12 +65,17 @@ export function startPlaySession(db: Db, childId: string, now: number): string {
   return id;
 }
 
-export function endPlaySession(db: Db, id: string, reason: EndReason, now: number): void {
-  db.prepare('UPDATE play_sessions SET ended_at = ?, end_reason = ? WHERE id = ? AND ended_at IS NULL').run(
-    now,
-    reason,
-    id,
-  );
+/** where: the place the session ended in and who was in the room, for the digest (section 7.2). */
+export function endPlaySession(
+  db: Db,
+  id: string,
+  reason: EndReason,
+  now: number,
+  where: { backdrop: string; cast: readonly string[] },
+): void {
+  db.prepare(
+    'UPDATE play_sessions SET ended_at = ?, end_reason = ?, backdrop = ?, cast_ids = ? WHERE id = ? AND ended_at IS NULL',
+  ).run(now, reason, where.backdrop, JSON.stringify(where.cast), id);
 }
 
 /** Rooms live in memory. After a restart no session is running, whatever the table says. */

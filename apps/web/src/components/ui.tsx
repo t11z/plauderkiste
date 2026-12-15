@@ -64,11 +64,14 @@ export function useTask() {
 export function ConfirmRemove({
   question,
   label,
+  confirmLabel,
   busy,
   onConfirm,
 }: {
   question: string;
   label: string;
+  /** What the second press says, where "remove" is not the word for it. */
+  confirmLabel?: string;
   busy: boolean;
   onConfirm: () => void;
 }) {
@@ -85,7 +88,7 @@ export function ConfirmRemove({
     <fieldset className="confirm">
       <legend>{question}</legend>
       <Button look="danger" disabled={busy} onClick={onConfirm}>
-        {t('app.confirmRemove')}
+        {confirmLabel ?? t('app.confirmRemove')}
       </Button>
       <Button onClick={() => setAsking(false)}>{t('app.keep')}</Button>
     </fieldset>

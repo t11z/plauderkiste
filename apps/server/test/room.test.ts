@@ -170,7 +170,9 @@ describe('a session', () => {
     h.app.rooms.enter(child).attach(listener('connection-2').subscriber);
     await h.clock.advance(0);
     expect(promptOf(1)).toContain('The child enters the room, 3 hours after the last visit.');
-    expect(promptOf(1)).toContain('Bolle (to Kim): Hallo Kim!');
+    // Lines of an earlier visit reach the director through the memory, not as conversation.
+    expect(promptOf(1)).toContain('(nothing has been said yet)');
+    expect(promptOf(1)).not.toContain('Bolle (to Kim): Hallo Kim!');
   });
 
   it('ends when the child leaves through the door', async () => {

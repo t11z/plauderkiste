@@ -1,8 +1,9 @@
-import type { Child, RoomMessage, Scene } from '@plauderkiste/shared';
+import type { Child, Helpline, RoomMessage, Scene } from '@plauderkiste/shared';
 import { sceneSchema } from '@plauderkiste/shared/schemas';
 import { type Backdrop, type Occasion, type Persona, personaText } from '../content.ts';
 import type { LlmService } from '../llm/service.ts';
 import type { LlmProblem, LlmTask, Reasoning } from '../llm/types.ts';
+import type { Memory } from '../memory-store.ts';
 import { buildPrompt, catchphrasesOf, RETRY_NOTE } from './prompt.ts';
 import { applyHardRules, limitCatchphrases } from './rules.ts';
 import type { SceneEvent } from './types.ts';
@@ -21,6 +22,11 @@ export type DirectorInput = {
   child: Child;
   now: number;
   history: readonly RoomMessage[];
+  /** When the running session began: the director reads no older lines (section 7.1). */
+  since?: number;
+  memory?: Memory;
+  backdrops?: ReadonlyMap<string, Backdrop>;
+  helpline?: Helpline | null;
   event: SceneEvent;
   turn?: number;
   signal?: AbortSignal;
