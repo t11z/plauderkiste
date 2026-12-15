@@ -282,6 +282,22 @@ export const MIGRATIONS: readonly string[] = [
   ) STRICT;
   CREATE INDEX quest_runs_child ON quest_runs(child_id, seq);
   `,
+  `
+  -- What a child bought with stars (specification section 8.4). kind: a thing of the star shop, or a backdrop.
+  -- ref: its identifier in the shipped content. price: the stars paid, as the price stood on that day.
+  -- used_by: 'room' for a decoration that is out, the identifier of the character that wears an accessory,
+  -- NULL for whatever is put away, for stickers and for backdrops.
+  -- The stars a child has to spend are those of its completed quests minus the prices in this table.
+  CREATE TABLE unlocks (
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('thing', 'backdrop')),
+    ref TEXT NOT NULL,
+    price INTEGER NOT NULL CHECK (price >= 0),
+    bought_at INTEGER NOT NULL,
+    used_by TEXT,
+    PRIMARY KEY (child_id, kind, ref)
+  ) STRICT;
+  `,
 ];
 
 export function schemaVersion(db: Db): number {

@@ -6,7 +6,7 @@ A room full of computer characters that children between six and ten write with.
 
 ## Status
 
-Implementation proceeds in six phases ([specification, section 19](docs/SPECIFICATION.md#19-implementation-phases)). Three are in place, and the fourth except for the star shop:
+Implementation proceeds in six phases ([specification, section 19](docs/SPECIFICATION.md#19-implementation-phases)). Four are in place:
 
 1. **Skeleton with sign-in.** An instance can be set up, parents sign in with passkeys, create child profiles and pair devices.
 2. **Room with director.** A child opens the room and talks with five characters: speech bubbles that fill word by word, reactions, a history, addressing one character. Parents connect a language model in the parent area; without one the room runs in a demo mode with prepared answers.
@@ -17,7 +17,9 @@ Implementation proceeds in six phases ([specification, section 19](docs/SPECIFIC
 
    Now and then a character suggests a small game from a catalogue of 25: telling about the day, inventing a creature, a riddle, a magic spell to type letter by letter. The child can take it up, say no or simply go on talking. A finished game brings one to three stars, measured against the child's own level and never against anyone else's, and the stars are counted on the child's picture. Parents can switch kinds of games off per child. The demo mode plays the games too.
 
-The star shop with the album, the typing measurement with the rest of the parent area, and the remaining languages, characters, backdrops and sound follow in a further pull request of phase 4 and in phases 5 and 6. Until the shop exists, stars are counted and buy nothing. Worries the director notices are stored already, but parents are shown them only from phase 5 on. The quests have been played with the demo mode only, not yet with a language model.
+   The child's own picture with its stars opens the star shop: thirty things for one to ten stars. Decoration goes into the room and is there in every place, a character can be given something to wear, and stickers go into an album. What is taken is kept. Nothing runs out, and no character talks about stars or prices.
+
+The typing measurement with the rest of the parent area, and the remaining languages, characters, backdrops and sound follow in phases 5 and 6. Worries the director notices are stored already, but parents are shown them only from phase 5 on. The quests and the star shop have been played with the demo mode only, not yet with a language model.
 
 - [Specification](docs/SPECIFICATION.md)
 - [Appendix A: Quest catalogue](docs/appendix/quests.md)

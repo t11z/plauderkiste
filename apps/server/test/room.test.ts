@@ -550,7 +550,7 @@ describe('place and cast', () => {
     expect(room.move('bakery', ['mimi', 'bolle', 'pixel'])).toBe(true);
 
     const [stage] = device.of('stage');
-    expect(stage?.place).toEqual({ id: 'bakery', name: 'Backstube', art: 'bakery', price: 0 });
+    expect(stage?.place).toEqual({ id: 'bakery', name: 'Backstube', art: 'bakery', price: 0, open: true });
     expect(stage?.cast.map((character) => character.id)).toEqual(['mimi', 'bolle', 'pixel']);
     expect(device.phases().at(-1)).toBe('thinking');
 

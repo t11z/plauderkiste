@@ -1,0 +1,12 @@
+<!-- Propeller cap: worn on the head. Origin at the bottom in the middle. The propeller turns. -->
+<path d="M26,-6 C52,-10 74,0 76,8 C58,11 40,8 26,4 Z" fill="#3A4390"/>
+<path d="M-50,0 C-50,-58 50,-58 50,0 Z" fill="#E0527B"/>
+<path d="M-18,0 C-18,-34 -12,-43 0,-43.500 C12,-43 18,-34 18,0 Z" fill="#FFD24A"/>
+<path d="M18,0 C18,-34 12,-43 0,-43.500 C32,-43 50,-30 50,0 Z" fill="#27BFB0"/>
+<path d="M-38,-12 C-36,-26 -26,-34 -16,-38" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".4"/>
+<rect x="-53" y="-7" width="106" height="11" rx="5.500" fill="#3A4390"/>
+<rect x="-2.500" y="-60" width="5" height="18" rx="2" fill="#8496A6"/>
+<g class="propeller">
+  <ellipse cx="-18" cy="-62" rx="18" ry="6.500" fill="#8C9BF2"/><ellipse cx="18" cy="-62" rx="18" ry="6.500" fill="#27BFB0"/>
+</g>
+<circle cx="0" cy="-62" r="5.500" fill="#FFD24A"/>

@@ -1,0 +1,15 @@
+<!-- Star mobile: decoration that hangs. Origin where it is tied on. -->
+<g class="sway">
+  <path d="M0,0 V32" fill="none" stroke="#3A4390" stroke-width="3" stroke-linecap="round"/>
+  <g fill="none" stroke="#FFF8EC" stroke-width="2" stroke-linecap="round" opacity=".9">
+    <path d="M-58,42 V96"/><path d="M-30,35 V150"/><path d="M0,32 V92"/><path d="M30,35 V160"/><path d="M58,42 V104"/>
+  </g>
+  <path d="M-62,44 Q0,22 62,44" fill="none" stroke="#8A5633" stroke-width="6" stroke-linecap="round"/>
+  <path d="M-58,41 Q0,21 58,41" fill="none" stroke="#C98A52" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  <path d="M-58,94 L-52.7,104.7 L-40.9,106.4 L-49.4,114.8 L-47.4,126.6 L-58,121 L-68.6,126.6 L-66.6,114.8 L-75.1,106.4 L-63.3,104.7 Z" fill="#FFD24A" stroke="#FFD24A" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M-30,150 L-25.3,159.5 L-14.8,161.1 L-22.4,168.5 L-20.6,178.9 L-30,174 L-39.4,178.9 L-37.6,168.5 L-45.2,161.1 L-34.7,159.5 Z" fill="#F28BA8" stroke="#F28BA8" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M8,92 A22,22 0 1 0 12,130 A19.100,19.100 0 0 1 8,92 Z" fill="#FFE27A" stroke="#FFE27A" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M30,159 L35,169.1 L46.2,170.7 L38.1,178.6 L40,189.8 L30,184.5 L20,189.8 L21.9,178.6 L13.8,170.7 L25,169.1 Z" fill="#27BFB0" stroke="#27BFB0" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M58,104 L62.7,113.5 L73.2,115.1 L65.6,122.5 L67.4,132.9 L58,128 L48.6,132.9 L50.4,122.5 L42.8,115.1 L53.3,113.5 Z" fill="#8C9BF2" stroke="#8C9BF2" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="#FFFFFF" opacity=".55"><circle cx="-63" cy="106" r="3"/><circle cx="-34" cy="161" r="2.600"/><circle cx="26" cy="170" r="2.800"/><circle cx="54" cy="115" r="2.600"/></g>
+</g>

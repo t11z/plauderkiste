@@ -3,6 +3,7 @@ import {
   type Emoji,
   type Helpline,
   type HelplineCard,
+  IN_THE_ROOM,
   type PersonaId,
   READING,
   type RoomEvent,
@@ -18,13 +19,13 @@ import type { Db } from '../db.ts';
 import type { LlmService } from '../llm/service.ts';
 import type { LlmProblem } from '../llm/types.ts';
 import * as memories from '../memory-store.ts';
-import * as questRuns from '../quest-store.ts';
 import * as rooms from '../room-store.ts';
 import { Digester } from './digest.ts';
 import { type DirectorResult, direct, isProviderFailure } from './director.ts';
 import { parentsNotice } from './notice.ts';
 import { HISTORY_FOR_RULES } from './prompt.ts';
 import { QuestDesk } from './quest-desk.ts';
+import { type BuyResult, buy, shopView, starsLeft, use } from './shop.ts';
 import { castAllowed, drawOccasion, isOpen, loadStage, occasionDue, type Stage, stageView } from './stage.ts';
 import type { SceneEvent } from './types.ts';
 
@@ -52,6 +53,8 @@ export const SNAPSHOT_LENGTH = 200;
  * moving on, because the cap is there for the cost.
  */
 export const MAX_ARRIVAL_SCENES = 3;
+/** How often per session the characters remark on something new from the star shop (section 8.4). */
+export const MAX_SHOP_SCENES = 2;
 /**
  * A child that comes straight back waits at most this long for the digest of the visit before.
  * After that the characters greet without it, and the memory catches up for the next visit.
@@ -102,7 +105,7 @@ export class Room {
   /** Quests and stars of this session (section 8). */
   private readonly quests: QuestDesk;
   /** Stars of a quest that was just completed. They are shown once the scene that celebrates it is through. */
-  private stars: { earned: number; total: number } | null = null;
+  private stars: number | null = null;
   /**
    * The scene being shown does something that counts only once the child has seen it: it offers a
    * quest or answers a letter. This is how many bubbles are still to come once that bubble is shown.
@@ -113,6 +116,10 @@ export class Room {
   /** The first visit has no signpost and so no picture board (section 4.8). Fixed for the life of the room. */
   private readonly signpost: boolean;
   private boardOpen = false;
+  private shopOpen = false;
+  /** What the child did in the star shop that the room can see: the characters remark on it once the shop is closed. */
+  private shopNews: { thing: string; wearer: PersonaId | null } | null = null;
+  private shopScenes = 0;
   private arrivals = 0;
   private phase: RoomPhase = 'waiting';
   private sessionId: string | null = null;
@@ -149,8 +156,8 @@ export class Room {
       content: deps.content,
       now: deps.now,
       random: deps.random,
-      onStars: (earned, total) => {
-        this.stars = { earned, total };
+      onStars: (earned) => {
+        this.stars = earned;
       },
     });
   }
@@ -165,7 +172,8 @@ export class Room {
       history: rooms.history(this.deps.db, this.child.id, SNAPSHOT_LENGTH),
       phase: this.phase,
       helpline: this.helplineCard,
-      stars: this.quests.stars(),
+      stars: starsLeft(this.deps.db, this.child.id),
+      shop: shopView(this.deps.db, this.deps.content, this.child.id, this.child.language),
     };
   }
 
@@ -179,6 +187,8 @@ export class Room {
     this.owner = subscriber;
     this.visible = true;
     this.boardOpen = false;
+    this.shopOpen = false;
+    this.shopNews = null;
     this.typing = { hasText: false, at: 0 };
     if (previous && previous !== subscriber) {
       previous.send({ type: 'taken-over' });
@@ -313,7 +323,8 @@ export class Room {
     if (this.ended || this.sessionId === null || !this.signpost) return false;
     const { content, db, now } = this.deps;
     const backdrop = content.backdrops.get(backdropId);
-    if (!backdrop || !isOpen(backdrop) || !castAllowed(content, castIds, this.stage.excluded)) return false;
+    if (!backdrop || !isOpen(backdrop, this.stage.bought)) return false;
+    if (!castAllowed(content, castIds, this.stage.excluded)) return false;
     const before = this.stage.cast.map((persona) => persona.id);
     const placeChanged = backdrop.id !== this.stage.backdrop.id;
     const newcomers = castIds.filter((id) => !before.includes(id));
@@ -347,6 +358,73 @@ export class Room {
     }
     this.arrivals += 1;
     void this.direct({ type: 'arrived', placeChanged, newcomers });
+    return true;
+  }
+
+  /**
+   * The child opened the star shop, or closed it (section 8.4). Like the picture board, it holds a
+   * scene back while it is open. If the child comes back with something new that the room can see,
+   * the characters remark on it, at most MAX_SHOP_SCENES times per session and only when nothing
+   * else is going on.
+   */
+  shop(open: boolean): boolean {
+    if (this.ended) return false;
+    this.shopOpen = open;
+    this.touch();
+    if (open) {
+      this.shopNews = null;
+      this.pendingReaction = null;
+      this.clear('reaction');
+      this.armIdle();
+      return true;
+    }
+    const news = this.shopNews;
+    this.shopNews = null;
+    const quiet = this.phase === 'waiting' && this.sessionId !== null;
+    if (news !== null && quiet && this.shopScenes < MAX_SHOP_SCENES) {
+      this.shopScenes += 1;
+      this.idleScenes = 0;
+      void this.direct({ type: 'decorated', ...news });
+      return true;
+    }
+    this.poke();
+    this.armIdle();
+    return true;
+  }
+
+  /**
+   * The child buys a thing of the star shop or opens a place with stars. Both are identifiers of
+   * shipped content. What is bought is the child's for good.
+   */
+  buy(kind: 'thing' | 'place', id: string): BuyResult {
+    if (this.ended) return 'unknown';
+    const { content, db, now } = this.deps;
+    const result = buy(db, content, this.child.id, kind, id, now());
+    if (result !== 'bought') return result;
+    this.touch();
+    if (kind === 'place') {
+      this.stage = loadStage(db, content, this.child.id);
+      this.emitStage();
+    } else {
+      const thing = content.things.get(id);
+      if (thing?.kind === 'decoration') this.shopNews = { thing: thing.names.en ?? thing.id, wearer: null };
+    }
+    this.emitShop();
+    return result;
+  }
+
+  /** The child puts a decoration out, puts an accessory on a character, or puts either away. */
+  use(thingId: string, by: string | null): boolean {
+    if (this.ended) return false;
+    const { content, db } = this.deps;
+    if (!use(db, content, this.child.id, thingId, by)) return false;
+    this.touch();
+    const thing = content.things.get(thingId);
+    const inRoom = by !== null && (by === IN_THE_ROOM || this.stage.cast.some((persona) => persona.id === by));
+    // Only what is new and can be seen is worth a remark. Putting something away is not.
+    this.shopNews =
+      thing && inRoom ? { thing: thing.names.en ?? thing.id, wearer: by === IN_THE_ROOM ? null : by } : null;
+    this.emitShop();
     return true;
   }
 
@@ -626,8 +704,18 @@ export class Room {
   /** The stars of a quest appear once the room comes to rest, after the characters have cheered. */
   private showStars(): void {
     if (this.stars === null) return;
-    this.emit({ type: 'stars', ...this.stars });
+    // The total is taken now: the child may have spent stars since the quest was completed.
+    this.emit({ type: 'stars', earned: this.stars, total: starsLeft(this.deps.db, this.child.id) });
     this.stars = null;
+  }
+
+  private emitShop(): void {
+    const { content, db } = this.deps;
+    this.emit({
+      type: 'shop',
+      stars: starsLeft(db, this.child.id),
+      shop: shopView(db, content, this.child.id, this.child.language),
+    });
   }
 
   private settle(): void {
@@ -663,7 +751,7 @@ export class Room {
   }
 
   private canShow(): boolean {
-    return this.owner !== null && this.visible && !this.boardOpen && !this.isTyping();
+    return this.owner !== null && this.visible && !this.boardOpen && !this.shopOpen && !this.isTyping();
   }
 
   private armIdle(): void {
@@ -772,7 +860,8 @@ export class RoomHub {
       history: rooms.history(db, child.id, SNAPSHOT_LENGTH),
       phase: 'waiting',
       helpline: null,
-      stars: questRuns.totalStars(db, child.id),
+      stars: starsLeft(db, child.id),
+      shop: shopView(db, content, child.id, child.language),
     };
   }
 

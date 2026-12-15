@@ -67,6 +67,16 @@ export const roomMoveInput = z.object({
   cast: z.array(contentId).min(CAST_MIN).max(CAST_MAX),
 });
 
+/** The star shop was opened or closed (section 8.4). */
+export const roomShopInput = z.object({ connection, open: z.boolean() });
+/** What the child buys with stars: a thing of the star shop, or a place on the picture board. */
+export const roomBuyInput = z.object({ connection, kind: z.enum(['thing', 'place']), id: contentId });
+/**
+ * Where something the child owns goes. by: "room" puts a decoration out, a character's identifier
+ * puts an accessory on that character, null puts either away.
+ */
+export const roomUseInput = z.object({ connection, thing: contentId, by: contentId.nullable() });
+
 /** The characters a child is not to use (section 6.1). The server checks that enough stay allowed. */
 export const exclusionsInput = z.object({ excluded: z.array(contentId).max(40) });
 /** The country whose helpline the child view shows after a serious worry, or null for none. */

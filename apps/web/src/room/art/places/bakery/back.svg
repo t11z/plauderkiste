@@ -20,6 +20,9 @@
     <rect x="1177" y="56" width="6" height="60" fill="#3A4390"/><path d="M1138,166 Q1138,110 1180,110 Q1222,110 1222,166 Z" fill="#FFD24A"/><rect x="1138" y="158" width="84" height="12" rx="6" fill="#F2B92E"/><circle cx="1180" cy="174" r="9" fill="#FFF3C0"/>
   </g>
 
+  <!-- from the star shop: here something hangs -->
+  <g class="thing-at" data-at="hang" transform="translate(566 86) scale(.72)"></g>
+
   <!-- shop window with the trays that cool on the sill -->
   <g class="window">
     <rect x="64" y="124" width="352" height="282" rx="14" fill="#E3A866" opacity=".55" transform="translate(6 7)"/>
@@ -30,6 +33,8 @@
       <g class="moon"><circle cx="330" cy="196" r="22" fill="#FFF6D6"/><circle class="sky-top-fill" cx="340" cy="189" r="19"/></g>
       <g class="sun"><circle cx="240" cy="300" r="46" fill="#FFE27A" opacity=".35"/><circle cx="240" cy="300" r="30" fill="#FFD24A"/></g>
       <g class="clouds" fill="#FFFFFF"><g class="cloud cloud-a"><ellipse cx="150" cy="204" rx="33" ry="12.1"/><circle cx="136.8" cy="196.3" r="12.1"/><circle cx="156.6" cy="190.8" r="15.4"/></g><g class="cloud cloud-b"><ellipse cx="330" cy="262" rx="27" ry="9.9"/><circle cx="319.2" cy="255.7" r="9.9"/><circle cx="335.4" cy="251.2" r="12.6"/></g></g>
+      <!-- from the star shop: here something flies in the sky -->
+      <g class="thing-at" data-at="sky" transform="translate(150 218) scale(.6)"></g>
       <path class="hill hill-far" d="M82,352 C140,326 210,330 262,344 C320,330 370,334 398,342 L398,388 L82,388 Z"/>
       <!-- the houses across the street -->
       <g class="street">
@@ -114,6 +119,9 @@
     <circle cx="1034" cy="470" r="11" fill="#8A5633" opacity=".75"/><circle cx="1024" cy="460" r="4" fill="#8A5633" opacity=".75"/>
     <rect x="996" y="364" width="28" height="14" rx="2" fill="#F2B92E" opacity=".9"/>
   </g>
+
+  <!-- from the star shop: here something small sits -->
+  <g class="thing-at" data-at="perch" transform="translate(1070 237) scale(.8)"></g>
 
   <!-- work table -->
   <g class="table">

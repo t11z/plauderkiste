@@ -9,6 +9,7 @@ import { Composer } from '../room/Composer.tsx';
 import { HelpCard } from '../room/HelpCard.tsx';
 import { History } from '../room/History.tsx';
 import { hasPlaceArt } from '../room/places.ts';
+import { StarShop } from '../room/Shop.tsx';
 import { type Figures, pulse, Stage, timeOfDay } from '../room/Stage.tsx';
 import { StarBurst } from '../room/Stars.tsx';
 import { type Gesture, useRoom } from '../room/useRoom.ts';
@@ -26,12 +27,16 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
     (id: string, gesture: Gesture) => pulse(figures, id, gesture, GESTURES[gesture]),
     [figures],
   );
-  const { state, say, typing, react, board, move, leave, reopen } = useRoom(childId, { onGone: onLeave, onCue });
+  const { state, say, typing, react, board, move, shop, buy, use, leave, reopen } = useRoom(childId, {
+    onGone: onLeave,
+    onCue,
+  });
   const { snapshot, status } = state;
 
   const [picked, setPicked] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [boardOpen, setBoardOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [focusSignal, setFocusSignal] = useState(0);
   const [tod, setTod] = useState(() => timeOfDay(new Date().getHours()));
@@ -93,6 +98,24 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
     },
     [move],
   );
+
+  // The way into the star shop appears with the first star and stays once the child owns something.
+  const canShop = status === 'live' && snapshot != null && (snapshot.stars > 0 || snapshot.shop.owned.length > 0);
+  useEffect(() => {
+    if (!canShop) setShopOpen(false);
+  }, [canShop]);
+
+  const openShop = useCallback(() => {
+    setHistoryOpen(false);
+    setShopOpen(true);
+    shop(true);
+  }, [shop]);
+
+  const closeShop = useCallback(() => {
+    setShopOpen(false);
+    shop(false);
+    setFocusSignal((count) => count + 1);
+  }, [shop]);
 
   const onPick = useCallback((id: string) => {
     setPicked((current) => (current === id ? null : id));
@@ -183,6 +206,18 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
           t={t}
         />
       )}
+      {shopOpen && canShop && (
+        <StarShop
+          shop={snapshot.shop}
+          stars={snapshot.stars}
+          cast={snapshot.cast}
+          characters={snapshot.characters}
+          onBuy={buy}
+          onUse={use}
+          onClose={closeShop}
+          t={t}
+        />
+      )}
       {/* Screen readers hear each new line once, whether or not the history is open. */}
       <p className="visually-hidden" role="status">
         {lastLine && lastSpeaker ? `${lastSpeaker.name}: ${lastLine.text}` : ''}
@@ -191,6 +226,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
         child={snapshot.child}
         // The counter moves on when the new stars have dropped out of the room.
         stars={snapshot.stars - (state.starBurst?.earned ?? 0)}
+        onShop={canShop ? openShop : null}
         to={to}
         ready={live}
         historyOpen={historyOpen}

@@ -1,7 +1,7 @@
 import type { Translate } from '../i18n.tsx';
 
 /** A five-pointed star with the round corners of everything else in the room. */
-function StarShape({ className }: { className: string }) {
+export function StarShape({ className }: { className: string }) {
   return (
     <svg className={className} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       <path d="M24 6L29.2 18.4L42.5 19.5L32.4 28.2L35.5 41.3L24 34.3L12.5 41.3L15.6 28.2L5.5 19.5L18.8 18.4Z" />
@@ -10,18 +10,19 @@ function StarShape({ className }: { className: string }) {
 }
 
 /**
- * How many stars the child has collected (specification section 8.3). It appears with the first
- * star: a child that has none yet is not shown an empty counter to fill.
+ * How many stars the child has to spend (specification sections 8.3 and 8.4). It appears with the
+ * first star: a child that has none yet is not shown an empty counter to fill. Once the child has
+ * taken something from the star shop the counter stays, also at zero, because it is the way in.
  */
-export function StarCount({ count, t }: { count: number; t: Translate }) {
-  if (count <= 0) return null;
+export function StarCount({ count, always = false, t }: { count: number; always?: boolean; t: Translate }) {
+  if (count <= 0 && !always) return null;
   return (
     // The key restarts the small bounce whenever the number changes.
-    <p key={count} className="star-count">
+    <span key={count} className="star-count">
       <StarShape className="star" />
-      <span aria-hidden="true">{count}</span>
-      <span className="visually-hidden">{t('stars.count', { count })}</span>
-    </p>
+      <span aria-hidden="true">{Math.max(count, 0)}</span>
+      <span className="visually-hidden">{t('stars.count', { count: Math.max(count, 0) })}</span>
+    </span>
   );
 }
 

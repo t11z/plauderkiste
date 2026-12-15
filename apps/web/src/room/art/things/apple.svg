@@ -1,0 +1,9 @@
+<!-- Sticker for the album: an apple. Drawn on 100 by 100 units. -->
+<circle cx="50" cy="50" r="48" fill="#FFFFFF"/>
+<circle cx="50" cy="50" r="42" fill="#BFE9E3"/>
+<path d="M50,40 q0,-12 8,-16" fill="none" stroke="#8A5633" stroke-width="3.600" stroke-linecap="round"/>
+<path d="M56,29 C62,20 74,22 76,26 C70,34 60,34 56,29 Z" fill="#4FAE7A"/>
+<path d="M50,40 C40,31 22,37 24,55 C26,72 40,80 50,75 C60,80 74,72 76,55 C78,37 60,31 50,40 Z" fill="#E0527B"/>
+<path d="M50,40 C60,31 78,37 76,55 C74,72 60,80 50,75 C62,68 66,48 50,40 Z" fill="#B63C63" opacity=".4"/>
+<path d="M32,50 q2,-8 9,-10" fill="none" stroke="#FFFFFF" stroke-width="3.600" stroke-linecap="round" opacity=".7"/>
+<path d="M17,38 A35,35 0 0 1 36,18" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".55"/>

@@ -72,6 +72,9 @@
       <path d="M-120,-166 q2,7 9,7 M-108,-161 q5,5 10,1" fill="none" stroke="#C9B79A" stroke-width="2.8" stroke-linecap="round"/>
     </g>
 
+    <!-- where the child can put something round the neck -->
+    <g class="wear-at" data-at="neck" transform="translate(0 -268) scale(.8)"></g>
+
     <!-- head -->
     <g class="rig-head">
       <g class="ear ear-l">
@@ -139,6 +142,9 @@
       <path class="brow brow-l" d="M-72,-392 Q-50,-406 -26,-395" fill="none" stroke="#F6EEDF" stroke-width="10" stroke-linecap="round"/>
       <path class="brow brow-r" d="M72,-392 Q50,-406 26,-395" fill="none" stroke="#F6EEDF" stroke-width="10" stroke-linecap="round"/>
 
+      <!-- where the child can put glasses -->
+      <g class="wear-at" data-at="eyes" transform="translate(0 -362) scale(.92)"></g>
+
       <!-- tricorn -->
       <g class="hat">
         <g transform="rotate(-5 0 -410)">
@@ -150,6 +156,8 @@
           <g fill="none" stroke="#FFF6E6" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="0" cy="-458" r="5"/><path d="M0,-453 L0,-424"/><path d="M-9,-446 L9,-446"/><path d="M-15,-436 Q-13,-422 0,-420 Q13,-422 15,-436"/>
           </g>
+          <!-- where the child can put something on the head -->
+          <g class="wear-at" data-at="top" transform="translate(0 -484) scale(.72)"></g>
         </g>
       </g>
     </g>

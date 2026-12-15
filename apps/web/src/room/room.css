@@ -9,6 +9,8 @@
   --font-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   height: 100dvh;
   display: grid;
+  /* minmax(0, …): a long row of buttons must not make the room wider than the window */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   background: var(--wall);
   overflow: hidden;
@@ -2137,6 +2139,489 @@
   }
 }
 
+/* ------------------------------------------------- star shop and album */
+/* What moves on the things from the shop, once they are out in the room. */
+.room .glint {
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+.room .glint:nth-of-type(even) {
+  animation-delay: -0.9s;
+}
+/* A butterfly at rest opens and closes its wings now and then. The body is the hinge. */
+.room .wing {
+  transform-origin: 0px -14px;
+  animation: flutter 3.4s ease-in-out infinite;
+}
+.room .propeller {
+  transform-origin: 0px -62px;
+  animation: propeller 0.8s linear infinite;
+}
+@keyframes flutter {
+  0%,
+  52%,
+  100% {
+    transform: scaleX(1);
+  }
+  62% {
+    transform: scaleX(0.4);
+  }
+  72% {
+    transform: scaleX(1);
+  }
+  82% {
+    transform: scaleX(0.55);
+  }
+  92% {
+    transform: scaleX(1);
+  }
+}
+@keyframes propeller {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(-1);
+  }
+}
+
+.shop {
+  width: min(1040px, 100vw - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  overflow: visible;
+}
+.shop::backdrop {
+  background: rgb(30 36 82 / 55%);
+}
+.shop-card {
+  height: min(720px, calc(100dvh - 24px));
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  background: #fff8ec;
+  border: 4px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: 0 10px 0 rgb(30 36 82 / 25%);
+  overflow: hidden;
+}
+.shop button:focus-visible {
+  outline: 4px solid var(--blue);
+  outline-offset: 2px;
+}
+.shop ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shop p {
+  margin: 0;
+}
+.shop .star {
+  flex: none;
+}
+
+.shop-head {
+  padding: 14px 16px 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 4px solid var(--ink);
+  background: #ffffff;
+}
+.shop-head h2 {
+  margin: 0;
+  flex: 1;
+  font: 800 28px / 1.1 var(--font-display);
+}
+.shop-purse {
+  padding: 4px 16px 5px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff3c4;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  font: 800 26px / 1 var(--font-display);
+}
+.shop-purse .star {
+  width: 34px;
+  height: 34px;
+}
+.shop-close {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--line);
+  border-bottom-width: 5px;
+  border-radius: 50%;
+  background: #ffffff;
+  font: 700 26px / 1 var(--font-display);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* Three shelves, one in view: what is for the room, what is for the friends, and the album. */
+.shop-tabs {
+  padding: 12px 20px 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.shop-tab {
+  min-height: 64px;
+  padding: 4px 12px 4px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 3px solid var(--line);
+  border-bottom-width: 6px;
+  border-radius: 20px;
+  font: 800 21px / 1.1 var(--font-display);
+  color: var(--ink);
+  cursor: pointer;
+}
+.shop-tab[aria-pressed="true"] {
+  background: #fff3c4;
+  border-color: var(--sun-deep);
+}
+.shop-tab-art {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+.shop-shelf {
+  margin: 12px 20px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.shop-shelf ul {
+  padding: 10px 10px 6px 2px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 12px;
+}
+.shop-thing {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 8px 6px 8px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  background: #ffffff;
+  border: 4px solid var(--line);
+  border-bottom-width: 7px;
+  border-radius: 20px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.shop-thing:hover {
+  transform: translateY(-2px);
+}
+.shop-thing[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: #eef0ff;
+}
+.shop-art {
+  width: min(92px, 86%);
+  aspect-ratio: 1;
+  border-radius: 16px;
+  background: #dfe5ff;
+}
+.shop-shelf[data-kind="accessory"] .shop-art {
+  background: #ffe9c9;
+}
+.shop-name {
+  max-width: 100%;
+  font: 700 17px / 1.15 var(--font-display);
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.shop-price {
+  padding: 1px 10px 2px 5px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: #fff3c4;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font: 800 18px / 1 var(--font-display);
+}
+.shop-price .star {
+  width: 22px;
+  height: 22px;
+}
+/* What belongs to the child carries a tick, what is in use a full one: the state does not hang on colour alone. */
+.shop-thing[data-owned="true"]::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #ffffff;
+}
+.shop-thing[data-owned="true"]::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  right: 1px;
+  width: 7px;
+  height: 13px;
+  box-sizing: border-box;
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  transform: rotate(40deg);
+}
+.shop-thing[data-used="true"]::after {
+  background: var(--sun);
+}
+.shop-worn-by {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+/* The album is a page of a book: stickers that are not there yet leave a pale ring. */
+.shop-shelf[data-kind="sticker"] {
+  background: #ffffff;
+  border: 3px dashed var(--line);
+  border-radius: 22px;
+}
+.shop-shelf[data-kind="sticker"] ul {
+  padding: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+}
+.shop-shelf[data-kind="sticker"] .shop-thing {
+  border-color: transparent;
+  background: none;
+  border-bottom-width: 4px;
+}
+.shop-shelf[data-kind="sticker"] .shop-thing[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: #eef0ff;
+}
+.shop-shelf[data-kind="sticker"] .shop-art {
+  width: min(96px, 86%);
+  border-radius: 50%;
+  background: none;
+  filter: drop-shadow(0 3px 0 rgb(30 36 82 / 18%));
+}
+.shop-shelf[data-kind="sticker"] .shop-thing[data-owned="false"] .shop-art {
+  filter: grayscale(1);
+  opacity: 0.32;
+}
+.shop-shelf[data-kind="sticker"] li:nth-child(odd) .shop-thing[data-owned="true"] .shop-art {
+  rotate: -6deg;
+}
+.shop-shelf[data-kind="sticker"] li:nth-child(even) .shop-thing[data-owned="true"] .shop-art {
+  rotate: 5deg;
+}
+.shop-shelf[data-kind="sticker"] .shop-thing[data-owned="true"]::after,
+.shop-shelf[data-kind="sticker"] .shop-thing[data-owned="true"]::before {
+  content: none;
+}
+
+.shop-counter {
+  min-height: 132px;
+  padding: 12px 20px 14px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-top: 4px solid var(--ink);
+  background: #ffffff;
+}
+.shop-big {
+  flex: none;
+  width: 104px;
+  height: 104px;
+  border-radius: 20px;
+  background: #dfe5ff;
+}
+.shop-big.is-fresh,
+.shop-thing.is-fresh .shop-art {
+  animation: star-bump 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.shop-what {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.shop-what-name {
+  flex: 1 0 100%;
+  font: 800 24px / 1.1 var(--font-display);
+}
+.shop-say {
+  font: 400 20px / 1.35 var(--font-body);
+}
+.shop-note {
+  flex: 1 0 100%;
+  font: 400 18px / 1.35 var(--font-body);
+  color: var(--berry-deep);
+}
+.shop-take,
+.shop-do {
+  flex: none;
+  min-height: 60px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--sun);
+  border: 0;
+  border-bottom: 6px solid var(--sun-deep);
+  border-radius: 20px;
+  font: 800 23px / 1 var(--font-display);
+  color: var(--ink);
+  cursor: pointer;
+}
+.shop-do {
+  background: #ffffff;
+  border: 3px solid var(--line);
+  border-bottom-width: 6px;
+}
+.shop-take:active:not(:disabled),
+.shop-do:active:not(:disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 3px;
+}
+.shop-take:disabled,
+.shop-do:disabled,
+.shop-wearer:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.shop-cost {
+  padding: 2px 12px 3px 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-size: 22px;
+}
+.shop-cost .star {
+  width: 26px;
+  height: 26px;
+}
+.shop-wearers {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shop-wearer {
+  position: relative;
+  width: 84px;
+  padding: 5px 4px 6px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  background: #ffffff;
+  border: 3px solid var(--line);
+  border-bottom-width: 6px;
+  border-radius: 18px;
+  font: 700 15px / 1.1 var(--font-display);
+  color: var(--ink);
+  cursor: pointer;
+}
+.shop-wearer[aria-pressed="true"] {
+  border-color: var(--who);
+  background: color-mix(in srgb, var(--who) 14%, #ffffff);
+}
+.shop-face {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--who, #8c9bf2) 22%, #ffffff);
+}
+@media (max-width: 700px) {
+  .shop-head {
+    padding: 10px 10px 8px 14px;
+  }
+  .shop-head h2 {
+    font-size: 22px;
+  }
+  .shop-tabs {
+    padding: 8px 10px 0;
+    gap: 6px;
+  }
+  .shop-tab {
+    min-height: 0;
+    padding: 4px 4px 6px;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 15px;
+    text-align: center;
+  }
+  .shop-tab-art {
+    width: 36px;
+    height: 36px;
+  }
+  .shop-shelf {
+    margin: 8px 10px 10px;
+  }
+  .shop-shelf ul {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+  }
+  .shop-shelf[data-kind="sticker"] ul {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+  .shop-counter {
+    padding: 10px 12px 12px;
+    gap: 12px;
+  }
+  .shop-big {
+    width: 76px;
+    height: 76px;
+  }
+  /* Five faces fit into one row once the big picture steps aside. */
+  .shop-counter:has(.shop-wearers) .shop-big {
+    display: none;
+  }
+  .shop-wearers {
+    gap: 6px;
+  }
+  .shop-wearer {
+    width: 66px;
+  }
+  .shop-face {
+    width: 46px;
+    height: 46px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-big.is-fresh,
+  .shop-thing.is-fresh .shop-art {
+    animation: none;
+  }
+}
+
 /* ---------------------------------------------------------------- history */
 .history {
   position: absolute;
@@ -2293,6 +2778,33 @@
   border: 3px solid var(--sun-deep);
   border-radius: 50%;
   overflow: hidden;
+}
+/* The child's own picture with its stars is the way into the star shop. */
+.me-door {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.me-door .me-avatar {
+  box-shadow: 0 4px 0 var(--sun-deep);
+}
+.me-door:hover {
+  transform: translateY(-2px);
+}
+.me-door:active {
+  transform: translateY(2px);
+}
+.me-door:active .me-avatar {
+  box-shadow: 0 1px 0 var(--sun-deep);
+}
+.me-door:focus-visible {
+  outline: 4px solid var(--blue);
+  outline-offset: 4px;
 }
 /* The stars the child has collected ride on the lower edge of its picture. */
 .star-count {

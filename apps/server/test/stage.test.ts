@@ -127,12 +127,13 @@ describe('the place of a room', () => {
     expect(resolveBackdrop(content, 'moon-base').id).toBe('box-room');
   });
 
-  it('is not a place that costs stars, as long as there are no stars', () => {
+  it('is a place that costs stars only once the child has opened it', () => {
     const priced: Content = {
       ...content,
       backdrops: new Map([...content.backdrops, ['garden', { ...place('bakery'), id: 'garden', price: 40 }]]),
     };
     expect(resolveBackdrop(priced, 'garden').id).toBe('box-room');
+    expect(resolveBackdrop(priced, 'garden', new Set(['garden'])).id).toBe('garden');
   });
 
   it('has the first present character of its home list as host', () => {
@@ -249,7 +250,7 @@ describe('what is stored per child', () => {
     rooms.saveRoomChoice(db, child.id, 'bakery', ['bolle', 'mimi', 'pixel']);
     rooms.saveExclusions(db, child.id, ['knurr'], ['bolle', 'mimi', 'pixel']);
     const view = stageView(content, loadStage(db, content, child.id), 'de', true);
-    expect(view.place).toEqual({ id: 'bakery', name: 'Backstube', art: 'bakery', price: 0 });
+    expect(view.place).toEqual({ id: 'bakery', name: 'Backstube', art: 'bakery', price: 0, open: true });
     expect(view.cast.map((character) => character.id)).toEqual(['bolle', 'mimi', 'pixel']);
     // The history may still hold lines of an excluded character, so its name and picture stay known.
     expect(view.characters.map((character) => character.id)).toEqual(['bolle', 'pixel', 'flora', 'knurr', 'mimi']);

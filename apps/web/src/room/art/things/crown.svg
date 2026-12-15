@@ -1,0 +1,9 @@
+<!-- Crown: worn on the head. Origin at the bottom in the middle. -->
+<path d="M-46,0 L-54,-52 L-27,-28 L0,-66 L27,-28 L54,-52 L46,0 Z" fill="#FFD24A" stroke="#FFD24A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M0,-66 L27,-28 L54,-52 L46,0 H10 Z" fill="#F2B92E" opacity=".45"/>
+<rect x="-49" y="-15" width="98" height="18" rx="6" fill="#F2B92E"/>
+<rect x="-49" y="-15" width="98" height="5" rx="2.500" fill="#FFE27A" opacity=".8"/>
+<circle cx="-54" cy="-55" r="7" fill="#E0527B"/><circle cx="0" cy="-70" r="8" fill="#27BFB0"/><circle cx="54" cy="-55" r="7" fill="#E0527B"/>
+<circle cx="0" cy="-6" r="6.500" fill="#E0527B"/><circle cx="-27" cy="-6" r="4.600" fill="#27BFB0"/><circle cx="27" cy="-6" r="4.600" fill="#8C9BF2"/>
+<path d="M-38,-36 L-35,-20" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+<circle cx="-2" cy="-72" r="2.600" fill="#FFFFFF" opacity=".7"/>

@@ -1,0 +1,8 @@
+<!-- Party hat: worn on the head. Origin at the bottom in the middle. -->
+<path d="M-38,0 L0,-110 L38,0 Q0,12 -38,0 Z" fill="#27BFB0"/>
+<path d="M-32.300,-16.500 L24.700,-38.500 L19,-55 L-26.600,-33 Z" fill="#FFD24A"/>
+<path d="M-20.900,-49.500 L13.300,-71.500 L7.600,-88 L-15.200,-66 Z" fill="#FFD24A"/>
+<path d="M0,-110 L38,0 Q28,6 16,7 Z" fill="#1C9C90" opacity=".45"/>
+<path d="M-25,-14 L-7,-68" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".3"/>
+<path d="M-39,-1 Q0,13 39,-1" fill="none" stroke="#FFF8EC" stroke-width="8" stroke-linecap="round"/>
+<circle cx="0" cy="-113" r="14" fill="#E0527B"/><circle cx="-5" cy="-118" r="5" fill="#F28BA8"/>

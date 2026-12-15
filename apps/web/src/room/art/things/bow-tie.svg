@@ -1,0 +1,7 @@
+<!-- Bow tie: worn at the neck. Origin under the chin. -->
+<path d="M-6,0 L-48,-24 Q-57,0 -48,24 Z" fill="#8C9BF2"/>
+<path d="M6,0 L48,-24 Q57,0 48,24 Z" fill="#8C9BF2"/>
+<path d="M6,0 L48,24 Q54,12 53,0 Z" fill="#5B6BC2" opacity=".4"/><path d="M-6,0 L-48,24 Q-54,12 -53,0 Z" fill="#5B6BC2" opacity=".4"/>
+<g fill="#FFF8EC"><circle cx="-34" cy="-9" r="3.600"/><circle cx="-24" cy="5" r="3.200"/><circle cx="-41" cy="9" r="3.200"/><circle cx="34" cy="-9" r="3.600"/><circle cx="24" cy="5" r="3.200"/><circle cx="41" cy="9" r="3.200"/></g>
+<rect x="-11" y="-13" width="22" height="26" rx="9" fill="#5B6BC2"/>
+<path d="M-5,-7 q-2,7 0,14" fill="none" stroke="#C9D4F5" stroke-width="3" stroke-linecap="round" opacity=".8"/>

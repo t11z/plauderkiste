@@ -1,0 +1,14 @@
+<!-- Kite: decoration for the sky. Origin in the middle, drawn on 160 by 160 units. -->
+<g class="bob">
+  <path d="M10,-30 C34,6 54,44 76,76" fill="none" stroke="#FFF8EC" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
+  <path d="M-6,30 C-30,40 -2,54 -22,66 C-30,71 -30,76 -26,79" fill="none" stroke="#3A4390" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M0,0 L-8,-6 L-8,6 Z M0,0 L8,-6 L8,6 Z" transform="translate(-18 40) rotate(28)" fill="#27BFB0"/>
+  <path d="M0,0 L-8,-6 L-8,6 Z M0,0 L8,-6 L8,6 Z" transform="translate(-11 55) rotate(-24)" fill="#8C9BF2"/>
+  <path d="M0,0 L-8,-6 L-8,6 Z M0,0 L8,-6 L8,6 Z" transform="translate(-24 68) rotate(30)" fill="#27BFB0"/>
+  <path d="M14,-74 L-32,-40 L10,-30 Z" fill="#E0527B"/>
+  <path d="M14,-74 L54,-26 L10,-30 Z" fill="#F28BA8"/>
+  <path d="M-6,30 L-32,-40 L10,-30 Z" fill="#FFD24A"/>
+  <path d="M-6,30 L54,-26 L10,-30 Z" fill="#F2B92E"/>
+  <path d="M14,-74 L-6,30 M-32,-40 L54,-26" fill="none" stroke="#8A5633" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M6,-62 L-20,-42" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".4"/>
+</g>

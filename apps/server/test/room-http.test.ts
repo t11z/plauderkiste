@@ -107,7 +107,7 @@ describe('room access', () => {
     expect(room).toMatchObject({ child: { id: child.id, nickname: 'Kim' }, language: 'de', phase: 'waiting' });
     expect(room.cast).toContainEqual({ id: 'knurr', name: "Käpt'n Knurr", role: 'Kater, Seefahrer', rig: 'knurr' });
     // Before the first visit there is the box room, the starter cast and no signpost.
-    expect(room.place).toEqual({ id: 'box-room', name: 'Kistenzimmer', art: 'box-room', price: 0 });
+    expect(room.place).toEqual({ id: 'box-room', name: 'Kistenzimmer', art: 'box-room', price: 0, open: true });
     expect(room.characters).toHaveLength(5);
     expect(room.board).toBeNull();
     expect(h.llm.calls).toHaveLength(0);
@@ -289,7 +289,7 @@ describe('the picture board over the wire', () => {
     expect(stream.of('stage')).toEqual([
       {
         type: 'stage',
-        place: { id: 'cutter', name: 'Kutter im Hafen', art: 'cutter', price: 0 },
+        place: { id: 'cutter', name: 'Kutter im Hafen', art: 'cutter', price: 0, open: true },
         cast: [
           { id: 'mimi', name: 'Mimi', role: 'Maus', rig: 'mimi' },
           { id: 'knurr', name: "Käpt'n Knurr", role: 'Kater, Seefahrer', rig: 'knurr' },

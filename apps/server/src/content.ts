@@ -4,12 +4,16 @@ import {
   CAST_MAX,
   CAST_MIN,
   type Character,
+  DECOR_SPOTS,
+  IN_THE_ROOM,
   LANGUAGES,
   type Language,
   type Place,
   PROVIDERS,
   QUEST_TYPES,
   READING,
+  type Thing,
+  WEAR_SLOTS,
 } from '@plauderkiste/shared';
 import { z } from 'zod';
 
@@ -171,6 +175,26 @@ const questSchema = z.object({
 export type Quest = z.infer<typeof questSchema>;
 
 /**
+ * Something stars can be spent on (specification section 8.4): decoration for the room, an
+ * accessory for a character, or a sticker for the album. The drawing ships with the child view and
+ * is found by the identifier.
+ */
+const thingBase = z.object({
+  id: contentId,
+  /** Price in stars. Nothing in the shop is free: what costs nothing would not be a choice. */
+  price: z.int().min(1).max(99),
+  /** What the child reads under the picture. */
+  names: z.partialRecord(z.enum(LANGUAGES), z.string().trim().min(1).max(30)),
+});
+const thingSchema = z.discriminatedUnion('kind', [
+  thingBase.extend({ kind: z.literal('decoration'), spot: z.enum(DECOR_SPOTS) }),
+  thingBase.extend({ kind: z.literal('accessory'), slot: z.enum(WEAR_SLOTS) }),
+  thingBase.extend({ kind: z.literal('sticker') }),
+]);
+export type ShopThing = z.infer<typeof thingSchema>;
+const shopSchema = z.object({ things: z.array(thingSchema).max(200) });
+
+/**
  * A helpline for children in one country (specification section 10.5). Only entries that were
  * checked against the source are shipped, and each says where and when it was checked.
  */
@@ -218,6 +242,8 @@ export type Content = {
   starterBackdrop: string;
   /** In the order of Appendix A. Empty in a content folder without quests. */
   quests: ReadonlyMap<string, Quest>;
+  /** What the star shop offers, in the order of its shelves. Empty in a content folder without a shop. */
+  things: ReadonlyMap<string, ShopThing>;
   /** Helplines for children by country code, sorted by it. */
   helplines: ReadonlyMap<string, HelplineEntry>;
   models: Record<(typeof PROVIDERS)[number], ModelRules>;
@@ -317,6 +343,18 @@ function loadHelplines(folder: string): Map<string, HelplineEntry> {
   return new Map(entries.map((helpline) => [helpline.country, helpline]));
 }
 
+/** A content folder without a shop is complete: stars are then collected and buy nothing. */
+function loadThings(file: string): Map<string, ShopThing> {
+  const things = existsSync(file) ? parse(shopSchema, file).things : [];
+  const byId = new Map<string, ShopThing>();
+  for (const thing of things) {
+    if (byId.has(thing.id)) throw new Error(`${file} names "${thing.id}" twice.`);
+    if (!thing.names.en) throw new Error(`The thing "${thing.id}" in ${file} has no English name.`);
+    byId.set(thing.id, thing);
+  }
+  return byId;
+}
+
 const startSchema = z.object({
   starter: z.array(z.string()).min(CAST_MIN).max(CAST_MAX),
   /** Where the first visit plays. */
@@ -328,6 +366,8 @@ export function loadContent(dir: string): Content {
   for (const persona of personas.values()) {
     // English is the fallback wherever a card has not been written for the play language yet.
     if (!persona.texts.en) throw new Error(`The persona card "${persona.id}" has no English text.`);
+    // That word says of a decoration that it is out in the room (specification section 8.4).
+    if (persona.id === IN_THE_ROOM) throw new Error(`No persona card can be called "${IN_THE_ROOM}".`);
   }
   const start = parse(startSchema, join(dir, 'cast.json'));
   for (const id of start.starter) {
@@ -367,6 +407,7 @@ export function loadContent(dir: string): Content {
     backdrops,
     quests,
     starterBackdrop: first.id,
+    things: loadThings(join(dir, 'shop.json')),
     helplines: loadHelplines(join(dir, 'helplines')),
     models: parse(modelDataSchema, join(dir, 'models.json')),
   };
@@ -405,6 +446,23 @@ export function backdropName(backdrop: Backdrop, language: Language): string {
   return name;
 }
 
-export function placeOf(backdrop: Backdrop, language: Language): Place {
-  return { id: backdrop.id, name: backdropName(backdrop, language), art: backdrop.art, price: backdrop.price };
+/** bought: the child opened the place with stars. A place that costs nothing is open to everyone. */
+export function placeOf(backdrop: Backdrop, language: Language, bought = false): Place {
+  return {
+    id: backdrop.id,
+    name: backdropName(backdrop, language),
+    art: backdrop.art,
+    price: backdrop.price,
+    open: backdrop.price === 0 || bought,
+  };
+}
+
+/** A thing of the star shop with its name in the play language, or in English while it has not been translated. */
+export function thingOf(thing: ShopThing, language: Language): Thing {
+  const name = thing.names[language] ?? thing.names.en;
+  if (!name) throw new Error(`The thing "${thing.id}" has no English name.`);
+  const base = { id: thing.id, name, price: thing.price };
+  if (thing.kind === 'decoration') return { ...base, kind: thing.kind, spot: thing.spot };
+  if (thing.kind === 'accessory') return { ...base, kind: thing.kind, slot: thing.slot };
+  return { ...base, kind: thing.kind };
 }

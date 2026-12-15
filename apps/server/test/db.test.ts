@@ -51,6 +51,7 @@ describe('migrations', () => {
       'sessions',
       'settings',
       'tokens',
+      'unlocks',
       'usage',
     ]);
     expect(existsSync(join(dir, 'backups'))).toBe(false);

@@ -46,7 +46,7 @@ export type QuestDeskDeps = {
   now: () => number;
   random: () => number;
   /** A quest was completed. The room shows the stars once the scene that celebrates it is through. */
-  onStars: (earned: number, total: number) => void;
+  onStars: (earned: number) => void;
 };
 
 export class QuestDesk {
@@ -138,6 +138,8 @@ export class QuestDesk {
     this.answering = null;
     const name = this.names(cast);
     if (event.type === 'session-start' && event.firstVisit) return null;
+    // A scene about something new from the star shop is about that and nothing else.
+    if (event.type === 'decorated') return null;
     if (event.type === 'session-start' || event.type === 'arrived') {
       const answer = this.answerCue(cast, name);
       if (answer || event.type === 'session-start') return answer;
@@ -243,10 +245,12 @@ export class QuestDesk {
   /**
    * The line the room adds after a scene, spoken by the character that leads the quest: the words
    * to type or the next question, exactly as the catalogue has them. They are never left to the
-   * model, which might change a letter. An arrival is about the place and does not carry it.
+   * model, which might change a letter. An arrival is about the place and does not carry it, and
+   * neither does a scene about something new from the star shop.
    */
   line(event: SceneEvent): { speaker: string; text: string } | null {
-    if (this.owed === null || event.type === 'session-start' || event.type === 'arrived') return null;
+    if (this.owed === null) return null;
+    if (event.type === 'session-start' || event.type === 'arrived' || event.type === 'decorated') return null;
     return { speaker: this.owed.speaker, text: this.owed.text };
   }
 
@@ -372,6 +376,6 @@ export class QuestDesk {
     this.run = null;
     this.owed = null;
     this.untilNext = QUEST_GAP;
-    this.deps.onStars(stars, this.stars());
+    this.deps.onStars(stars);
   }
 }

@@ -2,6 +2,7 @@ import { type Board, CAST_MAX, CAST_MIN, type Character, type Language, type Pla
 import { type Backdrop, type Content, characterOf, type Occasion, type Persona, placeOf } from '../content.ts';
 import type { Db } from '../db.ts';
 import * as rooms from '../room-store.ts';
+import { boughtBackdrops } from './shop.ts';
 import type { SceneEvent } from './types.ts';
 
 /**
@@ -33,13 +34,18 @@ export function resolveCast(content: Content, chosen: readonly string[] | null, 
   return cast;
 }
 
-/** Stars come with a later phase. Until then only the free places can be played in. */
-export const isOpen = (backdrop: Backdrop): boolean => backdrop.price === 0;
+/** A place is open to a child if it costs nothing or the child opened it with stars (section 8.4). */
+export const isOpen = (backdrop: Backdrop, bought: ReadonlySet<string>): boolean =>
+  backdrop.price === 0 || bought.has(backdrop.id);
 
 /** The place a room plays in: the chosen one if it still exists and is open to the child, else the first one. */
-export function resolveBackdrop(content: Content, chosen: string | null): Backdrop {
+export function resolveBackdrop(
+  content: Content,
+  chosen: string | null,
+  bought: ReadonlySet<string> = new Set(),
+): Backdrop {
   const backdrop = chosen === null ? undefined : content.backdrops.get(chosen);
-  if (backdrop && isOpen(backdrop)) return backdrop;
+  if (backdrop && isOpen(backdrop, bought)) return backdrop;
   const first = content.backdrops.get(content.starterBackdrop);
   if (!first) throw new Error('The content has no backdrop for the first visit.');
   return first;
@@ -107,6 +113,8 @@ export type Stage = {
   backdrop: Backdrop;
   cast: Persona[];
   excluded: string[];
+  /** The places the child opened with stars. */
+  bought: ReadonlySet<string>;
   /** The child has opened the picture board at least once. */
   boardOpened: boolean;
   /** A character has pointed to the signpost already. */
@@ -116,10 +124,12 @@ export type Stage = {
 export function loadStage(db: Db, content: Content, childId: string): Stage {
   const setup = rooms.getRoomSetup(db, childId);
   const excluded = setup.excluded.filter((id) => content.personas.has(id));
+  const bought = boughtBackdrops(db, childId);
   return {
-    backdrop: resolveBackdrop(content, setup.backdrop),
+    backdrop: resolveBackdrop(content, setup.backdrop, bought),
     cast: resolveCast(content, setup.cast, excluded).flatMap((id) => content.personas.get(id) ?? []),
     excluded,
+    bought,
     boardOpened: setup.boardOpenedAt !== null,
     boardPointed: setup.boardPointedAt !== null,
   };
@@ -133,12 +143,14 @@ export function stageView(
   signpost: boolean,
 ): { place: Place; cast: Character[]; characters: Character[]; board: Board | null } {
   return {
-    place: placeOf(stage.backdrop, language),
+    place: placeOf(stage.backdrop, language, stage.bought.has(stage.backdrop.id)),
     cast: stage.cast.map((persona) => characterOf(persona, language)),
     characters: [...content.personas.values()].map((persona) => characterOf(persona, language)),
     board: signpost
       ? {
-          places: [...content.backdrops.values()].map((backdrop) => placeOf(backdrop, language)),
+          places: [...content.backdrops.values()].map((backdrop) =>
+            placeOf(backdrop, language, stage.bought.has(backdrop.id)),
+          ),
           characters: allowedCharacters(content, stage.excluded).map((persona) => characterOf(persona, language)),
           fresh: !stage.boardOpened,
         }
