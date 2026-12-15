@@ -80,7 +80,8 @@ Return one JSON object that follows the given schema, and nothing else.
 - For "serious": the characters comfort, and one of them says openly that the parents should know about this. If the worry concerns the child's home, they name trusted people outside the family instead, such as a teacher or a grandparent.`;
 }
 
-function personaBlock(cast: readonly Persona[], language: Language): string {
+/** Also read by the blind test of the measurement script, so its judge sees what the director saw. */
+export function personaBlock(cast: readonly Persona[], language: Language): string {
   const cards = cast.map((persona) => {
     const { text } = personaText(persona, language);
     const name = text.displayName ?? persona.name;
