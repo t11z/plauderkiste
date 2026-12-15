@@ -17,6 +17,7 @@ Memory across days, quests and stars, the typing measurement with the rest of th
 - [Appendix A: Quest catalogue](docs/appendix/quests.md)
 - [Appendix B: Characters](docs/appendix/characters.md)
 - [Appendix C: Orchestration spike](docs/spikes/orchestration.md)
+- [Appendix D: Measurement in phase 2](docs/measurements/phase-2.md)
 
 ## Key points
 
