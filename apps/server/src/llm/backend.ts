@@ -41,6 +41,8 @@ type Options = {
   fetch?: typeof fetch;
   /** How long the fake provider pretends to think. */
   fakeDelayMs?: number;
+  /** Repeats after a rate limit or a server error. The library waits two seconds before the first one. */
+  retries?: number;
 };
 
 function requireKey(access: Access): string {
@@ -195,7 +197,7 @@ export function createBackend(options: Options = {}): LlmBackend {
           abortSignal: request.signal ? AbortSignal.any([request.signal, timeout]) : timeout,
           maxOutputTokens: MAX_OUTPUT_TOKENS,
           // One repeat for a rate limit or a hiccup. Sampling parameters are left alone: newer models reject them.
-          maxRetries: 1,
+          maxRetries: options.retries ?? 1,
         });
         return {
           ok: true,

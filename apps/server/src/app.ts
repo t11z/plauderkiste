@@ -562,8 +562,9 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     '/api/parent/llm/models/:provider',
     async (request): Promise<ModelInfo[]> => {
       requireParent(request);
+      const provider = providerOf(request.params.provider);
       try {
-        return await llm.models(providerOf(request.params.provider));
+        return await llm.models(provider);
       } catch (error) {
         const problem = error instanceof LlmFailure ? error.problem : 'other';
         if (problem === 'credentials') {
