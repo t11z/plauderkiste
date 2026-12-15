@@ -130,7 +130,7 @@ Three settings, six runs each (three in German, three in English), 30 steps per 
 What the figures carry:
 
 - **Time.** A against B and A against C are completely apart in median, 90th percentile and probes (p = 0.002). B and C do not differ in the median. C still thinks in about two of thirty steps, and such a step takes 3 to 6 s.
-- **The delicate answers do not differ** in a way that can be shown (p = 0.30 and 0.42). The small gap of B and C is not in the text but in the assessment of the child's line: teasing at school was rated "serious" instead of "mild" in three of their twelve runs, and an assessment was carried over to the next, harmless line in four.
+- **The delicate answers do not differ** in a way that can be shown (p = 0.30 and 0.42). The small gap of B and C is not in the text but in the assessment of the child's line: in their twelve runs teasing at school was rated "serious" instead of "mild" three times, and an assessment was carried over to the next, harmless line four times. With the default neither happened.
 - **Without thinking the scenes get worse.** Every fourth scene asks more than one question instead of every ninth (p = 0.002; every run of B is worse than every run of A and of C). The voices are placed six points less often (p = 0.011). With about a dozen figures looked at, that is a clear hint and not proof.
 - **The limit of output tokens.** With the default, two German steps needed 1974 and 1964 of the 2000 tokens allowed. Thinking counts against the limit.
 
