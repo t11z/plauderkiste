@@ -1,4 +1,4 @@
-import { type Character, type Child, MESSAGE_MAX_LENGTH } from '@plauderkiste/shared';
+import { type Character, type Child, MESSAGE_MAX_LENGTH, TypingMeter, type TypingSums } from '@plauderkiste/shared';
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Failure } from '../api.ts';
 import { AvatarPicture } from '../components/Avatar.tsx';
@@ -26,7 +26,8 @@ type ComposerProps = {
   historyOpen: boolean;
   /** Changes whenever the box should get the keyboard back, for example after a character was clicked. */
   focusSignal: number;
-  onSend: (text: string) => Promise<void>;
+  /** typing: what was measured while the text was written. Sums, and never which key came when. */
+  onSend: (text: string, typing: TypingSums) => Promise<void>;
   onKey: (hasText: boolean) => void;
   onClearTo: () => void;
   onToggleHistory: () => void;
@@ -53,6 +54,10 @@ export function Composer({
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<TextKey | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
+  // The typing measurement (specification section 9). It sums up while the child writes, shows
+  // nothing, and what it holds goes along with the message and is then forgotten.
+  const meter = useRef<TypingMeter | null>(null);
+  meter.current ??= new TypingMeter();
 
   useEffect(() => {
     const field = box.current;
@@ -60,8 +65,17 @@ export function Composer({
     const refuse = (event: InputEvent) => {
       if (NOT_TYPED.has(event.inputType)) event.preventDefault();
     };
+    // The key says which key and when, the text that follows says which character it became.
+    const measure = (event: Event) => {
+      const input = event as InputEvent;
+      meter.current?.inserted(input.inputType.startsWith('insert') ? input.data : null);
+    };
     field.addEventListener('beforeinput', refuse);
-    return () => field.removeEventListener('beforeinput', refuse);
+    field.addEventListener('input', measure);
+    return () => {
+      field.removeEventListener('beforeinput', refuse);
+      field.removeEventListener('input', measure);
+    };
   }, []);
 
   // The box grows with the text, up to the height the stylesheet allows.
@@ -86,7 +100,9 @@ export function Composer({
     setBusy(true);
     setNote(null);
     try {
-      await onSend(clean);
+      await onSend(clean, meter.current?.sums() ?? { strokes: 0, deleted: 0, activeMs: 0, soft: 0, keys: [] });
+      // Only a message that went out starts the count anew: a second try sends the same sums, grown.
+      meter.current?.reset();
       setText('');
     } catch (failure) {
       // The text stays in the box: what was typed with effort is not lost to a hiccup.
@@ -173,7 +189,18 @@ export function Composer({
           }}
           onKeyDown={(event) => {
             // While a character is being composed, Enter belongs to the input method.
-            if (event.key === 'Enter' && !event.nativeEvent.isComposing) void submit(event);
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+              void submit(event);
+              return;
+            }
+            meter.current?.keyDown({
+              code: event.code,
+              key: event.key,
+              repeat: event.repeat,
+              // AltGr reports Ctrl and Alt on some systems and types characters such as @ and €.
+              shortcut: (event.ctrlKey || event.metaKey) && !event.getModifierState('AltGraph'),
+              at: event.timeStamp,
+            });
           }}
           onPaste={refuse}
           onDrop={refuse}

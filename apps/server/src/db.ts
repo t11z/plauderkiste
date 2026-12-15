@@ -298,6 +298,55 @@ export const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (child_id, kind, ref)
   ) STRICT;
   `,
+  `
+  -- Typing measurement (specification section 9). Sums only: no row says in which order or at what
+  -- moment a key was pressed. week: the Monday a week begins on, as a local date (2026-12-14).
+
+  -- One row per child and week. messages: messages typed on a physical keyboard. soft: characters
+  -- from an on-screen keyboard, which count towards nothing. target_chars, target_errors: the words
+  -- to type whose text is known (magic spell, tongue twister), and how many characters of the
+  -- first try differed from them.
+  CREATE TABLE typing_weeks (
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    week TEXT NOT NULL,
+    strokes INTEGER NOT NULL DEFAULT 0,
+    deleted INTEGER NOT NULL DEFAULT 0,
+    active_ms INTEGER NOT NULL DEFAULT 0,
+    messages INTEGER NOT NULL DEFAULT 0,
+    soft INTEGER NOT NULL DEFAULT 0,
+    target_chars INTEGER NOT NULL DEFAULT 0,
+    target_errors INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (child_id, week)
+  ) STRICT;
+
+  -- One row per child, week, physical key and character. ms: the time it took to get to the key,
+  -- summed over the timed keystrokes. undone: deleted again with the very next keystroke.
+  CREATE TABLE key_stats (
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    week TEXT NOT NULL,
+    code TEXT NOT NULL,
+    char TEXT NOT NULL,
+    count INTEGER NOT NULL DEFAULT 0,
+    ms INTEGER NOT NULL DEFAULT 0,
+    timed INTEGER NOT NULL DEFAULT 0,
+    undone INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (child_id, week, code, char)
+  ) STRICT;
+
+  -- A milestone counts the messages in which the child used a kind of character, and is reached
+  -- when there are enough of them.
+  CREATE TABLE typing_milestones (
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('capitals', 'punctuation', 'special', 'digits')),
+    messages INTEGER NOT NULL DEFAULT 0,
+    reached_at INTEGER,
+    PRIMARY KEY (child_id, kind)
+  ) STRICT;
+
+  ALTER TABLE play_sessions ADD COLUMN typed_strokes INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE play_sessions ADD COLUMN typed_deleted INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE play_sessions ADD COLUMN typed_ms INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 export function schemaVersion(db: Db): number {

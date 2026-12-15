@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import type { ChildInput, ModelChoice, ProviderId, RoomEvent } from '@plauderkiste/shared';
+import type { ChildInput, KeySum, ModelChoice, ProviderId, RoomEvent, TypingSums } from '@plauderkiste/shared';
 import type { InjectOptions, LightMyRequestResponse } from 'fastify';
 import { buildApp } from '../src/app.ts';
 import type { Config } from '../src/config.ts';
@@ -250,3 +250,36 @@ export function cookieFrom(response: LightMyRequestResponse, kind: 'parent' | 'd
 }
 
 export const kim = { nickname: 'Kim', address: 'neutral', avatar: 'star', language: 'de', readingLevel: 2 } as const;
+
+/** The sums a message would bring whose characters were all typed at the same pace, none taken back. */
+export function typed(
+  text: string,
+  options: { msPerKey?: number; slow?: Record<string, number>; undone?: string } = {},
+): TypingSums {
+  const keys = new Map<string, KeySum>();
+  let activeMs = 0;
+  let first = true;
+  for (const char of text) {
+    const code = /^[a-z]$/i.test(char) ? `Key${char.toUpperCase()}` : /^\d$/.test(char) ? `Digit${char}` : 'Other';
+    const id = `${code} ${char}`;
+    const key = keys.get(id) ?? { code, char, count: 0, ms: 0, timed: 0, undone: 0 };
+    key.count += 1;
+    if (!first) {
+      const ms = options.slow?.[char.toLowerCase()] ?? options.msPerKey ?? 300;
+      key.ms += ms;
+      key.timed += 1;
+      activeMs += ms;
+    }
+    if (options.undone?.includes(char) && key.undone < key.count - 1) key.undone += 1;
+    first = false;
+    keys.set(id, key);
+  }
+  const all = [...keys.values()];
+  return {
+    strokes: all.reduce((sum, key) => sum + key.count, 0),
+    deleted: all.reduce((sum, key) => sum + key.undone, 0),
+    activeMs,
+    soft: 0,
+    keys: all,
+  };
+}

@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import type { TypingSums } from '@plauderkiste/shared';
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 /** Gives the page a software passkey authenticator that confirms the user on its own, like a fingerprint that always matches. */
@@ -182,9 +183,21 @@ test('the parent creates a child, pairs the device, and the child talks with fiv
   await parent.keyboard.press('ControlOrMeta+V');
   await expect(messageBox(parent)).toHaveValue('');
 
-  await parent.keyboard.type('I like pirates');
+  // While the child writes, the browser sums up what the keyboard did. The sums go along with the
+  // message: each key and how often, the slip that was taken back, and not which key came when.
+  const sent = parent.waitForRequest((request) => request.method() === 'POST' && request.url().endsWith('/messages'));
+  await parent.keyboard.type('I like pirx', { delay: 20 });
+  await parent.keyboard.press('Backspace');
+  await parent.keyboard.type('ates', { delay: 20 });
   await parent.keyboard.press('Enter');
   await expect(ownLine(parent)).toHaveText('I like pirates');
+  const { typing } = (await sent).postDataJSON() as { typing: TypingSums };
+  expect(typing).toMatchObject({ strokes: 15, deleted: 1, soft: 0 });
+  expect(typing.activeMs).toBeGreaterThan(0);
+  expect(typing.keys.find((key) => key.char === 'x')).toMatchObject({ code: 'KeyX', count: 1, undone: 1 });
+  expect(typing.keys.find((key) => key.char === 'I')).toMatchObject({ code: 'KeyI', count: 1, undone: 0 });
+  expect(typing.keys.find((key) => key.char === 'i')).toMatchObject({ code: 'KeyI', count: 2 });
+  expect(Object.keys(typing).sort()).toEqual(['activeMs', 'deleted', 'keys', 'soft', 'strokes']);
   await expect(messageBox(parent)).toHaveValue('');
   // The characters answer; the child's own line leaves the stage when their scene is over.
   await expect(parent.locator('.child-bubble.leave')).toHaveCount(1, SCENE);

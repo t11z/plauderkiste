@@ -116,3 +116,4 @@ export type ModelTest = {
 export type ApiError = { error: string; message: string };
 
 export * from './room.ts';
+export * from './typing.ts';

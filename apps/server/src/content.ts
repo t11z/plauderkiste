@@ -114,7 +114,7 @@ const questTextSchema = z.object({
   /** How the quest goes, for the director. */
   direction: z.string().trim().min(20).max(600),
   /** One is drawn per run and fills {variant}: the question of "what if", the letter of the letter hunt. */
-  variants: z.array(z.string().trim().min(1).max(120)).max(12).default([]),
+  variants: z.array(z.string().trim().min(1).max(120)).max(26).default([]),
   /** Mechanic "exact": the words to type. One is drawn per run. They fit into a bubble of the first reading level. */
   targets: z.array(z.string().trim().min(8).max(80)).max(12).default([]),
   /** Mechanic "rounds": questions, each with every answer that counts as right. */

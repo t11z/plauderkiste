@@ -1,6 +1,6 @@
 import '@fontsource/stardos-stencil/700.css';
 import '../room/room.css';
-import type { Emoji } from '@plauderkiste/shared';
+import type { Emoji, TypingSums } from '@plauderkiste/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../components/ui.tsx';
 import { isUiLanguage, translator, useI18n } from '../i18n.tsx';
@@ -63,8 +63,8 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
   const to = snapshot?.cast.find((character) => character.id === picked) ?? null;
   const toId = to?.id ?? null;
   const onSend = useCallback(
-    async (text: string) => {
-      await say(text, toId);
+    async (text: string, typing: TypingSums) => {
+      await say(text, toId, typing);
       // The addressee holds for one message; the next one is for everybody again.
       setPicked(null);
       setListening(false);

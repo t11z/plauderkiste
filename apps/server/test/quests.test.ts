@@ -20,12 +20,16 @@ import {
   OFFER_WAIT,
   offered,
   ownLevel,
+  PRACTICE_WEIGHT,
+  pickLetter,
   prepare,
   type QuestCue,
   type QuestRun,
   questBlock,
   runTexts,
   starsForAmount,
+  targetAccuracy,
+  WEAK_LETTER_WEIGHT,
   weight,
 } from '../src/engine/quests.ts';
 import { CONTENT_DIR } from './helpers.ts';
@@ -62,6 +66,7 @@ function context(changes: Partial<DrawContext> = {}): DrawContext {
     facts: 0,
     last: new Map(),
     due: new Set(),
+    practice: new Set(),
     ...changes,
   };
 }
@@ -271,6 +276,28 @@ describe('words to type', () => {
   });
 });
 
+describe('how far a try is from its words', () => {
+  const spell = 'Abrakadabra, Deckel, spring auf!';
+
+  it('counts the characters there were to type and the ones that differ', () => {
+    expect(targetAccuracy(spell, spell)).toEqual({ chars: [...spell].length, errors: 0 });
+    expect(targetAccuracy(spell, 'Abrakadabra, Dekel, sprin auf!')).toEqual({ chars: [...spell].length, errors: 2 });
+    // Capitals and marks are part of what there was to type.
+    expect(targetAccuracy(spell, 'abrakadabra deckel spring auf').errors).toBe(5);
+  });
+
+  it('sees the same key in whatever quotes or spaces the keyboard made of it', () => {
+    expect(targetAccuracy("Potz Blitz, 's ist offen!", '  Potz  Blitz, ’s ist offen! ').errors).toBe(0);
+  });
+
+  it('never counts more errors than there were characters', () => {
+    expect(targetAccuracy('Hokus', 'Das ist aber ein ganz anderer und viel längerer Satz')).toEqual({
+      chars: 5,
+      errors: 5,
+    });
+  });
+});
+
 describe('answers to questions', () => {
   it('count whatever capitals and words stand around them', () => {
     expect(judgeAnswer(['Kamm', 'Säge'], 'ein Kamm!')).toBe(true);
@@ -374,6 +401,22 @@ describe('how likely a quest is drawn', () => {
     expect(weight(story, context({ last: yesterday, due: new Set(['to-be-continued']) }))).toBeCloseTo(1.8);
   });
 
+  it('offers what the typing measurement sees room for twice as often, and once however much fits', () => {
+    expect(weight(quest('naming'), context())).toBe(2);
+    expect(weight(quest('naming'), context({ practice: new Set(['capitals']) }))).toBe(2 * PRACTICE_WEIGHT);
+    expect(weight(quest('naming'), context({ practice: new Set(['number-row']) }))).toBe(2);
+    const usual = weight(quest('school-day'), context());
+    expect(weight(quest('school-day'), context({ practice: new Set(['volume', 'flow']) }))).toBe(
+      usual * PRACTICE_WEIGHT,
+    );
+    // It shifts the draw and never narrows it: every other quest can still come up.
+    const pool = [quest('what-if'), quest('naming')];
+    const practice = new Set(['capitals']);
+    expect(drawQuest(pool, context({ practice }), () => 0)?.id).toBe('what-if');
+    expect(drawQuest(pool, context({ practice }), () => 0.42)?.id).toBe('what-if');
+    expect(drawQuest(pool, context({ practice }), () => 0.44)?.id).toBe('naming');
+  });
+
   it('draws by weight, and nothing when nothing can be offered', () => {
     const pool = [quest('what-if'), quest('naming')];
     // what-if weighs 3 of 5 here: it is drawn for the first three fifths.
@@ -383,6 +426,49 @@ describe('how likely a quest is drawn', () => {
     expect(drawQuest(pool, context(), () => 0.61)?.id).toBe('naming');
     expect(drawQuest(pool, context(), () => 0.999)?.id).toBe('naming');
     expect(drawQuest(pool, context({ typesOff: ['inventing'] }), () => 0)).toBeNull();
+  });
+});
+
+describe('the letter of a letter game', () => {
+  const letters = ['A', 'B', 'C', 'D'];
+
+  it('is any letter of the file for a child the measurement says nothing about', () => {
+    expect(pickLetter(letters, [], () => 0)).toBe('A');
+    expect(pickLetter(letters, [], () => 0.49)).toBe('B');
+    expect(pickLetter(letters, [], () => 0.51)).toBe('C');
+    expect(pickLetter(letters, [], () => 0.999)).toBe('D');
+    expect(pickLetter([], ['a'], () => 0)).toBeUndefined();
+  });
+
+  it('is a letter the child is slow on four times as likely as another', () => {
+    expect(WEAK_LETTER_WEIGHT).toBe(4);
+    // A and B weigh one each, C four, D one: C takes the stretch from two to six sevenths.
+    expect(pickLetter(letters, ['c'], () => 0)).toBe('A');
+    expect(pickLetter(letters, ['c'], () => 1.9 / 7)).toBe('B');
+    expect(pickLetter(letters, ['c'], () => 2.1 / 7)).toBe('C');
+    expect(pickLetter(letters, ['c'], () => 5.9 / 7)).toBe('C');
+    expect(pickLetter(letters, ['c'], () => 6.1 / 7)).toBe('D');
+  });
+
+  it('stays among the letters of the file, whatever the child is slow on', () => {
+    for (const point of [0, 0.3, 0.6, 0.999])
+      expect(pickLetter(letters, ['x', 'q'], () => point)).toBe(pickLetter(letters, [], () => point));
+  });
+
+  it('goes into the letter hunt, and into no game whose variants are words', () => {
+    const hunt = quest('letter-hunt');
+    const huntText = questText(hunt, 'de');
+    const rhyme = quest('rhyme-time');
+    const rhymeText = questText(rhyme, 'de');
+    if (!huntText || !rhymeText) throw new Error('The letter games have no German text.');
+    const setting = { cast: STARTERS, host: 'bolle', chapter: 1 };
+    expect(prepare(hunt, huntText, setting, () => 0.5).variant).toBe('M');
+    // Eighteen letters, T the sixteenth: weighing four it takes the stretch that was W's.
+    expect(prepare(hunt, huntText, { ...setting, weakLetters: ['t'] }, () => 0.9).variant).toBe('T');
+    expect(prepare(hunt, huntText, setting, () => 0.9).variant).toBe('W');
+    expect(prepare(rhyme, rhymeText, { ...setting, weakLetters: ['m', 'h'] }, () => 0).variant).toBe(
+      prepare(rhyme, rhymeText, setting, () => 0).variant,
+    );
   });
 });
 
