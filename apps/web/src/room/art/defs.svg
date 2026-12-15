@@ -1,0 +1,23 @@
+<!-- Gradients, patterns and clip paths shared by the room and the characters. -->
+  <linearGradient id="pxBody" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#43D3C5"/><stop offset=".55" stop-color="#27BFB0"/><stop offset="1" stop-color="#1FAA9D"/>
+  </linearGradient>
+  <linearGradient id="pxHead" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4AD8CA"/><stop offset=".6" stop-color="#27BFB0"/><stop offset="1" stop-color="#1C9C90"/>
+  </linearGradient>
+  <pattern id="pxTape" width="10" height="10" patternUnits="userSpaceOnUse">
+    <rect width="10" height="10" fill="#FFD24A"/><rect x="0" y="0" width="1.4" height="5" fill="#16224D"/><rect x="5" y="0" width="1" height="3" fill="#16224D"/>
+  </pattern>
+  <pattern id="pxScan" width="6" height="5" patternUnits="userSpaceOnUse"><rect width="6" height="1.2" fill="#8CFFEC" opacity=".16"/></pattern>
+  <clipPath id="pxScreenClip"><rect x="-81" y="-287" width="162" height="76" rx="22"/></clipPath>
+  <clipPath id="windowClip"><path d="M474,552 L474,380 A86,86 0 0 1 646,380 L646,552 Z"/></clipPath>
+  <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" class="sky-top-stop"/><stop offset="1" class="sky-bottom-stop"/>
+  </linearGradient>
+  <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#FFE9A8" stop-opacity=".9"/><stop offset=".45" stop-color="#FFD66B" stop-opacity=".35"/><stop offset="1" stop-color="#FFD66B" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="rugShade" cx=".5" cy=".5" r=".5">
+    <stop offset=".55" stop-color="#E86A8F"/><stop offset="1" stop-color="#E0527B"/>
+  </radialGradient>
+<clipPath id="knShirtClip"><path d="M-72,-292 C-94,-252 -98,-192 -88,-140 C-50,-126 50,-126 88,-140 C98,-192 94,-252 72,-292 Z"/></clipPath>

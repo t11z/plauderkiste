@@ -1,0 +1,71 @@
+import type { ModelChoice, ProviderId } from '@plauderkiste/shared';
+import type { z } from 'zod';
+import type { SceneHint } from '../engine/types.ts';
+
+/**
+ * The thin interface of our own over the language models (specification section 13.1):
+ * "return an object following this schema for this prompt" and "list the models".
+ */
+
+export type LlmTask = 'dialogue' | 'check' | 'summary' | 'test';
+
+export type TokenUsage = {
+  inputTokens: number;
+  /** The part of inputTokens the provider served from its prompt cache. */
+  cachedInputTokens: number;
+  outputTokens: number;
+  /** The provider reported nothing, so the figures were estimated from the prompt length. */
+  estimated: boolean;
+};
+
+/** format: answered, but not with the object asked for. aborted: we cancelled the call ourselves. */
+export type LlmProblem = 'format' | 'credentials' | 'unreachable' | 'aborted' | 'other';
+
+export type ObjectRequest<T> = {
+  /** Rules and persona cards. Stays the same within a session, so providers can cache it. */
+  system: string;
+  /** Everything that changes from step to step. */
+  prompt: string;
+  schema: z.ZodType<T>;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+  /** Real providers ignore this. It tells the built-in fake which prepared scene is wanted. */
+  hint?: SceneHint;
+};
+
+export type ObjectResult<T> =
+  | { ok: true; object: T; usage: TokenUsage; ms: number }
+  | { ok: false; problem: LlmProblem; usage: TokenUsage; ms: number };
+
+/** What a provider needs to be reached. Never leaves the server. */
+export type Access = { apiKey: string | null; baseUrl: string | null };
+
+export type RawModel = { id: string; name: string; created: number | null };
+
+export class LlmFailure extends Error {
+  readonly problem: LlmProblem;
+  constructor(problem: LlmProblem, message: string = problem) {
+    super(message);
+    this.problem = problem;
+  }
+}
+
+export interface LlmBackend {
+  generateObject<T>(choice: ModelChoice, access: Access, request: ObjectRequest<T>): Promise<ObjectResult<T>>;
+  /** Every model the provider offers right now, unfiltered. Throws LlmFailure. */
+  listModels(provider: ProviderId, access: Access): Promise<RawModel[]>;
+}
+
+/** Rough and deliberately on the high side: about three characters per token. */
+export function estimateTokens(text: string): number {
+  return Math.ceil(text.length / 3);
+}
+
+export function estimatedUsage<T>(request: ObjectRequest<T>): TokenUsage {
+  return {
+    inputTokens: estimateTokens(request.system) + estimateTokens(request.prompt),
+    cachedInputTokens: 0,
+    outputTokens: 0,
+    estimated: true,
+  };
+}

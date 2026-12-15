@@ -1,5 +1,18 @@
 import { z } from 'zod';
-import { AVATARS, FORMS_OF_ADDRESS, LABEL_MAX_LENGTH, LANGUAGES, MAX_CHILDREN, NAME_MAX_LENGTH } from './index.ts';
+import {
+  ASSESSMENT_LEVELS,
+  AVATARS,
+  EMOJIS,
+  FORMS_OF_ADDRESS,
+  LABEL_MAX_LENGTH,
+  LANGUAGES,
+  MAX_CHILDREN,
+  MESSAGE_MAX_LENGTH,
+  NAME_MAX_LENGTH,
+  PROVIDERS,
+  QUEST_STATES,
+  TOPICS,
+} from './index.ts';
 
 const name = z.string().trim().min(1).max(NAME_MAX_LENGTH);
 const label = z.string().trim().min(1).max(LABEL_MAX_LENGTH);
@@ -21,3 +34,69 @@ export const pairingInput = z.object({ childIds: z.array(z.string().min(1).max(4
 export const pairingRedeemInput = z.object({ code: z.string().min(1).max(40) });
 
 export type InvitationKind = z.infer<typeof invitationInput>['kind'];
+
+/* ------------------------------------------------------------------------ room */
+
+const connection = z.string().min(1).max(60);
+
+export const roomMessageInput = z.object({
+  connection,
+  text: z.string().min(1).max(MESSAGE_MAX_LENGTH),
+  /** The character the child addressed by clicking it, if any. */
+  to: z.string().min(1).max(40).nullable(),
+});
+export const roomTypingInput = z.object({ connection, hasText: z.boolean() });
+export const roomReactionInput = z.object({
+  connection,
+  messageId: z.string().min(1).max(40),
+  /** null takes the reaction back. */
+  emoji: z.enum(EMOJIS).nullable(),
+});
+export const roomVisibilityInput = z.object({ connection, visible: z.boolean() });
+export const roomLeaveInput = z.object({ connection });
+
+/**
+ * What the director has to return for a room with the given cast (specification section 5.2).
+ * The schema names only shapes and allowed values. Counts and lengths are enforced in code,
+ * because providers support different subsets of JSON Schema for structured output.
+ */
+export function sceneSchema(castIds: readonly string[]) {
+  const [first, ...rest] = castIds;
+  if (first === undefined) throw new Error('A scene needs at least one character.');
+  const speaker = z.enum([first, ...rest]);
+  return z.object({
+    bubbles: z
+      .array(
+        z.object({
+          speaker,
+          text: z.string().describe('What the character says, as plain text in the play language.'),
+          to: z
+            .enum(['child', first, ...rest])
+            .nullable()
+            .describe('Whom the character addresses, or null.'),
+        }),
+      )
+      .describe('One to three speech bubbles in speaking order.'),
+    reactions: z
+      .array(z.object({ by: speaker, emoji: z.enum(EMOJIS) }))
+      .describe("Zero to two emoji reactions of characters to the child's last message."),
+    quest: z.object({ state: z.enum(QUEST_STATES), contributionCounts: z.boolean() }),
+    assessment: z
+      .object({
+        level: z.enum(ASSESSMENT_LEVELS),
+        topic: z.enum(TOPICS).nullable(),
+        homeRelated: z.boolean(),
+        paraphrase: z.string().nullable().describe('One sentence without quoting the child. Only for level "serious".'),
+      })
+      .describe("Assessment of the child's last message."),
+  });
+}
+
+/* ---------------------------------------------------------- providers and models */
+
+export const providerKeyInput = z.object({ key: z.string().trim().min(8).max(400) });
+export const ollamaInput = z.object({ baseUrl: z.string().trim().min(1).max(200) });
+export const modelChoiceInput = z.object({
+  provider: z.enum(PROVIDERS),
+  model: z.string().trim().min(1).max(200),
+});

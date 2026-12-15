@@ -1,19 +1,134 @@
+import { resolve } from 'node:path';
+import type { ChildInput, ModelChoice, ProviderId, RoomEvent } from '@plauderkiste/shared';
 import type { InjectOptions, LightMyRequestResponse } from 'fastify';
 import { buildApp } from '../src/app.ts';
 import type { Config } from '../src/config.ts';
+import { loadContent } from '../src/content.ts';
 import { migrate, openDb } from '../src/db.ts';
+import type { Subscriber, Timers } from '../src/engine/room.ts';
+import { createBackend } from '../src/llm/backend.ts';
+import type { Access, LlmBackend, ObjectRequest, ObjectResult, RawModel } from '../src/llm/types.ts';
 import * as store from '../src/store.ts';
+import { memoryVault } from '../src/vault.ts';
 
 export const ORIGIN = 'http://localhost:8080';
+export const CONTENT_DIR = resolve(import.meta.dirname, '../../../content');
 export const MINUTE = 60_000;
+
+/** Lets pending promises settle, including those of a model call that answers at once. */
+export const settle = () => new Promise<void>((done) => setImmediate(done));
+
+/**
+ * A clock the test moves by hand. `now` can be set directly; advance() also runs every timer
+ * that falls due on the way, in order, and lets promises settle in between.
+ */
+export function manualClock(start = Date.UTC(2026, 0, 5, 12)) {
+  let sequence = 0;
+  const pending = new Map<number, { due: number; callback: () => void }>();
+  const timers: Timers = {
+    set(callback, ms) {
+      sequence += 1;
+      pending.set(sequence, { due: clock.now + ms, callback });
+      return sequence;
+    },
+    clear(handle) {
+      pending.delete(handle as number);
+    },
+  };
+  const clock = {
+    now: start,
+    timers,
+    pending: () => pending.size,
+    async advance(ms: number): Promise<void> {
+      const target = clock.now + ms;
+      for (;;) {
+        await settle();
+        const next = [...pending.entries()]
+          .filter(([, timer]) => timer.due <= target)
+          .sort((a, b) => a[1].due - b[1].due || a[0] - b[0])[0];
+        if (!next) break;
+        pending.delete(next[0]);
+        clock.now = Math.max(clock.now, next[1].due);
+        next[1].callback();
+      }
+      clock.now = target;
+      await settle();
+    },
+  };
+  return clock;
+}
+
+export type ManualClock = ReturnType<typeof manualClock>;
+
+type Responder = (request: ObjectRequest<unknown>) => ObjectResult<unknown> | Promise<ObjectResult<unknown>>;
+
+const NO_USAGE = { inputTokens: 100, cachedInputTokens: 0, outputTokens: 20, estimated: false };
+
+/** Shorthand for what a model call returns in a scripted test. */
+export const answer = {
+  ok: (object: unknown): ObjectResult<unknown> => ({ ok: true, object, usage: NO_USAGE, ms: 5 }),
+  fail: (problem: 'format' | 'credentials' | 'unreachable' | 'other'): ObjectResult<unknown> => ({
+    ok: false,
+    problem,
+    usage: { ...NO_USAGE, outputTokens: 0 },
+    ms: 5,
+  }),
+  /** Stays open until the caller aborts, like a model that is still thinking. */
+  hang: (): Responder => (request) =>
+    new Promise((done) => {
+      const aborted = () =>
+        done({ ok: false, problem: 'aborted', usage: { ...NO_USAGE, outputTokens: 0, estimated: true }, ms: 5 });
+      if (request.signal?.aborted) aborted();
+      else request.signal?.addEventListener('abort', aborted, { once: true });
+    }),
+};
+
+/**
+ * A backend whose answers the test lines up beforehand. Without a prepared answer it behaves like
+ * the built-in fake provider, whatever provider is selected, and answers without delay.
+ */
+export function scriptedBackend() {
+  const fake = createBackend({ fakeDelayMs: 0 });
+  const queue: Array<Responder | ObjectResult<unknown>> = [];
+  const calls: Array<{ choice: ModelChoice; access: Access; request: ObjectRequest<unknown> }> = [];
+  const models = new Map<ProviderId, RawModel[] | Error>();
+  const backend: LlmBackend = {
+    async generateObject<T>(choice: ModelChoice, access: Access, request: ObjectRequest<T>) {
+      calls.push({ choice, access, request: request as ObjectRequest<unknown> });
+      const next = queue.shift();
+      if (next === undefined)
+        return fake.generateObject({ provider: 'fake', model: 'prepared-scenes' }, access, request);
+      const result = typeof next === 'function' ? await next(request as ObjectRequest<unknown>) : next;
+      return result as ObjectResult<T>;
+    },
+    async listModels(provider, access) {
+      const listed = models.get(provider);
+      if (listed instanceof Error) throw listed;
+      return listed ?? fake.listModels(provider, access);
+    },
+  };
+  return {
+    backend,
+    calls,
+    models,
+    /** Lines up the answers to the next model calls, in order. */
+    next(...answers: Array<Responder | ObjectResult<unknown>>) {
+      queue.push(...answers);
+    },
+    waiting: () => queue.length,
+  };
+}
 
 type RequestOptions = { cookie?: string; body?: unknown; origin?: string | null };
 
-/** An app on an in-memory database with a clock the test moves by hand. */
-export async function harness(options: { config?: Partial<Config>; parent?: boolean } = {}) {
+/** An app on an in-memory database with a clock the test moves by hand and a model that answers as scripted. */
+export async function harness(
+  options: { config?: Partial<Config>; parent?: boolean; env?: Record<string, string | undefined> } = {},
+) {
   const db = openDb(':memory:');
   migrate(db);
-  const clock = { now: Date.UTC(2026, 0, 5, 12) };
+  const clock = manualClock();
+  const llm = scriptedBackend();
   const config: Config = {
     origin: ORIGIN,
     rpId: 'localhost',
@@ -23,11 +138,23 @@ export async function harness(options: { config?: Partial<Config>; parent?: bool
     trustProxy: false,
     secureCookies: false,
     webRoot: null,
+    contentDir: CONTENT_DIR,
     rateLimit: false,
     ...options.config,
   };
-  const app = await buildApp({ config, db, now: () => clock.now });
+  const app = await buildApp({
+    config,
+    db,
+    now: () => clock.now,
+    timers: clock.timers,
+    content: loadContent(CONTENT_DIR),
+    vault: memoryVault(),
+    backend: llm.backend,
+    env: options.env ?? {},
+    random: () => 0,
+  });
   const parentCookie = `${config.secureCookies ? '__Host-' : ''}plauderkiste_parent`;
+  const deviceCookie = `${config.secureCookies ? '__Host-' : ''}plauderkiste_device`;
 
   const addParent = (displayName: string, credentialId: string): string => {
     // The server hands this id to the browser as base64url, so it has to be valid base64url like the real ones.
@@ -56,10 +183,43 @@ export async function harness(options: { config?: Partial<Config>; parent?: bool
     return app.inject({ method, url, headers, ...(body === undefined ? {} : { payload: body as object }) });
   };
 
-  return { app, db, clock, config, parentId, addParent, signIn, request };
+  /** A child profile and a device that is paired for it, without going through the parent area. */
+  const addChild = (input: Partial<ChildInput> = {}) => {
+    const child = store.createChild(db, { ...kim, ...input }, clock.now);
+    const device = `${deviceCookie}=${store.createDeviceSession(db, { label: 'Laptop', childIds: [child.id] }, clock.now)}`;
+    return { child, device };
+  };
+
+  return { app, db, clock, llm, config, parentId, addParent, signIn, request, addChild };
 }
 
 export type Harness = Awaited<ReturnType<typeof harness>>;
+
+/** Stands in for a device's connection to a room and records what the room sends. */
+export function listener(id = 'connection-1') {
+  const events: RoomEvent[] = [];
+  const state = { closed: false };
+  const subscriber: Subscriber = {
+    id,
+    send: (event) => {
+      events.push(event);
+    },
+    close: () => {
+      state.closed = true;
+    },
+  };
+  return {
+    subscriber,
+    events,
+    state,
+    /** The lines the room has shown so far, as "author: text". */
+    lines: () =>
+      events.flatMap((event) => (event.type === 'message' ? [`${event.message.author}: ${event.message.text}`] : [])),
+    phases: () => events.flatMap((event) => (event.type === 'phase' ? [event.phase] : [])),
+    of: <T extends RoomEvent['type']>(type: T) =>
+      events.filter((event): event is Extract<RoomEvent, { type: T }> => event.type === type),
+  };
+}
 
 /** The cookie a response sets, in the form a later request sends it back. */
 export function cookieFrom(response: LightMyRequestResponse, kind: 'parent' | 'device'): string {

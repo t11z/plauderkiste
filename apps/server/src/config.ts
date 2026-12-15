@@ -12,6 +12,8 @@ export type Config = {
   secureCookies: boolean;
   /** Directory with the built web interface, or null when it is served elsewhere (development). */
   webRoot: string | null;
+  /** Directory with persona cards and the other data files that ship with the application. */
+  contentDir: string;
   rateLimit: boolean;
 };
 
@@ -60,6 +62,7 @@ export function loadConfig(env: Env = process.env): Config {
     trustProxy: /^(1|true|yes)$/i.test(env.TRUST_PROXY ?? ''),
     secureCookies: url.protocol === 'https:',
     webRoot,
+    contentDir: resolve(env.CONTENT_DIR ?? resolve(import.meta.dirname, '../../../content')),
     rateLimit: true,
   };
 }

@@ -19,6 +19,7 @@ import { AvatarPicture } from '../components/Avatar.tsx';
 import { Qr } from '../components/Qr.tsx';
 import { Button, ConfirmRemove, ErrorNote, Field, Sheet, useTask } from '../components/ui.tsx';
 import { PLAY_LANGUAGE_NAMES, useI18n } from '../i18n.tsx';
+import { ModelSection } from './ModelSection.tsx';
 
 const isUnauthorized = (error: unknown) => error instanceof Failure && error.status === 401;
 
@@ -94,6 +95,7 @@ export function ParentArea({ onLeave, onDeviceChange, onRecover }: Props) {
       </div>
       <ChildrenSection overview={overview} act={act} />
       <DevicesSection overview={overview} act={act} onDeviceChange={onDeviceChange} onLeave={onLeave} />
+      <ModelSection overview={overview} act={act} />
       <ParentsSection overview={overview} act={act} />
     </Sheet>
   );

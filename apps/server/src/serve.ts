@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { DB_FILE, migrate, openDb } from './db.ts';
+import * as rooms from './room-store.ts';
 import * as store from './store.ts';
 
 const PURGE_INTERVAL = 15 * 60_000;
@@ -29,8 +30,14 @@ export async function serve(): Promise<void> {
     app.log.info({ from: migration.from, to: migration.to, backup: migration.backup }, 'database schema updated');
   }
 
-  store.purgeExpired(db, Date.now());
-  const timer = setInterval(() => store.purgeExpired(db, Date.now()), PURGE_INTERVAL);
+  // Rooms live in memory, so a session that was open when the last process stopped is over.
+  rooms.closeOpenSessions(db, Date.now());
+  const purge = () => {
+    store.purgeExpired(db, Date.now());
+    rooms.purgeVerbatim(db, Date.now());
+  };
+  purge();
+  const timer = setInterval(purge, PURGE_INTERVAL);
   timer.unref();
 
   let stopping = false;

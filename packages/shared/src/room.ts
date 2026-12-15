@@ -1,0 +1,134 @@
+/**
+ * The room as server and browser see it: scene format, history entries and the events of the
+ * live channel (specification sections 4 and 5). No runtime dependencies.
+ */
+import type { Child, Language, ReadingLevel } from './index.ts';
+
+/** The five reactions of the product. Nothing else is ever stored or shown as a reaction. */
+export const EMOJIS = ['👍', '❤️', '😂', '😮', '😢'] as const;
+export type Emoji = (typeof EMOJIS)[number];
+
+/** Fixed topic list of the assessment, so that no free text reaches the parent area (section 10.2). */
+export const TOPICS = [
+  'friends',
+  'school',
+  'fear',
+  'sadness',
+  'grief',
+  'illness',
+  'bullying',
+  'family',
+  'body',
+  'violence',
+  'self-harm',
+  'strangers',
+  'other',
+] as const;
+export type TopicId = (typeof TOPICS)[number];
+
+/** These topics count as serious in code, whatever the model says (section 5.5). */
+export const ALWAYS_SERIOUS_TOPICS: readonly TopicId[] = ['violence', 'self-harm', 'strangers'];
+
+export const ASSESSMENT_LEVELS = ['none', 'mild', 'serious'] as const;
+export type AssessmentLevel = (typeof ASSESSMENT_LEVELS)[number];
+
+export const QUEST_STATES = ['none', 'offered', 'active', 'declined'] as const;
+export type QuestState = (typeof QUEST_STATES)[number];
+
+export type PersonaId = string;
+/** Who a line is meant for: the child, one of the characters, or nobody in particular. */
+export type Addressee = 'child' | PersonaId | null;
+
+/** What the director returns for one conversational step (section 5.2). */
+export type Scene = {
+  bubbles: Array<{ speaker: PersonaId; text: string; to: Addressee }>;
+  reactions: Array<{ by: PersonaId; emoji: Emoji }>;
+  quest: { state: QuestState; contributionCounts: boolean };
+  assessment: {
+    level: AssessmentLevel;
+    topic: TopicId | null;
+    homeRelated: boolean;
+    paraphrase: string | null;
+  };
+};
+
+/** Limits per reading level (section 4.2). wordMs is the base time one word takes to appear. */
+export const READING: Record<ReadingLevel, { bubbleChars: number; maxBubbles: number; wordMs: number }> = {
+  1: { bubbleChars: 80, maxBubbles: 2, wordMs: 520 },
+  2: { bubbleChars: 110, maxBubbles: 3, wordMs: 400 },
+  3: { bubbleChars: 140, maxBubbles: 3, wordMs: 300 },
+};
+
+export const MESSAGE_MAX_LENGTH = 500;
+export const CAST_MIN = 3;
+export const CAST_MAX = 7;
+
+export const splitWords = (text: string): string[] => text.split(/\s+/).filter(Boolean);
+
+/** The time each word of a bubble takes to appear: longer words and sentence ends take longer. */
+export function wordTimes(text: string, level: ReadingLevel): number[] {
+  const base = READING[level].wordMs;
+  return splitWords(text).map((word) => {
+    let time = base * (0.55 + Math.min(word.length, 12) * 0.075);
+    if (/[.!?…]$/.test(word)) time += base * 0.7;
+    else if (/[,:;]$/.test(word)) time += base * 0.35;
+    return time;
+  });
+}
+
+/** How long a bubble takes to fill, so server and browser agree on when the next one may follow. */
+export function revealDuration(text: string, level: ReadingLevel): number {
+  return Math.round(wordTimes(text, level).reduce((sum, time) => sum + time, 0));
+}
+
+/** Time to finish reading a bubble before the next one starts. Grows with the length of the text. */
+export function readingPause(text: string, level: ReadingLevel): number {
+  return Math.round(700 + text.length * READING[level].wordMs * 0.035);
+}
+
+/** A character as the child view needs it. Everything else on the persona card stays on the server. */
+export type Character = {
+  id: PersonaId;
+  /** Shown name in the play language, for example "Käpt'n Knurr". */
+  name: string;
+  /** Short description for the history and for screen readers, for example "bear, baker". */
+  role: string;
+  /** Which drawing to use. */
+  rig: string;
+};
+
+export type RoomReaction = { by: 'child' | PersonaId; emoji: Emoji };
+
+export type RoomMessage = {
+  id: string;
+  at: number;
+  author: 'child' | PersonaId;
+  text: string;
+  to: Addressee;
+  reactions: RoomReaction[];
+};
+
+/**
+ * waiting: nothing happens, the child may write. thinking: the director is working.
+ * playing: a scene is being shown. resting: the provider failed repeatedly and the characters take a break.
+ */
+export type RoomPhase = 'waiting' | 'thinking' | 'playing' | 'resting';
+
+export type RoomSnapshot = {
+  child: Child;
+  language: Language;
+  cast: Character[];
+  history: RoomMessage[];
+  phase: RoomPhase;
+};
+
+export type RoomEvent =
+  /** First event on every connection: the state to start from, and the id this connection signs its requests with. */
+  | { type: 'ready'; connection: string; snapshot: RoomSnapshot }
+  | { type: 'phase'; phase: RoomPhase }
+  /** A new entry. For a character's line, revealMs says how long the bubble takes to fill. */
+  | { type: 'message'; message: RoomMessage; revealMs: number }
+  | { type: 'reaction'; messageId: string; by: 'child' | PersonaId; emoji: Emoji | null }
+  /** The same profile was opened on another device, which now owns the room. */
+  | { type: 'taken-over' }
+  | { type: 'closed'; reason: 'left' | 'silence' };

@@ -9,11 +9,16 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.120",
+    "@ai-sdk/google": "^4.0.139",
+    "@ai-sdk/openai": "^4.0.134",
+    "@ai-sdk/openai-compatible": "^3.0.105",
     "@fastify/cookie": "^11.1.5",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/static": "^11.0.0",
     "@plauderkiste/shared": "*",
     "@simplewebauthn/server": "^14.2.0",
+    "ai": "^7.1.5",
     "fastify": "^5.12.9",
     "zod": "^4.6.7"
   },

@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 /** Gives the page a software passkey authenticator that confirms the user on its own, like a fingerprint that always matches. */
@@ -27,6 +29,50 @@ async function newDevice(browser: Browser, options: { passkeys: boolean }): Prom
 const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { name });
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
 
+/** The room: the lines on stage, the child's own line, and the box to type in. */
+const bubbles = (page: Page) => page.locator('.bubble');
+const ownLine = (page: Page) => page.locator('.child-bubble');
+const messageBox = (page: Page) => page.getByLabel('Your message');
+/** Characters take their time to speak, one word after the other. */
+const SCENE = { timeout: 20_000 };
+
+/**
+ * Stands in for a model server in the household's network: it speaks the two endpoints of Ollama
+ * that the application uses and plays every scene with the same line.
+ */
+async function startModelServer(line: string): Promise<{ server: Server; baseUrl: string; calls: () => number }> {
+  let calls = 0;
+  const scene = {
+    bubbles: [{ speaker: 'pixel', text: line, to: 'child' }],
+    reactions: [],
+    quest: { state: 'none', contributionCounts: false },
+    assessment: { level: 'none', topic: null, homeRelated: false, paraphrase: null },
+  };
+  const server = createServer((incoming, outgoing) => {
+    incoming.resume();
+    incoming.on('end', () => {
+      const body =
+        incoming.url === '/api/tags'
+          ? { models: [{ name: 'qwen3:8b', modified_at: '2026-11-01T10:00:00Z' }] }
+          : {
+              id: 'chatcmpl-1',
+              object: 'chat.completion',
+              created: 1_767_600_000,
+              model: 'qwen3:8b',
+              choices: [
+                { index: 0, message: { role: 'assistant', content: JSON.stringify(scene) }, finish_reason: 'stop' },
+              ],
+              usage: { prompt_tokens: 900, completion_tokens: 40, total_tokens: 940 },
+            };
+      if (incoming.url !== '/api/tags') calls += 1;
+      outgoing.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+    });
+  });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  const { port } = server.address() as AddressInfo;
+  return { server, baseUrl: `http://127.0.0.1:${port}`, calls: () => calls };
+}
+
 async function confirmWithPasskey(page: Page): Promise<void> {
   await expect(heading(page, 'Parent area')).toBeVisible();
   await button(page, 'Continue with passkey').click();
@@ -53,7 +99,7 @@ test('a fresh instance is set up with the code from the log', async ({ browser }
   await expect(parent.getByText('No child profile yet.')).toBeVisible();
 });
 
-test('the parent creates a child, pairs the device, and the child opens the empty room', async () => {
+test('the parent creates a child, pairs the device, and the child talks with five characters', async () => {
   await button(parent, 'Add a child').click();
   await parent.getByLabel('Nickname').fill('Kim');
   await parent.getByLabel('Rocket').check({ force: true });
@@ -67,16 +113,60 @@ test('the parent creates a child, pairs the device, and the child opens the empt
 
   await expect(heading(parent, 'Who is chatting today?')).toBeVisible();
   await button(parent, 'Kim').click();
-  await expect(heading(parent, 'Hello, Kim!')).toBeVisible();
-  await expect(parent.getByText('The room is still empty.')).toBeVisible();
+
+  // No model is chosen, so the built-in demo plays: five characters, and two of them say hello.
+  await expect(button(parent, /^Write to /)).toHaveCount(5);
+  await expect(bubbles(parent).first()).toContainText(/Hello Kim! I am .+\. Nice to meet you!/);
+  // On the first visit the child is told once that big worries reach the parents.
+  await expect(bubbles(parent).filter({ hasText: 'we tell your parents' })).toBeVisible(SCENE);
+  await expect(parent.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+
+  // The box has the keyboard from the start. Every character is typed: pasting puts nothing in.
+  await expect(messageBox(parent)).toBeFocused();
+  await parent.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await parent.evaluate(() => navigator.clipboard.writeText('pasted text'));
+  expect(await parent.evaluate(() => navigator.clipboard.readText())).toBe('pasted text');
+  await parent.keyboard.press('ControlOrMeta+V');
+  await expect(messageBox(parent)).toHaveValue('');
+
+  await parent.keyboard.type('I like pirates');
+  await parent.keyboard.press('Enter');
+  await expect(ownLine(parent)).toHaveText('I like pirates');
+  await expect(messageBox(parent)).toHaveValue('');
+  // The characters answer; the child's own line leaves the stage when their scene is over.
+  await expect(parent.locator('.child-bubble.leave')).toHaveCount(1, SCENE);
+  await expect(bubbles(parent).last()).toBeVisible();
+
+  // A reaction marks a character's line and can be taken back.
+  const line = bubbles(parent).last();
+  await line.hover();
+  await line.getByRole('button', { name: 'Heart' }).click();
+  await expect(line.getByRole('button', { name: 'Heart' })).toHaveAttribute('aria-pressed', 'true');
+
+  // Clicking a character addresses the next message to it.
+  await button(parent, /^Write to Pixel/).click();
+  await expect(button(parent, /^To Pixel/)).toBeVisible();
+  await expect(messageBox(parent)).toBeFocused();
+  await button(parent, /^To Pixel/).click();
+  await expect(button(parent, /^To Pixel/)).toBeHidden();
+
+  // The history holds what was said, with the reaction.
+  await button(parent, 'History').click();
+  const history = parent.getByRole('complementary', { name: 'History' });
+  await expect(history.getByRole('listitem').filter({ hasText: 'I like pirates' })).toBeVisible();
+  await expect(history.getByRole('listitem').filter({ hasText: 'Nice to meet you!' })).toBeVisible();
+  await expect(history.getByRole('button', { name: 'Heart', pressed: true })).toHaveCount(1);
+  await button(parent, 'Close the history').click();
 
   // A reload keeps the child in the room: the device session carries it, no sign-in involved.
   await parent.reload();
-  await expect(heading(parent, 'Hello, Kim!')).toBeVisible();
+  await expect(button(parent, /^Write to /)).toHaveCount(5);
+  await button(parent, 'History').click();
+  await expect(history.getByRole('listitem').filter({ hasText: 'I like pirates' })).toBeVisible();
 });
 
 test('the parent area demands a fresh passkey confirmation, also on a paired device', async () => {
-  await button(parent, 'Leave the room').click();
+  await button(parent, 'Go out').click();
   await button(parent, 'Parents').click();
   await expect(button(parent, 'Continue with passkey')).toBeVisible();
   await expect(heading(parent, 'Children')).toBeHidden();
@@ -104,7 +194,18 @@ test('a second device is paired with a code and unpaired again', async ({ browse
   await tablet.getByLabel('Pairing code').fill(code.toLowerCase().replace('-', ''));
   await button(tablet, 'Pair this device').click();
   await button(tablet, 'Kim').click();
-  await expect(heading(tablet, 'Hello, Kim!')).toBeVisible();
+  await expect(messageBox(tablet)).toBeVisible();
+
+  // The same profile on another device: that one takes the room over, and the first one says so.
+  const laptop = await parent.context().newPage();
+  await laptop.goto('/');
+  await button(laptop, 'Kim').click();
+  await expect(messageBox(laptop)).toBeVisible();
+  await expect(tablet.getByText('You are playing on another device now.')).toBeVisible();
+  await button(tablet, 'Play here').click();
+  await expect(laptop.getByText('You are playing on another device now.')).toBeVisible();
+  await expect(tablet.getByText('You are playing on another device now.')).toBeHidden();
+  await laptop.close();
 
   // The code works once.
   const stranger = await newDevice(browser, { passkeys: false });
@@ -168,4 +269,48 @@ test('the recovery command lets the operator back in when every passkey is lost'
   await expect(heading(rescuer, 'Children')).toBeVisible();
   await expect(rescuer.getByRole('listitem').filter({ hasText: 'Toni' })).toContainText('you');
   await rescuer.context().close();
+});
+
+test('a parent connects a model server, and the characters speak through it', async () => {
+  const model = await startModelServer('Beep! The model server says hello.');
+  try {
+    await parent.reload();
+    await confirmWithPasskey(parent);
+    const section = parent.getByRole('region', { name: 'Language model' });
+    await expect(section.getByText('No model is chosen')).toBeVisible();
+
+    const ollama = section.getByRole('listitem').filter({ hasText: 'Ollama' });
+    await expect(ollama).toContainText('No address yet.');
+    await ollama.getByRole('button', { name: 'Enter address' }).click();
+    await ollama.getByLabel('Address of the Ollama server').fill(model.baseUrl);
+    await ollama.getByRole('button', { name: 'Save' }).click();
+    await expect(ollama).toContainText(`Address: ${model.baseUrl}`);
+
+    // The list comes from the server, and saving the choice runs one test call.
+    await ollama.getByRole('button', { name: 'Choose a model' }).click();
+    await expect(ollama.getByLabel('Model')).toHaveValue('qwen3:8b');
+    await ollama.getByRole('button', { name: 'Use this model' }).click();
+    await expect(section.getByText(/Saved\. The test call worked/)).toBeVisible();
+    await expect(section.getByText('In use: Ollama (local, on your own hardware), model qwen3:8b')).toBeVisible();
+    expect(model.calls()).toBe(1);
+
+    // A cloud provider shows what its terms say about children before any key is entered.
+    await expect(section.getByRole('listitem').filter({ hasText: 'Google (Gemini)' })).toContainText('under 18');
+
+    const room = await parent.context().newPage();
+    await room.goto('/');
+    await button(room, 'Kim').click();
+    await messageBox(room).click();
+    await room.keyboard.type('Who is there?');
+    await room.keyboard.press('Enter');
+    await expect(bubbles(room).filter({ hasText: 'Beep! The model server says hello.' })).toBeVisible(SCENE);
+    await button(room, 'Go out').click();
+    await expect(heading(room, 'Who is chatting today?')).toBeVisible();
+    await room.close();
+
+    await section.getByRole('button', { name: 'Back to demo mode' }).click();
+    await expect(section.getByText('No model is chosen')).toBeVisible();
+  } finally {
+    model.server.close();
+  }
 });

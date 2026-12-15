@@ -27,9 +27,36 @@ describe('migrations', () => {
       backup: null,
     });
     expect(schemaVersion(db)).toBe(LATEST_SCHEMA_VERSION);
-    expect(tables(db)).toEqual(['children', 'device_profiles', 'parents', 'passkeys', 'sessions', 'tokens']);
+    expect(tables(db)).toEqual([
+      'children',
+      'device_profiles',
+      'message_reactions',
+      'messages',
+      'notices',
+      'parents',
+      'passkeys',
+      'play_sessions',
+      'provider_keys',
+      'sessions',
+      'settings',
+      'tokens',
+      'usage',
+    ]);
     expect(existsSync(join(dir, 'backups'))).toBe(false);
     expect(migrate(db).from).toBe(LATEST_SCHEMA_VERSION);
+    db.close();
+  });
+
+  it('carry the data of the first release over to the room schema', () => {
+    const db = openDb(join(dir, 'a.sqlite'));
+    migrate(db, { migrations: MIGRATIONS.slice(0, 1) });
+    store.createChild(db, { nickname: 'Kim', address: 'neutral', avatar: 'star', language: 'en', readingLevel: 2 }, 1);
+
+    const result = migrate(db, { backupDir: join(dir, 'backups'), now: Date.UTC(2026, 0, 5, 12) });
+    expect(result).toMatchObject({ from: 1, to: LATEST_SCHEMA_VERSION });
+    expect(result.backup).toBe(join(dir, 'backups', 'before-schema-2-20260105T120000Z.sqlite'));
+    expect(store.listChildren(db).map((child) => child.nickname)).toEqual(['Kim']);
+    expect(db.prepare('SELECT introduced_at FROM children').get()).toEqual({ introduced_at: null });
     db.close();
   });
 

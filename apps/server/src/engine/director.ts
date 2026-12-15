@@ -1,0 +1,116 @@
+import type { Child, RoomMessage, Scene } from '@plauderkiste/shared';
+import { sceneSchema } from '@plauderkiste/shared/schemas';
+import { type Persona, personaText } from '../content.ts';
+import type { LlmService } from '../llm/service.ts';
+import type { LlmProblem, LlmTask } from '../llm/types.ts';
+import { buildPrompt, RETRY_NOTE } from './prompt.ts';
+import { applyHardRules } from './rules.ts';
+import type { SceneEvent } from './types.ts';
+
+/**
+ * One conversational step: prompt, model call, hard rules, one retry, fallback line
+ * (specification sections 5.1 and 5.5).
+ */
+
+export type DirectorInput = {
+  cast: readonly Persona[];
+  child: Child;
+  now: number;
+  history: readonly RoomMessage[];
+  event: SceneEvent;
+  turn?: number;
+  signal?: AbortSignal;
+  /** A number from 0 up to, but not including, 1. Chooses the fallback line and its speaker. */
+  random: () => number;
+  task?: LlmTask;
+  /** Null for calls that belong to no child, such as the test call. */
+  usageChildId?: string | null;
+};
+
+export type DirectorResult =
+  /** We cancelled the call ourselves because the child wrote again. Nothing is shown. */
+  | { kind: 'aborted' }
+  | {
+      kind: 'scene';
+      scene: Scene;
+      /** fallback: the model delivered nothing usable and a character says a prepared line instead. */
+      source: 'model' | 'fallback';
+      /** What went wrong, also when a retry then succeeded. null if the first answer was fine. */
+      problem: LlmProblem | null;
+      /** Time the model took for the answer that was used, or for the last attempt. */
+      ms: number;
+      attempts: number;
+    };
+
+/** True if the provider itself failed, as opposed to answering with something unusable. */
+export function isProviderFailure(problem: LlmProblem | null): boolean {
+  return problem === 'credentials' || problem === 'unreachable' || problem === 'other';
+}
+
+/**
+ * Characters react to a message of the child with an emoji now and then, never to two in a row.
+ * Models like to put one under every message, and then it means nothing.
+ */
+export function mayReact(input: Pick<DirectorInput, 'history' | 'event'>): boolean {
+  if (input.event.type !== 'child-wrote') return false;
+  let index = input.history.length - 1;
+  // The newest lines of the child are the ones this scene answers.
+  while (index >= 0 && input.history[index]?.author === 'child') index--;
+  for (; index >= 0; index--) {
+    const message = input.history[index];
+    if (message?.author === 'child') return !message.reactions.some((reaction) => reaction.by !== 'child');
+  }
+  return true;
+}
+
+function pick<T>(list: readonly T[], random: () => number): T {
+  const item = list[Math.min(Math.floor(random() * list.length), list.length - 1)];
+  if (item === undefined) throw new Error('Nothing to choose from.');
+  return item;
+}
+
+export function fallbackScene(input: Pick<DirectorInput, 'cast' | 'child' | 'event' | 'random'>): Scene {
+  const addressed = input.event.type === 'child-wrote' ? input.event.to : null;
+  const speaker = input.cast.find((persona) => persona.id === addressed) ?? pick(input.cast, input.random);
+  const { text } = personaText(speaker, input.child.language);
+  return {
+    bubbles: [{ speaker: speaker.id, text: pick(text.fallbacks, input.random), to: 'child' }],
+    reactions: [],
+    quest: { state: 'none', contributionCounts: false },
+    assessment: { level: 'none', topic: null, homeRelated: false, paraphrase: null },
+  };
+}
+
+export async function direct(llm: LlmService, input: DirectorInput): Promise<DirectorResult> {
+  const castIds = input.cast.map((persona) => persona.id);
+  const { system, prompt, hint } = buildPrompt(input);
+  const schema = sceneSchema(castIds);
+  const childId = input.usageChildId === undefined ? input.child.id : input.usageChildId;
+  const rules = { castIds, readingLevel: input.child.readingLevel, reactions: mayReact(input) };
+  let problem: LlmProblem | null = null;
+  let ms = 0;
+  let attempts = 0;
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    attempts = attempt;
+    const result = await llm.generate(input.task ?? 'dialogue', childId, {
+      system,
+      prompt: attempt === 1 ? prompt : prompt + RETRY_NOTE,
+      schema,
+      signal: input.signal,
+      hint,
+    });
+    ms = result.ms;
+    if (!result.ok && result.problem === 'aborted') return { kind: 'aborted' };
+    if (result.ok) {
+      const scene = applyHardRules(result.object as Scene, rules);
+      if (scene) return { kind: 'scene', scene, source: 'model', problem, ms, attempts: attempt };
+      problem = 'format';
+    } else {
+      problem = result.problem;
+      // Asking again helps against a malformed answer, not against a provider that does not answer.
+      if (isProviderFailure(problem)) break;
+    }
+  }
+  return { kind: 'scene', scene: fallbackScene(input), source: 'fallback', problem, ms, attempts };
+}

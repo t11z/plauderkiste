@@ -3,12 +3,18 @@ import type {
   AppState,
   Child,
   ChildInput,
+  Emoji,
   Flow,
   Invitation,
   InvitationKind,
+  LlmSettings,
+  ModelChoice,
+  ModelInfo,
+  ModelTest,
   PairingCode,
   ParentOverview,
-  Room,
+  ProviderId,
+  RoomSnapshot,
 } from '@plauderkiste/shared';
 import {
   browserSupportsWebAuthn,
@@ -110,9 +116,38 @@ export const api = {
   pairThisDevice: (input: PairingInput) => call('POST', '/api/parent/devices', input),
   unpairDevice: (id: string) => call('DELETE', `/api/parent/devices/${encodeURIComponent(id)}`),
 
+  dismissNotice: (kind: string) => call('DELETE', `/api/parent/notices/${encodeURIComponent(kind)}`),
+
+  llm: () => call<LlmSettings>('GET', '/api/parent/llm'),
+  storeProviderKey: (provider: ProviderId, key: string) =>
+    call<LlmSettings>('PUT', `/api/parent/llm/keys/${provider}`, { key }),
+  removeProviderKey: (provider: ProviderId) => call<LlmSettings>('DELETE', `/api/parent/llm/keys/${provider}`),
+  setOllamaUrl: (baseUrl: string) => call<LlmSettings>('PUT', '/api/parent/llm/ollama', { baseUrl }),
+  clearOllamaUrl: () => call<LlmSettings>('DELETE', '/api/parent/llm/ollama'),
+  models: (provider: ProviderId) => call<ModelInfo[]>('GET', `/api/parent/llm/models/${provider}`),
+  /** Saves the choice and answers with the result of one test call. */
+  selectModel: (choice: ModelChoice) => call<ModelTest>('PUT', '/api/parent/llm/selection', choice),
+  clearModel: () => call<LlmSettings>('DELETE', '/api/parent/llm/selection'),
+
   redeemPairingCode: (code: string) => call<AppState>('POST', '/api/pairing/redeem', { code }),
-  room: (childId: string) => call<Room>('GET', `/api/room/${encodeURIComponent(childId)}`),
+  room: (childId: string) => call<RoomSnapshot>('GET', roomPath(childId)),
 };
+
+const roomPath = (childId: string, action = '') => `/api/room/${encodeURIComponent(childId)}${action}`;
+
+/** The address of a room's live channel (server-sent events). Opening it enters the room. */
+export const roomEventsPath = (childId: string) => roomPath(childId, '/events');
+
+/** What a device does in a room it holds. connection comes with the "ready" event of the live channel. */
+export const roomApi = (childId: string, connection: string) => ({
+  say: (text: string, to: string | null) =>
+    call<{ id: string }>('POST', roomPath(childId, '/messages'), { connection, text, to }),
+  typing: (hasText: boolean) => call('POST', roomPath(childId, '/typing'), { connection, hasText }),
+  react: (messageId: string, emoji: Emoji | null) =>
+    call('POST', roomPath(childId, '/reactions'), { connection, messageId, emoji }),
+  visible: (visible: boolean) => call('POST', roomPath(childId, '/visibility'), { connection, visible }),
+  leave: () => call('POST', roomPath(childId, '/leave'), { connection }),
+});
 
 const KNOWN_ERRORS = new Set<string>([
   'network',
@@ -126,6 +161,10 @@ const KNOWN_ERRORS = new Set<string>([
   'passkey_cancelled',
   'passkey_exists',
   'passkey_unsupported',
+  'provider_credentials',
+  'provider_unreachable',
+  'provider_error',
+  'provider_not_ready',
 ]);
 
 export function errorKey(error: unknown): TextKey {

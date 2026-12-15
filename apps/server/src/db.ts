@@ -85,6 +85,75 @@ export const MIGRATIONS: readonly string[] = [
     expires_at INTEGER
   ) STRICT;
   `,
+  `
+  -- Set once the characters have introduced themselves and said that they tell the parents about big worries.
+  ALTER TABLE children ADD COLUMN introduced_at INTEGER;
+
+  CREATE TABLE settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  ) STRICT;
+
+  -- API keys entered in the parent area, encrypted with the instance key. Never sent back to a browser.
+  CREATE TABLE provider_keys (
+    provider TEXT PRIMARY KEY,
+    sealed BLOB NOT NULL,
+    updated_at INTEGER NOT NULL
+  ) STRICT;
+
+  CREATE TABLE play_sessions (
+    id TEXT PRIMARY KEY,
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    end_reason TEXT CHECK (end_reason IN ('left', 'silence', 'restart'))
+  ) STRICT;
+  CREATE INDEX play_sessions_child ON play_sessions(child_id, started_at);
+
+  -- Verbatim text. Only what was actually shown in the room is stored. seq gives the order.
+  CREATE TABLE messages (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    session_id TEXT NOT NULL REFERENCES play_sessions(id) ON DELETE CASCADE,
+    at INTEGER NOT NULL,
+    author TEXT NOT NULL,
+    text TEXT NOT NULL,
+    addressee TEXT
+  ) STRICT;
+  CREATE INDEX messages_child ON messages(child_id, seq);
+  CREATE INDEX messages_at ON messages(at);
+
+  CREATE TABLE message_reactions (
+    message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+    author TEXT NOT NULL,
+    emoji TEXT NOT NULL,
+    at INTEGER NOT NULL,
+    PRIMARY KEY (message_id, author)
+  ) STRICT;
+
+  -- Tokens per day, child, task, provider and model. child_id is '' for calls that belong to no child.
+  CREATE TABLE usage (
+    day TEXT NOT NULL,
+    child_id TEXT NOT NULL,
+    task TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    model TEXT NOT NULL,
+    calls INTEGER NOT NULL,
+    estimated_calls INTEGER NOT NULL,
+    input_tokens INTEGER NOT NULL,
+    cached_input_tokens INTEGER NOT NULL,
+    output_tokens INTEGER NOT NULL,
+    PRIMARY KEY (day, child_id, task, provider, model)
+  ) STRICT;
+
+  -- System messages for the parent area. They carry a technical reason and never conversation content.
+  CREATE TABLE notices (
+    kind TEXT PRIMARY KEY,
+    at INTEGER NOT NULL,
+    detail TEXT NOT NULL
+  ) STRICT;
+  `,
 ];
 
 export function schemaVersion(db: Db): number {

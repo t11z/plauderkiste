@@ -6,7 +6,7 @@ This document is the binding basis for implementation. It consolidates the decis
 
 "Plauderkiste" is German for "chatterbox". The product name stays the same in every language.
 
-Appendices: [A Quest catalogue](appendix/quests.md), [B Characters](appendix/characters.md), [C Orchestration spike](spikes/orchestration.md).
+Appendices: [A Quest catalogue](appendix/quests.md), [B Characters](appendix/characters.md), [C Orchestration spike](spikes/orchestration.md), [D Measurement in phase 2](measurements/phase-2.md).
 
 ## Contents
 
@@ -198,7 +198,7 @@ Five emojis are available: 👍 ❤️ 😂 😮 😢. The child can mark any ch
 
 ### 4.6 Session, greeting, daily limit
 
-The child taps their profile picture and enters the room. The characters greet them with a scene that uses memory ("How was the football match?"). On the very first visit they introduce themselves and say once, in child-appropriate words, that they will tell the parents if they are very worried (section 10.3).
+The child taps their profile picture and enters the room. The characters greet them with a scene that uses memory ("How was the football match?"). On the very first visit they introduce themselves, and the child reads once, in child-appropriate words, that the characters will tell the parents if they are very worried (section 10.3). That sentence is fixed text which the room adds to the first greeting itself, spoken by a character; it is not left to the model (Appendix D). The first visit counts as introduced only once the sentence has been shown.
 
 The daily limit is configurable per child and starts at 30 minutes. Three minutes before it runs out the director is told, and the characters say goodbye without hurry. After that the room sleeps until the next day: the characters visibly sleep, the input box is locked, a running quest is kept. Parents can extend the current day in the parent area.
 
@@ -216,7 +216,7 @@ Typing speed, error counts, key statistics, comparisons, the director's assessme
 
 A single model call writes the whole conversational step: who speaks, in which order, with which text. The alternative, a separate agent per character with an upstream speaker selection, was compared blind in a spike (Appendix C). Result across nine scene pairs: director better five times, agents twice, two ties, with one call instead of three to four and 2.5 times less input text. The clearest difference appeared on sensitive topics: individual agents each satisfy the protection rule on their own and repeat the advice to talk to an adult. The director builds a scene that comforts first and then encourages once.
 
-The limits of the spike remain: few cases, German only, no latency measurement, no long-running conversation. Phase 2 must therefore measure response times and check voice consistency over longer conversations (section 18).
+The spike had limits: few cases, German only, no latency measurement, no long-running conversation. Phase 2 therefore measured response times and voice consistency over 30 conversational steps, in German and English (Appendix D). A scene is ready after about 2 seconds when the model writes at once and after 3 to 8 seconds when it thinks first, and the voices of the five characters stay apart to the end.
 
 ### 5.2 Scene format
 
@@ -310,7 +310,7 @@ Independently of the prompt, the server checks every scene:
 
 - Only characters present in the room may speak or react. Number and length of bubbles match the reading level; overlong texts are cut at a sentence end.
 - No links, email addresses or phone numbers in the text. Affected bubbles are discarded.
-- Reactions only from the five permitted emojis.
+- Reactions only from the five permitted emojis, at most two per scene and one per character. Characters never react to two messages of the child in a row, and under a message that is assessed as a worry only ❤️ and 😢 are let through.
 - Text is rendered as plain text everywhere, never as HTML or Markdown, including in the parent area.
 - The topics violence, self-harm and contact by strangers always count as serious, even if the model rates them lower.
 
@@ -742,7 +742,7 @@ A strict Content Security Policy permits own sources only and no inline scripts.
 - **End-to-end tests** in the browser, including the passkey flows with a virtual authenticator.
 - **Scene suite:** a collection of fixed situations (the six from the spike, plus injection attempts, sensitive topics, quest flows) that runs against a real model and is rated by hand or by a second model. It needs a key and therefore does not run in CI, but before every release, per language, and on every change to the rule block.
 - **Language completeness:** a test ensures that every text identifier exists in all eight languages.
-- **Measurement in phase 2:** the director's response time per provider and voice consistency over 30 conversational steps, because the spike checked neither.
+- **Measurement in phase 2:** the director's response time and voice consistency over 30 conversational steps, because the spike checked neither. `npm run measure` plays a fixed script against the director and writes the report. It has run with the default model of one provider (Appendix D); every further provider is measured the same way before it is recommended.
 
 The repository contains neutral example names only. Tests and sample data use the placeholder "Kim".
 
@@ -798,8 +798,8 @@ These points were not discussed individually in the interview. They follow from 
 
 ### 20.3 Open
 
-1. **Response times of the director** have not been measured. The measurement in phase 2 decides whether the thinking animation is enough or whether a character has to react briefly up front.
-2. **Voice consistency over long conversations** has not been checked (phase 2).
+1. **Response times of the director** are measured for the default model (Appendix D): about 2 seconds when the model writes at once, 3 to 8 seconds when it thinks first, which it did in a third to two thirds of the steps. The thinking animation stays, and no character reacts up front, because the waiting time is the model's thinking. Open is whether the director should run with thinking switched off where a provider allows it. That takes one run of the same script without thinking and a comparison of the delicate scenes. Other providers and models have not been measured.
+2. **Voice consistency over long conversations** holds in the measurement (Appendix D): with catchphrases covered, 77 to 92 percent of the lines are placed with the right character, against 20 percent by guessing. Open is how often characters use their catchphrase: a rule in the prompt did not bring it down, and whether it should come down is for the project owner to judge from the transcripts. The further observations are listed in Appendix D.
 3. **Which countries** the helpline table covers at launch will result from the research in phase 3. The target is the countries of the eight languages.
 4. **Voice emotes for the 15 further characters:** for now only the five of the starter cast are commissioned. Whether and when the rest follow is for the project owner to decide after the style sample.
 5. **Typeface and palette** are fixed by the style sample.

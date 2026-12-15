@@ -18,6 +18,13 @@ services:
       # The port below is only reachable from this host, so whatever connects is a reverse proxy
       # whose X-Forwarded-For header may be believed. The rate limits count per client address.
       TRUST_PROXY: ${TRUST_PROXY:-true}
+      # Language model: all optional. Keys can be entered in the parent area instead, where they are
+      # stored encrypted. A value given here wins over a stored one.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+      INSTANCE_KEY: ${INSTANCE_KEY:-}
     volumes:
       - data:/data
     ports:

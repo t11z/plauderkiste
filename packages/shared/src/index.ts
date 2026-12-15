@@ -52,18 +52,47 @@ export type DeviceSummary = {
   childIds: string[];
   isThisDevice: boolean;
 };
+/** A system message for parents. It names a technical reason and never anything from a conversation. */
+export type Notice = { kind: 'provider-failing'; at: number; detail: string };
 export type ParentOverview = {
   parents: ParentSummary[];
   /** Passkeys of the parent who is looking at the overview. */
   passkeys: PasskeySummary[];
   children: Child[];
   devices: DeviceSummary[];
+  notices: Notice[];
 };
 
 export type Flow<TOptions = unknown> = { flowId: string; options: TOptions };
 export type Invitation = { url: string; expiresAt: number };
 export type PairingCode = { code: string; url: string; expiresAt: number };
-/** The cast stays empty until the room gets its characters in the next phase. */
-export type Room = { child: Child; cast: [] };
+
+/** Where the director's model runs. "fake" needs no key and returns prepared scenes. */
+export const PROVIDERS = ['anthropic', 'openai', 'google', 'ollama', 'fake'] as const;
+export type ProviderId = (typeof PROVIDERS)[number];
+
+export type ProviderStatus = {
+  id: ProviderId;
+  /** Whether the provider can be used right now: a key is present, or none is needed. */
+  ready: boolean;
+  /** Where the key comes from. A stored key is never sent back to the browser. */
+  keySource: 'environment' | 'stored' | null;
+  needsKey: boolean;
+  /** Address of the local server, only for Ollama. */
+  baseUrl: string | null;
+  /** The provider's own page about use by minors, shown with the notice. */
+  termsUrl: string | null;
+};
+export type ModelChoice = { provider: ProviderId; model: string };
+export type ModelInfo = { id: string; name: string; recommended: boolean };
+export type LlmSettings = { providers: ProviderStatus[]; selection: ModelChoice | null };
+/** Outcome of the single test call that runs when a model is saved. It warns and never blocks. */
+export type ModelTest = {
+  ok: boolean;
+  ms: number;
+  problem: 'none' | 'format' | 'credentials' | 'unreachable' | 'other';
+};
 
 export type ApiError = { error: string; message: string };
+
+export * from './room.ts';

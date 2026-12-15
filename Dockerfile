@@ -28,6 +28,8 @@ COPY --from=build /app/packages/shared/dist packages/shared/dist
 COPY --from=build /app/apps/server/package.json apps/server/
 COPY --from=build /app/apps/server/dist apps/server/dist
 COPY --from=build /app/apps/web/dist apps/web/dist
+# Persona cards, the starter cast and the model rules: data the server reads at start.
+COPY content content
 # The running container needs no package manager. The wrapper gives operators one command:
 # docker compose exec plauderkiste plauderkiste setup-code
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /opt/yarn* /usr/local/bin/yarn* \
