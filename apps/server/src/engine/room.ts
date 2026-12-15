@@ -1,6 +1,8 @@
 import {
   type Child,
   type Emoji,
+  type Helpline,
+  type HelplineCard,
   type PersonaId,
   type RoomEvent,
   type RoomMessage,
@@ -14,7 +16,9 @@ import type { Content, Occasion } from '../content.ts';
 import type { Db } from '../db.ts';
 import type { LlmService } from '../llm/service.ts';
 import type { LlmProblem } from '../llm/types.ts';
+import * as memories from '../memory-store.ts';
 import * as rooms from '../room-store.ts';
+import { Digester } from './digest.ts';
 import { type DirectorResult, direct, isProviderFailure } from './director.ts';
 import { parentsNotice } from './notice.ts';
 import { HISTORY_FOR_RULES } from './prompt.ts';
@@ -45,6 +49,11 @@ export const SNAPSHOT_LENGTH = 200;
  * moving on, because the cap is there for the cost.
  */
 export const MAX_ARRIVAL_SCENES = 3;
+/**
+ * A child that comes straight back waits at most this long for the digest of the visit before.
+ * After that the characters greet without it, and the memory catches up for the next visit.
+ */
+export const MEMORY_WAIT = 8_000;
 
 /** Injected so tests can move time by hand. */
 export type Timers = { set(callback: () => void, ms: number): unknown; clear(handle: unknown): void };
@@ -71,12 +80,16 @@ export type RoomDeps = {
   timers: Timers;
   now: () => number;
   random: () => number;
-  onEnd: (childId: string) => void;
+  onEnd: (childId: string, reason: rooms.EndReason) => void;
+  /** Starts whatever digest of this child is still due. Returns the work if there is some to wait for. */
+  remember: (childId: string) => Promise<void> | null;
+  /** The helpline of the country the parents set, if it has a checked one. */
+  helpline: () => Helpline | null;
   /** Receives unexpected errors. Never conversation content. */
   onError?: (error: unknown) => void;
 };
 
-type TimerName = 'idle' | 'reaction' | 'silence' | 'step' | 'typing';
+type TimerName = 'idle' | 'memory' | 'reaction' | 'silence' | 'step' | 'typing';
 
 export class Room {
   readonly child: Child;
@@ -89,6 +102,9 @@ export class Room {
   private arrivals = 0;
   private phase: RoomPhase = 'waiting';
   private sessionId: string | null = null;
+  private sessionStartedAt = 0;
+  /** Set once a serious worry came up. The card then stays for the rest of the session. */
+  private helplineCard: HelplineCard | null = null;
   private ended = false;
   private owner: Subscriber | null = null;
   private visible = true;
@@ -125,6 +141,7 @@ export class Room {
       ...stageView(this.deps.content, this.stage, this.child.language, this.signpost),
       history: rooms.history(this.deps.db, this.child.id, SNAPSHOT_LENGTH),
       phase: this.phase,
+      helpline: this.helplineCard,
     };
   }
 
@@ -338,27 +355,50 @@ export class Room {
     this.ended = true;
     this.supersede();
     for (const name of [...this.handles.keys()]) this.clear(name);
-    if (this.sessionId !== null) rooms.endPlaySession(this.deps.db, this.sessionId, reason, this.deps.now());
+    if (this.sessionId !== null) {
+      rooms.endPlaySession(this.deps.db, this.sessionId, reason, this.deps.now(), {
+        backdrop: this.stage.backdrop.id,
+        cast: this.stage.cast.map((persona) => persona.id),
+      });
+    }
     // A restart is not something the room tells the child: the page reconnects by itself.
     if (reason !== 'restart') this.emit({ type: 'closed', reason });
     this.owner?.close();
     this.owner = null;
-    this.deps.onEnd(this.child.id);
+    this.deps.onEnd(this.child.id, reason);
   }
 
   /* ------------------------------------------------------------------- scenes */
 
   private startSession(): void {
-    const { db, now } = this.deps;
-    this.sessionId = rooms.startPlaySession(db, this.child.id, now());
+    const { db, now, timers } = this.deps;
+    this.sessionStartedAt = now();
+    this.sessionId = rooms.startPlaySession(db, this.child.id, this.sessionStartedAt);
     const previous = rooms.previousSessionEnd(db, this.child.id, this.sessionId);
-    void this.direct({
-      type: 'session-start',
-      firstVisit: !rooms.isIntroduced(db, this.child.id),
-      awayMs: previous === null ? null : now() - previous,
-      // A character points to the signpost once, unless the child has found it already.
-      signpost: this.signpost && !this.stage.boardOpened && !this.stage.boardPointed,
-    });
+    const greet = () =>
+      void this.direct({
+        type: 'session-start',
+        firstVisit: !rooms.isIntroduced(db, this.child.id),
+        awayMs: previous === null ? null : now() - previous,
+        // A character points to the signpost once, unless the child has found it already.
+        signpost: this.signpost && !this.stage.boardOpened && !this.stage.boardPointed,
+      });
+    // The greeting uses the memory, so a digest that is still being written comes first (section 4.6).
+    const digest = this.deps.remember(this.child.id);
+    if (digest === null) {
+      greet();
+      return;
+    }
+    const run = this.run;
+    this.setPhase('thinking');
+    const go = () => {
+      if (!this.handles.has('memory')) return;
+      this.clear('memory');
+      // The child wrote in the meantime: the scene that answers is on its way, and nobody greets over it.
+      if (run === this.run && !this.ended) greet();
+    };
+    this.handles.set('memory', timers.set(go, MEMORY_WAIT));
+    void digest.then(go);
   }
 
   /** The one occasion of the place that goes with a scene, where one is due (section 6.3). */
@@ -389,6 +429,10 @@ export class Room {
         child: this.child,
         now: this.deps.now(),
         history: rooms.history(this.deps.db, this.child.id, HISTORY_FOR_RULES),
+        since: this.sessionStartedAt,
+        memory: memories.loadMemory(this.deps.db, this.child.id, this.deps.now()),
+        backdrops: this.deps.content.backdrops,
+        helpline: this.deps.helpline(),
         event,
         turn: rooms.countMessages(this.deps.db, this.child.id),
         signal: controller.signal,
@@ -426,7 +470,27 @@ export class Room {
         this.stage = { ...this.stage, boardPointed: true };
       }
     }
+    if (result.source === 'model' && event.type === 'child-wrote') this.note(result.scene.assessment);
     this.play(result.scene, event, result.source === 'model');
+  }
+
+  /**
+   * Keeps what the director assessed as a worry (section 10.3). A serious one also brings up the
+   * card with the helpline, which stays for the rest of the session.
+   */
+  private note(assessment: Scene['assessment']): void {
+    if (assessment.level === 'none') return;
+    memories.addFlag(this.deps.db, {
+      childId: this.child.id,
+      at: this.deps.now(),
+      level: assessment.level,
+      topic: assessment.topic ?? 'other',
+      homeRelated: assessment.homeRelated,
+      paraphrase: assessment.paraphrase,
+    });
+    if (assessment.level !== 'serious' || this.helplineCard !== null) return;
+    this.helplineCard = { entry: this.deps.helpline() };
+    this.emit({ type: 'helpline', card: this.helplineCard });
   }
 
   private play(scene: Scene, event: SceneEvent, fromModel: boolean): void {
@@ -600,9 +664,25 @@ export type HubDeps = {
 export class RoomHub {
   private readonly deps: HubDeps;
   private readonly open = new Map<string, Room>();
+  /** Writes the digest of every session that ends. */
+  readonly digester: Digester;
 
   constructor(deps: HubDeps) {
     this.deps = deps;
+    this.digester = new Digester({
+      db: deps.db,
+      llm: deps.llm,
+      content: deps.content,
+      now: deps.now,
+      onError: deps.onError,
+    });
+  }
+
+  /** The helpline the child view shows after a serious worry: the one of the country the parents set. */
+  helpline(): Helpline | null {
+    const country = rooms.helplineCountry(this.deps.db);
+    const entry = country === null ? undefined : this.deps.content.helplines.get(country);
+    return entry ? { name: entry.name, number: entry.number } : null;
   }
 
   /** What a child's room looks like while nobody is in it. Looking does not start a session. */
@@ -616,6 +696,7 @@ export class RoomHub {
       ...stageView(content, loadStage(db, content, child.id), child.language, rooms.isIntroduced(db, child.id)),
       history: rooms.history(db, child.id, SNAPSHOT_LENGTH),
       phase: 'waiting',
+      helpline: null,
     };
   }
 
@@ -635,8 +716,12 @@ export class RoomHub {
       now: this.deps.now,
       random: this.deps.random ?? Math.random,
       onError: this.deps.onError,
-      onEnd: (childId) => {
+      remember: (childId) => this.digester.run(childId),
+      helpline: () => this.helpline(),
+      onEnd: (childId, reason) => {
         if (this.open.get(childId) === room) this.open.delete(childId);
+        // A server that is stopping writes no digest any more. The next start catches up.
+        if (reason !== 'restart') this.digester.run(childId);
       },
     });
     this.open.set(child.id, room);

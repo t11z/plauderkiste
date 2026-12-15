@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { DB_FILE, migrate, openDb } from './db.ts';
+import * as memories from './memory-store.ts';
 import * as rooms from './room-store.ts';
 import * as store from './store.ts';
 
@@ -35,8 +36,11 @@ export async function serve(): Promise<void> {
   const purge = () => {
     store.purgeExpired(db, Date.now());
     rooms.purgeVerbatim(db, Date.now());
+    memories.purgeMemory(db, Date.now());
   };
   purge();
+  // Sessions that ended without a digest, because the server was stopped or the provider failed, get theirs now.
+  void app.rooms.digester.catchUp();
   const timer = setInterval(purge, PURGE_INTERVAL);
   timer.unref();
 

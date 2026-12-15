@@ -2,7 +2,7 @@
  * Constants and types shared by server and web interface. This entry point has no runtime
  * dependencies, so the web bundle stays small; the validation schemas live in "./schemas".
  */
-import type { BackdropId, Character, PersonaId, Place } from './room.ts';
+import type { BackdropId, Character, Helpline, PersonaId, Place } from './room.ts';
 import type { ChildInput, InvitationKind } from './schemas.ts';
 
 export type { ChildInput, InvitationKind };
@@ -72,6 +72,8 @@ export type ParentOverview = {
   places: Place[];
   devices: DeviceSummary[];
   notices: Notice[];
+  /** The country the parents set for the helpline card, and every country with a checked entry. */
+  helpline: { country: string | null; entries: Array<Helpline & { country: string; verified: string }> };
 };
 
 export type Flow<TOptions = unknown> = { flowId: string; options: TOptions };

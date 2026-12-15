@@ -2,6 +2,7 @@ import type { AddressInfo } from 'node:net';
 import type { RoomEvent } from '@plauderkiste/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { IDLE_AFTER } from '../src/engine/room.ts';
+import * as memories from '../src/memory-store.ts';
 import * as rooms from '../src/room-store.ts';
 import { answer, type Harness, harness, MINUTE } from './helpers.ts';
 
@@ -478,5 +479,146 @@ describe('profile changes', () => {
     expect(h.db.prepare('SELECT count(*) AS rows FROM messages').get()).toEqual({ rows: 0 });
     expect(h.db.prepare('SELECT count(*) AS rows FROM play_sessions').get()).toEqual({ rows: 0 });
     expect(h.db.prepare('SELECT child_id, sum(calls) AS calls FROM usage').get()).toEqual({ child_id: '', calls: 2 });
+  });
+});
+
+describe('the helpline card', () => {
+  const setCountry = (cookie: string, country: unknown) =>
+    h.request('PUT', '/api/parent/helpline', { cookie, body: { country } });
+
+  it('gets its country in the parent area, and only one with a checked entry', async () => {
+    h = await harness();
+    const parent = h.signIn(h.parentId);
+    const { device } = h.addChild();
+    expect((await setCountry('', 'DE')).statusCode).toBe(401);
+    expect((await setCountry(device, 'DE')).statusCode).toBe(401);
+    for (const invalid of ['de', 'Germany', 'DEU', 7, undefined]) {
+      expect((await setCountry(parent, invalid)).statusCode, String(invalid)).toBe(400);
+    }
+    // A country code that is well-formed but has no entry in the repository.
+    expect((await setCountry(parent, 'XX')).statusCode).toBe(404);
+    expect(rooms.helplineCountry(h.db)).toBeNull();
+    expect(h.app.rooms.helpline()).toBeNull();
+
+    expect((await setCountry(parent, 'DE')).statusCode).toBe(200);
+    expect(h.app.rooms.helpline()).toEqual({ name: 'Nummer gegen Kummer', number: '116 111' });
+    const { helpline } = (await h.request('GET', '/api/parent/overview', { cookie: parent })).json();
+    expect(helpline.country).toBe('DE');
+    expect(helpline.entries).toHaveLength(16);
+    expect(helpline.entries).toContainEqual({
+      country: 'GB',
+      name: 'Childline',
+      number: '0800 1111',
+      verified: '2026-12-15',
+    });
+
+    expect((await setCountry(parent, null)).statusCode).toBe(200);
+    expect(h.app.rooms.helpline()).toBeNull();
+  });
+
+  it('reaches the child view over the live channel and with the snapshot of a device that joins later', async () => {
+    h = await harness();
+    rooms.setHelplineCountry(h.db, 'CH');
+    const { child, device } = h.addChild();
+    const { stream, connection, ready } = await connected(child.id, device);
+    expect(ready.snapshot.helpline).toBeNull();
+    await h.clock.advance(MINUTE / 2);
+    await stream.until(() => stream.lines().length === 3);
+
+    h.llm.next(
+      answer.ok({
+        bubbles: [{ speaker: 'mimi', text: 'Ähm, das tut mir leid. Schau, da ist eine Karte.', to: 'child' }],
+        reactions: [],
+        quest: { state: 'none', contributionCounts: false },
+        assessment: { level: 'serious', topic: 'violence', homeRelated: false, paraphrase: null },
+      }),
+    );
+    const body = { connection, text: 'Jemand tut mir weh', to: null };
+    expect((await post(child.id, 'messages', device, body)).statusCode).toBe(200);
+    await h.clock.advance(0);
+    await stream.until(() => stream.of('helpline').length === 1);
+    const card = { entry: { name: 'Pro Juventute', number: '147' } };
+    expect(stream.of('helpline')).toEqual([{ type: 'helpline', card }]);
+
+    expect((await h.request('GET', `/api/room/${child.id}`, { cookie: device })).json().helpline).toEqual(card);
+    const second = await connected(child.id, device);
+    expect(second.ready.snapshot.helpline).toEqual(card);
+  });
+});
+
+describe("resetting a child's memory", () => {
+  const reset = (childId: string, cookie: string) =>
+    h.request('POST', `/api/parent/children/${childId}/memory/reset`, { cookie });
+
+  it('is for parents only, empties the memory, closes the open room and is logged', async () => {
+    h = await harness();
+    const parent = h.signIn(h.parentId);
+    const { child, device } = h.addChild();
+    const sibling = h.addChild({ nickname: 'Robin', avatar: 'moon' });
+    for (const id of [child.id, sibling.child.id]) {
+      const session = rooms.startPlaySession(h.db, id, h.clock.now);
+      rooms.endPlaySession(h.db, session, 'left', h.clock.now, { backdrop: 'box-room', cast: ['bolle'] });
+      memories.applyDigest(
+        h.db,
+        { id: session, childId: id, at: h.clock.now, backdrop: 'box-room' },
+        {
+          episode: 'War da.',
+          facts: [{ op: 'add', text: 'Mag Fußball.' }],
+          threads: [],
+          notes: [],
+          parentLine: null,
+          topics: [],
+        },
+        h.clock.now,
+      );
+    }
+    expect((await reset(child.id, '')).statusCode).toBe(401);
+    expect((await reset(child.id, device)).statusCode).toBe(401);
+    expect((await reset('unknown', parent)).statusCode).toBe(404);
+    expect(memories.loadMemory(h.db, child.id, h.clock.now).facts).toHaveLength(1);
+
+    // The child is in the room and has written something that no digest has seen yet.
+    const { stream, connection } = await connected(child.id, device);
+    await h.clock.advance(MINUTE / 2);
+    await stream.until(() => stream.lines().length === 3);
+    await post(child.id, 'messages', device, { connection, text: 'Ich habe einen Hund', to: null });
+    await h.clock.advance(MINUTE / 2);
+    const calls = h.llm.calls.length;
+
+    expect((await reset(child.id, parent)).statusCode).toBe(200);
+    await stream.until(() => stream.state.ended);
+    expect(stream.events.at(-1)).toEqual({ type: 'closed', reason: 'left' });
+    expect(h.app.rooms.find(child.id)).toBeNull();
+    await h.app.rooms.digester.idle();
+    // The visit that was cut short leaves no digest behind, and no model was asked for one.
+    expect(h.llm.calls).toHaveLength(calls);
+    expect(memories.loadMemory(h.db, child.id, h.clock.now)).toEqual(memories.EMPTY_MEMORY);
+    expect(memories.sessionsToDigest(h.db, child.id)).toEqual([]);
+    // What was said stays in the history of the child view, and the sibling's memory is untouched.
+    expect(rooms.history(h.db, child.id, 50).map((message) => message.text)).toContain('Ich habe einen Hund');
+    expect(memories.loadMemory(h.db, sibling.child.id, h.clock.now).facts).toHaveLength(1);
+    expect(memories.listParentActions(h.db)).toEqual([
+      { at: h.clock.now, parentName: 'Alex', action: 'memory-reset', subject: 'Kim' },
+    ]);
+  });
+
+  it('shares the log with the other actions that have consequences', async () => {
+    h = await harness();
+    const parent = h.signIn(h.parentId);
+    const { child } = h.addChild();
+    const { devices } = (await h.request('GET', '/api/parent/overview', { cookie: parent })).json();
+    expect((await h.request('DELETE', `/api/parent/devices/${devices[0].id}`, { cookie: parent })).statusCode).toBe(
+      200,
+    );
+    expect((await h.request('DELETE', `/api/parent/devices/${devices[0].id}`, { cookie: parent })).statusCode).toBe(
+      404,
+    );
+    h.clock.now += MINUTE;
+    expect((await h.request('DELETE', `/api/parent/children/${child.id}`, { cookie: parent })).statusCode).toBe(200);
+    expect((await h.request('DELETE', `/api/parent/children/${child.id}`, { cookie: parent })).statusCode).toBe(404);
+    expect(memories.listParentActions(h.db)).toEqual([
+      { at: h.clock.now, parentName: 'Alex', action: 'profile-deleted', subject: 'Kim' },
+      { at: h.clock.now - MINUTE, parentName: 'Alex', action: 'device-revoked', subject: 'Laptop' },
+    ]);
   });
 });

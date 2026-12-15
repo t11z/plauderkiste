@@ -6,14 +6,16 @@ A room full of computer characters that children between six and ten write with.
 
 ## Status
 
-Implementation proceeds in six phases ([specification, section 19](docs/SPECIFICATION.md#19-implementation-phases)). Three are in place:
+Implementation proceeds in six phases ([specification, section 19](docs/SPECIFICATION.md#19-implementation-phases)). Three are in place, and the first half of the fourth:
 
 1. **Skeleton with sign-in.** An instance can be set up, parents sign in with passkeys, create child profiles and pair devices.
 2. **Room with director.** A child opens the room and talks with five characters: speech bubbles that fill word by word, reactions, a history, addressing one character. Parents connect a language model in the parent area; without one the room runs in a demo mode with prepared answers.
 
 3. **Backdrops and cast.** From the second visit on a signpost stands in the room. It opens a picture board on which the child picks one of four places (box room, bakery, tree house, cutter in the harbour) and seats three to seven characters. The characters take up the place when they greet and in quiet moments, and follow the child as soon as the child writes about something else. Parents can exclude characters per child.
 
-Memory across days, quests and stars, the typing measurement with the rest of the parent area, and the remaining languages, characters, backdrops and sound follow in phases 4 to 6.
+4. **Memory and protection** (first half). When a visit ends, one model call writes down what the characters should still know: a short summary, lasting facts about the child, what is still open. The next greeting takes it up. Parents can reset a child's memory. When the director assesses a message as a serious worry, the room shows a calm card that points to trusted grown-ups and, where parents have set their country, to a checked child helpline (16 countries so far). Without a model the room remembers only where the child was last.
+
+Quests and stars, the typing measurement with the rest of the parent area, and the remaining languages, characters, backdrops and sound follow in the second half of phase 4 and in phases 5 and 6. Worries the director notices are stored already, but parents are shown them only from phase 5 on.
 
 - [Specification](docs/SPECIFICATION.md)
 - [Appendix A: Quest catalogue](docs/appendix/quests.md)
@@ -125,7 +127,7 @@ npm run dev:web       # interface on http://localhost:5173
 | `npm test`          | Unit and integration tests of the server                                   |
 | `npm run build`     | Builds all packages                                                        |
 | `npm run e2e`       | Browser tests against the build, with a virtual passkey (Playwright)       |
-| `npm run measure`   | Plays a scripted conversation against a model and reports response times, voice consistency and how the characters deal with the place (`-- --help` lists the options) |
+| `npm run measure`   | Plays a scripted conversation against a model and reports response times, voice consistency, how the characters deal with the place and, with `-- --part memory`, what they remember over three visits (`-- --help` lists the options) |
 
 Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org); releases are cut by release-please from them. The repository contains neutral example names only; tests and sample data use the placeholder "Kim".
 

@@ -15,7 +15,7 @@ import {
   type ParentOverview,
   READING_LEVELS,
 } from '@plauderkiste/shared';
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { api, Failure } from '../api.ts';
 import { AvatarPicture } from '../components/Avatar.tsx';
 import { Qr } from '../components/Qr.tsx';
@@ -98,6 +98,7 @@ export function ParentArea({ onLeave, onDeviceChange, onRecover }: Props) {
         <Button onClick={onLeave}>{t('parent.leave')}</Button>
       </div>
       <ChildrenSection overview={overview} act={act} />
+      <HelplineSection overview={overview} act={act} />
       <DevicesSection overview={overview} act={act} onDeviceChange={onDeviceChange} onLeave={onLeave} />
       <ModelSection overview={overview} act={act} />
       <ParentsSection overview={overview} act={act} />
@@ -151,6 +152,8 @@ function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act
   const [editing, setEditing] = useState<string | 'new' | null>(null);
   /** The child whose characters are being allowed or excluded. */
   const [choosing, setChoosing] = useState<string | null>(null);
+  /** The child whose memory was reset a moment ago, so that the page can say that it happened. */
+  const [forgotten, setForgotten] = useState<string | null>(null);
   const { busy, error, run } = useTask();
   const { children, characters, places } = overview;
   const roomOf = (childId: string) => overview.rooms.find((room) => room.childId === childId);
@@ -217,6 +220,19 @@ function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act
                 <Button onClick={() => setEditing(child.id)}>{t('children.edit')}</Button>
                 <Button onClick={() => setChoosing(child.id)}>{t('children.characters')}</Button>
                 <ConfirmRemove
+                  label={t('children.resetMemory')}
+                  question={t('children.resetMemoryQuestion', { name: child.nickname })}
+                  confirmLabel={t('children.resetMemoryConfirm')}
+                  busy={busy}
+                  onConfirm={() =>
+                    run(async () => {
+                      setForgotten(null);
+                      await act(() => api.resetMemory(child.id));
+                      setForgotten(child.nickname);
+                    })
+                  }
+                />
+                <ConfirmRemove
                   label={t('app.remove')}
                   question={t('children.removeQuestion', { name: child.nickname })}
                   busy={busy}
@@ -227,6 +243,7 @@ function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act
           );
         })}
       </ul>
+      {forgotten !== null && <p role="status">{t('children.resetMemoryDone', { name: forgotten })}</p>}
       <ErrorNote error={error} />
       {editing === 'new' ? (
         <ChildForm
@@ -448,6 +465,58 @@ function CharactersForm({
         <Button onClick={onCancel}>{t('app.cancel')}</Button>
       </div>
     </form>
+  );
+}
+
+/* -------------------------------------------------------------------- helpline */
+
+/** Which country's helpline the child view shows after a serious worry (specification section 10.5). */
+function HelplineSection({ overview, act }: { overview: ParentOverview; act: Act }) {
+  const { t, language } = useI18n();
+  const { busy, error, run } = useTask();
+  const { country, entries } = overview.helpline;
+  const countries = useMemo(() => {
+    const names = new Intl.DisplayNames([language], { type: 'region' });
+    return entries
+      .map((entry) => ({ ...entry, label: names.of(entry.country) ?? entry.country }))
+      .sort((a, b) => a.label.localeCompare(b.label, language));
+  }, [entries, language]);
+  const chosen = countries.find((entry) => entry.country === country);
+  const day = (date: string) =>
+    new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+
+  return (
+    <section aria-labelledby="helpline-title">
+      <h2 id="helpline-title">{t('helpline.title')}</h2>
+      <p>{t('helpline.intro')}</p>
+      <Field label={t('helpline.country')} hint={t('helpline.missing')}>
+        {(id, hintId) => (
+          <select
+            id={id}
+            aria-describedby={hintId}
+            value={country ?? ''}
+            disabled={busy}
+            onChange={(event) => {
+              const next = event.target.value || null;
+              void run(() => act(() => api.setHelplineCountry(next)));
+            }}
+          >
+            <option value="">{t('helpline.none')}</option>
+            {countries.map((entry) => (
+              <option key={entry.country} value={entry.country}>
+                {entry.label}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      <p role="status">
+        {chosen
+          ? t('helpline.entry', { name: chosen.name, number: chosen.number, date: day(chosen.verified) })
+          : t('helpline.noneHint')}
+      </p>
+      <ErrorNote error={error} />
+    </section>
   );
 }
 

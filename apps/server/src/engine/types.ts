@@ -16,6 +16,17 @@ export type SceneEvent =
   /** The child marked a character's line with an emoji and wrote nothing afterwards. */
   | { type: 'reaction'; emoji: Emoji; author: PersonaId; text: string };
 
+/** Enough for the built-in fake provider to write a prepared digest without reading the conversation. */
+export type DigestHint = {
+  kind: 'digest';
+  childName: string;
+  language: Language;
+  /** The name of the place in the play language. */
+  place: string;
+  /** How many messages the child wrote in the session. */
+  childLines: number;
+};
+
 /** Enough for the built-in fake provider to pick a prepared scene without reading the prompt. */
 export type SceneHint = {
   cast: { id: PersonaId; name: string }[];
@@ -29,6 +40,8 @@ export type SceneHint = {
   occasion: boolean;
   /** The character that has been quiet for a while and gets a bubble in this scene, if there is one. */
   quiet: PersonaId | null;
+  /** Where the newest remembered visit took place, by the name of the place in the play language. */
+  lastVisit: string | null;
   event: SceneEvent;
   /** Number of messages shown so far. Rotates speakers and lines, so the fake is varied but not random. */
   turn: number;

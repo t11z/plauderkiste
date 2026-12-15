@@ -72,6 +72,11 @@ const en = {
   'room.wake': 'Wake them up',
   'room.slow': 'Not so fast! Wait a moment.',
   'room.failed': 'That did not arrive. Try again.',
+  'help.title': 'You are not alone with this.',
+  'help.trusted': 'Talk to a grown-up you trust.',
+  'help.call': 'You can also call here:',
+  'help.fold': 'Put the card away',
+  'help.open': 'Show the help card',
   'board.open': 'Signpost: choose a place and friends',
   'board.where': 'Where do we play?',
   'board.who': 'Who comes along?',
@@ -124,6 +129,11 @@ const en = {
   'children.removeQuestion': 'Remove {name} for good? Everything that belongs to the profile is deleted.',
   'children.room': 'In the room: {cast}. Place: {place}.',
   'children.characters': 'Characters',
+  'children.resetMemory': 'Reset memory',
+  'children.resetMemoryQuestion':
+    'Reset what the characters remember about {name}? They will know nothing of earlier visits any more. The history in the room stays. This cannot be undone.',
+  'children.resetMemoryConfirm': 'Yes, reset',
+  'children.resetMemoryDone': 'The characters no longer remember earlier visits of {name}.',
   'exclusions.title': 'Characters for {name}',
   'exclusions.intro':
     'Your child puts the room together: it picks the place and three to seven of these characters. Untick a character, and your child cannot choose it. You need not give a reason. At least three stay allowed.',
@@ -131,6 +141,15 @@ const en = {
     'A character that is in the room when you exclude it has left before the next scene. For your child it is away travelling.',
   'exclusions.allowed': '{count} of {total} allowed',
   'exclusions.inRoom': 'in the room now',
+
+  'helpline.title': 'Child helpline',
+  'helpline.intro':
+    'When a child writes about something serious, the room shows a calm card: it says to talk to a trusted grown-up and names a helpline for children. The characters point to the card and never say a number themselves. Choose your country so that the card shows the right number.',
+  'helpline.country': 'Country',
+  'helpline.none': 'No country chosen',
+  'helpline.noneHint': 'Without a country the card only points to trusted grown-ups.',
+  'helpline.entry': 'The card shows: {name}, {number}. Checked against the source on {date}.',
+  'helpline.missing': 'Your country is not in the list? Then there is no checked entry for it yet.',
 
   'devices.title': 'Devices',
   'devices.intro':
@@ -317,6 +336,11 @@ const de: Record<TextKey, string> = {
   'room.wake': 'Aufwecken',
   'room.slow': 'Nicht so schnell! Warte kurz.',
   'room.failed': 'Das kam nicht an. Versuch es noch einmal.',
+  'help.title': 'Damit bist du nicht allein.',
+  'help.trusted': 'Sprich mit einem Erwachsenen, dem du vertraust.',
+  'help.call': 'Hier kannst du auch anrufen:',
+  'help.fold': 'Karte weglegen',
+  'help.open': 'Hilfekarte zeigen',
   'board.open': 'Wegweiser: Ort und Freunde aussuchen',
   'board.where': 'Wo spielen wir?',
   'board.who': 'Wer kommt mit?',
@@ -369,6 +393,11 @@ const de: Record<TextKey, string> = {
   'children.removeQuestion': '{name} endgültig entfernen? Alles, was zum Profil gehört, wird gelöscht.',
   'children.room': 'Im Zimmer: {cast}. Ort: {place}.',
   'children.characters': 'Figuren',
+  'children.resetMemory': 'Gedächtnis zurücksetzen',
+  'children.resetMemoryQuestion':
+    'Zurücksetzen, was die Figuren über {name} wissen? Sie wissen dann nichts mehr von früheren Besuchen. Der Verlauf im Raum bleibt. Das lässt sich nicht rückgängig machen.',
+  'children.resetMemoryConfirm': 'Ja, zurücksetzen',
+  'children.resetMemoryDone': 'Die Figuren erinnern sich nicht mehr an frühere Besuche von {name}.',
   'exclusions.title': 'Figuren für {name}',
   'exclusions.intro':
     'Dein Kind stellt das Zimmer selbst zusammen: Es sucht den Ort aus und drei bis sieben dieser Figuren. Nimm den Haken bei einer Figur weg, und dein Kind kann sie nicht auswählen. Einen Grund musst du nicht angeben. Mindestens drei bleiben erlaubt.',
@@ -376,6 +405,15 @@ const de: Record<TextKey, string> = {
     'Ist eine Figur gerade im Zimmer, wenn du sie abwählst, ist sie vor der nächsten Szene gegangen. Für dein Kind ist sie verreist.',
   'exclusions.allowed': '{count} von {total} erlaubt',
   'exclusions.inRoom': 'gerade im Zimmer',
+
+  'helpline.title': 'Hilfetelefon für Kinder',
+  'helpline.intro':
+    'Schreibt ein Kind von etwas Ernstem, zeigt der Raum eine ruhige Karte: Sie rät, mit einem vertrauten Erwachsenen zu sprechen, und nennt ein Hilfetelefon für Kinder. Die Figuren weisen auf die Karte hin und sagen selbst nie eine Nummer. Wählt euer Land, damit die Karte die richtige Nummer zeigt.',
+  'helpline.country': 'Land',
+  'helpline.none': 'Kein Land gewählt',
+  'helpline.noneHint': 'Ohne Land weist die Karte nur auf vertraute Erwachsene hin.',
+  'helpline.entry': 'Die Karte zeigt: {name}, {number}. Zuletzt mit der Quelle abgeglichen am {date}.',
+  'helpline.missing': 'Euer Land fehlt in der Liste? Dann gibt es dafür noch keinen geprüften Eintrag.',
 
   'devices.title': 'Geräte',
   'devices.intro':

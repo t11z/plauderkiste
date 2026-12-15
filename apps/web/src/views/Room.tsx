@@ -6,6 +6,7 @@ import { Button } from '../components/ui.tsx';
 import { isUiLanguage, translator, useI18n } from '../i18n.tsx';
 import { PictureBoard } from '../room/Board.tsx';
 import { Composer } from '../room/Composer.tsx';
+import { HelpCard } from '../room/HelpCard.tsx';
 import { History } from '../room/History.tsx';
 import { hasPlaceArt } from '../room/places.ts';
 import { type Figures, pulse, Stage, timeOfDay } from '../room/Stage.tsx';
@@ -141,6 +142,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
               {t('room.reconnecting')}
             </p>
           )}
+          {snapshot.helpline && <HelpCard card={snapshot.helpline} t={t} />}
           <History
             open={historyOpen}
             messages={state.messages}

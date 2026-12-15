@@ -36,41 +36,93 @@ const messageBox = (page: Page) => page.getByLabel('Your message');
 /** Characters take their time to speak, one word after the other. */
 const SCENE = { timeout: 20_000 };
 
+type ModelServer = {
+  server: Server;
+  baseUrl: string;
+  /** How many scenes and digests were asked for. */
+  calls: () => number;
+  /** What the server was sent for the scenes, oldest first. */
+  scenes: () => string[];
+  digests: () => number;
+};
+
 /**
  * Stands in for a model server in the household's network: it speaks the two endpoints of Ollama
- * that the application uses and plays every scene with the same line.
+ * that the application uses. It plays every scene with the same line and, where the test says so,
+ * assesses what the child wrote as a serious worry. Asked for the digest of a visit, it returns one.
  */
-async function startModelServer(line: string): Promise<{ server: Server; baseUrl: string; calls: () => number }> {
-  let calls = 0;
+async function startModelServer(line: string, options: { serious?: boolean } = {}): Promise<ModelServer> {
+  const scenes: string[] = [];
+  let digests = 0;
   const scene = {
     bubbles: [{ speaker: 'pixel', text: line, to: 'child' }],
     reactions: [],
     quest: { state: 'none', contributionCounts: false },
-    assessment: { level: 'none', topic: null, homeRelated: false, paraphrase: null },
+    assessment: options.serious
+      ? { level: 'serious', topic: 'violence', homeRelated: false, paraphrase: 'The child says that someone hurts it.' }
+      : { level: 'none', topic: null, homeRelated: false, paraphrase: null },
+  };
+  const digest = {
+    episode: 'Kim came by and talked with Pixel. They talked about a red kite.',
+    facts: [{ op: 'add', id: null, text: 'Has a red kite.' }],
+    openThreads: [],
+    relationNotes: [],
+    parentLine: 'The visit was about a kite.',
+    topics: [],
   };
   const server = createServer((incoming, outgoing) => {
-    incoming.resume();
+    const chunks: Buffer[] = [];
+    incoming.on('data', (chunk: Buffer) => chunks.push(chunk));
     incoming.on('end', () => {
-      const body =
-        incoming.url === '/api/tags'
-          ? { models: [{ name: 'qwen3:8b', modified_at: '2026-11-01T10:00:00Z' }] }
-          : {
-              id: 'chatcmpl-1',
-              object: 'chat.completion',
-              created: 1_767_600_000,
-              model: 'qwen3:8b',
-              choices: [
-                { index: 0, message: { role: 'assistant', content: JSON.stringify(scene) }, finish_reason: 'stop' },
-              ],
-              usage: { prompt_tokens: 900, completion_tokens: 40, total_tokens: 940 },
-            };
-      if (incoming.url !== '/api/tags') calls += 1;
+      const sent = Buffer.concat(chunks).toString();
+      let body: unknown = { models: [{ name: 'qwen3:8b', modified_at: '2026-11-01T10:00:00Z' }] };
+      if (incoming.url !== '/api/tags') {
+        const forDigest = sent.includes('You keep the memory of');
+        if (forDigest) digests += 1;
+        else scenes.push(sent);
+        body = {
+          id: 'chatcmpl-1',
+          object: 'chat.completion',
+          created: 1_767_600_000,
+          model: 'qwen3:8b',
+          choices: [
+            {
+              index: 0,
+              message: { role: 'assistant', content: JSON.stringify(forDigest ? digest : scene) },
+              finish_reason: 'stop',
+            },
+          ],
+          usage: { prompt_tokens: 900, completion_tokens: 40, total_tokens: 940 },
+        };
+      }
       outgoing.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body));
     });
   });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   const { port } = server.address() as AddressInfo;
-  return { server, baseUrl: `http://127.0.0.1:${port}`, calls: () => calls };
+  return {
+    server,
+    baseUrl: `http://127.0.0.1:${port}`,
+    calls: () => scenes.length + digests,
+    scenes: () => scenes,
+    digests: () => digests,
+  };
+}
+
+/** The parent points the application to a model server and chooses its model. Saving runs one test call. */
+async function connectModelServer(page: Page, model: ModelServer): Promise<void> {
+  const section = page.getByRole('region', { name: 'Language model' });
+  const ollama = section.getByRole('listitem').filter({ hasText: 'Ollama' });
+  await ollama.getByRole('button', { name: /^(Enter|Change) address$/ }).click();
+  await ollama.getByLabel('Address of the Ollama server').fill(model.baseUrl);
+  await ollama.getByRole('button', { name: 'Save' }).click();
+  await expect(ollama).toContainText(`Address: ${model.baseUrl}`);
+  // The list comes from the server, and saving the choice runs one test call.
+  await ollama.getByRole('button', { name: 'Choose a model' }).click();
+  await expect(ollama.getByLabel('Model')).toHaveValue('qwen3:8b');
+  await ollama.getByRole('button', { name: 'Use this model' }).click();
+  await expect(section.getByText(/Saved\. The test call worked/)).toBeVisible();
+  await expect(section.getByText('In use: Ollama (local, on your own hardware), model qwen3:8b')).toBeVisible();
 }
 
 async function confirmWithPasskey(page: Page): Promise<void> {
@@ -279,19 +331,8 @@ test('a parent connects a model server, and the characters speak through it', as
     const section = parent.getByRole('region', { name: 'Language model' });
     await expect(section.getByText('No model is chosen')).toBeVisible();
 
-    const ollama = section.getByRole('listitem').filter({ hasText: 'Ollama' });
-    await expect(ollama).toContainText('No address yet.');
-    await ollama.getByRole('button', { name: 'Enter address' }).click();
-    await ollama.getByLabel('Address of the Ollama server').fill(model.baseUrl);
-    await ollama.getByRole('button', { name: 'Save' }).click();
-    await expect(ollama).toContainText(`Address: ${model.baseUrl}`);
-
-    // The list comes from the server, and saving the choice runs one test call.
-    await ollama.getByRole('button', { name: 'Choose a model' }).click();
-    await expect(ollama.getByLabel('Model')).toHaveValue('qwen3:8b');
-    await ollama.getByRole('button', { name: 'Use this model' }).click();
-    await expect(section.getByText(/Saved\. The test call worked/)).toBeVisible();
-    await expect(section.getByText('In use: Ollama (local, on your own hardware), model qwen3:8b')).toBeVisible();
+    await expect(section.getByRole('listitem').filter({ hasText: 'Ollama' })).toContainText('No address yet.');
+    await connectModelServer(parent, model);
     expect(model.calls()).toBe(1);
 
     // A cloud provider shows what its terms say about children before any key is entered.
@@ -307,6 +348,8 @@ test('a parent connects a model server, and the characters speak through it', as
     await button(room, 'Go out').click();
     await expect(heading(room, 'Who is chatting today?')).toBeVisible();
     await room.close();
+    // The visit is over, so the model is asked once for its digest.
+    await expect.poll(() => model.digests()).toBe(1);
 
     await section.getByRole('button', { name: 'Back to demo mode' }).click();
     await expect(section.getByText('No model is chosen')).toBeVisible();
@@ -389,6 +432,9 @@ test('the child moves into the bakery with a cast of its own, without the charac
   await button(room, 'Kim').click();
   await expect(room.locator('.room-view')).toHaveAttribute('data-place', 'bakery');
   await expect(button(room, /^Write to /)).toHaveCount(3);
+  // The room remembers the visit before: the prepared greeting of the demo names where it took place.
+  await expect(bubbles(room).filter({ hasText: 'Last time we met here: Bakery.' })).toBeVisible(SCENE);
+  await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
   await button(room, 'History').click();
   const history = room.getByRole('complementary', { name: 'History' });
   // What a character said keeps its name when the character is no longer in the room.
@@ -399,4 +445,90 @@ test('the child moves into the bakery with a cast of its own, without the charac
   await confirmWithPasskey(parent);
   // The parents see the place and the cast in the order of the chairs: Pixel sat down last.
   await expect(kim).toContainText("In the room: Bolle, Cap'n Knurr, Pixel. Place: Bakery.");
+});
+
+test('the room remembers until the parents reset it, and a serious worry brings up the helpline card', async () => {
+  const model = await startModelServer('Beep. I am here for you. Look at the card.', { serious: true });
+  const room = await parent.context().newPage();
+  try {
+    await parent.reload();
+    await confirmWithPasskey(parent);
+
+    // The parents choose the country whose helpline the card shows.
+    const helpline = parent.getByRole('region', { name: 'Child helpline' });
+    await expect(helpline.getByText('Without a country the card only points to trusted grown-ups.')).toBeVisible();
+    await helpline.getByLabel('Country').selectOption({ label: 'Germany' });
+    await expect(helpline.getByText(/The card shows: Nummer gegen Kummer, 116 111\./)).toBeVisible();
+    await connectModelServer(parent, model);
+
+    // The child is still in the bakery. It writes about something serious.
+    await room.goto('/');
+    await button(room, 'Kim').click();
+    await expect(room.getByRole('status', { name: 'You are not alone with this.' })).toHaveCount(0);
+    await messageBox(room).click();
+    await room.keyboard.type('Someone hurts me');
+    await room.keyboard.press('Enter');
+    const card = room.getByRole('status', { name: 'You are not alone with this.' });
+    await expect(card).toBeVisible(SCENE);
+    await expect(card).toContainText('Talk to a grown-up you trust.');
+    await expect(card).toContainText('Nummer gegen Kummer');
+    await expect(card).toContainText('116 111');
+    await expect(bubbles(room).filter({ hasText: 'Look at the card.' })).toBeVisible(SCENE);
+    // Nothing in the child view leads out of the application, the card included.
+    await expect(card.getByRole('link')).toHaveCount(0);
+
+    // The card stays for the visit. The child can put it away and take it out again.
+    await button(room, 'Put the card away').click();
+    await expect(card).toBeHidden();
+    await button(room, 'Show the help card').click();
+    await expect(card).toBeVisible();
+
+    // The visit ends, and the model writes its digest. The next greeting is written with it.
+    const digestsBefore = model.digests();
+    await button(room, 'Go out').click();
+    await expect(heading(room, 'Who is chatting today?')).toBeVisible();
+    await expect.poll(() => model.digests()).toBe(digestsBefore + 1);
+    let scenesBefore = model.scenes().length;
+    await button(room, 'Kim').click();
+    await expect.poll(() => model.scenes().length).toBeGreaterThan(scenesBefore);
+    const greeting = model.scenes().at(-1) ?? '';
+    expect(greeting).toContain('<memory>');
+    expect(greeting).toContain('Has a red kite.');
+    expect(greeting).toContain('They talked about a red kite.');
+    // What the child wrote on the visit before is not handed over again word for word.
+    expect(greeting).not.toContain('Someone hurts me');
+    // A new visit starts without the card.
+    await expect(bubbles(room).filter({ hasText: 'Look at the card.' })).toBeVisible(SCENE);
+    await expect(card).toHaveCount(0);
+    await button(room, 'Go out').click();
+    await expect(heading(room, 'Who is chatting today?')).toBeVisible();
+
+    // The parents reset the memory. They are asked once more, and the page says that it happened.
+    const kim = parent.getByRole('region', { name: 'Children' }).getByRole('listitem').filter({ hasText: 'Kim' });
+    await kim.getByRole('button', { name: 'Reset memory' }).click();
+    await expect(kim.getByText(/Reset what the characters remember about Kim\?/)).toBeVisible();
+    await kim.getByRole('button', { name: 'Yes, reset' }).click();
+    await expect(parent.getByText('The characters no longer remember earlier visits of Kim.')).toBeVisible();
+
+    scenesBefore = model.scenes().length;
+    await button(room, 'Kim').click();
+    await expect.poll(() => model.scenes().length).toBeGreaterThan(scenesBefore);
+    expect(model.scenes().at(-1)).not.toContain('<memory>');
+    expect(model.scenes().at(-1)).not.toContain('red kite');
+    // The history of the child view is not memory: it stays.
+    await button(room, 'History').click();
+    const history = room.getByRole('complementary', { name: 'History' });
+    await expect(history.getByRole('listitem').filter({ hasText: 'Someone hurts me' })).toBeVisible();
+    await button(room, 'Close the history').click();
+    await button(room, 'Go out').click();
+    await expect(heading(room, 'Who is chatting today?')).toBeVisible();
+
+    await parent
+      .getByRole('region', { name: 'Language model' })
+      .getByRole('button', { name: 'Back to demo mode' })
+      .click();
+  } finally {
+    await room.close();
+    model.server.close();
+  }
 });

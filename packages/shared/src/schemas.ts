@@ -68,6 +68,13 @@ export const roomMoveInput = z.object({
 
 /** The characters a child is not to use (section 6.1). The server checks that enough stay allowed. */
 export const exclusionsInput = z.object({ excluded: z.array(contentId).max(40) });
+/** The country whose helpline the child view shows after a serious worry, or null for none. */
+export const helplineInput = z.object({
+  country: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .nullable(),
+});
 export const overviewQuery = z.object({ language: z.enum(LANGUAGES).optional() });
 
 /**

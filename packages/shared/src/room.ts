@@ -119,6 +119,14 @@ export type Board = {
   fresh: boolean;
 };
 
+/** A helpline for children, as the child view shows it (section 10.5). */
+export type Helpline = { name: string; number: string };
+/**
+ * The calm card that appears after a serious worry. entry is null where the parents set no
+ * country or their country has no checked helpline: the card then points to trusted people only.
+ */
+export type HelplineCard = { entry: Helpline | null };
+
 export type RoomReaction = { by: 'child' | PersonaId; emoji: Emoji };
 
 export type RoomMessage = {
@@ -148,6 +156,8 @@ export type RoomSnapshot = {
   board: Board | null;
   history: RoomMessage[];
   phase: RoomPhase;
+  /** Set once a serious worry came up in this session. The card stays until the session ends. */
+  helpline: HelplineCard | null;
 };
 
 export type RoomEvent =
@@ -159,6 +169,8 @@ export type RoomEvent =
   | { type: 'reaction'; messageId: string; by: 'child' | PersonaId; emoji: Emoji | null }
   /** Place, cast or what the board offers changed: the child moved, or the parents excluded a character. */
   | { type: 'stage'; place: Place; cast: Character[]; board: Board | null }
+  /** A serious worry came up: the card with the helpline appears (section 10.3). */
+  | { type: 'helpline'; card: HelplineCard }
   /** The same profile was opened on another device, which now owns the room. */
   | { type: 'taken-over' }
   | { type: 'closed'; reason: 'left' | 'silence' };

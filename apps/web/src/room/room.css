@@ -1611,6 +1611,108 @@
   gap: 12px;
 }
 
+/* ------------------------------------------------------------- help card */
+/* Calm on purpose: no motion, no signal colour. A flat band above the heads, where no bubble appears. */
+.help-card {
+  position: absolute;
+  z-index: 4;
+  left: 1.6%;
+  top: 2.4%;
+  max-width: 96.8%;
+  padding: 10px 56px 12px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  background: #fffdf6;
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 6px 0 rgb(30 36 82 / 18%);
+  font: 400 max(17px, 1.4cqw) / 1.3 var(--font-body);
+}
+.help-card p {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+.help-sign {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+.help-sign circle {
+  fill: #ffe3ea;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.help-sign path {
+  fill: #e8527a;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.help-text strong {
+  font: 800 max(19px, 1.6cqw) / 1.2 var(--font-display);
+}
+.help-call {
+  padding-left: 14px;
+  border-left: 3px dotted rgb(30 36 82 / 35%);
+}
+.help-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+}
+.help-name {
+  font-weight: 700;
+}
+.help-number {
+  font: 800 max(22px, 1.9cqw) / 1.1 var(--font-display);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.help-fold {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 22px / 1 var(--font-display);
+  cursor: pointer;
+}
+.help-tab {
+  position: absolute;
+  z-index: 4;
+  left: 1.6%;
+  top: 2.4%;
+  width: 56px;
+  height: 56px;
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.help-tab .help-sign {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 0 rgb(30 36 82 / 18%));
+}
+.help-fold:focus-visible,
+.help-tab:focus-visible {
+  outline: 4px solid var(--c-child);
+  outline-offset: 2px;
+}
+/* A short note of the room moves below the card instead of hiding behind it. */
+.stage:has(.help-card) .room-chip {
+  top: 23%;
+}
+
 /* ---------------------------------------------------------- picture board */
 .board {
   width: min(1120px, 100vw - 24px);

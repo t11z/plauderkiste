@@ -23,6 +23,7 @@ import {
   childInput,
   exclusionsInput,
   flowVerifyInput,
+  helplineInput,
   invitationInput,
   invitationOptionsInput,
   modelChoiceInput,
@@ -60,6 +61,7 @@ import { exclusionsAllowed, loadStage, resolveBackdrop, resolveCast } from './en
 import { createBackend } from './llm/backend.ts';
 import { createLlmService, type LlmService, normalizeBaseUrl } from './llm/service.ts';
 import { type LlmBackend, LlmFailure } from './llm/types.ts';
+import * as memories from './memory-store.ts';
 import * as rooms from './room-store.ts';
 import { humanCode, normalizeCode, randomToken } from './secrets.ts';
 import * as store from './store.ts';
@@ -171,7 +173,11 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
   });
   app.decorate('rooms', hub);
   app.decorate('llm', llm);
-  app.addHook('onClose', async () => hub.shutdown());
+  app.addHook('onClose', async () => {
+    hub.shutdown();
+    // A digest that is being written finishes before the database closes.
+    await hub.digester.idle();
+  });
 
   const cookieName = (kind: 'parent' | 'device') => `${config.secureCookies ? '__Host-' : ''}plauderkiste_${kind}`;
   const cookieBase = { path: '/', httpOnly: true, sameSite: 'strict', secure: config.secureCookies } as const;
@@ -439,7 +445,30 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
       places: [...content.backdrops.values()].map((backdrop) => placeOf(backdrop, language)),
       devices: store.listDevices(db, now(), device?.hash ?? null),
       notices: rooms.listNotices(db),
+      helpline: {
+        country: rooms.helplineCountry(db),
+        entries: [...content.helplines.values()].map(({ country, name, number, verified }) => ({
+          country,
+          name,
+          number,
+          verified,
+        })),
+      },
     };
+  });
+
+  /**
+   * Sets the country whose helpline the child view shows after a serious worry (section 10.5).
+   * Only countries with a checked entry can be set. null: the card points to trusted people only.
+   */
+  app.put('/api/parent/helpline', async (request) => {
+    requireParent(request);
+    const { country } = helplineInput.parse(request.body);
+    if (country !== null && !content.helplines.has(country)) {
+      throw new HttpError(404, 'not_found', 'There is no checked helpline for this country.');
+    }
+    rooms.setHelplineCountry(db, country);
+    return { ok: true };
   });
 
   app.delete<{ Params: { kind: string } }>('/api/parent/notices/:kind', async (request) => {
@@ -507,14 +536,31 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     return childRoom(child.id);
   });
 
+  /**
+   * The characters forget what they know about the child (section 7.4): episodes, facts, threads
+   * and notes go. The history in the child view stays. An open room closes first, and its session
+   * leaves no digest behind.
+   */
+  app.post<{ Params: { id: string } }>('/api/parent/children/:id/memory/reset', async (request) => {
+    const session = requireParent(request);
+    const child = store.findChild(db, request.params.id);
+    if (!child) throw new HttpError(404, 'not_found', 'This child profile does not exist.');
+    hub.close(child.id);
+    memories.resetMemory(db, child.id, now());
+    memories.logParentAction(db, session.parentId, 'memory-reset', child.nickname, now());
+    return { ok: true };
+  });
+
   app.delete<{ Params: { id: string } }>('/api/parent/children/:id', async (request) => {
-    requireParent(request);
+    const session = requireParent(request);
+    const child = store.findChild(db, request.params.id);
     hub.close(request.params.id);
     const removed = tx(db, () => {
       rooms.detachUsage(db, request.params.id);
       return store.deleteChild(db, request.params.id);
     });
-    if (!removed) throw new HttpError(404, 'not_found', 'This child profile does not exist.');
+    if (!removed || !child) throw new HttpError(404, 'not_found', 'This child profile does not exist.');
+    memories.logParentAction(db, session.parentId, 'profile-deleted', child.nickname, now());
     return { ok: true };
   });
 
@@ -547,8 +593,10 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
   });
 
   app.delete<{ Params: { id: string } }>('/api/parent/devices/:id', async (request) => {
-    requireParent(request);
+    const session = requireParent(request);
+    const device = store.listDevices(db, now(), null).find((entry) => entry.id === request.params.id);
     if (!store.revokeDevice(db, request.params.id)) throw new HttpError(404, 'not_found', 'This device is not paired.');
+    memories.logParentAction(db, session.parentId, 'device-revoked', device?.label ?? '', now());
     return { ok: true };
   });
 

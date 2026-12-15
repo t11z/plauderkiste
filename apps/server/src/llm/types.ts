@@ -1,6 +1,6 @@
 import type { ModelChoice, ProviderId } from '@plauderkiste/shared';
 import type { z } from 'zod';
-import type { SceneHint } from '../engine/types.ts';
+import type { DigestHint, SceneHint } from '../engine/types.ts';
 
 /**
  * The thin interface of our own over the language models (specification section 13.1):
@@ -41,8 +41,8 @@ export type ObjectRequest<T> = {
   signal?: AbortSignal;
   timeoutMs?: number;
   reasoning?: Reasoning;
-  /** Real providers ignore this. It tells the built-in fake which prepared scene is wanted. */
-  hint?: SceneHint;
+  /** Real providers ignore this. It tells the built-in fake which prepared scene or digest is wanted. */
+  hint?: SceneHint | DigestHint;
 };
 
 export type ObjectResult<T> =

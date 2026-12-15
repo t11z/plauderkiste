@@ -115,6 +115,10 @@ export const api = {
   updateChild: (id: string, input: ChildInput) =>
     call<Child>('PUT', `/api/parent/children/${encodeURIComponent(id)}`, input),
   removeChild: (id: string) => call('DELETE', `/api/parent/children/${encodeURIComponent(id)}`),
+  /** Episodes, facts, threads and notes of the child go. The history in the room stays. */
+  resetMemory: (id: string) => call('POST', `/api/parent/children/${encodeURIComponent(id)}/memory/reset`),
+  /** The country whose helpline the child view shows after a serious worry, or null for none. */
+  setHelplineCountry: (country: string | null) => call('PUT', '/api/parent/helpline', { country }),
   removeParent: (id: string) => call('DELETE', `/api/parent/parents/${encodeURIComponent(id)}`),
   removePasskey: (id: string) => call('DELETE', `/api/parent/passkeys/${encodeURIComponent(id)}`),
   invite: (kind: InvitationKind) => call<Invitation>('POST', '/api/parent/invitations', { kind }),
