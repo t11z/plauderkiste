@@ -8,6 +8,8 @@ import {
   hasContactDetail,
   limitCatchphrases,
   plainText,
+  QUIET_LINES_PER_CHARACTER,
+  quietCharacter,
   restedCharacters,
   withoutCatchphrase,
 } from '../src/engine/rules.ts';
@@ -106,6 +108,16 @@ describe('what may be said', () => {
       'Das ist der erste Satz. Das ist der zweite Satz!',
     );
     expect(cutAtSentence('Kurz.', 80)).toBe('Kurz.');
+  });
+
+  it('does not leave an interjection alone when the sentence behind it is too long', () => {
+    const text =
+      'Hm. Das klingt so schwer wie ein Teig, der viel zu lange in der kalten Kammer gelegen hat und nun hart ist.';
+    const cut = cutAtSentence(text, 80);
+    expect(cut).toBe('Hm. Das klingt so schwer wie ein Teig, der viel zu lange in der kalten Kammer…');
+    expect(cut.length).toBeLessThanOrEqual(80);
+    // Three words are a line of their own.
+    expect(cutAtSentence(`Oh nein, Kim. ${text.slice(4)}`, 80)).toBe('Oh nein, Kim.');
   });
 
   it('does not take an ellipsis in mid-sentence for a sentence end', () => {
@@ -264,5 +276,38 @@ describe('catchphrases', () => {
     const rules = { phrases, rested: new Set<string>(), locale: 'de' };
     const lines = [bubble('pixel', 'Piep!'), bubble('pixel', 'Ich mache gern Piep beim Zählen.')];
     expect(limitCatchphrases(lines, rules)).toEqual({ bubbles: lines, cut: 0 });
+  });
+});
+
+describe('a quiet character', () => {
+  const room = ['bolle', 'pixel', 'flora'];
+  const span = room.length * QUIET_LINES_PER_CHARACTER;
+  const lines = (...authors: string[]) => authors.map((author) => ({ author }));
+
+  it('is whoever has no line among the last lines of the characters, two per character in the room', () => {
+    const history = lines('flora', 'child', 'bolle', 'pixel', 'child', 'bolle', 'pixel', 'bolle', 'child', 'pixel');
+    // Six lines of characters since Flora spoke: she is quiet now, and was not one line earlier.
+    expect(history.filter((message) => message.author !== 'child').slice(-span)).toHaveLength(span);
+    expect(quietCharacter(room, history)).toBe('flora');
+    expect(quietCharacter(room, history.slice(0, -1))).toBeNull();
+    expect(quietCharacter(room, [...history, { author: 'flora' }])).toBeNull();
+  });
+
+  it('is the one that has been silent for the longest time when several are quiet', () => {
+    const sevenOfBolle = lines('pixel', 'flora', ...Array.from({ length: 7 }, () => 'bolle'));
+    expect(quietCharacter(room, sevenOfBolle)).toBe('pixel');
+    // A character without any line has been silent since before the first one.
+    expect(
+      quietCharacter([...room, 'mimi'], lines('pixel', 'flora', ...Array.from({ length: 8 }, () => 'bolle'))),
+    ).toBe('mimi');
+  });
+
+  it('is nobody while the characters have said too little to tell', () => {
+    expect(quietCharacter(room, [])).toBeNull();
+    expect(
+      quietCharacter(room, lines('bolle', 'child', 'bolle', 'child', 'child', 'bolle', 'bolle', 'bolle')),
+    ).toBeNull();
+    // Lines of the child and of characters that have left do not make anyone present.
+    expect(quietCharacter(room, lines('knurr', 'knurr', 'knurr', 'bolle', 'pixel', 'bolle'))).toBe('flora');
   });
 });

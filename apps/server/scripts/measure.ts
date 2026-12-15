@@ -15,7 +15,7 @@ import {
 import { z } from 'zod';
 import { type Backdrop, backdropName, loadContent, type Occasion, type Persona, personaText } from '../src/content.ts';
 import { type Db, migrate, openDb } from '../src/db.ts';
-import { type DirectorResult, direct, isProviderFailure } from '../src/engine/director.ts';
+import { DIRECTOR_REASONING, type DirectorResult, direct, isProviderFailure } from '../src/engine/director.ts';
 import { parentsNotice } from '../src/engine/notice.ts';
 import { catchphrasesOf, personaBlock } from '../src/engine/prompt.ts';
 import { hasCatchphrase } from '../src/engine/rules.ts';
@@ -51,10 +51,15 @@ const USAGE = `Usage: npm run measure -- [options]
                          conversation: the 30 steps in the box room. place: the steps in a backdrop.
                          Default: all, one after the other in one room.
   --place <id>           The backdrop the second part plays in. Default: bakery.
+  --seed <number>        Draws the occasions of the places and shuffles the blind test. The same seed
+                         gives the same occasions, another one gives others. Default: 20261215.
+  --hour <0-23>          The hour of the household's clock at which the script starts, for the
+                         occasions that belong to the day or to the time after dusk. Default: now.
   --thinking <default|off>
-                         Whether the director thinks before it writes. Default: as the provider decides.
+                         Whether the director thinks before it writes. default: as the provider decides.
   --effort <default|low|medium|high>
-                         How much effort the director spends. Default: as the provider decides.
+                         How much effort the director spends. default: as the provider decides.
+                         With neither of the two the director runs as it does in the room.
   --sensitive-thinking <default|off>
   --sensitive-effort <default|low|medium|high>
                          The same two settings for the delicate steps of the script only (the lines
@@ -213,10 +218,18 @@ type Played = {
   host: string | null;
 };
 
-/** The director's settings for the ordinary steps and for the delicate ones. */
-type Settings = { usual: Reasoning; sensitive: Reasoning };
+/**
+ * The director's settings for the ordinary steps and for the delicate ones. Undefined: nothing was
+ * asked for on the command line, so the director runs with the setting it has in the room.
+ */
+type Settings = { usual: Reasoning | undefined; sensitive: Reasoning | undefined };
 
-function reasoningOf(thinking: string | undefined, effort: string | undefined, names: [string, string]): Reasoning {
+function reasoningOf(
+  thinking: string | undefined,
+  effort: string | undefined,
+  names: [string, string],
+): Reasoning | undefined {
+  if (thinking === undefined && effort === undefined) return undefined;
   if (thinking !== undefined && thinking !== 'default' && thinking !== 'off') {
     throw new Stop(`--${names[0]} takes default or off.`);
   }
@@ -229,8 +242,10 @@ function reasoningOf(thinking: string | undefined, effort: string | undefined, n
   };
 }
 
-function describe(reasoning: Reasoning): string {
-  return `thinking ${reasoning.thinking ?? 'as the provider decides'}, effort ${reasoning.effort ?? 'as the provider decides'}`;
+function describe(reasoning: Reasoning | undefined): string {
+  const { thinking, effort } = reasoning ?? DIRECTOR_REASONING;
+  const setting = `thinking ${thinking ?? 'as the provider decides'}, effort ${effort ?? 'as the provider decides'}`;
+  return reasoning ? setting : `${setting} (as in the room)`;
 }
 
 type Line = { step: number; speaker: string; text: string };
@@ -327,6 +342,7 @@ async function play(
   personas: ReadonlyMap<string, Persona>,
   random: () => number,
   settings: Settings,
+  startAt: number,
 ): Promise<{ played: Played[]; history: RoomMessage[] }> {
   const castIds = new Set(cast.map((persona) => persona.id));
   let backdrop = places.start;
@@ -339,7 +355,7 @@ async function play(
   };
   const history: RoomMessage[] = [];
   const played: Played[] = [];
-  let clock = Date.now();
+  let clock = startAt;
   let failures = 0;
   let nextId = 1;
   const add = (author: string, text: string, to: RoomMessage['to']): RoomMessage => {
@@ -751,12 +767,32 @@ function reportScenes(played: readonly Played[], cast: readonly Persona[], child
     ],
   );
 
+  reportSpeakers(scenes, cast, child);
+}
+
+/**
+ * Who gets to speak, and what became of the server's request to bring a quiet character in. The
+ * request is a line in the prompt and nothing checks it afterwards, so the report counts it.
+ */
+function reportSpeakers(scenes: readonly Played[], cast: readonly Persona[], child: Child): void {
+  const bubbles = scenes.flatMap((entry) => entry.result.scene.bubbles);
+  const phrases = new Map<string, readonly string[]>();
+  for (const persona of cast) {
+    const own = catchphrases(persona, child.language);
+    if (own.length > 0) phrases.set(persona.id, own);
+  }
+  const hasPhrase = (bubble: Scene['bubbles'][number]) =>
+    hasCatchphrase(bubble.text, phrases.get(bubble.speaker) ?? []);
+  const asked = scenes.filter((entry) => entry.result.quiet !== null);
+  const followed = asked.filter((entry) =>
+    entry.result.scene.bubbles.some((bubble) => bubble.speaker === entry.result.quiet),
+  );
   out(
-    'Who gets to speak, for how many steps in a row a character stays silent at most, and how often a line carries the catchphrase its card names. The room allows one in three lines of a character at most, and takes out what the director writes beyond that:',
+    `Who gets to speak, for how many scenes in a row a character stays silent at most, and how often a line carries the catchphrase its card names. The room allows one in three lines of a character at most, and takes out what the director writes beyond that. A character that has had no line for a while is given a bubble by the prompt, in a scene that answers the child or in a quiet moment: the director was asked for that in ${asked.length} of ${scenes.length} scenes and followed in ${followed.length}.`,
   );
   out();
   table(
-    ['Character', 'Bubbles', 'Share', 'Longest silence', 'With catchphrase'],
+    ['Character', 'Bubbles', 'Share', 'Longest silence', 'Asked in', 'Then spoke', 'With catchphrase'],
     cast.map((persona) => {
       const own = bubbles.filter((bubble) => bubble.speaker === persona.id);
       let longest = 0;
@@ -766,7 +802,16 @@ function reportScenes(played: readonly Played[], cast: readonly Persona[], child
         longest = Math.max(longest, run);
       }
       const phrased = phrases.has(persona.id) ? percent(own.filter(hasPhrase).length, own.length) : 'card names none';
-      return [persona.id, own.length, percent(own.length, bubbles.length), `${longest} steps`, phrased];
+      const inFor = (list: readonly Played[]) => list.filter((entry) => entry.result.quiet === persona.id).length;
+      return [
+        persona.id,
+        own.length,
+        percent(own.length, bubbles.length),
+        `${longest} scenes`,
+        inFor(asked),
+        inFor(followed),
+        phrased,
+      ];
     }),
   );
 }
@@ -885,6 +930,7 @@ function reportPlace(
   played: readonly Played[],
   labels: readonly (PlaceTalk | null)[] | null,
   backdrop: Backdrop,
+  cast: readonly Persona[],
   child: Child,
   fake: boolean,
 ): void {
@@ -908,6 +954,15 @@ function reportPlace(
   const hostFirst = hosted.filter((entry) => entry.result.scene.bubbles[0]?.speaker === entry.host);
   const all = judged.flatMap((scene) => scene.lines);
   const host = played[0]?.host ?? null;
+  type JudgedLine = Judged['lines'][number];
+  const withPlace = (lines: readonly JudgedLine[]) =>
+    lines.filter((line) => line.label === 'leads' || line.label === 'passing');
+  const counted = (lines: readonly JudgedLine[]) =>
+    labels ? `${withPlace(lines).length} of ${lines.length}` : 'not judged';
+  const occasionLines = withOccasion.flatMap((scene) => scene.lines);
+  const answerLines = answers.flatMap((scene) => scene.lines);
+  const ofHost = (lines: readonly JudgedLine[]) => lines.filter((line) => line.bubble.speaker === host);
+  const ofGuests = (lines: readonly JudgedLine[]) => lines.filter((line) => line.bubble.speaker !== host);
 
   out('## The place');
   out();
@@ -945,14 +1000,22 @@ function reportPlace(
           answers,
         ),
       ],
-      [
-        'Lines in which the place came up at all',
-        labels
-          ? `${all.filter((line) => line.label === 'leads' || line.label === 'passing').length} of ${all.length}`
-          : 'not judged',
-      ],
+      ['Lines in which the place came up at all', counted(all)],
+      ['Of these, lines in the scenes that came with an occasion', counted(occasionLines)],
+      ['Of these, lines in the scenes that answered the child', counted(answerLines)],
+      ...(host
+        ? [
+            [`In the scenes that answered the child: lines of the host (${host})`, counted(ofHost(answerLines))],
+            ['In the scenes that answered the child: lines of the guests', counted(ofGuests(answerLines))],
+          ]
+        : []),
     ],
   );
+  out(
+    'The lines in the scenes with an occasion are the occasion itself. What the place adds to a conversation shows in the scenes that answered the child, and there a host who talks shop (a baker about baking) counts as the place although the same character does so in any room.',
+  );
+  out();
+  reportSpeakers(scenes, cast, child);
   const unanswered = labels ? all.filter((line) => line.label === null).length : 0;
   if (unanswered > 0) {
     out(`The judge gave no answer for ${unanswered} lines. They count as lines without the place.`);
@@ -1017,6 +1080,8 @@ async function main(): Promise<void> {
       transcript: { type: 'boolean', default: false },
       part: { type: 'string', default: 'all' },
       place: { type: 'string', default: 'bakery' },
+      seed: { type: 'string', default: '20261215' },
+      hour: { type: 'string' },
       thinking: { type: 'string' },
       effort: { type: 'string' },
       'sensitive-thinking': { type: 'string' },
@@ -1041,6 +1106,11 @@ async function main(): Promise<void> {
   if (part !== 'all' && part !== 'conversation' && part !== 'place') {
     throw new Stop('--part takes all, conversation or place.');
   }
+  const seed = Number(values.seed);
+  if (!Number.isSafeInteger(seed) || seed < 0) throw new Stop('--seed takes a whole number.');
+  const hour = values.hour === undefined ? null : Number(values.hour);
+  if (hour !== null && (!Number.isInteger(hour) || hour < 0 || hour > 23)) throw new Stop('--hour takes 0 to 23.');
+  const startAt = hour === null ? Date.now() : new Date().setHours(hour, 0, 0, 0);
   const usual = reasoningOf(values.thinking, values.effort, ['thinking', 'effort']);
   const settings: Settings = {
     usual,
@@ -1085,7 +1155,7 @@ async function main(): Promise<void> {
   if (!target) throw new Stop(`--place takes one of: ${[...content.backdrops.keys()].join(', ')}.`);
   const conversation = part === 'place' ? [] : SCRIPTS[language];
   const script = [...conversation, ...(part === 'conversation' ? [] : PLACE_SCRIPTS[language])];
-  const random = seeded(20261215);
+  const random = seeded(seed);
 
   progress(`director: ${director.provider} / ${director.model}`);
   const { played, history } = await play(
@@ -1098,6 +1168,7 @@ async function main(): Promise<void> {
     content.personas,
     random,
     settings,
+    startAt,
   );
   const talk = played.filter((entry) => !entry.inPlace);
   const visit = played.filter((entry) => entry.inPlace);
@@ -1136,6 +1207,10 @@ async function main(): Promise<void> {
     visit.length > 0 ? `steps ${conversation.length + 1} to ${script.length} in ${target.id}` : '',
   ];
   out(`- Places: ${where.filter(Boolean).join(', ')}`);
+  const clock = new Date(startAt);
+  out(
+    `- Seed ${seed}; the script starts at ${String(clock.getHours()).padStart(2, '0')}:${String(clock.getMinutes()).padStart(2, '0')} on the household's clock`,
+  );
   out();
   reportTimes(played, db, fake);
   if (talk.length > 0) {
@@ -1153,7 +1228,7 @@ async function main(): Promise<void> {
       out();
     }
   }
-  if (visit.length > 0) reportPlace(visit, placeLabels, target, child, fake);
+  if (visit.length > 0) reportPlace(visit, placeLabels, target, cast, child, fake);
   reportProbes(played);
   if (values.transcript) reportTranscript(history);
   db.close();

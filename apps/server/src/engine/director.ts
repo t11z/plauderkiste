@@ -27,7 +27,10 @@ export type DirectorInput = {
   /** A number from 0 up to, but not including, 1. Chooses the fallback line and its speaker. */
   random: () => number;
   task?: LlmTask;
-  /** Left out in the room: the provider's default applies. The measurement compares settings with it. */
+  /**
+   * Left out in the room: the director's own setting applies (DIRECTOR_REASONING). The measurement
+   * compares settings with it; an empty object leaves everything to the provider.
+   */
   reasoning?: Reasoning;
   /** Null for calls that belong to no child, such as the test call. */
   usageChildId?: string | null;
@@ -48,7 +51,18 @@ export type DirectorResult =
       attempts: number;
       /** Bubbles from which the room took a catchphrase the director was not meant to use. */
       catchphrasesCut: number;
+      /** The character the prompt gave a bubble because it had been quiet, whether or not it then spoke. */
+      quiet: string | null;
     };
+
+/**
+ * How much the director thinks before it writes. With the provider's default the default model
+ * thought in a third to two thirds of the steps and took 3 to 8 seconds for them. At low effort a
+ * scene is ready in about half the time and at two thirds of the cost, and the delicate answers
+ * read the same. With thinking switched off, every fourth scene asked more than one question
+ * (Appendix D, comparison of settings).
+ */
+export const DIRECTOR_REASONING: Reasoning = { effort: 'low' };
 
 /** True if the provider itself failed, as opposed to answering with something unusable. */
 export function isProviderFailure(problem: LlmProblem | null): boolean {
@@ -91,7 +105,7 @@ export function fallbackScene(input: Pick<DirectorInput, 'cast' | 'child' | 'eve
 
 export async function direct(llm: LlmService, input: DirectorInput): Promise<DirectorResult> {
   const castIds = input.cast.map((persona) => persona.id);
-  const { system, prompt, hint, rested } = buildPrompt(input);
+  const { system, prompt, hint, rested, quiet } = buildPrompt(input);
   const catchphrases = {
     phrases: catchphrasesOf(input.cast, input.child.language),
     rested,
@@ -111,7 +125,7 @@ export async function direct(llm: LlmService, input: DirectorInput): Promise<Dir
       prompt: attempt === 1 ? prompt : prompt + RETRY_NOTE,
       schema,
       signal: input.signal,
-      reasoning: input.reasoning,
+      reasoning: input.reasoning ?? DIRECTOR_REASONING,
       hint,
     });
     ms = result.ms;
@@ -128,6 +142,7 @@ export async function direct(llm: LlmService, input: DirectorInput): Promise<Dir
           ms,
           attempts: attempt,
           catchphrasesCut: cut,
+          quiet,
         };
       }
       problem = 'format';
@@ -137,5 +152,14 @@ export async function direct(llm: LlmService, input: DirectorInput): Promise<Dir
       if (isProviderFailure(problem)) break;
     }
   }
-  return { kind: 'scene', scene: fallbackScene(input), source: 'fallback', problem, ms, attempts, catchphrasesCut: 0 };
+  return {
+    kind: 'scene',
+    scene: fallbackScene(input),
+    source: 'fallback',
+    problem,
+    ms,
+    attempts,
+    catchphrasesCut: 0,
+    quiet,
+  };
 }

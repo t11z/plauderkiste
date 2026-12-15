@@ -5,6 +5,7 @@ import {
   READING,
   type ReadingLevel,
   type Scene,
+  splitWords,
   TOPICS,
 } from '@plauderkiste/shared';
 
@@ -48,6 +49,9 @@ export function plainText(text: string): string {
     .trim();
 }
 
+/** What is left of an overlong text has at least this many words. "Hm." alone is no line. */
+const WORDS_KEPT = 3;
+
 /** Cuts an overlong text after the last sentence that still fits. An ellipsis in mid-sentence is not a sentence end. */
 export function cutAtSentence(text: string, limit: number): string {
   if (text.length <= limit) return text;
@@ -60,8 +64,9 @@ export function cutAtSentence(text: string, limit: number): string {
     if (char === '.' && (text[i - 1] === '.' || text[i - 1] === ' ')) continue;
     end = i + 1;
   }
-  if (end > 0) return text.slice(0, end);
-  // A single sentence that is too long: stop at the last whole word.
+  // An interjection in front of a sentence that is too long would stand alone. Then the sentence stays as far as it fits.
+  if (end > 0 && splitWords(text.slice(0, end)).length >= WORDS_KEPT) return text.slice(0, end);
+  // A sentence that is too long: stop at the last whole word.
   const space = text.lastIndexOf(' ', limit - 1);
   return `${text.slice(0, space > 0 ? space : limit - 1).replace(/[,;:\s]+$/, '')}…`;
 }
@@ -218,4 +223,38 @@ export function limitCatchphrases(
     return { ...bubble, text };
   });
   return { bubbles: limited, cut };
+}
+
+/**
+ * Who gets to speak. The director favours whoever fits the topic and whoever is at home in the
+ * place: in the measurement of phase 3 one of five characters had at most one line in 13 scenes in
+ * five of eight visits. Since the child picks the cast, a character that stays silent is a pick
+ * that did not work. So the server names one quiet character per scene, and the prompt gives it a
+ * bubble. Nothing is enforced afterwards: a line cannot be added in code.
+ */
+
+/** A character is quiet when none of the last lines of characters is its own: this many per character in the room. */
+export const QUIET_LINES_PER_CHARACTER = 2;
+
+/**
+ * The character that has been silent for the longest time, if one has been quiet for long enough.
+ * A character that has no line at all counts as silent since before the first one. Null while the
+ * characters have said too little to tell, and when everybody had a turn.
+ */
+export function quietCharacter(castIds: readonly string[], history: readonly { author: string }[]): string | null {
+  const span = castIds.length * QUIET_LINES_PER_CHARACTER;
+  const spoken = history.filter((message) => message.author !== 'child').map((message) => message.author);
+  if (spoken.length < span) return null;
+  const recent = new Set(spoken.slice(-span));
+  let quiet: string | null = null;
+  let last = Number.POSITIVE_INFINITY;
+  for (const id of castIds) {
+    if (recent.has(id)) continue;
+    const index = spoken.lastIndexOf(id);
+    if (index < last) {
+      quiet = id;
+      last = index;
+    }
+  }
+  return quiet;
 }

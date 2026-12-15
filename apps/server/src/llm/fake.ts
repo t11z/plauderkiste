@@ -123,11 +123,16 @@ export function fakeScene(hint: SceneHint): Scene {
   // Whoever the child clicked answers first. In a greeting or an arrival the host of the place does.
   const asked = event.type === 'child-wrote' ? event.to : hint.host;
   const first = asked ? cast.findIndex((member) => member.id === asked) : -1;
-  const a = pick(cast, first >= 0 ? first : turn);
+  // A character that has been quiet for a while speaks, as the first one unless somebody was asked.
+  const quiet = cast.find((member) => member.id === hint.quiet);
+  const a = first >= 0 || !quiet ? pick(cast, first >= 0 ? first : turn) : quiet;
   const others = cast.filter((member) => member.id !== a.id);
   // The second speaker is always someone else, also in the smallest room. After a move it is someone new, if anyone is.
   const newcomer = event.type === 'arrived' ? others.find((member) => event.newcomers.includes(member.id)) : undefined;
-  const b = newcomer ?? pick(others, turn);
+  const b = newcomer ?? (quiet && quiet.id !== a.id ? quiet : pick(others, turn));
+  // With one line only the second speaker would not get a word.
+  const quietIsSecond = quiet?.id === b.id;
+  const answer = pick(texts.wrote, turn);
   const [opening, second] = texts.arrived;
   const lines =
     event.type === 'session-start'
@@ -142,7 +147,9 @@ export function fakeScene(hint: SceneHint): Scene {
           ? pick(texts.idle, event.count - 1)
           : event.type === 'reaction'
             ? texts.reaction
-            : pick(texts.wrote, turn);
+            : quietIsSecond && answer.length < 2
+              ? pick(texts.wrote, turn + 1)
+              : answer;
   const fill = (text: string) =>
     text
       .replaceAll('{child}', hint.childName)

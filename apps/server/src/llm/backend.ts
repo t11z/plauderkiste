@@ -83,7 +83,7 @@ function instructions(choice: ModelChoice, system: string): string | SystemModel
   return { role: 'system', content: system, providerOptions: { anthropic: { cacheControl: { type: 'ephemeral' } } } };
 }
 
-/** Thinking counts as output and as waiting time. Nothing is sent unless a caller asks for a setting. */
+/** Thinking counts as output and as waiting time. Nothing is sent unless the caller names a setting. */
 function reasoningOptions(choice: ModelChoice, reasoning: Reasoning | undefined) {
   if (choice.provider !== 'anthropic' || !reasoning) return {};
   const anthropic = {
@@ -91,6 +91,12 @@ function reasoningOptions(choice: ModelChoice, reasoning: Reasoning | undefined)
     ...(reasoning.effort ? { effort: reasoning.effort } : {}),
   } satisfies AnthropicProviderOptions;
   return Object.keys(anthropic).length > 0 ? { providerOptions: { anthropic } } : {};
+}
+
+/** "Bad request": the provider understood the call and refuses something in it. */
+function isRefusedRequest(error: unknown): boolean {
+  if (RetryError.isInstance(error)) return isRefusedRequest(error.lastError);
+  return APICallError.isInstance(error) && error.statusCode === 400;
 }
 
 function classify(error: unknown): LlmProblem {
@@ -194,13 +200,20 @@ async function listModels(fetcher: typeof fetch, provider: ProviderId, access: A
 
 export function createBackend(options: Options = {}): LlmBackend {
   const fetcher = options.fetch;
+  /**
+   * Models that refused a call with a thinking setting and answered the same call without one.
+   * Older models take no effort level. They are asked without a setting until the server restarts,
+   * so parents can choose any model the provider lists.
+   */
+  const withoutReasoning = new Set<string>();
   return {
     async generateObject<T>(choice: ModelChoice, access: Access, request: ObjectRequest<T>): Promise<ObjectResult<T>> {
       if (choice.provider === 'fake') return fakeGenerate(request, options.fakeDelayMs ?? 700);
       const started = Date.now();
       const timeout = AbortSignal.timeout(request.timeoutMs ?? DEFAULT_TIMEOUT);
-      try {
-        const result = await generateText({
+      const model = `${choice.provider}/${choice.model}`;
+      const ask = (reasoning: ReturnType<typeof reasoningOptions>) =>
+        generateText({
           model: languageModel(choice, access, fetcher),
           instructions: instructions(choice, request.system),
           prompt: request.prompt,
@@ -209,7 +222,16 @@ export function createBackend(options: Options = {}): LlmBackend {
           maxOutputTokens: MAX_OUTPUT_TOKENS,
           // One repeat for a rate limit or a hiccup. Sampling parameters are left alone: newer models reject them.
           maxRetries: options.retries ?? 1,
-          ...reasoningOptions(choice, request.reasoning),
+          ...reasoning,
+        });
+      try {
+        const reasoning = withoutReasoning.has(model) ? {} : reasoningOptions(choice, request.reasoning);
+        const result = await ask(reasoning).catch(async (error: unknown) => {
+          if (!('providerOptions' in reasoning) || !isRefusedRequest(error)) throw error;
+          const plain = await ask({});
+          // Only now is it known that the setting was what the provider refused.
+          withoutReasoning.add(model);
+          return plain;
         });
         return {
           ok: true,

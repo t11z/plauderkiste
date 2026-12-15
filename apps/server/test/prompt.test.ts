@@ -2,7 +2,9 @@ import { type Child, LANGUAGES, type RoomMessage } from '@plauderkiste/shared';
 import { describe, expect, it } from 'vitest';
 import { type Backdrop, loadContent, personaText } from '../src/content.ts';
 import { asData, buildPrompt, catchphrasesOf } from '../src/engine/prompt.ts';
+import { QUIET_LINES_PER_CHARACTER } from '../src/engine/rules.ts';
 import type { SceneEvent } from '../src/engine/types.ts';
+import { fakeScene } from '../src/llm/fake.ts';
 import { CONTENT_DIR } from './helpers.ts';
 
 const content = loadContent(CONTENT_DIR);
@@ -100,6 +102,22 @@ describe('the prompt', () => {
     );
   });
 
+  it('holds what the measurements added to the rules about worries and about the characters themselves', () => {
+    const { system } = build({ type: 'child-wrote', to: null }, [line('child', 'Hallo')]);
+    for (const rule of [
+      "Assess the child's newest message only. A worry from earlier lines does not carry over",
+      '"mild" for everyday worries such as an argument, being teased or a bad mark',
+      'They do not treat the remark as a fact, not even kindly',
+      'nobody gives it again in a later scene unless the child comes back to the worry',
+      'They never say that they are real or alive',
+      'A pet name or a title that has a gender in the play language is such a form.',
+    ]) {
+      expect(system, rule).toContain(rule);
+    }
+    const feminine = build({ type: 'idle', count: 1 }, [], { ...child, address: 'feminine' }).system;
+    expect(feminine).toContain('with feminine forms, also in a pet name or a title');
+  });
+
   it('holds every binding rule of the rule block', () => {
     const { system } = build({ type: 'idle', count: 1 });
     for (const rule of [
@@ -125,7 +143,10 @@ describe('the prompt', () => {
     const { system } = build({ type: 'idle', count: 1 });
     expect(system).toContain("## knurr: Käpt'n Knurr");
     expect(system).toContain('Bär, Bäcker; male (he)');
-    expect(system).toContain('refer to Pixel by name, without pronouns');
+    // Without the second half Pixel spoke of itself by name ("Pixel has counted").
+    expect(system).toContain(
+      'the others say "Pixel" where they would say he or she. Pixel says "I" like everyone else',
+    );
     expect(system).not.toContain('Some cards are written in English');
     const french = build({ type: 'idle', count: 1 }, [], { ...child, language: 'fr' }).system;
     expect(french).toContain("## knurr: Cap'n Knurr");
@@ -217,9 +238,81 @@ describe('the prompt', () => {
       place: 'Kistenzimmer',
       host: null,
       occasion: false,
+      quiet: null,
       event: { type: 'child-wrote', to: 'mimi' },
       turn: 1,
     });
+  });
+});
+
+describe('a quiet character in the prompt', () => {
+  /** Lines of four of the five characters, enough for the fifth to count as quiet. */
+  const talk = (speakers: string[], rounds: number): RoomMessage[] =>
+    Array.from({ length: rounds }, (_, round) => [
+      line('child', `Zeile ${round}`),
+      ...speakers.map((speaker) => line(speaker, `${speaker} ${round}`)),
+    ]).flat();
+  const withoutMimi = talk(['bolle', 'pixel', 'flora', 'knurr'], 3);
+  const NUDGE = "Mimi has not said anything for a while: one bubble of this scene is Mimi's";
+
+  it('gets a bubble in the scene that answers the child and in a quiet moment', () => {
+    expect(withoutMimi.filter((message) => message.author !== 'child').length).toBeGreaterThanOrEqual(
+      cast.length * QUIET_LINES_PER_CHARACTER,
+    );
+    const answer = build({ type: 'child-wrote', to: null }, withoutMimi);
+    expect(answer.prompt).toContain(NUDGE);
+    expect(answer.quiet).toBe('mimi');
+    expect(answer.system).not.toContain('has not said anything');
+    expect(build({ type: 'idle', count: 1 }, withoutMimi).prompt).toContain(NUDGE);
+    expect(build({ type: 'idle', count: 2 }, withoutMimi).prompt).toContain(NUDGE);
+  });
+
+  it('is named alone, and nobody is named while everybody had a turn or little has been said', () => {
+    const onlyTwo = talk(['bolle', 'pixel'], 5);
+    const scene = build({ type: 'child-wrote', to: null }, onlyTwo);
+    // Flora, Knurr and Mimi have all been silent. One of them is asked in, not all three.
+    expect(scene.quiet).toBe('flora');
+    expect(scene.prompt.match(/has not said anything/g)).toHaveLength(1);
+
+    const everybody = talk(['bolle', 'pixel', 'flora', 'knurr', 'mimi'], 3);
+    expect(build({ type: 'child-wrote', to: null }, everybody).quiet).toBeNull();
+    expect(build({ type: 'child-wrote', to: null }, talk(['bolle', 'pixel'], 2)).quiet).toBeNull();
+    expect(build({ type: 'child-wrote', to: null }, []).prompt).not.toContain('has not said anything');
+  });
+
+  it('stays out of greetings, arrivals and scenes about a reaction', () => {
+    const events: SceneEvent[] = [
+      { type: 'session-start', firstVisit: false, awayMs: 3_600_000 },
+      { type: 'arrived', placeChanged: true, newcomers: [] },
+      { type: 'reaction', emoji: '❤️', author: 'bolle', text: 'bolle 2' },
+    ];
+    for (const event of events) {
+      const scene = build(event, withoutMimi);
+      expect(scene.quiet, event.type).toBeNull();
+      expect(scene.prompt, event.type).not.toContain('has not said anything');
+    }
+  });
+
+  it('speaks in the prepared scenes of the built-in fake as well', () => {
+    const speakers = (event: SceneEvent, history: RoomMessage[]) =>
+      fakeScene(build(event, history).hint).bubbles.map((bubble) => bubble.speaker);
+    // Whatever the number of messages, which the fake otherwise goes by.
+    for (const extra of [0, 1, 2, 3]) {
+      const history = [...withoutMimi, ...Array.from({ length: extra }, (_, index) => line('child', `und ${index}`))];
+      expect(speakers({ type: 'child-wrote', to: null }, history)[0], `${extra}`).toBe('mimi');
+      const asked = speakers({ type: 'child-wrote', to: 'bolle' }, history);
+      expect(asked, `${extra}`).toEqual(['bolle', 'mimi']);
+    }
+    expect(speakers({ type: 'idle', count: 1 }, withoutMimi)).toContain('mimi');
+  });
+
+  it('is not the character the child has just addressed, who speaks anyway', () => {
+    const scene = build({ type: 'child-wrote', to: 'mimi' }, withoutMimi);
+    expect(scene.quiet).toBeNull();
+    expect(scene.prompt).toContain('The child clicked on Mimi');
+    // With two quiet characters the other one is asked in.
+    const twoQuiet = talk(['bolle', 'pixel', 'flora'], 4);
+    expect(build({ type: 'child-wrote', to: 'knurr' }, twoQuiet).quiet).toBe('mimi');
   });
 });
 

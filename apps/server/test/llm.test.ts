@@ -388,6 +388,52 @@ describe('requests to the providers', () => {
     expect(both?.output_config?.effort).toBe('high');
   });
 
+  it('ask a model again without the setting when it refuses it, and without it from then on', async () => {
+    const refuse = { status: 400, body: { type: 'error', error: { type: 'invalid_request_error', message: 'no' } } };
+    const effortOf = (call: { body: Record<string, unknown> }) =>
+      (call.body.output_config as { effort?: string } | undefined)?.effort;
+    const { calls, fetcher } = recordingFetch((call) =>
+      effortOf(call) !== undefined && call.body.model === 'claude-haiku-4-5' ? refuse : anthropicAnswer(call),
+    );
+    const backend = createBackend({ fetch: fetcher });
+    const ask = (model: string) =>
+      backend.generateObject(
+        { provider: 'anthropic', model },
+        { apiKey: KEY, baseUrl: null },
+        { ...request(), reasoning: { effort: 'low' } },
+      );
+    const efforts = () => calls.map(effortOf);
+
+    expect(await ask('claude-haiku-4-5')).toMatchObject({ ok: true, object: SCENE });
+    expect(efforts()).toEqual(['low', undefined]);
+    expect(await ask('claude-haiku-4-5')).toMatchObject({ ok: true, object: SCENE });
+    expect(efforts()).toEqual(['low', undefined, undefined]);
+    // Another model of the same provider keeps the setting.
+    expect(await ask('claude-haiku-5-5')).toMatchObject({ ok: true, object: SCENE });
+    expect(efforts()).toEqual(['low', undefined, undefined, 'low']);
+  });
+
+  it('do not take a refusal for the setting when the call fails without it as well', async () => {
+    const refuse = { status: 400, body: { type: 'error', error: { type: 'invalid_request_error', message: 'no' } } };
+    let refusing = true;
+    const { calls, fetcher } = recordingFetch((call) => (refusing ? refuse : anthropicAnswer(call)));
+    const backend = createBackend({ fetch: fetcher });
+    const ask = (reasoning?: ObjectRequest<Scene>['reasoning']) =>
+      backend.generateObject(
+        { provider: 'anthropic', model: 'claude-haiku-5-5' },
+        { apiKey: KEY, baseUrl: null },
+        { ...request(), ...(reasoning ? { reasoning } : {}) },
+      );
+    expect(await ask({ effort: 'low' })).toMatchObject({ ok: false, problem: 'other' });
+    expect(calls).toHaveLength(2);
+    // Without a setting there is nothing to leave out, so a refusal is final at once.
+    expect(await ask()).toMatchObject({ ok: false, problem: 'other' });
+    expect(calls).toHaveLength(3);
+    refusing = false;
+    expect(await ask({ effort: 'low' })).toMatchObject({ ok: true });
+    expect((calls.at(-1)?.body.output_config as { effort?: string } | undefined)?.effort).toBe('low');
+  });
+
   it('reach OpenAI and Google with their keys and ask for the scene as structured output', async () => {
     const openai = recordingFetch(() => ({
       body: {

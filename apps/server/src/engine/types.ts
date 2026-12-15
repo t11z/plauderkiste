@@ -27,6 +27,8 @@ export type SceneHint = {
   host: PersonaId | null;
   /** Whether the event carries an occasion of the place. */
   occasion: boolean;
+  /** The character that has been quiet for a while and gets a bubble in this scene, if there is one. */
+  quiet: PersonaId | null;
   event: SceneEvent;
   /** Number of messages shown so far. Rotates speakers and lines, so the fake is varied but not random. */
   turn: number;
