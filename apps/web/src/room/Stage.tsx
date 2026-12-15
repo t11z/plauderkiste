@@ -239,7 +239,7 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, t, chil
   const order = cast.map((_, index) => index).sort((a, b) => (spots[a]?.y ?? 0) - (spots[b]?.y ?? 0));
 
   return (
-    <div className={`stage${typing ? ' child-typing' : ''}`}>
+    <div className={`stage${typing ? ' child-typing' : ''}`} data-phase={phase}>
       <svg className="room-sprite" aria-hidden="true" focusable="false">
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static artwork from the bundle, as in Art */}
         <defs dangerouslySetInnerHTML={{ __html: ROOM_ART.defs }} />
