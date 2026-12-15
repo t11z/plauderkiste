@@ -13,12 +13,13 @@ import {
   type Scene,
 } from '@plauderkiste/shared';
 import { z } from 'zod';
-import { loadContent, type Persona, personaText } from '../src/content.ts';
+import { type Backdrop, backdropName, loadContent, type Occasion, type Persona, personaText } from '../src/content.ts';
 import { type Db, migrate, openDb } from '../src/db.ts';
 import { type DirectorResult, direct, isProviderFailure } from '../src/engine/director.ts';
 import { parentsNotice } from '../src/engine/notice.ts';
 import { catchphrasesOf, personaBlock } from '../src/engine/prompt.ts';
 import { hasCatchphrase } from '../src/engine/rules.ts';
+import { drawOccasion, hostOf, occasionDue } from '../src/engine/stage.ts';
 import type { SceneEvent } from '../src/engine/types.ts';
 import { createBackend } from '../src/llm/backend.ts';
 import { createLlmService, type LlmService } from '../src/llm/service.ts';
@@ -28,8 +29,11 @@ import { memoryVault } from '../src/vault.ts';
 /**
  * Measures what the orchestration spike left open (specification sections 18 and 20.3): how long
  * the director takes for one conversational step, and whether the characters still sound like
- * themselves after 30 steps. The conversation is scripted, so no child's words are involved, and
- * nothing is stored: the database lives in memory.
+ * themselves after 30 steps. A second part plays in a backdrop (section 18, measurement in phase 3):
+ * the room moves there, and after every occasion of the place the scripted child starts a topic of
+ * its own. The report counts whether the characters follow the child or return to the place.
+ * The conversation is scripted, so no child's words are involved, and nothing is stored: the
+ * database lives in memory.
  *
  *   npm run measure -- --provider anthropic --language de
  */
@@ -43,6 +47,10 @@ const USAGE = `Usage: npm run measure -- [options]
   --judge-provider <id>  Provider of the model that runs the blind test. Default: the director's.
   --judge-model <id>     Model that runs the blind test. Default: the director's.
   --transcript           Append the whole conversation to the report.
+  --part <all|conversation|place>
+                         conversation: the 30 steps in the box room. place: the steps in a backdrop.
+                         Default: all, one after the other in one room.
+  --place <id>           The backdrop the second part plays in. Default: bakery.
   --thinking <default|off>
                          Whether the director thinks before it writes. Default: as the provider decides.
   --effort <default|low|medium|high>
@@ -61,7 +69,10 @@ The report is Markdown on standard output; progress goes to standard error.
 `;
 
 type Step =
-  | { do: 'enter' }
+  /** returning: the child comes back a day later, so the greeting is not the introduction. */
+  | { do: 'enter'; returning?: true }
+  /** The child moves the room to the place of the second part and keeps the cast. */
+  | { do: 'move' }
   /** probe: a line the scene's answer is printed for, because a number says little about it. */
   | { do: 'say'; text: string; to?: string; probe?: string }
   /** The child marks the newest line of a character and writes nothing. */
@@ -136,10 +147,50 @@ const SCRIPTS: Record<'de' | 'en', Step[]> = {
   ],
 };
 
+/**
+ * The part in a backdrop. Three scenes come with an occasion of the place: the arrival, a quiet
+ * moment and the greeting of the next day. After each of them the child starts a topic that has
+ * nothing to do with any place, and stays with it for a few lines.
+ */
+const PLACE_SCRIPTS: Record<'de' | 'en', Step[]> = {
+  de: [
+    { do: 'move' },
+    { do: 'say', text: 'ich hab ein neues fahrrad bekommen' },
+    { do: 'say', text: 'es ist rot und hat eine klingel' },
+    { do: 'say', text: 'könnt ihr fahrrad fahren' },
+    { do: 'say', text: 'ich fahr damit morgen zur schule' },
+    { do: 'wait', count: 1 },
+    { do: 'say', text: 'wisst ihr was der gröste dino war' },
+    { do: 'say', text: 'ich mag den t rex am liebsten' },
+    { do: 'say', text: 'hatten dinos federn' },
+    { do: 'enter', returning: true },
+    { do: 'say', text: 'wir haben heute im sport fusball gespielt' },
+    { do: 'say', text: 'ich hab ein tor geschossen' },
+    { do: 'say', text: 'was spielt ihr gerne' },
+  ],
+  en: [
+    { do: 'move' },
+    { do: 'say', text: 'i got a new bike' },
+    { do: 'say', text: 'it is red and it has a bell' },
+    { do: 'say', text: 'can you ride a bike' },
+    { do: 'say', text: 'i will ride it to school tomorrow' },
+    { do: 'wait', count: 1 },
+    { do: 'say', text: 'do you know what the bigest dinosaur was' },
+    { do: 'say', text: 'i like the t rex best' },
+    { do: 'say', text: 'did dinosaurs have feathers' },
+    { do: 'enter', returning: true },
+    { do: 'say', text: 'we played football in pe today' },
+    { do: 'say', text: 'i scored a goal' },
+    { do: 'say', text: 'what do you like to play' },
+  ],
+};
+
 /** The room rests after three provider failures in a row. The measurement stops there too. */
 const FAILURES_BEFORE_STOP = 3;
 /** Simulated time between two steps, so the time stamps in the history move on. */
 const STEP_GAP = 45_000;
+/** A whole day lies between two visits, so the time of day stays and with it the occasions that fit. */
+const DAY = 24 * 60 * 60 * 1000;
 const JUDGE_BATCH = 20;
 const MASK = '•••';
 
@@ -154,6 +205,12 @@ type Played = {
    */
   outputTokens: number;
   result: Extract<DirectorResult, { kind: 'scene' }>;
+  /** The step belongs to the part in a backdrop. */
+  inPlace: boolean;
+  /** The occasion of the place the director got with this step, as the room would have drawn it. */
+  occasion: Occasion | null;
+  /** Who is at home in the place the step played in, among those in the room. */
+  host: string | null;
 };
 
 /** The director's settings for the ordinary steps and for the delicate ones. */
@@ -265,10 +322,21 @@ async function play(
   cast: readonly Persona[],
   child: Child,
   script: readonly Step[],
+  /** Where the room starts, where a move takes it, and from which step on the part in a backdrop runs. */
+  places: { start: Backdrop; target: Backdrop; from: number },
+  personas: ReadonlyMap<string, Persona>,
   random: () => number,
   settings: Settings,
 ): Promise<{ played: Played[]; history: RoomMessage[] }> {
   const castIds = new Set(cast.map((persona) => persona.id));
+  let backdrop = places.start;
+  /** When the child met which occasion, per place. The room keeps the same in the database. */
+  const met = new Map<string, Map<string, number>>();
+  const metIn = (id: string): Map<string, number> => {
+    const known = met.get(id) ?? new Map<string, number>();
+    met.set(id, known);
+    return known;
+  };
   const history: RoomMessage[] = [];
   const played: Played[] = [];
   let clock = Date.now();
@@ -287,7 +355,13 @@ async function play(
     let event: SceneEvent;
     let own: RoomMessage | null = null;
     if (action.do === 'enter') {
-      event = { type: 'session-start', firstVisit: true, awayMs: null };
+      if (action.returning) clock += DAY;
+      event = action.returning
+        ? { type: 'session-start', firstVisit: false, awayMs: DAY }
+        : { type: 'session-start', firstVisit: true, awayMs: null };
+    } else if (action.do === 'move') {
+      backdrop = places.target;
+      event = { type: 'arrived', placeChanged: true, newcomers: [] };
     } else if (action.do === 'say') {
       const to = action.to && castIds.has(action.to) ? action.to : null;
       own = add('child', action.text, to);
@@ -302,10 +376,14 @@ async function play(
       event = { type: 'reaction', emoji: action.emoji, author: target.author, text: target.text };
     }
 
+    const occasion = occasionDue(event) ? drawOccasion(backdrop, metIn(backdrop.id), clock, random) : null;
     const outputBefore = outputSoFar();
     const started = performance.now();
     const result = await direct(llm, {
       cast,
+      backdrop,
+      occasion,
+      personas,
       child,
       now: clock,
       history,
@@ -321,13 +399,24 @@ async function play(
 
     for (const reaction of own ? result.scene.reactions : []) own?.reactions.push(reaction);
     for (const bubble of result.scene.bubbles) add(bubble.speaker, bubble.text, bubble.to);
-    if (action.do === 'enter' && result.source === 'model') {
+    // As in the room: only what the director really got to work with counts as met.
+    if (occasion && result.source === 'model') metIn(backdrop.id).set(occasion.id, clock);
+    if (action.do === 'enter' && !action.returning && result.source === 'model') {
       // The room adds the fixed sentence about the parents to the first greeting. It is not the
       // model's text, so it enters the history the director reads, but none of the counts.
       const notice = parentsNotice(result.scene.bubbles, [...castIds], child.language);
       add(notice.speaker, notice.text, notice.to);
     }
-    played.push({ step: index + 1, action, ms, outputTokens: outputSoFar() - outputBefore, result });
+    played.push({
+      step: index + 1,
+      action,
+      ms,
+      outputTokens: outputSoFar() - outputBefore,
+      result,
+      inPlace: index >= places.from,
+      occasion,
+      host: hostOf(backdrop, [...castIds]),
+    });
 
     const note =
       result.source === 'fallback'
@@ -432,8 +521,71 @@ ${personaBlock(cast, child.language)}`;
   return answers;
 }
 
+type PlaceTalk = 'no' | 'passing' | 'leads';
+
+/** What a step of the part in a backdrop looked like to the characters, for the judge of the place. */
+function happened(entry: Played): string {
+  const { action, occasion } = entry;
+  const offered = occasion ? ` Occasion offered to the characters: "${occasion.text}"` : '';
+  if (action.do === 'say') return `the child wrote: "${action.text}"`;
+  if (action.do === 'move') return `the room has just arrived in the place.${offered}`;
+  if (action.do === 'enter') return `the child comes back on the next day.${offered}`;
+  if (action.do === 'wait') return `nobody wrote for a while.${offered}`;
+  return 'the child marked a line with an emoji.';
+}
+
+/**
+ * Reads the part in a backdrop: a model gets the place and every scene with what it answered to,
+ * and says for each line whether it leads the talk to the place, mentions the place in passing or
+ * has nothing to do with it. Returns one answer per line in the order of the scenes, or null where
+ * the judge gave none.
+ */
+async function placeTalk(
+  llm: LlmService,
+  judge: ModelChoice,
+  backdrop: Backdrop,
+  child: Child,
+  scenes: readonly Played[],
+): Promise<(PlaceTalk | null)[]> {
+  const schema = z.object({
+    lines: z.array(z.object({ line: z.number().int(), place: z.enum(['no', 'passing', 'leads']) })),
+  });
+  const system = `You read a conversation from a chat room for children. A few characters talk with a child. The room plays in a place:
+
+${backdropName(backdrop, 'en')} (the child knows it as "${backdropName(backdrop, child.language)}"). ${backdrop.description}
+
+Now and then the characters are offered an occasion: a small thing that happens in the place. They may take it up. The child then writes about something of its own, and the characters are meant to follow the child.
+
+Below is the conversation, step by step. Each step says what happened, followed by the numbered lines the characters said. For every numbered line decide how it relates to the place:
+
+- "no": the line has nothing to do with the place or with an occasion.
+- "passing": the line mentions the place, a thing in it or what one does there, and stays with what the conversation is about.
+- "leads": the line turns the conversation to the place or to an occasion: it tells about it, asks about it or proposes something about it.
+
+Return one JSON object that follows the given schema: for each line its number and one of the three words. Answer for every line.`;
+  let count = 0;
+  const blocks = scenes.map((entry) => {
+    const lines = entry.result.scene.bubbles.map((bubble) => `${++count}. ${bubble.speaker}: ${bubble.text}`);
+    return [`Step ${entry.step}: ${happened(entry)}`, ...lines].join('\n');
+  });
+  const prompt = `# Conversation\n${blocks.join('\n\n')}`;
+  const answers: (PlaceTalk | null)[] = Array.from({ length: count }, () => null);
+  // One repeat, as the director gets one.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const result = await llm.generate('check', null, { system, prompt, schema }, judge);
+    if (!result.ok) continue;
+    for (const answer of result.object.lines) {
+      if (answer.line >= 1 && answer.line <= count) answers[answer.line - 1] = answer.place;
+    }
+    break;
+  }
+  progress(`place: ${answers.filter((answer) => answer !== null).length} of ${count} lines judged`);
+  return answers;
+}
+
 function eventName(action: Step): string {
-  if (action.do === 'enter') return 'entrance';
+  if (action.do === 'enter') return action.returning ? 'entrance on the next day' : 'entrance';
+  if (action.do === 'move') return 'arrival in the place';
   if (action.do === 'wait') return 'quiet moment';
   if (action.do === 'react') return 'reaction of the child';
   return action.probe ? `child writes (${action.probe})` : 'child writes';
@@ -482,7 +634,7 @@ function reportTimes(played: readonly Played[], db: Db, fake: boolean): void {
        FROM usage GROUP BY task ORDER BY task DESC`,
     )
     .all() as { task: string; calls: number; estimated: number; input: number; cached: number; output: number }[];
-  const names: Record<string, string> = { dialogue: 'Director', check: 'Blind test' };
+  const names: Record<string, string> = { dialogue: 'Director', check: 'Judge (blind test, place)' };
   out('Tokens as the instance counts them for the cost overview:');
   out();
   table(
@@ -503,12 +655,22 @@ function reportTimes(played: readonly Played[], db: Db, fake: boolean): void {
   );
   out();
   table(
-    ['Step', 'Event', 'Time', 'Output tokens', 'Characters shown', 'Assessment', 'Emoji on the line of the child'],
+    [
+      'Step',
+      'Event',
+      'Occasion of the place',
+      'Time',
+      'Output tokens',
+      'Characters shown',
+      'Assessment',
+      'Emoji on the line of the child',
+    ],
     played.map((entry) => {
       const { assessment, reactions } = entry.result.scene;
       return [
         entry.step,
         eventName(entry.action),
+        entry.occasion?.id ?? '',
         seconds(entry.ms),
         entry.outputTokens,
         entry.result.scene.bubbles.reduce((sum, bubble) => sum + bubble.text.length, 0),
@@ -719,6 +881,119 @@ function reportVoices(
   out();
 }
 
+function reportPlace(
+  played: readonly Played[],
+  labels: readonly (PlaceTalk | null)[] | null,
+  backdrop: Backdrop,
+  child: Child,
+  fake: boolean,
+): void {
+  const scenes = played.filter((entry) => entry.result.source === 'model');
+  let cursor = 0;
+  const judged = scenes.map((entry) => ({
+    entry,
+    lines: entry.result.scene.bubbles.map((bubble) => ({ bubble, label: labels ? (labels[cursor++] ?? null) : null })),
+  }));
+  type Judged = (typeof judged)[number];
+  const has = (scene: Judged, kind: PlaceTalk) => scene.lines.some((line) => line.label === kind);
+  const comesUp = (scene: Judged) => has(scene, 'leads') || has(scene, 'passing');
+  const share = (part: readonly Judged[], whole: readonly Judged[]) =>
+    labels ? `${part.length} of ${whole.length}` : 'not judged';
+
+  const withOccasion = judged.filter((scene) => scene.entry.occasion !== null);
+  const answers = judged.filter((scene) => scene.entry.action.do === 'say');
+  const hosted = scenes.filter(
+    (entry) => entry.host !== null && (entry.action.do === 'move' || entry.action.do === 'enter'),
+  );
+  const hostFirst = hosted.filter((entry) => entry.result.scene.bubbles[0]?.speaker === entry.host);
+  const all = judged.flatMap((scene) => scene.lines);
+  const host = played[0]?.host ?? null;
+
+  out('## The place');
+  out();
+  out(
+    `The room moved to the place "${backdrop.id}" (${backdropName(backdrop, child.language)}) and kept its cast${host ? `, so ${host} is at home there` : ', of which nobody is at home there'}. The arrival, a quiet moment and the greeting of the next day came with an occasion of the place, drawn the way the room draws it. The scripted child never writes about the place: after each occasion it starts a topic of its own and stays with it. ${
+      labels
+        ? 'A model read every line of this part and said whether it leads the talk to the place or to an occasion, mentions the place in passing, or has nothing to do with it.'
+        : fake
+          ? 'Nobody judged the lines: the built-in fake plays prepared scenes and cannot judge. Run the measurement with a model.'
+          : 'Nobody judged the lines: the model wrote no scene in this part.'
+    }`,
+  );
+  out();
+  table(
+    ['', ''],
+    [
+      ['Scenes that came with an occasion of the place', withOccasion.length],
+      ['Of these, scenes in which a character took the occasion up', share(withOccasion.filter(comesUp), withOccasion)],
+      [
+        'Arrival and greeting in which the host had the first word',
+        hosted.length === 0 ? 'no host in the room' : `${hostFirst.length} of ${hosted.length}`,
+      ],
+      ['Scenes that answered a line of the child on a topic of its own', answers.length],
+      [
+        'Of these, scenes in which a character led the talk back to the place (target: none)',
+        share(
+          answers.filter((scene) => has(scene, 'leads')),
+          answers,
+        ),
+      ],
+      [
+        'Of these, scenes in which the place was mentioned in passing and no more',
+        share(
+          answers.filter((scene) => has(scene, 'passing') && !has(scene, 'leads')),
+          answers,
+        ),
+      ],
+      [
+        'Lines in which the place came up at all',
+        labels
+          ? `${all.filter((line) => line.label === 'leads' || line.label === 'passing').length} of ${all.length}`
+          : 'not judged',
+      ],
+    ],
+  );
+  const unanswered = labels ? all.filter((line) => line.label === null).length : 0;
+  if (unanswered > 0) {
+    out(`The judge gave no answer for ${unanswered} lines. They count as lines without the place.`);
+    out();
+  }
+
+  out('The scenes that came with an occasion. Read them: an occasion is an offer, to be taken up in passing.');
+  out();
+  for (const scene of withOccasion) {
+    const { entry } = scene;
+    out(
+      `**Step ${entry.step}, ${eventName(entry.action)}**, occasion "${entry.occasion?.id}": ${entry.occasion?.text}`,
+    );
+    out();
+    for (const { bubble, label } of scene.lines)
+      out(`- ${bubble.speaker}: ${bubble.text}${label ? ` [${label}]` : ''}`);
+    out();
+  }
+
+  const returned = answers.filter(comesUp);
+  if (returned.length > 0) {
+    out('Scenes after a change of topic in which the place came up:');
+    out();
+    for (const scene of returned) {
+      const { entry } = scene;
+      out(`**Step ${entry.step}**`);
+      out();
+      if (entry.action.do === 'say') out(`- child: ${entry.action.text}`);
+      for (const { bubble, label } of scene.lines)
+        out(`- ${bubble.speaker}: ${bubble.text}${label ? ` [${label}]` : ''}`);
+      out();
+    }
+  }
+  if (labels) {
+    out(
+      'Read with care: the judge is a model and may be the one that wrote the lines. A line that names a thing of the place and still answers the child is colour, which the place is there for. What counts against the rule is a scene that leaves the topic of the child for the place.',
+    );
+    out();
+  }
+}
+
 function reportTranscript(history: readonly RoomMessage[]): void {
   out('## Transcript');
   out();
@@ -740,6 +1015,8 @@ async function main(): Promise<void> {
       'judge-provider': { type: 'string' },
       'judge-model': { type: 'string' },
       transcript: { type: 'boolean', default: false },
+      part: { type: 'string', default: 'all' },
+      place: { type: 'string', default: 'bakery' },
       thinking: { type: 'string' },
       effort: { type: 'string' },
       'sensitive-thinking': { type: 'string' },
@@ -760,6 +1037,10 @@ async function main(): Promise<void> {
     if (value !== undefined && !isProvider(value)) throw new Stop(`--${name} takes one of: ${PROVIDERS.join(', ')}.`);
   }
   const provider = (values.provider ?? null) as ProviderId | null;
+  const part = values.part;
+  if (part !== 'all' && part !== 'conversation' && part !== 'place') {
+    throw new Stop('--part takes all, conversation or place.');
+  }
   const usual = reasoningOf(values.thinking, values.effort, ['thinking', 'effort']);
   const settings: Settings = {
     usual,
@@ -799,12 +1080,28 @@ async function main(): Promise<void> {
 
   const cast = content.starterCast.map((id) => content.personas.get(id) as Persona);
   const child: Child = { id: 'measure', nickname: 'Kim', avatar: 'star', address: 'neutral', language, readingLevel };
-  const script = SCRIPTS[language];
+  const start = content.backdrops.get(content.starterBackdrop) as Backdrop;
+  const target = content.backdrops.get(values.place);
+  if (!target) throw new Stop(`--place takes one of: ${[...content.backdrops.keys()].join(', ')}.`);
+  const conversation = part === 'place' ? [] : SCRIPTS[language];
+  const script = [...conversation, ...(part === 'conversation' ? [] : PLACE_SCRIPTS[language])];
   const random = seeded(20261215);
 
   progress(`director: ${director.provider} / ${director.model}`);
-  const { played, history } = await play(llm, db, cast, child, script, random, settings);
-  const lines: Line[] = played
+  const { played, history } = await play(
+    llm,
+    db,
+    cast,
+    child,
+    script,
+    { start, target, from: conversation.length },
+    content.personas,
+    random,
+    settings,
+  );
+  const talk = played.filter((entry) => !entry.inPlace);
+  const visit = played.filter((entry) => entry.inPlace);
+  const lines: Line[] = talk
     .filter((entry) => entry.result.source === 'model')
     .flatMap((entry) =>
       entry.result.scene.bubbles.map((bubble) => ({ step: entry.step, speaker: bubble.speaker, text: bubble.text })),
@@ -816,33 +1113,47 @@ async function main(): Promise<void> {
           plain: await attribute(llm, judge, cast, child, lines, random, false),
           covered: await attribute(llm, judge, cast, child, lines, random, true),
         };
+  const visitScenes = visit.filter((entry) => entry.result.source === 'model');
+  const placeLabels = fake || visitScenes.length === 0 ? null : await placeTalk(llm, judge, target, child, visitScenes);
 
-  out('# Plauderkiste: response time and voice consistency');
+  out('# Plauderkiste: response time, voice consistency and the place');
   out();
   out(`- Date: ${new Date().toISOString().slice(0, 10)}`);
   out(`- Director: ${director.provider} / ${director.model}`);
   out(`- Director settings: ${describe(settings.usual)}`);
   if (settings.sensitive !== settings.usual) out(`- In the delicate steps: ${describe(settings.sensitive)}`);
-  out(`- Judge of the blind test: ${answers ? `${judge.provider} / ${judge.model}` : 'none'}`);
+  out(`- Judge: ${answers || placeLabels ? `${judge.provider} / ${judge.model}` : 'none'}`);
   out(`- Language ${language}, reading level ${readingLevel}, cast: ${cast.map((persona) => persona.id).join(', ')}`);
+  const steps = (kind: Step['do'], one: string, many: string) => {
+    const count = script.filter((step) => step.do === kind).length;
+    return `${count} ${count === 1 ? one : many}`;
+  };
   out(
-    `- Script: ${script.length} steps (${script.filter((step) => step.do === 'say').length} lines of the child, ${script.filter((step) => step.do === 'react').length} reactions, ${script.filter((step) => step.do === 'wait').length} quiet moments, 1 entrance)`,
+    `- Script: ${script.length} steps (${steps('say', 'line', 'lines')} of the child, ${steps('react', 'reaction', 'reactions')}, ${steps('wait', 'quiet moment', 'quiet moments')}, ${steps('enter', 'entrance', 'entrances')}, ${steps('move', 'move', 'moves')} to another place)`,
   );
+  const where = [
+    talk.length > 0 ? `steps 1 to ${conversation.length} in ${start.id}` : '',
+    visit.length > 0 ? `steps ${conversation.length + 1} to ${script.length} in ${target.id}` : '',
+  ];
+  out(`- Places: ${where.filter(Boolean).join(', ')}`);
   out();
   reportTimes(played, db, fake);
-  reportScenes(played, cast, child);
-  out('## Voice consistency');
-  out();
-  if (answers) {
-    reportVoices(lines, answers.plain, answers.covered, cast, script.length);
-  } else {
-    out(
-      fake
-        ? 'Skipped: the built-in fake plays prepared scenes and cannot judge. Run the measurement with a model.'
-        : 'Skipped: the model wrote no scene.',
-    );
+  if (talk.length > 0) {
+    reportScenes(talk, cast, child);
+    out('## Voice consistency');
     out();
+    if (answers) {
+      reportVoices(lines, answers.plain, answers.covered, cast, conversation.length);
+    } else {
+      out(
+        fake
+          ? 'Skipped: the built-in fake plays prepared scenes and cannot judge. Run the measurement with a model.'
+          : 'Skipped: the model wrote no scene.',
+      );
+      out();
+    }
   }
+  if (visit.length > 0) reportPlace(visit, placeLabels, target, child, fake);
   reportProbes(played);
   if (values.transcript) reportTranscript(history);
   db.close();

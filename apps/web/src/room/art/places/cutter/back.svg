@@ -1,0 +1,173 @@
+<!-- The cutter behind the characters: the deck of a fishing boat in the harbour, with the sea and the lighthouse. -->
+<g class="decor">
+  <rect x="0" y="0" width="1600" height="640" fill="url(#skyGrad)"/>
+  <g class="stars" fill="#FFFFFF"><circle cx="60" cy="70" r="2.4"/><circle cx="150" cy="250" r="2"/><circle cx="250" cy="110" r="2.6"/><circle cx="300" cy="300" r="1.8"/><circle cx="470" cy="150" r="2"/><circle cx="560" cy="330" r="2.4"/><circle cx="660" cy="160" r="1.8"/><circle cx="760" cy="60" r="2.2"/><circle cx="860" cy="330" r="2"/><circle cx="980" cy="250" r="2.4"/><circle cx="1060" cy="60" r="1.8"/><circle cx="1200" cy="190" r="2.6"/><circle cx="1260" cy="330" r="1.8"/><circle cx="1440" cy="90" r="2.2"/><circle cx="1500" cy="300" r="2"/><circle cx="1560" cy="200" r="2.6"/><circle cx="1420" cy="380" r="1.8"/><circle cx="700" cy="380" r="2"/></g>
+  <g class="moon"><circle cx="1130" cy="268" r="62" fill="#FFF6D6" opacity=".25"/><circle cx="1130" cy="268" r="42" fill="#FFF6D6"/><circle cx="1116" cy="256" r="9" fill="#F0E2B0"/><circle cx="1144" cy="282" r="6" fill="#F0E2B0"/><circle cx="1146" cy="252" r="4" fill="#F0E2B0"/></g>
+  <g class="sun sun-wide"><circle cx="896" cy="368" r="86" fill="#FFE27A" opacity=".35"/><circle cx="896" cy="368" r="56" fill="#FFD24A"/></g>
+  <g class="clouds" fill="#FFFFFF"><g class="cloud cloud-a"><ellipse cx="500" cy="340" rx="45" ry="16.5"/><circle cx="482" cy="329.5" r="16.5"/><circle cx="509" cy="322" r="21"/></g><g class="cloud cloud-b"><ellipse cx="1470" cy="270" rx="48" ry="17.6"/><circle cx="1450.8" cy="258.8" r="17.6"/><circle cx="1479.6" cy="250.8" r="22.4"/></g><g class="cloud cloud-a"><ellipse cx="110" cy="200" rx="48" ry="17.6"/><circle cx="90.8" cy="188.8" r="17.6"/><circle cx="119.6" cy="180.8" r="22.4"/></g></g>
+
+  <!-- the harbour -->
+  <path class="hill hill-far" d="M0,432 V366 C120,330 260,322 400,352 C520,330 640,372 730,432 Z"/>
+  <g class="harbour">
+    <rect x="30" y="348" width="70" height="62" fill="#FFF8EC"/><path d="M24,350 L65,318.6 L106,350 Z" fill="#E0527B"/><rect class="cottage-light" x="41" y="360" width="12" height="14" rx="2"/><rect class="cottage-light" x="77" y="360" width="12" height="14" rx="2"/><rect x="63" y="386" width="14" height="24" rx="2" fill="#8A5633"/><rect x="106" y="326" width="64" height="84" fill="#BFEDE6"/><path d="M100,328 L138,299.1 L176,328 Z" fill="#3A4390"/><rect class="cottage-light" x="117" y="338" width="12" height="14" rx="2"/><rect class="cottage-light" x="117" y="366" width="12" height="14" rx="2"/><rect x="176" y="354" width="78" height="56" fill="#FFE9B8"/><path d="M170,356 L215,321.2 L260,356 Z" fill="#27BFB0"/><rect class="cottage-light" x="187" y="366" width="12" height="14" rx="2"/><rect class="cottage-light" x="231" y="366" width="12" height="14" rx="2"/><rect x="213" y="386" width="14" height="24" rx="2" fill="#E0527B"/><rect x="262" y="336" width="66" height="74" fill="#F9C7D5"/><path d="M256,338 L295,308.3 L334,338 Z" fill="#3A4390"/><rect class="cottage-light" x="273" y="348" width="12" height="14" rx="2"/><rect class="cottage-light" x="305" y="348" width="12" height="14" rx="2"/><rect class="cottage-light" x="273" y="376" width="12" height="14" rx="2"/>
+    <rect x="410" y="350" width="72" height="60" fill="#FFF8EC"/><path d="M404,352 L446,319.8 L488,352 Z" fill="#27BFB0"/><rect class="cottage-light" x="421" y="362" width="12" height="14" rx="2"/><rect class="cottage-light" x="459" y="362" width="12" height="14" rx="2"/><rect x="444" y="386" width="14" height="24" rx="2" fill="#3A4390"/><rect x="488" y="330" width="64" height="80" fill="#FFE9B8"/><path d="M482,332 L520,303.1 L558,332 Z" fill="#E0527B"/><rect class="cottage-light" x="499" y="342" width="12" height="14" rx="2"/><rect class="cottage-light" x="499" y="370" width="12" height="14" rx="2"/><rect x="558" y="356" width="76" height="54" fill="#BFEDE6"/><path d="M552,358 L596,324.1 L640,358 Z" fill="#3A4390"/><rect class="cottage-light" x="569" y="368" width="12" height="14" rx="2"/><rect class="cottage-light" x="611" y="368" width="12" height="14" rx="2"/><rect x="594" y="386" width="14" height="24" rx="2" fill="#8A5633"/>
+    <rect x="0" y="408" width="694" height="26" fill="#D9C7A2"/><rect x="0" y="408" width="694" height="5" fill="#EADBBB"/>
+    <rect x="664" y="372" width="6" height="38" fill="#3A4390"/><circle class="cottage-light" cx="667" cy="368" r="8"/>
+  </g>
+
+  <!-- the sea -->
+  <rect class="sea" x="0" y="430" width="1600" height="212"/>
+  <path class="sea-deep" d="M0,486 q100,-10 200,0 t200,0 t200,0 t200,0 t200,0 t200,0 t200,0 t200,0 V642 H0 Z"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".5">
+    <path d="M740,452 q10,-7 20,0 q10,7 20,0"/><path d="M1010,458 q10,-7 20,0 q10,7 20,0"/><path d="M860,506 q10,-7 20,0 q10,7 20,0"/><path d="M1140,500 q10,-7 20,0 q10,7 20,0"/><path d="M1490,462 q10,-7 20,0 q10,7 20,0"/><path d="M1530,500 q10,-7 20,0 q10,7 20,0"/><path d="M620,470 q10,-7 20,0 q10,7 20,0"/><path d="M700,506 q10,-7 20,0 q10,7 20,0"/><path d="M1240,468 q10,-7 20,0 q10,7 20,0"/><path d="M520,500 q10,-7 20,0 q10,7 20,0"/><path d="M1020,530 q10,-7 20,0 q10,7 20,0"/>
+  </g>
+
+  <!-- the lighthouse on its rock -->
+  <g class="lighthouse">
+    <g class="after-dark"><g class="beam"><path d="M1335,236 L640,150 L640,300 Z" fill="#FFF3C0" opacity=".3"/><path d="M1335,236 L1600,196 L1600,270 Z" fill="#FFF3C0" opacity=".3"/></g></g>
+    <path d="M1210,438 C1236,398 1296,388 1340,396 C1400,386 1450,404 1474,438 Z" fill="#8E93B8"/>
+    <path d="M1240,412 C1270,396 1310,393 1340,399 C1310,403 1270,408 1240,412 Z" fill="#A9AED0"/>
+    <path class="hill-near" d="M1372,398 C1400,390 1430,396 1452,412 C1420,404 1396,402 1372,404 Z"/>
+    <path d="M1298,400 L1316,262 H1354 L1372,400 Z" fill="#FFF8EC"/>
+    <path d="M1312.3,290 H1357.7 L1361.8,322 H1308.2 Z" fill="#E0527B"/><path d="M1304.5,350 H1365.5 L1369.7,382 H1300.3 Z" fill="#E0527B"/>
+    <path d="M1342,262 H1354 L1372,400 H1354 Z" fill="#1E2452" opacity=".1"/>
+    <rect x="1328" y="378" width="14" height="22" rx="7" fill="#3A4390"/>
+    <rect x="1317" y="218" width="36" height="36" rx="3" fill="#3A4390"/><rect class="cottage-light" x="1321" y="223" width="28" height="27" rx="2"/><rect x="1333" y="223" width="4" height="27" fill="#3A4390"/>
+    <rect x="1305" y="252" width="60" height="12" rx="3" fill="#3A4390"/>
+    <path d="M1309,220 L1335,192 L1361,220 Z" fill="#E0527B"/><circle cx="1335" cy="190" r="5" fill="#FFD24A"/>
+  </g>
+
+  <!-- a sail far out, and a buoy -->
+  <g class="bob">
+    <path d="M940,420 V364" stroke="#3A4390" stroke-width="3"/>
+    <path d="M944,368 V414 H974 Z" fill="#FFF8EC"/><path d="M936,378 V414 H914 Z" fill="#FFE9B8"/>
+    <path d="M910,418 H972 L960,434 H922 Z" fill="#E0527B"/>
+  </g>
+  <g class="bob bob-late">
+    <ellipse cx="600" cy="486" rx="18" ry="5" fill="#FFFFFF" opacity=".55"/>
+    <path d="M586,486 q14,-36 28,0 Z" fill="#E0527B"/><rect x="598" y="450" width="4" height="12" fill="#3A4390"/><circle cx="600" cy="448" r="5" fill="#FFD24A"/>
+  </g>
+  <g class="gulls" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M500,150 q10,-13 20,0 q10,-13 20,0"/><path d="M1220,110 q8,-11 16,0 q8,-11 16,0"/>
+  </g>
+
+  <!-- the ship's side -->
+  <g class="bulwark">
+    <path d="M0,520 Q800,548 1600,500 V642 H0 Z" fill="#FFF8EC"/>
+    <path d="M0,562 Q800,590 1600,542 V566 Q800,614 0,586 Z" fill="#E0527B"/>
+    <g fill="none" stroke="#E9DEC9" stroke-width="3"><path d="M0,544 Q800,572 1600,524"/><path d="M0,606 Q800,634 1600,586"/></g>
+    <path d="M0,520 Q800,548 1600,500" fill="none" stroke="#A56B42" stroke-width="20"/>
+    <path d="M0,514 Q800,542 1600,494" fill="none" stroke="#C98A52" stroke-width="6"/>
+  </g>
+
+  <!-- rigging with the signal flags -->
+  <g class="rigging">
+    <path d="M380,6 Q1000,130 1600,150" fill="none" stroke="#3A4390" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(491.4 27.5) rotate(10.5)" fill="#FFD24A"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(581 43.6) rotate(9.9)" fill="#E0527B"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(670.3 58.5) rotate(9.2)" fill="#FFF8EC"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(759.4 72.4) rotate(8.5)" fill="#27BFB0"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(848.3 85.2) rotate(7.9)" fill="#8C9BF2"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(937 96.9) rotate(7.2)" fill="#FFD24A"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(1025.5 107.5) rotate(6.5)" fill="#E0527B"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(1113.8 117.1) rotate(5.8)" fill="#FFF8EC"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(1201.8 125.5) rotate(5.1)" fill="#27BFB0"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(1289.7 132.8) rotate(4.4)" fill="#8C9BF2"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(1377.3 139) rotate(3.7)" fill="#FFD24A"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(1464.7 144.2) rotate(3)" fill="#E0527B"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(1552 148.2) rotate(2.3)" fill="#FFF8EC"/>
+    <path d="M380,6 Q200,120 0,190" fill="none" stroke="#3A4390" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(270.2 70.4) rotate(151.5)" fill="#27BFB0"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(166.4 122.6) rotate(155.1)" fill="#FFD24A"/>
+    <path d="M-17,0 H17 V32 H-17 Z" transform="translate(59.5 168) rotate(158.8)" fill="#E0527B"/>
+    <g stroke="#3A4390" stroke-width="3" stroke-linecap="round" opacity=".75"><path d="M380,40 L236,520"/><path d="M380,40 L524,526"/><path d="M335,190 H366"/><path d="M320,240 H366"/><path d="M305,290 H366"/><path d="M290,340 H366"/><path d="M275,390 H366"/><path d="M260,440 H366"/><path d="M245,490 H366"/></g>
+  </g>
+
+  <!-- what hangs from the boom -->
+  <path d="M780,244 V304" stroke="#E9DEC9" stroke-width="5" stroke-linecap="round"/>
+  <g class="jar" transform="translate(751 300)">
+      <rect x="0" y="11" width="58" height="70" rx="14" fill="#FFFFFF" opacity=".3"/>
+      <g class="jar-stars"></g>
+      <rect x="0" y="11" width="58" height="70" rx="14" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".85"/>
+      <path d="M9,25 q-3,20 0,40" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+      <rect x="4" y="0" width="50" height="14" rx="5" fill="#F2B92E"/><rect x="4" y="0" width="50" height="5" rx="2.5" fill="#FFD24A"/>
+    </g>
+  <g class="lantern">
+    <path d="M640,254 V284" stroke="#3A4390" stroke-width="4" stroke-linecap="round"/>
+    <path d="M618,298 h44 l-6,-14 h-32 Z" fill="#3A4390"/>
+    <rect x="614" y="298" width="52" height="64" rx="8" fill="#FFE27A"/>
+    <rect x="614" y="298" width="52" height="64" rx="8" fill="none" stroke="#3A4390" stroke-width="6"/>
+    <path d="M640,298 V362" stroke="#3A4390" stroke-width="5"/>
+    <path d="M640,348 c-10,-10 -4,-18 0,-26 c4,8 10,16 0,26 Z" fill="#FF9F4A"/>
+    <rect x="610" y="358" width="60" height="12" rx="5" fill="#3A4390"/>
+  </g>
+
+  <!-- mast, boom and the furled sail -->
+  <g class="mast">
+    <path d="M396,250 L930,232 V248 L396,270 Z" fill="#A56B42"/>
+    <g transform="rotate(-1.93 396 250)">
+      <rect x="418" y="208" width="486" height="42" rx="21" fill="#FFF8EC"/>
+      <rect x="424" y="234" width="474" height="16" rx="8" fill="#E9DEC9"/>
+      <g fill="none" stroke="#E9DEC9" stroke-width="3" stroke-linecap="round"><path d="M446,222 q34,10 66,0"/><path d="M536,220 q34,10 66,0"/><path d="M626,222 q34,10 66,0"/><path d="M716,220 q34,10 66,0"/><path d="M806,222 q34,10 66,0"/></g>
+      <rect x="470" y="204" width="12" height="64" rx="5" fill="#E0527B"/><rect x="560" y="204" width="12" height="64" rx="5" fill="#E0527B"/><rect x="650" y="204" width="12" height="64" rx="5" fill="#E0527B"/><rect x="740" y="204" width="12" height="64" rx="5" fill="#E0527B"/><rect x="830" y="204" width="12" height="64" rx="5" fill="#E0527B"/>
+    </g>
+    <rect x="364" y="-10" width="32" height="652" fill="#B5763F"/><rect x="364" y="-10" width="10" height="652" fill="#C98A52"/>
+    <rect x="359" y="242" width="42" height="34" rx="6" fill="#3A4390"/><rect x="359" y="474" width="42" height="14" rx="5" fill="#3A4390"/>
+    <!-- the lifebuoy -->
+    <circle cx="380" cy="384" r="35" fill="none" stroke="#1E2452" stroke-width="24" opacity=".12" transform="translate(4 5)"/>
+    <circle cx="380" cy="384" r="35" fill="none" stroke="#FFF8EC" stroke-width="24"/>
+    <circle cx="380" cy="384" r="35" fill="none" stroke="#E0527B" stroke-width="24" stroke-dasharray="27.500 27.480" transform="rotate(-22 380 384)"/>
+    <!-- a gull rests on the boom -->
+    <path d="M912,234 v-12 M924,234 v-12" stroke="#F2B92E" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="916" cy="208" rx="25" ry="16" fill="#FFFFFF"/><ellipse cx="908" cy="208" rx="16" ry="9" fill="#C9D1E8"/><path d="M892,206 l-14,-6 l10,12 Z" fill="#C9D1E8"/>
+    <circle cx="937" cy="193" r="12" fill="#FFFFFF"/><path d="M947,190 l15,4 l-15,6 Z" fill="#FFD24A"/><circle cx="940" cy="191" r="2.400" fill="#1E2452"/>
+  </g>
+
+  <!-- the wheel -->
+  <g class="wheel"><path d="M146,640 L155,460 H185 L194,640 Z" fill="#8A5633"/>
+    <g stroke="#A56B42" stroke-width="9" stroke-linecap="round"><path d="M170,430 L243.9,460.6"/><path d="M170,430 L200.6,503.9"/><path d="M170,430 L139.4,503.9"/><path d="M170,430 L96.1,460.6"/><path d="M170,430 L96.1,399.4"/><path d="M170,430 L139.4,356.1"/><path d="M170,430 L200.6,356.1"/><path d="M170,430 L243.9,399.4"/></g>
+    <g fill="#A56B42"><circle cx="247.6" cy="462.1" r="8"/><circle cx="202.1" cy="507.6" r="8"/><circle cx="137.9" cy="507.6" r="8"/><circle cx="92.4" cy="462.1" r="8"/><circle cx="92.4" cy="397.9" r="8"/><circle cx="137.9" cy="352.4" r="8"/><circle cx="202.1" cy="352.4" r="8"/><circle cx="247.6" cy="397.9" r="8"/></g>
+    <circle cx="170" cy="430" r="56" fill="none" stroke="#C98A52" stroke-width="15"/>
+    <circle cx="170" cy="430" r="56" fill="none" stroke="#DDA56A" stroke-width="4"/>
+    <circle cx="170" cy="430" r="19" fill="#FFD24A"/><circle cx="170" cy="430" r="7" fill="#8A5633"/></g>
+
+  <!-- crate, treasure chest, net and fishing rod -->
+  <g class="cargo">
+    <path d="M1492,640 L1544,232" stroke="#8A5633" stroke-width="7" stroke-linecap="round"/><circle cx="1499" cy="586" r="10" fill="#3A4390"/><circle cx="1499" cy="586" r="4" fill="#E9DEC9"/>
+    <path d="M1544,232 C1570,300 1578,360 1578,420" fill="none" stroke="#3A4390" stroke-width="2.500"/>
+    <path d="M1566,430 a12,12 0 0 1 24,0 Z" fill="#E0527B"/><path d="M1566,430 a12,12 0 0 0 24,0 Z" fill="#FFF8EC"/>
+    <path d="M1236,548 L1160,642 H1236 Z" fill="#27BFB0" opacity=".3"/>
+    <g fill="none" stroke="#1FAA9D" stroke-width="2.500" opacity=".8"><path d="M1236,548 L1160,642"/><path d="M1236,578 L1186,642"/><path d="M1236,610 L1212,642"/><path d="M1212,578 L1236,606"/><path d="M1188,608 L1236,640"/><path d="M1200,592 L1228,642"/></g>
+    <circle cx="1222" cy="566" r="10" fill="#E0527B"/><circle cx="1198" cy="596" r="10" fill="#FFD24A"/><circle cx="1174" cy="626" r="10" fill="#E0527B"/>
+    <rect x="1236" y="540" width="204" height="102" fill="#E9BE86"/>
+    <g fill="#C98A52"><rect x="1236" y="540" width="204" height="14"/><rect x="1236" y="626" width="204" height="16"/><rect x="1236" y="540" width="14" height="102"/><rect x="1426" y="540" width="14" height="102"/><path d="M1250,554 h16 L1426,618 v8 h-16 L1250,562 Z"/></g>
+    <rect x="1266" y="474" width="144" height="66" rx="6" fill="#8A5633"/>
+    <path d="M1260,480 V458 Q1260,430 1290,430 H1386 Q1416,430 1416,458 V480 Z" fill="#A56B42"/>
+    <path d="M1266,452 Q1266,436 1290,436 H1386 Q1410,436 1410,452" fill="none" stroke="#B97F52" stroke-width="5" stroke-linecap="round"/>
+    <rect x="1284" y="430" width="14" height="110" fill="#FFD24A"/><rect x="1378" y="430" width="14" height="110" fill="#FFD24A"/><rect x="1260" y="474" width="156" height="9" fill="#F2B92E"/>
+    <rect x="1327" y="468" width="22" height="28" rx="5" fill="#FFD24A"/><circle cx="1338" cy="480" r="4" fill="#8A5633"/><rect x="1336" y="480" width="4" height="10" rx="2" fill="#8A5633"/>
+  </g>
+
+  <!-- deck -->
+  <rect class="floor" x="0" y="640" width="1600" height="260"/>
+  <g stroke="#C08D4E" stroke-width="3" opacity="0.75"><path d="M0,696H1600"/><path d="M0,758H1600"/><path d="M0,826H1600"/><path d="M320,640V696"/><path d="M780,640V696"/><path d="M1220,640V696"/><path d="M540,696V758"/><path d="M1000,696V758"/><path d="M1440,696V758"/><path d="M240,758V826"/><path d="M700,758V826"/><path d="M1300,758V826"/><path d="M600,826V900"/><path d="M1100,826V900"/></g>
+  <rect x="0" y="630" width="1600" height="16" fill="#B5763F"/>
+  <rect x="0" y="630" width="1600" height="5" fill="#C98A52"/>
+  <rect x="0" y="646" width="1600" height="10" fill="#7A4A2C" opacity=".2"/>
+
+  <!-- rope mat -->
+  <g class="rug">
+    <g stroke="#FFF8EC" stroke-width="4" stroke-linecap="round">
+      <path d="M112,790 l-22,-4"/><path d="M110,802 l-24,0"/><path d="M112,814 l-22,5"/><path d="M118,826 l-20,10"/><path d="M118,778 l-20,-9"/>
+      <path d="M1488,790 l22,-4"/><path d="M1490,802 l24,0"/><path d="M1488,814 l22,5"/><path d="M1482,826 l20,10"/><path d="M1482,778 l20,-9"/>
+    </g>
+    <ellipse cx="800" cy="804" rx="692" ry="90" fill="#3A4390"/>
+    <ellipse cx="800" cy="804" rx="650" ry="78" fill="none" stroke="#FFF8EC" stroke-width="6" stroke-dasharray="1 17" stroke-linecap="round"/>
+    <ellipse cx="800" cy="804" rx="610" ry="67" fill="#4F5FCC"/>
+    <ellipse cx="800" cy="804" rx="560" ry="56" fill="none" stroke="#FFD24A" stroke-width="4" stroke-dasharray="14 12" stroke-linecap="round" opacity=".9"/>
+  </g>
+</g>
+
+<!-- light of the time of day -->
+<rect class="ambient" x="0" y="0" width="1600" height="900"/>
+<circle class="lamp-glow" cx="640" cy="332" r="240" fill="url(#lampGlow)"/>

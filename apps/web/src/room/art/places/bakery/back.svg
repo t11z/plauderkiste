@@ -1,0 +1,200 @@
+<!-- The bakery behind the characters: shop window, brick oven, work table, shelves full of jars. -->
+<g class="decor">
+  <rect class="wall" x="0" y="0" width="1600" height="640"/>
+  <rect x="0" y="408" width="1600" height="208" fill="#FFF6E4"/>
+  <rect x="104" y="408" width="52" height="52" fill="#BFEDE6" opacity=".7"/><rect x="416" y="512" width="52" height="52" fill="#F9C7D5" opacity=".7"/><rect x="468" y="460" width="52" height="52" fill="#BFEDE6" opacity=".7"/><rect x="936" y="564" width="52" height="52" fill="#F9C7D5" opacity=".7"/><rect x="1300" y="408" width="52" height="52" fill="#BFEDE6" opacity=".7"/><rect x="1508" y="512" width="52" height="52" fill="#F9C7D5" opacity=".7"/><rect x="1248" y="564" width="52" height="52" fill="#BFEDE6" opacity=".7"/><rect x="0" y="564" width="52" height="52" fill="#F9C7D5" opacity=".7"/>
+  <g stroke="#F1D6A8" stroke-width="3"><path d="M52,408V616"/><path d="M104,408V616"/><path d="M156,408V616"/><path d="M208,408V616"/><path d="M260,408V616"/><path d="M312,408V616"/><path d="M364,408V616"/><path d="M416,408V616"/><path d="M468,408V616"/><path d="M520,408V616"/><path d="M572,408V616"/><path d="M624,408V616"/><path d="M676,408V616"/><path d="M728,408V616"/><path d="M780,408V616"/><path d="M832,408V616"/><path d="M884,408V616"/><path d="M936,408V616"/><path d="M988,408V616"/><path d="M1040,408V616"/><path d="M1092,408V616"/><path d="M1144,408V616"/><path d="M1196,408V616"/><path d="M1248,408V616"/><path d="M1300,408V616"/><path d="M1352,408V616"/><path d="M1404,408V616"/><path d="M1456,408V616"/><path d="M1508,408V616"/><path d="M1560,408V616"/><path d="M0,460H1600"/><path d="M0,512H1600"/><path d="M0,564H1600"/></g>
+  <rect x="0" y="396" width="1600" height="12" fill="#27BFB0"/>
+  <rect x="0" y="396" width="1600" height="4" fill="#63DCCF"/>
+
+  <!-- pelmet -->
+  <g class="pelmet">
+    <g fill="#E3A866" opacity=".45" transform="translate(0 9)"><rect x="0" y="0" width="1600" height="46"/><circle cx="40" cy="46" r="40"/><circle cx="120" cy="46" r="40"/><circle cx="200" cy="46" r="40"/><circle cx="280" cy="46" r="40"/><circle cx="360" cy="46" r="40"/><circle cx="440" cy="46" r="40"/><circle cx="520" cy="46" r="40"/><circle cx="600" cy="46" r="40"/><circle cx="680" cy="46" r="40"/><circle cx="760" cy="46" r="40"/><circle cx="840" cy="46" r="40"/><circle cx="920" cy="46" r="40"/><circle cx="1000" cy="46" r="40"/><circle cx="1080" cy="46" r="40"/><circle cx="1160" cy="46" r="40"/><circle cx="1240" cy="46" r="40"/><circle cx="1320" cy="46" r="40"/><circle cx="1400" cy="46" r="40"/><circle cx="1480" cy="46" r="40"/><circle cx="1560" cy="46" r="40"/></g>
+    <path d="M0,0 H80 V46 A40,40 0 0 1 0,46 Z" fill="#E0527B"/><path d="M80,0 H160 V46 A40,40 0 0 1 80,46 Z" fill="#FFF8EC"/><path d="M160,0 H240 V46 A40,40 0 0 1 160,46 Z" fill="#E0527B"/><path d="M240,0 H320 V46 A40,40 0 0 1 240,46 Z" fill="#FFF8EC"/><path d="M320,0 H400 V46 A40,40 0 0 1 320,46 Z" fill="#E0527B"/><path d="M400,0 H480 V46 A40,40 0 0 1 400,46 Z" fill="#FFF8EC"/><path d="M480,0 H560 V46 A40,40 0 0 1 480,46 Z" fill="#E0527B"/><path d="M560,0 H640 V46 A40,40 0 0 1 560,46 Z" fill="#FFF8EC"/><path d="M640,0 H720 V46 A40,40 0 0 1 640,46 Z" fill="#E0527B"/><path d="M720,0 H800 V46 A40,40 0 0 1 720,46 Z" fill="#FFF8EC"/><path d="M800,0 H880 V46 A40,40 0 0 1 800,46 Z" fill="#E0527B"/><path d="M880,0 H960 V46 A40,40 0 0 1 880,46 Z" fill="#FFF8EC"/><path d="M960,0 H1040 V46 A40,40 0 0 1 960,46 Z" fill="#E0527B"/><path d="M1040,0 H1120 V46 A40,40 0 0 1 1040,46 Z" fill="#FFF8EC"/><path d="M1120,0 H1200 V46 A40,40 0 0 1 1120,46 Z" fill="#E0527B"/><path d="M1200,0 H1280 V46 A40,40 0 0 1 1200,46 Z" fill="#FFF8EC"/><path d="M1280,0 H1360 V46 A40,40 0 0 1 1280,46 Z" fill="#E0527B"/><path d="M1360,0 H1440 V46 A40,40 0 0 1 1360,46 Z" fill="#FFF8EC"/><path d="M1440,0 H1520 V46 A40,40 0 0 1 1440,46 Z" fill="#E0527B"/><path d="M1520,0 H1600 V46 A40,40 0 0 1 1520,46 Z" fill="#FFF8EC"/>
+    <rect x="0" y="0" width="1600" height="12" fill="#C63E68"/>
+  </g>
+
+  <!-- pendant lamps -->
+  <g class="pendants">
+    <rect x="467" y="56" width="6" height="60" fill="#3A4390"/><path d="M428,166 Q428,110 470,110 Q512,110 512,166 Z" fill="#FFD24A"/><rect x="428" y="158" width="84" height="12" rx="6" fill="#F2B92E"/><circle cx="470" cy="174" r="9" fill="#FFF3C0"/>
+    <rect x="1177" y="56" width="6" height="60" fill="#3A4390"/><path d="M1138,166 Q1138,110 1180,110 Q1222,110 1222,166 Z" fill="#FFD24A"/><rect x="1138" y="158" width="84" height="12" rx="6" fill="#F2B92E"/><circle cx="1180" cy="174" r="9" fill="#FFF3C0"/>
+  </g>
+
+  <!-- shop window with the trays that cool on the sill -->
+  <g class="window">
+    <rect x="64" y="124" width="352" height="282" rx="14" fill="#E3A866" opacity=".55" transform="translate(6 7)"/>
+    <rect x="64" y="124" width="352" height="282" rx="14" fill="#FFF8EC"/>
+    <g clip-path="url(#bkWindowClip)">
+      <rect x="82" y="142" width="316" height="246" fill="url(#skyGrad)"/>
+      <g class="stars" fill="#FFFFFF"><circle cx="110" cy="170" r="2.4"/><circle cx="160" cy="214" r="1.8"/><circle cx="214" cy="164" r="2"/><circle cx="286" cy="180" r="1.6"/><circle cx="350" cy="160" r="2.2"/><circle cx="372" cy="236" r="1.6"/><circle cx="128" cy="262" r="1.6"/></g>
+      <g class="moon"><circle cx="330" cy="196" r="22" fill="#FFF6D6"/><circle class="sky-top-fill" cx="340" cy="189" r="19"/></g>
+      <g class="sun"><circle cx="240" cy="300" r="46" fill="#FFE27A" opacity=".35"/><circle cx="240" cy="300" r="30" fill="#FFD24A"/></g>
+      <g class="clouds" fill="#FFFFFF"><g class="cloud cloud-a"><ellipse cx="150" cy="204" rx="33" ry="12.1"/><circle cx="136.8" cy="196.3" r="12.1"/><circle cx="156.6" cy="190.8" r="15.4"/></g><g class="cloud cloud-b"><ellipse cx="330" cy="262" rx="27" ry="9.9"/><circle cx="319.2" cy="255.7" r="9.9"/><circle cx="335.4" cy="251.2" r="12.6"/></g></g>
+      <path class="hill hill-far" d="M82,352 C140,326 210,330 262,344 C320,330 370,334 398,342 L398,388 L82,388 Z"/>
+      <!-- the houses across the street -->
+      <g class="street">
+        <rect x="100" y="312" width="62" height="64" fill="#FFF8EC"/><path d="M92,316 L131,282 L170,316 Z" fill="#E0527B"/><rect class="cottage-light" x="112" y="328" width="14" height="16" rx="2"/><rect x="138" y="342" width="14" height="34" rx="2" fill="#8A5633"/>
+        <rect x="176" y="290" width="70" height="86" fill="#BFEDE6"/><path d="M168,294 L211,254 L254,294 Z" fill="#3A4390"/><rect class="cottage-light" x="188" y="306" width="14" height="16" rx="2"/><rect class="cottage-light" x="220" y="306" width="14" height="16" rx="2"/><rect class="cottage-light" x="188" y="340" width="14" height="16" rx="2"/><rect x="218" y="340" width="16" height="36" rx="2" fill="#E0527B"/>
+        <rect x="262" y="318" width="66" height="58" fill="#FFE9B8"/><path d="M254,322 L295,288 L336,322 Z" fill="#27BFB0"/><rect class="cottage-light" x="274" y="332" width="14" height="16" rx="2"/><rect class="cottage-light" x="302" y="332" width="14" height="16" rx="2"/>
+        <rect x="360" y="336" width="7" height="40" rx="3" fill="#8A5633"/><circle class="crown" cx="363" cy="322" r="24"/><circle class="crown" cx="346" cy="338" r="14"/><circle class="crown" cx="380" cy="340" r="14"/>
+      </g>
+      <path class="hill hill-near" d="M82,372 H398 V388 H82 Z"/>
+    </g>
+    <rect x="235" y="142" width="10" height="246" fill="#FFF8EC"/>
+    <rect x="82" y="206" width="316" height="9" fill="#FFF8EC"/>
+    <rect x="50" y="396" width="380" height="20" rx="7" fill="#FFF8EC"/>
+    <rect x="56" y="410" width="368" height="6" rx="3" fill="#E9DEC9"/>
+    <!-- a tray of rolls -->
+    <rect x="88" y="386" width="156" height="10" rx="5" fill="#8E9AE3"/>
+    <ellipse cx="110" cy="376" rx="18" ry="13" fill="#E9A552"/><path d="M100,371 q10,-8 20,0" fill="none" stroke="#F6C987" stroke-width="4" stroke-linecap="round"/><ellipse cx="148" cy="376" rx="18" ry="13" fill="#E9A552"/><path d="M138,371 q10,-8 20,0" fill="none" stroke="#F6C987" stroke-width="4" stroke-linecap="round"/><ellipse cx="186" cy="376" rx="18" ry="13" fill="#E9A552"/><path d="M176,371 q10,-8 20,0" fill="none" stroke="#F6C987" stroke-width="4" stroke-linecap="round"/><ellipse cx="224" cy="376" rx="18" ry="13" fill="#E9A552"/><path d="M214,371 q10,-8 20,0" fill="none" stroke="#F6C987" stroke-width="4" stroke-linecap="round"/>
+    <!-- a pie that still steams -->
+    <path d="M286,378 H386 L374,396 H298 Z" fill="#E0527B"/><rect x="280" y="372" width="112" height="10" rx="5" fill="#F28BA8"/>
+    <path d="M290,374 Q336,330 382,374 Z" fill="#E9A552"/>
+    <g fill="none" stroke="#C9853A" stroke-width="4" stroke-linecap="round"><path d="M312,366 l10,-16"/><path d="M336,368 v-22"/><path d="M360,366 l-10,-16"/></g>
+    <g class="wisp" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".8"><path d="M316,334 q-8,-12 0,-22 q8,-10 0,-22"/><path d="M340,326 q-8,-12 0,-22 q8,-10 0,-22"/><path d="M364,334 q-8,-12 0,-22 q8,-10 0,-22"/></g>
+  </g>
+
+  <!-- brick oven -->
+  <g class="oven">
+    <path d="M628,230 L638,60 H722 L732,230 Z" fill="#CF7E58"/>
+    <path d="M638,60 H660 L652,230 H628 Z" fill="#DE9670" opacity=".8"/>
+    <rect x="630" y="120" width="100" height="18" rx="6" fill="#B5673F"/>
+    <path d="M470,640 V380 C470,254 560,190 680,190 C800,190 890,254 890,380 V640 Z" fill="#D98A5F"/>
+    <path d="M470,640 V380 C470,254 560,190 680,190 C640,200 520,260 520,400 V640 Z" fill="#E39B72" opacity=".55"/>
+    <rect x="496" y="456" width="46" height="20" rx="5" fill="#EBAA84" opacity="0.85"/><rect x="528" y="372" width="46" height="20" rx="5" fill="#C97850" opacity="0.6"/><rect x="540" y="300" width="46" height="20" rx="5" fill="#EBAA84" opacity="0.85"/><rect x="606" y="244" width="46" height="20" rx="5" fill="#C97850" opacity="0.6"/><rect x="704" y="214" width="46" height="20" rx="5" fill="#EBAA84" opacity="0.85"/><rect x="770" y="240" width="46" height="20" rx="5" fill="#C97850" opacity="0.6"/><rect x="834" y="388" width="46" height="20" rx="5" fill="#EBAA84" opacity="0.85"/><rect x="822" y="462" width="46" height="20" rx="5" fill="#C97850" opacity="0.6"/><rect x="500" y="520" width="46" height="20" rx="5" fill="#EBAA84" opacity="0.85"/>
+    <rect x="458" y="560" width="444" height="80" fill="#C2714A"/>
+    <rect x="458" y="560" width="444" height="12" fill="#AE6040" opacity=".6"/>
+    <!-- the mouth of the oven with its fire -->
+    <path d="M583,552 V430 A97,97 0 0 1 777,430 V552 Z" fill="#FFF3DC"/>
+    <g stroke="#E9D3A8" stroke-width="4" stroke-linecap="round"><path d="M583,500 h12"/><path d="M583,450 h12"/><path d="M777,500 h-12"/><path d="M777,450 h-12"/><path d="M600,378 l9,8"/><path d="M640,344 l5,11"/><path d="M680,333 v12"/><path d="M720,344 l-5,11"/><path d="M760,378 l-9,8"/></g>
+    <path d="M595,548 V430 A85,85 0 0 1 765,430 V548 Z" fill="url(#bkFire)"/>
+    <g clip-path="url(#bkMouthClip)">
+      <rect x="595" y="345" width="170" height="90" fill="#5A2E2A" opacity=".55"/>
+      <g class="flames">
+        <path class="flame" d="M628,548 C610,512 632,500 630,470 C652,492 660,516 650,548 Z" fill="#FF8A4A"/>
+        <path class="flame" d="M716,548 C700,520 716,498 712,474 C736,494 746,520 738,548 Z" fill="#FF8A4A"/>
+        <path class="flame" d="M664,548 C644,506 672,486 668,448 C700,480 712,512 700,548 Z" fill="#FFD24A"/>
+      </g>
+      <ellipse cx="680" cy="544" rx="50" ry="16" fill="#C9853A"/>
+      <g fill="none" stroke="#F6C987" stroke-width="4" stroke-linecap="round"><path d="M656,538 l8,8"/><path d="M676,535 l8,9"/><path d="M696,537 l8,8"/></g>
+    </g>
+    <rect x="448" y="546" width="464" height="18" rx="7" fill="#E7A27C"/>
+    <rect x="448" y="546" width="464" height="6" rx="3" fill="#F3BC9A"/>
+    <!-- the timer -->
+    <g class="timer">
+      <rect x="792" y="262" width="16" height="12" rx="4" fill="#27BFB0"/>
+      <circle cx="803" cy="309" r="33" fill="#B5673F" opacity=".5"/>
+      <circle cx="800" cy="304" r="33" fill="#FFF8EC"/>
+      <g stroke="#3A4390" stroke-width="3" stroke-linecap="round"><path d="M800,277 v7"/><path d="M827,304 h-7"/><path d="M800,331 v-7"/><path d="M773,304 h7"/></g>
+      <path d="M800,304 L817,290" stroke="#E0527B" stroke-width="5" stroke-linecap="round"/><circle cx="800" cy="304" r="5" fill="#3A4390"/>
+    </g>
+    <!-- the peel leans beside it -->
+    <path d="M928,630 L906,280" stroke="#C98A52" stroke-width="12" stroke-linecap="round"/>
+    <rect x="868" y="170" width="74" height="112" rx="22" fill="#DDA56A" transform="rotate(-4 905 226)"/>
+    <rect x="876" y="178" width="20" height="96" rx="10" fill="#EBBE8A" opacity=".8" transform="rotate(-4 905 226)"/>
+  </g>
+
+  <!-- utensils on a rail and the recipe -->
+  <g class="rail">
+    <rect x="1010" y="236" width="290" height="10" rx="5" fill="#B5673F"/>
+    <g stroke="#8E9AE3" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M1040,246 v56"/><ellipse cx="1040" cy="330" rx="14" ry="30"/><path d="M1040,300 v60"/><ellipse cx="1040" cy="330" rx="6" ry="30"/>
+      <path d="M1100,246 v84"/>
+    </g>
+    <circle cx="1100" cy="346" r="20" fill="#8E9AE3"/><circle cx="1096" cy="341" r="9" fill="#B9C2F2"/>
+    <path d="M1160,246 v40" stroke="#B5673F" stroke-width="7" stroke-linecap="round"/><circle cx="1160" cy="318" r="34" fill="#FFF8EC" opacity=".55"/><circle cx="1160" cy="318" r="34" fill="none" stroke="#B5673F" stroke-width="8"/>
+    <g stroke="#B5673F" stroke-width="2" opacity=".6"><path d="M1132,306 h56"/><path d="M1128,318 h64"/><path d="M1132,330 h56"/><path d="M1148,288 v60"/><path d="M1160,286 v64"/><path d="M1172,288 v60"/></g>
+    <path d="M1226,246 v22" stroke="#3A4390" stroke-width="4" stroke-linecap="round"/><path d="M1226,266 l8.200,17.800 19.600,2.400 -14.400,13.400 3.700,19.300 -17.100,-9.500 -17.100,9.500 3.700,-19.300 -14.400,-13.400 19.600,-2.400 Z" fill="none" stroke="#FFD24A" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M1280,246 v24" stroke="#3A4390" stroke-width="4" stroke-linecap="round"/><path d="M1280,318 c-30,-20 -26,-44 -12,-46 c7,0 10,4 12,9 c2,-5 5,-9 12,-9 c14,2 18,26 -12,46 Z" fill="none" stroke="#E0527B" stroke-width="7" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(-3 1010 430)">
+    <rect x="962" y="372" width="96" height="120" rx="4" fill="#E3A866" opacity=".5" transform="translate(5 6)"/>
+    <rect x="962" y="372" width="96" height="120" rx="4" fill="#FFF8EC"/>
+    <g stroke="#8E9AE3" stroke-width="5" stroke-linecap="round"><path d="M976,394 h44"/><path d="M976,414 h66"/><path d="M976,432 h58"/><path d="M976,450 h66"/><path d="M976,468 h36"/></g>
+    <circle cx="1034" cy="470" r="11" fill="#8A5633" opacity=".75"/><circle cx="1024" cy="460" r="4" fill="#8A5633" opacity=".75"/>
+    <rect x="996" y="364" width="28" height="14" rx="2" fill="#F2B92E" opacity=".9"/>
+  </g>
+
+  <!-- work table -->
+  <g class="table">
+    <rect x="1000" y="540" width="18" height="100" fill="#A56B42"/><rect x="1282" y="540" width="18" height="100" fill="#A56B42"/>
+    <rect x="1000" y="592" width="300" height="12" fill="#8A5633" opacity=".7"/>
+    <rect x="978" y="516" width="344" height="26" rx="8" fill="#C98A52"/><rect x="978" y="516" width="344" height="9" rx="4" fill="#DDA56A"/>
+    <!-- bowl with dough -->
+    <path d="M1020,470 h104 c0,36 -22,46 -52,46 s-52,-10 -52,-46 Z" fill="#27BFB0"/>
+    <path d="M1032,494 q40,16 80,0" fill="none" stroke="#63DCCF" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="1072" cy="470" rx="54" ry="11" fill="#63DCCF"/><ellipse cx="1072" cy="466" rx="42" ry="14" fill="#FFF3DC"/>
+    <path d="M1090,464 L1128,410" stroke="#C98A52" stroke-width="9" stroke-linecap="round"/>
+    <!-- rolling pin -->
+    <rect x="1140" y="499" width="16" height="10" rx="5" fill="#A56B42"/><rect x="1258" y="499" width="16" height="10" rx="5" fill="#A56B42"/>
+    <rect x="1154" y="493" width="106" height="22" rx="11" fill="#DDA56A"/><rect x="1162" y="496" width="90" height="6" rx="3" fill="#EBBE8A"/>
+    <!-- a bag of flour -->
+    <path d="M1262,516 V452 l8,-14 h40 l8,14 V516 Z" fill="#FFF8EC"/><path d="M1270,438 h40 l8,14 h-56 Z" fill="#E9DEC9"/>
+    <rect x="1262" y="474" width="56" height="22" fill="#27BFB0"/><path d="M1290,476 v18 M1290,480 l-6,-4 M1290,480 l6,-4 M1290,486 l-6,-4 M1290,486 l6,-4" stroke="#FFF8EC" stroke-width="2.500" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- shelves full of jars -->
+  <g class="shelf">
+    <rect x="1352" y="250" width="232" height="14" rx="5" fill="#E3A866" opacity=".55" transform="translate(5 6)"/>
+    <rect x="1352" y="356" width="232" height="14" rx="5" fill="#E3A866" opacity=".55" transform="translate(5 6)"/>
+    <path d="M1368,262 L1368,288 L1386,262 Z M1568,262 L1568,288 L1550,262 Z M1368,368 L1368,394 L1386,368 Z M1568,368 L1568,394 L1550,368 Z" fill="#D9A066"/>
+    <rect x="1348" y="250" width="240" height="14" rx="5" fill="#FFF8EC"/>
+    <rect x="1348" y="356" width="240" height="14" rx="5" fill="#FFF8EC"/>
+    <!-- upper shelf -->
+    <rect x="1362" y="190" width="48" height="60" rx="12" fill="#E0527B"/><rect x="1366" y="180" width="40" height="14" rx="5" fill="#FFF8EC"/><rect x="1370" y="208" width="32" height="22" rx="4" fill="#FFF8EC"/><circle cx="1386" cy="219" r="6" fill="#E0527B"/>
+    <rect x="1420" y="200" width="44" height="50" rx="12" fill="#FFD24A"/><rect x="1424" y="190" width="36" height="13" rx="5" fill="#8A5633"/><path d="M1432,214 h20 M1432,224 h20 M1432,234 h20" stroke="#F2B92E" stroke-width="4" stroke-linecap="round"/>
+    <rect x="1476" y="166" width="46" height="84" rx="10" fill="#27BFB0"/><rect x="1476" y="196" width="46" height="24" fill="#FFF8EC"/><rect x="1472" y="158" width="54" height="14" rx="6" fill="#1FAA9D"/><circle cx="1499" cy="156" r="6" fill="#1FAA9D"/>
+    <path d="M1536,250 V214 q0,-10 10,-10 h20 q10,0 10,10 V250 Z" fill="#8C9BF2"/><path d="M1576,216 q14,2 14,14 t-14,12" fill="none" stroke="#8C9BF2" stroke-width="6"/><rect x="1536" y="222" width="40" height="8" fill="#FFF8EC" opacity=".8"/>
+    <!-- lower shelf: the star jar, bowls, a jar of biscuits -->
+    <g class="jar" transform="translate(1362 275)">
+      <rect x="0" y="11" width="58" height="70" rx="14" fill="#FFFFFF" opacity=".3"/>
+      <g class="jar-stars"></g>
+      <rect x="0" y="11" width="58" height="70" rx="14" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".85"/>
+      <path d="M9,25 q-3,20 0,40" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+      <rect x="4" y="0" width="50" height="14" rx="5" fill="#F2B92E"/><rect x="4" y="0" width="50" height="5" rx="2.5" fill="#FFD24A"/>
+    </g>
+    <path d="M1434,356 q0,-24 32,-24 t32,24 Z" fill="#FFF8EC"/><path d="M1430,334 h72 v6 h-72 Z" fill="#E9DEC9"/><path d="M1438,332 q0,-18 28,-18 t28,18 Z" fill="#F9C7D5"/><path d="M1434,314 h64 v5 h-64 Z" fill="#E0527B" opacity=".7"/>
+    <rect x="1516" y="288" width="56" height="68" rx="12" fill="#FFFFFF" opacity=".35"/>
+    <g fill="#DDA56A"><circle cx="1534" cy="340" r="11"/><circle cx="1556" cy="338" r="11"/><circle cx="1544" cy="320" r="11"/><circle cx="1560" cy="306" r="10"/><circle cx="1532" cy="304" r="9"/></g>
+    <g fill="#8A5633"><circle cx="1532" cy="338" r="2"/><circle cx="1558" cy="336" r="2"/><circle cx="1546" cy="318" r="2"/><circle cx="1540" cy="324" r="2"/></g>
+    <rect x="1516" y="288" width="56" height="68" rx="12" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".85"/>
+    <rect x="1522" y="276" width="44" height="14" rx="5" fill="#C98A52"/>
+  </g>
+
+  <!-- cupboard with the bread basket -->
+  <g class="cupboard">
+    <rect x="1366" y="470" width="118" height="170" fill="#C98A52"/>
+    <rect x="1376" y="486" width="46" height="130" rx="6" fill="#D69B63"/><rect x="1428" y="486" width="46" height="130" rx="6" fill="#D69B63"/>
+    <circle cx="1414" cy="552" r="5" fill="#FFF8EC"/><circle cx="1436" cy="552" r="5" fill="#FFF8EC"/>
+    <rect x="1356" y="458" width="138" height="16" rx="6" fill="#DDA56A"/>
+    <g transform="rotate(-16 1400 440)"><rect x="1390" y="372" width="22" height="92" rx="11" fill="#E9A552"/><path d="M1394,392 l14,8 M1394,412 l14,8 M1394,432 l14,8" stroke="#F6C987" stroke-width="4" stroke-linecap="round"/></g>
+    <g transform="rotate(8 1432 440)"><rect x="1422" y="364" width="22" height="100" rx="11" fill="#DD9440"/><path d="M1426,384 l14,8 M1426,404 l14,8 M1426,424 l14,8" stroke="#F6C987" stroke-width="4" stroke-linecap="round"/></g>
+    <path d="M1376,426 H1474 L1464,458 H1386 Z" fill="#D9A066"/><rect x="1370" y="420" width="110" height="10" rx="5" fill="#C98A52"/>
+    <g stroke="#C98A52" stroke-width="3" opacity=".8"><path d="M1398,430 l4,28"/><path d="M1425,430 v28"/><path d="M1452,430 l-4,28"/></g>
+  </g>
+
+  <!-- floor -->
+  <rect class="floor" x="0" y="640" width="1600" height="260"/>
+  <g fill="#F8E2C4" opacity=".8"><rect x="-40" y="640" width="120" height="72"/><rect x="200" y="640" width="120" height="72"/><rect x="440" y="640" width="120" height="72"/><rect x="680" y="640" width="120" height="72"/><rect x="920" y="640" width="120" height="72"/><rect x="1160" y="640" width="120" height="72"/><rect x="1400" y="640" width="120" height="72"/><rect x="100" y="712" width="140" height="84"/><rect x="380" y="712" width="140" height="84"/><rect x="660" y="712" width="140" height="84"/><rect x="940" y="712" width="140" height="84"/><rect x="1220" y="712" width="140" height="84"/><rect x="1500" y="712" width="140" height="84"/><rect x="-50" y="796" width="170" height="104"/><rect x="290" y="796" width="170" height="104"/><rect x="630" y="796" width="170" height="104"/><rect x="970" y="796" width="170" height="104"/><rect x="1310" y="796" width="170" height="104"/></g>
+  <rect x="0" y="616" width="1600" height="26" fill="#B5673F"/>
+  <rect x="0" y="616" width="1600" height="5" fill="#CC7E55"/>
+  <rect x="0" y="642" width="1600" height="10" fill="#8A4A2C" opacity=".22"/>
+
+  <!-- rug -->
+  <g class="rug">
+    <g stroke="#FFF8EC" stroke-width="4" stroke-linecap="round">
+      <path d="M112,790 l-22,-4"/><path d="M110,802 l-24,0"/><path d="M112,814 l-22,5"/><path d="M118,826 l-20,10"/><path d="M118,778 l-20,-9"/>
+      <path d="M1488,790 l22,-4"/><path d="M1490,802 l24,0"/><path d="M1488,814 l22,5"/><path d="M1482,826 l20,10"/><path d="M1482,778 l20,-9"/>
+    </g>
+    <ellipse cx="800" cy="804" rx="692" ry="90" fill="#6F7BD0"/>
+    <ellipse cx="800" cy="804" rx="650" ry="78" fill="none" stroke="#FFF8EC" stroke-width="6" stroke-dasharray="1 17" stroke-linecap="round"/>
+    <ellipse cx="800" cy="804" rx="610" ry="67" fill="#8C9BF2"/>
+    <ellipse cx="800" cy="804" rx="560" ry="56" fill="none" stroke="#FFD24A" stroke-width="4" stroke-dasharray="14 12" stroke-linecap="round" opacity=".9"/>
+  </g>
+</g>
+
+<!-- light of the time of day -->
+<rect class="ambient" x="0" y="0" width="1600" height="900"/>
+<circle class="lamp-glow" cx="470" cy="174" r="250" fill="url(#lampGlow)"/>
+<circle class="lamp-glow" cx="1180" cy="174" r="250" fill="url(#lampGlow)"/>
+<ellipse class="oven-glow" cx="680" cy="520" rx="250" ry="200" fill="url(#bkOvenGlow)"/>

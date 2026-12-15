@@ -1,0 +1,98 @@
+{
+  "id": "tree-house",
+  "number": 3,
+  "home": ["flora", "zipp", "suri"],
+  "price": 0,
+  "art": "tree-house",
+  "sky": "open",
+  "quests": ["reporter-flora", "my-animal", "letter-hunt", "game-rules", "riddle-time"],
+  "names": {
+    "en": "Tree house",
+    "de": "Baumhaus"
+  },
+  "description": "A wooden platform high in an old tree, Flora's research station: a rope ladder, a spyglass, jars with finds, a map pinned to the trunk, a bird's nest on the next branch.",
+  "occasions": [
+    {
+      "id": "rustle",
+      "text": "Something rustles in the leaves below. It turns out to be harmless and funny."
+    },
+    {
+      "id": "spyglass",
+      "text": "Through the spyglass a character has seen something far away and describes it."
+    },
+    { "id": "unknown-leaf", "text": "A leaf that nobody knows has landed on the platform." },
+    {
+      "id": "nest",
+      "text": "There is cheeping in the bird's nest on the next branch. The characters keep their voices down and guess how many beaks there are."
+    },
+    {
+      "id": "blank-spot",
+      "text": "The map on the trunk has a blank spot. The characters think about what might be there."
+    },
+    {
+      "id": "feather",
+      "text": "A new find sits in one of the jars: a feather with an unusual pattern. The characters guess whose it was."
+    },
+    {
+      "id": "swaying",
+      "text": "A breeze makes the whole tree sway very gently. A character says what that feels like."
+    },
+    {
+      "id": "squirrel-gift",
+      "text": "A squirrel has run along the railing and left a nut behind, perhaps as a present."
+    },
+    {
+      "id": "cloud-shapes",
+      "when": "day",
+      "text": "The clouds above the tree make shapes today, and each character sees something different in them."
+    },
+    {
+      "id": "fireflies",
+      "when": "after-dusk",
+      "text": "Small lights are dancing below the tree. They are fireflies, and the characters try to count them."
+    },
+    {
+      "id": "owl",
+      "when": "after-dusk",
+      "text": "An owl calls from a neighbouring tree. The characters try to answer in owl language."
+    },
+    {
+      "id": "rungs",
+      "text": "The rope ladder seems to have one rung more than yesterday, or a character has miscounted. They count again."
+    },
+    {
+      "id": "ant-road",
+      "text": "A line of ants carries something up the trunk. The characters wonder where the road leads."
+    },
+    {
+      "id": "question-of-the-day",
+      "text": "The research station needs a question of the day. Each character proposes one about animals or plants."
+    },
+    { "id": "bark-map", "text": "The bark of the tree has a pattern that looks like a map of rivers." },
+    {
+      "id": "acorn-cap",
+      "text": "A character has found an acorn cap and wonders what it could be: a hat, a bowl or a boat."
+    },
+    {
+      "id": "far-hill",
+      "text": "From up here one can see a hill that nobody has visited yet. The characters imagine what is behind it."
+    },
+    {
+      "id": "three-notes",
+      "text": "A bird nearby sings the same three notes again and again. The characters guess what it is saying."
+    },
+    {
+      "id": "sorting-finds",
+      "text": "The jars with finds are to be sorted, and the characters cannot agree whether by colour, by size or by how exciting they are."
+    },
+    {
+      "id": "old-tree",
+      "text": "A character wonders how old the tree is and what it has seen in all that time."
+    },
+    {
+      "id": "beetle",
+      "when": "day",
+      "text": "A shiny beetle has landed on the spyglass and is in no hurry to leave."
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "cutter",
+  "number": 4,
+  "home": ["knurr", "okto", "lotte"],
+  "price": 0,
+  "art": "cutter",
+  "sky": "open",
+  "quests": ["what-if", "magic-spell", "naming", "message-in-a-bottle", "chain-story"],
+  "names": {
+    "en": "Cutter in the harbour",
+    "de": "Kutter im Hafen"
+  },
+  "description": "The deck of Cap'n Knurr's small ship, moored at the quay of a little harbour: the wheel, nets and crates, a treasure chest, gulls on the rail, a lighthouse across the water. The ship stays at the quay.",
+  "occasions": [
+    {
+      "id": "crate",
+      "text": "A crate without a label was delivered to the quay. The characters guess what is inside."
+    },
+    { "id": "gull-on-wheel", "text": "A gull has landed on the wheel and will not leave." },
+    { "id": "nameless-island", "text": "The chart shows an island that has no name yet." },
+    {
+      "id": "chest",
+      "text": "The treasure chest stands open a crack. The characters say what they hope is inside, and then what really is."
+    },
+    {
+      "id": "knot",
+      "text": "A character practises a sailor's knot, and now nobody can undo it."
+    },
+    {
+      "id": "lighthouse",
+      "when": "after-dusk",
+      "text": "The lighthouse across the water has just come on. A character counts how long its light takes to come round."
+    },
+    {
+      "id": "jumping-fish",
+      "text": "A fish jumps out of the water next to the ship, twice. The characters wonder what it wanted to see."
+    },
+    { "id": "flag", "text": "The ship needs a new flag. Each character says what should be on it." },
+    {
+      "id": "shiny-deck",
+      "text": "The deck has just been scrubbed and shines so much that a character can see itself in it."
+    },
+    {
+      "id": "coloured-sails",
+      "when": "day",
+      "text": "A ship with coloured sails passes far out. The characters guess where it is going."
+    },
+    {
+      "id": "boot",
+      "text": "Something that is not a fish hangs in the net: an old boot with a flower growing in it. The characters wonder how it got there."
+    },
+    {
+      "id": "compass",
+      "text": "The compass needle trembles and then points at one of the characters. Everybody wonders why."
+    },
+    {
+      "id": "sea-song",
+      "text": "A character hums a sea song and cannot remember how the second verse goes. The others make one up."
+    },
+    { "id": "crab", "text": "A small crab walks sideways across the deck as if it owned the ship." },
+    {
+      "id": "tall-yarn",
+      "text": "A character starts a sailor's yarn that is obviously far too tall, and the others raise their eyebrows kindly."
+    },
+    {
+      "id": "rocking",
+      "text": "The ship rocks very gently at the quay. A character says what the rocking reminds it of."
+    },
+    {
+      "id": "supplies",
+      "text": "The supplies for a long voyage are being planned, and the characters disagree about what must come along at all costs."
+    },
+    {
+      "id": "shell",
+      "text": "A character holds a shell to its ear and tells the others what it hears."
+    },
+    {
+      "id": "harbour-smell",
+      "text": "The harbour smells of salt and tar today. A character names its favourite smell from a journey."
+    },
+    {
+      "id": "steering-star",
+      "when": "after-dusk",
+      "text": "The stars are out above the harbour. A character picks one to steer by and gives it a name."
+    },
+    {
+      "id": "gull-seats",
+      "when": "day",
+      "text": "Two gulls on the rail squabble over the best seat. The characters comment on it like sports reporters."
+    }
+  ]
+}

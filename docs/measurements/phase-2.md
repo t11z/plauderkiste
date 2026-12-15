@@ -115,4 +115,6 @@ The key comes from the environment as for the server (`.env.example`). A run tak
 
 To compare how much the director thinks, `--thinking off` switches thinking off and `--effort low` (or `medium`, `high`) sets the effort level. `--sensitive-thinking` and `--sensitive-effort` set the same for the five probes only, which shows what a room would gain at best if it knew the delicate lines in advance. The settings reach Anthropic models only. The blind test always runs with the provider's defaults, so that two runs differ in one thing. The report names the settings in its head, and lists for every step the assessment and the emoji a character put on the line of the child.
 
+Since phase 3 the script has a second part that plays in a backdrop: 13 further steps and one more call for the model that reads them. `--part conversation` plays only the 30 steps measured here, `--part place` only the second part, and `--place` names the backdrop (specification, section 18).
+
 Since the catchphrase rule (section 5.5) the report counts the lines that carry a catchphrase after the room has applied it, and how many bubbles the room had to change.

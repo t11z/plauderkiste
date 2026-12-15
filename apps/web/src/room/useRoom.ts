@@ -32,6 +32,8 @@ export type RoomState = {
   pondering: boolean;
   /** Short moods after a reaction, by character. */
   flashes: Record<string, Mood>;
+  /** Counts the times place or cast changed while this device was in the room: everyone arrives anew. */
+  arrivals: number;
 };
 
 type Action =
@@ -39,6 +41,7 @@ type Action =
   | { type: 'reconnecting' }
   | { type: 'ponder' }
   | { type: 'spoken'; id: string }
+  | { type: 'board-seen' }
   | { type: 'flash'; id: string; mood: Mood | null };
 
 const INITIAL: RoomState = {
@@ -52,6 +55,7 @@ const INITIAL: RoomState = {
   speaking: null,
   pondering: false,
   flashes: {},
+  arrivals: 0,
 };
 
 /** Two characters standing close cannot both keep a bubble: the older one would cover the newer. */
@@ -116,6 +120,23 @@ function onEvent(state: RoomState, event: RoomEvent): RoomState {
           message: withReaction(state.childBubble.message, event),
         },
       };
+    case 'stage': {
+      if (!state.snapshot) return state;
+      const { place, cast, board } = event;
+      const before = state.snapshot;
+      const same =
+        before.place.id === place.id &&
+        before.cast.length === cast.length &&
+        before.cast.every((character, index) => character.id === cast[index]?.id);
+      return {
+        ...state,
+        snapshot: { ...before, place, cast, board },
+        // Whoever spoke may have left, and those who stay stand somewhere else.
+        bubbles: same ? state.bubbles : [],
+        speaking: same ? state.speaking : null,
+        arrivals: same ? state.arrivals : state.arrivals + 1,
+      };
+    }
     case 'taken-over':
       return { ...state, status: 'moved', connection: null, speaking: null, pondering: false };
     case 'closed':
@@ -135,6 +156,12 @@ function reduce(state: RoomState, action: Action): RoomState {
       return state.phase === 'thinking' ? { ...state, pondering: true } : state;
     case 'spoken':
       return state.speaking?.id === action.id ? { ...state, speaking: null } : state;
+    case 'board-seen': {
+      // The signpost stops wiggling the moment the board opens. The server notes the same.
+      const { snapshot } = state;
+      if (!snapshot?.board?.fresh) return state;
+      return { ...state, snapshot: { ...snapshot, board: { ...snapshot.board, fresh: false } } };
+    }
     case 'flash': {
       const flashes = { ...state.flashes };
       if (action.mood) flashes[action.id] = action.mood;
@@ -294,6 +321,30 @@ export function useRoom(childId: string, { onGone, onCue }: Options) {
     [childId, connection],
   );
 
+  /**
+   * The picture board opens or closes without a choice. While it is open nothing new appears in
+   * the room behind it.
+   */
+  const board = useCallback(
+    (open: boolean) => {
+      if (open) dispatch({ type: 'board-seen' });
+      if (!connection) return;
+      void roomApi(childId, connection)
+        .board(open)
+        .catch(() => undefined);
+    },
+    [childId, connection],
+  );
+
+  /** The child confirmed place and cast on the picture board. The room answers with a "stage" event. */
+  const move = useCallback(
+    async (backdrop: string, cast: string[]) => {
+      if (!connection) throw new Failure('network');
+      await roomApi(childId, connection).move(backdrop, cast);
+    },
+    [childId, connection],
+  );
+
   /** Through the door: this ends the session. The room answers with "closed", which leads home. */
   const leave = useCallback(async () => {
     if (connection)
@@ -305,7 +356,7 @@ export function useRoom(childId: string, { onGone, onCue }: Options) {
 
   const reopen = useCallback(() => setAttempt((count) => count + 1), []);
 
-  return { state, say, typing, react, leave, reopen };
+  return { state, say, typing, react, board, move, leave, reopen };
 }
 
 export type RoomPhaseName = RoomPhase;

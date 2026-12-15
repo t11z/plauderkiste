@@ -2,6 +2,7 @@
  * Constants and types shared by server and web interface. This entry point has no runtime
  * dependencies, so the web bundle stays small; the validation schemas live in "./schemas".
  */
+import type { BackdropId, Character, PersonaId, Place } from './room.ts';
 import type { ChildInput, InvitationKind } from './schemas.ts';
 
 export type { ChildInput, InvitationKind };
@@ -54,11 +55,21 @@ export type DeviceSummary = {
 };
 /** A system message for parents. It names a technical reason and never anything from a conversation. */
 export type Notice = { kind: 'provider-failing'; at: number; detail: string };
+/** A character as the parent area lists it, with its short introduction. */
+export type CharacterCard = Character & { intro: string };
+/** Where a child's room plays and who is in it, and whom the parents excluded (sections 6.1 and 11.1). */
+export type ChildRoom = { childId: string; place: BackdropId; cast: PersonaId[]; excluded: PersonaId[] };
+
 export type ParentOverview = {
   parents: ParentSummary[];
   /** Passkeys of the parent who is looking at the overview. */
   passkeys: PasskeySummary[];
   children: Child[];
+  /** One entry per child, in the order of the children. */
+  rooms: ChildRoom[];
+  /** Every shipped character and place, with texts in the language the overview was asked for. */
+  characters: CharacterCard[];
+  places: Place[];
   devices: DeviceSummary[];
   notices: Notice[];
 };

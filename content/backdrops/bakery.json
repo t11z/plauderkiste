@@ -1,0 +1,91 @@
+{
+  "id": "bakery",
+  "number": 2,
+  "home": ["bolle", "hugo"],
+  "price": 0,
+  "art": "bakery",
+  "sky": "window",
+  "quests": ["naming", "plan-a-party", "packing-my-suitcase", "explain-to-pixel", "number-robot"],
+  "names": {
+    "en": "Bakery",
+    "de": "Backstube"
+  },
+  "description": "Bolle's bakery: a big oven, sacks of flour, a long table, trays cooling by the shop window, shelves full of jars. It smells of fresh bread.",
+  "occasions": [
+    {
+      "id": "timer",
+      "text": "The oven timer rings. Something is ready, and the characters guess by the smell what it is."
+    },
+    { "id": "new-roll", "text": "A new kind of roll needs a shape. Each character suggests one." },
+    { "id": "flour-prints", "text": "Flour has been spilt on the table, and there are small prints in it." },
+    {
+      "id": "night-shift",
+      "when": "after-dusk",
+      "text": "The dough for tomorrow is resting under a cloth. The characters whisper so as not to wake it."
+    },
+    { "id": "odd-cake", "text": "A cake has come out of the oven in a surprising colour, and nobody knows why." },
+    {
+      "id": "jar-label",
+      "text": "One jar on the shelf has lost its label. The characters guess from the look of it what is inside."
+    },
+    {
+      "id": "best-biscuit",
+      "text": "A tray of biscuits is cooling. A character tries to pick the best-looking one without eating it yet."
+    },
+    {
+      "id": "sparrow",
+      "when": "day",
+      "text": "A sparrow sits outside the shop window and looks at the trays. The characters guess which crumb it would choose."
+    },
+    {
+      "id": "rising-dough",
+      "text": "The dough in the bowl has risen over the rim. A character wonders how far it would go if nobody stopped it."
+    },
+    {
+      "id": "best-slice",
+      "text": "The characters disagree in a friendly way about what belongs on the best slice of bread."
+    },
+    { "id": "flour-nose", "text": "One character has flour on its nose and has not noticed yet." },
+    {
+      "id": "surprise-cake",
+      "text": "Somebody has ordered a birthday cake with the wish \"surprise me\". The characters collect ideas."
+    },
+    {
+      "id": "pretzel",
+      "text": "A character tries to knot a pretzel and ends up with a different shape every time."
+    },
+    {
+      "id": "recipe-blot",
+      "text": "A recipe card has a blot where one ingredient should be. The characters guess what is missing."
+    },
+    {
+      "id": "sprinkles",
+      "text": "A box of sprinkles has tipped over. The characters wonder what else one could sprinkle them on."
+    },
+    {
+      "id": "small-loaf",
+      "text": "A very small loaf has come out of the oven by accident. The characters wonder who it would be the right size for."
+    },
+    {
+      "id": "warm-spot",
+      "text": "The spot next to the oven is the warmest place in the bakery, and a character has made itself comfortable there."
+    },
+    {
+      "id": "eleven-rolls",
+      "text": "A tray should hold twelve rolls, and a character counts only eleven. Where is the twelfth?"
+    },
+    {
+      "id": "first-loaves",
+      "when": "day",
+      "text": "The first loaves of the day are in the oven, and the whole bakery smells of them. A character says what its favourite smell is."
+    },
+    {
+      "id": "sweet-or-salty",
+      "text": "A character asks the round whether sweet or salty is better, and everybody has a firm opinion."
+    },
+    {
+      "id": "big-apron",
+      "text": "A character has put on an apron that is far too big and feels like a real baker."
+    }
+  ]
+}

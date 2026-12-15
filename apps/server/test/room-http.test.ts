@@ -105,8 +105,19 @@ describe('room access', () => {
     const room = (await h.request('GET', `/api/room/${child.id}`, { cookie: device })).json();
     expect(room).toMatchObject({ child: { id: child.id, nickname: 'Kim' }, language: 'de', phase: 'waiting' });
     expect(room.cast).toContainEqual({ id: 'knurr', name: "Käpt'n Knurr", role: 'Kater, Seefahrer', rig: 'knurr' });
+    // Before the first visit there is the box room, the starter cast and no signpost.
+    expect(room.place).toEqual({ id: 'box-room', name: 'Kistenzimmer', art: 'box-room', price: 0 });
+    expect(room.characters).toHaveLength(5);
+    expect(room.board).toBeNull();
     expect(h.llm.calls).toHaveLength(0);
     expect(h.app.rooms.find(child.id)).toBeNull();
+
+    rooms.markIntroduced(h.db, child.id, h.clock.now);
+    const later = (await h.request('GET', `/api/room/${child.id}`, { cookie: device })).json();
+    expect(later.board).toMatchObject({ fresh: true, places: [{ id: 'box-room' }, {}, {}, {}] });
+    // Nothing of what the director reads about a place reaches the browser.
+    expect(JSON.stringify(later)).not.toContain('occasion');
+    expect(JSON.stringify(later)).not.toContain('oven');
   });
 });
 
@@ -242,6 +253,198 @@ describe('room over the wire', () => {
     }
     expect(codes.filter((code) => code === 200)).toHaveLength(30);
     expect(codes.at(-1)).toBe(429);
+  });
+});
+
+describe('the picture board over the wire', () => {
+  /** A child on its second visit, greeted by the built-in fake. */
+  async function secondVisit() {
+    h = await harness();
+    const { child, device } = h.addChild();
+    rooms.markIntroduced(h.db, child.id, h.clock.now - 24 * 60 * MINUTE);
+    const room = await connected(child.id, device);
+    await h.clock.advance(MINUTE / 2);
+    await room.stream.until(() => room.stream.lines().length === 2);
+    return { child, device, ...room };
+  }
+
+  it('greets in the place, moves the room and plays the arrival with the host first', async () => {
+    const { child, device, stream, connection, ready } = await secondVisit();
+    expect(ready.snapshot.board?.fresh).toBe(true);
+    expect(stream.lines()).toEqual([
+      'bolle: Hallo Kim! Schön, dass du wieder da bist. Wir sind hier: Kistenzimmer.',
+      'pixel: Schau, ein Wegweiser! Tipp ihn an und such dir Ort und Freunde aus.',
+    ]);
+
+    expect((await post(child.id, 'board', device, { connection, open: true })).json()).toEqual({ ok: true });
+    const moved = await post(child.id, 'move', device, {
+      connection,
+      backdrop: 'cutter',
+      cast: ['mimi', 'knurr', 'flora'],
+    });
+    expect(moved.json()).toEqual({ ok: true });
+    await h.clock.advance(MINUTE / 2);
+    await stream.until(() => stream.lines().length === 4);
+    expect(stream.of('stage')).toEqual([
+      {
+        type: 'stage',
+        place: { id: 'cutter', name: 'Kutter im Hafen', art: 'cutter', price: 0 },
+        cast: [
+          { id: 'mimi', name: 'Mimi', role: 'Maus', rig: 'mimi' },
+          { id: 'knurr', name: "Käpt'n Knurr", role: 'Kater, Seefahrer', rig: 'knurr' },
+          { id: 'flora', name: 'Flora', role: 'Füchsin, Forscherin', rig: 'flora' },
+        ],
+        board: expect.objectContaining({ fresh: false }),
+      },
+    ]);
+    expect(stream.lines().slice(2)).toEqual([
+      'knurr: Da sind wir, Kim! Hier ist: Kutter im Hafen.',
+      "mimi: Hier gefällt es mir, Käpt'n Knurr.",
+    ]);
+
+    // The page comes back later and finds the room where the child left it.
+    const again = (await h.request('GET', `/api/room/${child.id}`, { cookie: device })).json();
+    expect(again).toMatchObject({ place: { id: 'cutter' }, cast: [{ id: 'mimi' }, { id: 'knurr' }, { id: 'flora' }] });
+  });
+
+  it('takes a choice only from the device that holds the room, and only what is on offer', async () => {
+    const { child, device, connection } = await secondVisit();
+    const choice = { backdrop: 'bakery', cast: ['bolle', 'pixel', 'mimi'] };
+    expect((await post(child.id, 'move', device, { connection: 'guess', ...choice })).statusCode).toBe(409);
+    expect((await post(child.id, 'board', device, { connection: 'guess', open: true })).statusCode).toBe(409);
+    for (const body of [
+      { connection, backdrop: 'bakery', cast: ['bolle', 'pixel'] },
+      { connection, backdrop: 'bakery', cast: 'bolle' },
+      { connection, backdrop: '', cast: ['bolle', 'pixel', 'mimi'] },
+      { connection, backdrop: 'bakery', cast: Array.from({ length: 8 }, (_, index) => `c${index}`) },
+      { connection, cast: ['bolle', 'pixel', 'mimi'] },
+    ]) {
+      const response = await post(child.id, 'move', device, body);
+      expect(response.statusCode, JSON.stringify(body)).toBe(400);
+    }
+    expect((await post(child.id, 'board', device, { connection, open: 'yes' })).statusCode).toBe(400);
+    for (const body of [
+      { connection, backdrop: 'moon-base', cast: ['bolle', 'pixel', 'mimi'] },
+      { connection, backdrop: 'bakery', cast: ['bolle', 'pixel', 'ghost'] },
+      { connection, backdrop: 'bakery', cast: ['bolle', 'pixel', 'pixel'] },
+    ]) {
+      const response = await post(child.id, 'move', device, body);
+      expect(response.statusCode, JSON.stringify(body)).toBe(409);
+      expect(response.json().error).toBe('not_on_offer');
+    }
+    expect(rooms.getRoomSetup(h.db, child.id).backdrop).toBeNull();
+    expect(h.llm.calls).toHaveLength(1);
+  });
+
+  it('is not there on the first visit', async () => {
+    h = await harness();
+    const { child, device } = h.addChild();
+    const { stream, connection, ready } = await connected(child.id, device);
+    expect(ready.snapshot.board).toBeNull();
+    await h.clock.advance(MINUTE / 2);
+    await stream.until(() => stream.lines().length === 3);
+    expect((await post(child.id, 'board', device, { connection, open: true })).statusCode).toBe(409);
+    const moved = await post(child.id, 'move', device, {
+      connection,
+      backdrop: 'bakery',
+      cast: ['bolle', 'pixel', 'mimi'],
+    });
+    expect(moved.statusCode).toBe(409);
+    expect(stream.of('stage')).toHaveLength(0);
+  });
+});
+
+describe('characters the parents exclude', () => {
+  const exclude = (childId: string, cookie: string, excluded: unknown) =>
+    h.request('PUT', `/api/parent/children/${childId}/exclusions`, { cookie, body: { excluded } });
+
+  it('are set in the parent area only, and at least three stay allowed', async () => {
+    h = await harness();
+    const parent = h.signIn(h.parentId);
+    const { child, device } = h.addChild();
+    expect((await exclude(child.id, '', ['pixel'])).statusCode).toBe(401);
+    expect((await exclude(child.id, device, ['pixel'])).statusCode).toBe(401);
+    expect((await exclude('unknown', parent, ['pixel'])).statusCode).toBe(404);
+    expect((await exclude(child.id, parent, 'pixel')).statusCode).toBe(400);
+    for (const list of [['pixel', 'mimi', 'bolle'], ['ghost'], ['pixel', 'pixel']]) {
+      const response = await exclude(child.id, parent, list);
+      expect(response.statusCode, list.join()).toBe(409);
+      expect(response.json().error).toBe('too_few_characters');
+    }
+    expect(rooms.getRoomSetup(h.db, child.id).excluded).toEqual([]);
+
+    expect((await exclude(child.id, parent, ['pixel', 'mimi'])).json()).toEqual({
+      childId: child.id,
+      place: 'box-room',
+      cast: ['bolle', 'flora', 'knurr'],
+      excluded: ['pixel', 'mimi'],
+    });
+    // Allowing a character again does not put it back into the room. The child can seat it again.
+    expect((await exclude(child.id, parent, [])).json()).toMatchObject({
+      cast: ['bolle', 'flora', 'knurr'],
+      excluded: [],
+    });
+  });
+
+  it('leave the room at once, cannot be chosen, and the room fills up if it gets too small', async () => {
+    h = await harness();
+    const parent = h.signIn(h.parentId);
+    const { child, device } = h.addChild();
+    rooms.markIntroduced(h.db, child.id, h.clock.now - 24 * 60 * MINUTE);
+    rooms.saveRoomChoice(h.db, child.id, 'tree-house', ['mimi', 'knurr', 'flora']);
+    const { stream, connection } = await connected(child.id, device);
+    await h.clock.advance(MINUTE / 2);
+    await stream.until(() => stream.lines().length === 2);
+    expect(stream.lines()[0]).toMatch(/^flora: /);
+
+    expect((await exclude(child.id, parent, ['knurr'])).json()).toMatchObject({
+      place: 'tree-house',
+      cast: ['mimi', 'flora', 'bolle'],
+    });
+    await stream.until(() => stream.of('stage').length === 1);
+    const [stage] = stream.of('stage');
+    expect(stage?.cast.map((character) => character.id)).toEqual(['mimi', 'flora', 'bolle']);
+    expect(stage?.board?.characters.map((character) => character.id)).toEqual(['bolle', 'pixel', 'flora', 'mimi']);
+    // Excluding calls no model and plays no scene.
+    await h.clock.advance(1000);
+    expect(h.llm.calls).toHaveLength(1);
+
+    const body = { connection, backdrop: 'tree-house', cast: ['mimi', 'flora', 'knurr'] };
+    const refused = await post(child.id, 'move', device, body);
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json().error).toBe('not_on_offer');
+  });
+
+  it('are listed for the parents with place and cast of every child, in the language asked for', async () => {
+    h = await harness();
+    const parent = h.signIn(h.parentId);
+    const kimi = h.addChild();
+    const sam = h.addChild({ nickname: 'Sam' });
+    rooms.saveRoomChoice(h.db, sam.child.id, 'bakery', ['bolle', 'mimi', 'pixel']);
+    await exclude(sam.child.id, parent, ['knurr']);
+
+    const overview = (await h.request('GET', '/api/parent/overview?language=de', { cookie: parent })).json();
+    expect(overview.rooms).toEqual([
+      { childId: kimi.child.id, place: 'box-room', cast: ['bolle', 'pixel', 'flora', 'knurr', 'mimi'], excluded: [] },
+      { childId: sam.child.id, place: 'bakery', cast: ['bolle', 'mimi', 'pixel'], excluded: ['knurr'] },
+    ]);
+    expect(overview.places.map((place: { name: string }) => place.name)).toEqual([
+      'Kistenzimmer',
+      'Backstube',
+      'Baumhaus',
+      'Kutter im Hafen',
+    ]);
+    expect(overview.characters[0]).toEqual({
+      id: 'bolle',
+      name: 'Bolle',
+      role: 'Bär, Bäcker',
+      rig: 'bolle',
+      intro: 'Der gemütliche Bäckerbär. Herzlich, geduldig und immer ein bisschen mit Mehl bestäubt.',
+    });
+    const english = (await h.request('GET', '/api/parent/overview', { cookie: parent })).json();
+    expect(english.characters[0].role).toBe('bear, baker');
+    expect(english.places[1].name).toBe('Bakery');
+    expect((await h.request('GET', '/api/parent/overview?language=xx', { cookie: parent })).statusCode).toBe(400);
   });
 });
 

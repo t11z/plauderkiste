@@ -793,7 +793,7 @@ A strict Content Security Policy permits own sources only and no inline scripts.
 - **Scene suite:** a collection of fixed situations (the six from the spike, plus injection attempts, sensitive topics, quest flows) that runs against a real model and is rated by hand or by a second model. It needs a key and therefore does not run in CI, but before every release, per language, and on every change to the rule block.
 - **Language completeness:** a test ensures that every text identifier exists in all eight languages.
 - **Measurement in phase 2:** the director's response time and voice consistency over 30 conversational steps, because the spike checked neither. `npm run measure` plays a fixed script against the director and writes the report. It has run with the default model of one provider (Appendix D); every further provider is measured the same way before it is recommended.
-- **Measurement in phase 3:** the script gets a part that plays in a backdrop. After an occasion the scripted child changes the topic, and the report counts in how many of the following scenes a character returns to the place on its own. The target is none. The report also shows how often the place comes up at all, so that it can be judged whether one occasion per quiet stretch is the right dose.
+- **Measurement in phase 3:** the script has a second part that plays in a backdrop (`--part place`, with `--place` for the backdrop). The room moves there, and after every occasion the scripted child starts a topic of its own. A second model reads the scenes and marks every line as having nothing to do with the place, mentioning it in passing, or leading back to it. The report counts the scenes after a change of topic in which a character leads back; the target is none. It also shows how often the place comes up at all and how often the host has the first word, so that it can be judged whether one occasion per quiet stretch is the right dose.
 
 The repository contains neutral example names only. Tests and sample data use the placeholder "Kim".
 
@@ -840,6 +840,14 @@ These points were not discussed individually in the interview. They follow from 
 18. Picture board behind a signpost, at most three arrival scenes per session, and a running quest that rests when its host leaves (section 4.8).
 19. What exclusion by the parents covers, the minimum of three allowed characters, and the order in which a room fills up (section 6.1). Parents see the place and cast the child has at the moment (section 11.1).
 20. A price of 40 stars for each of the four later backdrops (section 8.4).
+21. Settled while building phase 3 (sections 4.8, 6.1 and 6.3, Appendix E):
+    - Backdrop files are JSON like the persona cards. Backdrops and characters carry the number of their appendix, which gives the order on the picture board and the order in which a room fills up.
+    - While the picture board is open no scene starts, as while the child types (section 5.4). Confirming the board without a change plays no scene and does not count towards the three arrival scenes.
+    - When parents exclude a character that is in the room, the server writes down the cast without it at once and fills up if fewer than three remain. Allowing the character again does not put it back: the child seats it when they want it.
+    - The host's first word and the pointer to the signpost are directions in the prompt and not checks in code. The pointer goes with the greeting of the first visit that has a signpost. The measurement counts how often the host in fact speaks first.
+    - The very first visit gets no occasion: its greeting is about meeting the child. An occasion counts as met only when the scene it went with was played, so a failed call does not use one up.
+    - "After dusk" is 18:00 to 6:00 on the household's clock (`TZ`, section 17.3).
+    - All four places have the same build: the floor at the same height, the row of characters on it, the signpost in the lower right corner. The named spots for decoration (section 15.3) are placed when the star shop is built in phase 4.
 
 ### 20.2 Risks accepted knowingly
 

@@ -154,6 +154,28 @@ export const MIGRATIONS: readonly string[] = [
     detail TEXT NOT NULL
   ) STRICT;
   `,
+  `
+  -- Where a child's room plays and who is in it (the child's choice), and whom the parents excluded.
+  -- No row, or NULL in backdrop and cast_ids: the child has not chosen yet. The lists are JSON arrays of identifiers.
+  CREATE TABLE room_setups (
+    child_id TEXT PRIMARY KEY REFERENCES children(id) ON DELETE CASCADE,
+    backdrop TEXT,
+    cast_ids TEXT,
+    excluded_ids TEXT NOT NULL DEFAULT '[]',
+    -- When the child first opened the picture board, and when a character pointed to the signpost.
+    board_opened_at INTEGER,
+    board_pointed_at INTEGER
+  ) STRICT;
+
+  -- Which occasions of a place a child has met and when last, so that the draw brings variety.
+  CREATE TABLE occasions_met (
+    child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+    backdrop TEXT NOT NULL,
+    occasion TEXT NOT NULL,
+    at INTEGER NOT NULL,
+    PRIMARY KEY (child_id, backdrop, occasion)
+  ) STRICT;
+  `,
 ];
 
 export function schemaVersion(db: Db): number {

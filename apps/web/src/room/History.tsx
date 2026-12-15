@@ -15,7 +15,8 @@ type Entry = { kind: 'day'; day: number } | { kind: 'message'; message: RoomMess
 type HistoryProps = {
   open: boolean;
   messages: RoomMessage[];
-  cast: Character[];
+  /** Every character the room knows: whoever has left it keeps name and face in what it said. */
+  characters: Character[];
   child: Child;
   /** Language tag for writing dates. */
   language: string;
@@ -28,7 +29,7 @@ type HistoryProps = {
  * Everything that was said, to read back: the child's own lines and those of the characters, by day.
  * It lies over the right side of the room and holds only what was really shown on stage.
  */
-export function History({ open, messages, cast, child, language, onClose, onReact, t }: HistoryProps) {
+export function History({ open, messages, characters, child, language, onClose, onReact, t }: HistoryProps) {
   const list = useRef<HTMLOListElement>(null);
   const close = useRef<HTMLButtonElement>(null);
 
@@ -111,7 +112,7 @@ export function History({ open, messages, cast, child, language, onClose, onReac
               </li>
             );
           }
-          const character = cast.find((candidate) => candidate.id === message.author);
+          const character = characters.find((candidate) => candidate.id === message.author);
           const rig = rigOf(character?.rig ?? '');
           const mine = childReaction(message);
           return (

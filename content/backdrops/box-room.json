@@ -1,0 +1,91 @@
+{
+  "id": "box-room",
+  "number": 1,
+  "home": [],
+  "price": 0,
+  "art": "box-room",
+  "sky": "window",
+  "quests": [],
+  "names": {
+    "en": "Box room",
+    "de": "Kistenzimmer"
+  },
+  "description": "The inside of a big wooden box: plank walls painted blue, a warm wooden floor, a raspberry-red rug, an arched window with a cactus on the sill, a shelf with a jar and a few books, a floor lamp, a big plant, building blocks, bunting under the ceiling.",
+  "occasions": [
+    { "id": "under-rug", "text": "Something small lies under the rug, and nobody knows whose it is." },
+    {
+      "id": "window-weather",
+      "text": "The window shows the weather. A character says what it would do outside today."
+    },
+    {
+      "id": "tidy-corner",
+      "text": "A character has tidied its corner and thinks something is still missing there."
+    },
+    {
+      "id": "block-tower",
+      "text": "Someone has built a tower from the building blocks. The characters wonder how high a tower can get before it wobbles."
+    },
+    {
+      "id": "bunting",
+      "text": "A character counts the colours of the bunting and cannot decide which one is the best."
+    },
+    {
+      "id": "cactus-flower",
+      "text": "The cactus on the window sill has a new flower. A character wonders what the cactus would say if it could talk."
+    },
+    {
+      "id": "empty-jar",
+      "text": "The jar on the shelf is empty. The characters think about what would be nice to collect in it."
+    },
+    {
+      "id": "shadow-animals",
+      "when": "after-dusk",
+      "text": "The floor lamp is on, and a character makes funny shadow animals on the wall."
+    },
+    { "id": "new-leaf", "text": "The big plant has grown a new leaf. A character thinks the plant deserves a name." },
+    {
+      "id": "upside-down-book",
+      "text": "One of the books on the shelf stands upside down. A character wonders what an upside-down story would be like."
+    },
+    {
+      "id": "box-letters",
+      "text": "A character looks at the big letters on the wall and wonders what else one could keep in a box this size."
+    },
+    {
+      "id": "rainbow-picture",
+      "text": "The picture on the wall shows a rainbow. A character thinks about what it would paint next to it."
+    },
+    { "id": "rug-island", "text": "The characters pretend the rug is an island and the floor around it is water." },
+    {
+      "id": "plank-face",
+      "text": "One plank in the wall has a knot that looks like a face. The characters disagree on whether it is smiling."
+    },
+    {
+      "id": "fairy-lights",
+      "when": "after-dusk",
+      "text": "The fairy lights have come on. A character says what makes an evening cosy."
+    },
+    {
+      "id": "sun-patch",
+      "when": "day",
+      "text": "A patch of sunlight lies on the floor, and a character has made itself comfortable in it."
+    },
+    {
+      "id": "hiding-place",
+      "text": "A character has found the best hiding place in the room and will not say where it is. The others guess."
+    },
+    {
+      "id": "rug-game",
+      "text": "The characters want to invent a game that can be played on the rug, and it still needs a name."
+    },
+    {
+      "id": "ladybird",
+      "when": "day",
+      "text": "A ladybird has landed on the window sill. The characters wonder where it is travelling to."
+    },
+    {
+      "id": "quiet-box",
+      "text": "A character has noticed that the box room sounds different when everybody is quiet, and listens for a moment."
+    }
+  ]
+}

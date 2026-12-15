@@ -8,6 +8,8 @@ export default defineConfig({
   // One server with one database: the tests tell one story and run in order.
   workers: 1,
   fullyParallel: false,
+  // The characters speak at reading pace, so a test that plays several scenes takes its time.
+  timeout: 90_000,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: { baseURL: ORIGIN, locale: 'en-US', trace: 'off' },
