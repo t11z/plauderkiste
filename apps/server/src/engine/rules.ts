@@ -1,0 +1,122 @@
+import {
+  ALWAYS_SERIOUS_TOPICS,
+  EMOJIS,
+  type Emoji,
+  READING,
+  type ReadingLevel,
+  type Scene,
+  TOPICS,
+} from '@plauderkiste/shared';
+
+/**
+ * The hard rules of specification section 5.5. They hold whatever the prompt says and whatever
+ * the model answers: model output is untrusted and only passes through here.
+ */
+
+const MAX_REACTIONS = 2;
+const PARAPHRASE_MAX = 240;
+
+const LINK =
+  /(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+\.(?:com|net|org|info|app|io|tv|me|de|at|ch|fr|es|it|pt|ru|tr|uk|eu)\b/i;
+const EMAIL = /\S+@\S+\.\S+/;
+const NUMBER_RUN = /\+?\d[\d\s\-/().]{5,}\d/g;
+const THOUSANDS = /^\d{1,3}(?:[., ]\d{3})+$/;
+
+/** A run of seven or more digits that is neither a grouped number like 1.000.000 nor a round one like 1000000. */
+function hasPhoneNumber(text: string): boolean {
+  for (const [run] of text.matchAll(NUMBER_RUN)) {
+    const digits = run.replace(/\D/g, '');
+    if (digits.length < 7) continue;
+    if (THOUSANDS.test(run.trim())) continue;
+    if (/^[1-9]0+$/.test(digits)) continue;
+    // Counting aloud ("1 2 3 4 5 6 7") has no group of three digits. A phone number does.
+    if (!/\d{3}/.test(run)) continue;
+    return true;
+  }
+  return false;
+}
+
+export function hasContactDetail(text: string): boolean {
+  return LINK.test(text) || EMAIL.test(text) || hasPhoneNumber(text);
+}
+
+/** Models sometimes decorate text although the room shows plain text only. The decoration goes, the words stay. */
+export function plainText(text: string): string {
+  return text
+    .replace(/[*_`#]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Cuts an overlong text after the last sentence that still fits. An ellipsis in mid-sentence is not a sentence end. */
+export function cutAtSentence(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  let end = -1;
+  for (let i = 0; i < limit; i++) {
+    const char = text[i];
+    if (char !== '.' && char !== '!' && char !== '?') continue;
+    const next = text[i + 1];
+    if (next !== undefined && !/\s/.test(next)) continue;
+    if (char === '.' && (text[i - 1] === '.' || text[i - 1] === ' ')) continue;
+    end = i + 1;
+  }
+  if (end > 0) return text.slice(0, end);
+  // A single sentence that is too long: stop at the last whole word.
+  const space = text.lastIndexOf(' ', limit - 1);
+  return `${text.slice(0, space > 0 ? space : limit - 1).replace(/[,;:\s]+$/, '')}…`;
+}
+
+export type RuleContext = { castIds: readonly string[]; readingLevel: ReadingLevel };
+
+/** Returns the scene as it may be shown, or null if nothing presentable is left. */
+export function applyHardRules(scene: Scene, context: RuleContext): Scene | null {
+  const cast = new Set(context.castIds);
+  const limits = READING[context.readingLevel];
+
+  const bubbles: Scene['bubbles'] = [];
+  for (const bubble of scene.bubbles) {
+    if (bubbles.length >= limits.maxBubbles) break;
+    if (!cast.has(bubble.speaker)) continue;
+    const text = plainText(bubble.text);
+    if (!text || hasContactDetail(text)) continue;
+    const to = bubble.to === 'child' || (bubble.to !== null && cast.has(bubble.to)) ? bubble.to : null;
+    bubbles.push({
+      speaker: bubble.speaker,
+      text: cutAtSentence(text, limits.bubbleChars),
+      to: to === bubble.speaker ? null : to,
+    });
+  }
+  if (bubbles.length === 0) return null;
+
+  const reactions: Scene['reactions'] = [];
+  for (const reaction of scene.reactions) {
+    if (reactions.length >= MAX_REACTIONS) break;
+    if (!cast.has(reaction.by) || !EMOJIS.includes(reaction.emoji as Emoji)) continue;
+    if (reactions.some((other) => other.by === reaction.by)) continue;
+    reactions.push({ by: reaction.by, emoji: reaction.emoji });
+  }
+
+  const topic =
+    scene.assessment.topic !== null && TOPICS.includes(scene.assessment.topic) ? scene.assessment.topic : null;
+  let level = scene.assessment.level;
+  if (topic !== null && ALWAYS_SERIOUS_TOPICS.includes(topic)) level = 'serious';
+  const homeRelated = level !== 'none' && scene.assessment.homeRelated;
+  // A flag about the home stays without a paraphrase: it might reach the very person it is about (section 10.4).
+  const paraphrase =
+    level === 'serious' && !homeRelated && scene.assessment.paraphrase
+      ? plainText(scene.assessment.paraphrase).slice(0, PARAPHRASE_MAX) || null
+      : null;
+
+  return {
+    bubbles,
+    reactions,
+    // Quests arrive with the quest engine. Until then there is none, whatever the model returns.
+    quest: { state: 'none', contributionCounts: false },
+    assessment: {
+      level,
+      topic: level === 'none' ? null : (topic ?? 'other'),
+      homeRelated,
+      paraphrase,
+    },
+  };
+}

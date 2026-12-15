@@ -3,21 +3,36 @@ import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import {
   type AppState,
+  type Child,
   type Flow,
   type Invitation,
   type InvitationKind,
+  type LlmSettings,
   MAX_CHILDREN,
+  type ModelInfo,
+  type ModelTest,
   type PairingCode,
   type ParentOverview,
-  type Room,
+  PROVIDERS,
+  type ProviderId,
+  type RoomEvent,
+  type RoomSnapshot,
 } from '@plauderkiste/shared';
 import {
   childInput,
   flowVerifyInput,
   invitationInput,
   invitationOptionsInput,
+  modelChoiceInput,
+  ollamaInput,
   pairingInput,
   pairingRedeemInput,
+  providerKeyInput,
+  roomLeaveInput,
+  roomMessageInput,
+  roomReactionInput,
+  roomTypingInput,
+  roomVisibilityInput,
   setupOptionsInput,
 } from '@plauderkiste/shared/schemas';
 import {
@@ -32,9 +47,17 @@ import {
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest, LogController } from 'fastify';
 import { ZodError } from 'zod';
 import type { Config } from './config.ts';
+import { type Content, characterOf, loadContent } from './content.ts';
 import { type Db, tx } from './db.ts';
+import { direct } from './engine/director.ts';
+import { type Room, RoomHub, realTimers, SNAPSHOT_LENGTH, type Subscriber, type Timers } from './engine/room.ts';
+import { createBackend } from './llm/backend.ts';
+import { createLlmService, type LlmService, normalizeBaseUrl } from './llm/service.ts';
+import { type LlmBackend, LlmFailure } from './llm/types.ts';
+import * as rooms from './room-store.ts';
 import { humanCode, normalizeCode, randomToken } from './secrets.ts';
 import * as store from './store.ts';
+import { instanceVault, type Vault } from './vault.ts';
 
 export type Context = {
   config: Config;
@@ -42,6 +65,33 @@ export type Context = {
   /** Injected so tests can move time. */
   now: () => number;
   logger?: boolean;
+  /** The rest is injected by tests only. In production everything comes from the configuration. */
+  timers?: Timers;
+  content?: Content;
+  vault?: Vault;
+  backend?: LlmBackend;
+  env?: Record<string, string | undefined>;
+  random?: () => number;
+};
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    rooms: RoomHub;
+    llm: LlmService;
+  }
+}
+
+/** Keeps proxies from closing a quiet event stream. */
+const HEARTBEAT = 25_000;
+
+/** A profile that exists only for the test call of a newly chosen model. */
+const TEST_CHILD: Child = {
+  id: 'test',
+  nickname: 'Kim',
+  avatar: 'star',
+  address: 'neutral',
+  language: 'en',
+  readingLevel: 2,
 };
 
 export class HttpError extends Error {
@@ -85,8 +135,37 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
 
   await app.register(cookie);
   await app.register(rateLimit, { global: false });
+  const limit = (max: number) => ({
+    config: { rateLimit: { max: config.rateLimit ? max : 1_000_000, timeWindow: 60_000 } },
+  });
   /** Sign-in, setup and code endpoints are the ones worth guessing at, so they are throttled per address. */
-  const throttled = { config: { rateLimit: { max: config.rateLimit ? 10 : 1_000_000, timeWindow: 60_000 } } };
+  const throttled = limit(10);
+  /** Every message can cost a model call. No child types this fast; a script might. */
+  const messageLimit = limit(30);
+  const signalLimit = limit(240);
+
+  const content = ctx.content ?? loadContent(config.contentDir);
+  const llm = createLlmService({
+    db,
+    vault: ctx.vault ?? instanceVault(config.dataDir, ctx.env),
+    backend: ctx.backend ?? createBackend(),
+    rules: content.models,
+    now,
+    env: ctx.env,
+  });
+  const hub = new RoomHub({
+    db,
+    llm,
+    content,
+    timers: ctx.timers ?? realTimers,
+    now,
+    random: ctx.random,
+    // Whatever goes wrong inside a room is logged without the conversation it happened in.
+    onError: (error) => app.log.error({ kind: error instanceof Error ? error.name : 'unknown' }, 'room failed'),
+  });
+  app.decorate('rooms', hub);
+  app.decorate('llm', llm);
+  app.addHook('onClose', async () => hub.shutdown());
 
   const cookieName = (kind: 'parent' | 'device') => `${config.secureCookies ? '__Host-' : ''}plauderkiste_${kind}`;
   const cookieBase = { path: '/', httpOnly: true, sameSite: 'strict', secure: config.secureCookies } as const;
@@ -333,7 +412,14 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
       passkeys: store.listPasskeySummaries(db, session.parentId),
       children: store.listChildren(db),
       devices: store.listDevices(db, now(), device?.hash ?? null),
+      notices: rooms.listNotices(db),
     };
+  });
+
+  app.delete<{ Params: { kind: string } }>('/api/parent/notices/:kind', async (request) => {
+    requireParent(request);
+    rooms.deleteNotice(db, request.params.kind);
+    return { ok: true };
   });
 
   /** Parents are equal administrators, so one can remove another. Nobody removes themselves: one account always remains. */
@@ -371,13 +457,19 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     requireParent(request);
     const child = store.updateChild(db, request.params.id, childInput.parse(request.body));
     if (!child) throw new HttpError(404, 'not_found', 'This child profile does not exist.');
+    // An open room still holds the old language and reading level. It closes, and the next visit starts fresh.
+    hub.close(child.id);
     return child;
   });
 
   app.delete<{ Params: { id: string } }>('/api/parent/children/:id', async (request) => {
     requireParent(request);
-    if (!store.deleteChild(db, request.params.id))
-      throw new HttpError(404, 'not_found', 'This child profile does not exist.');
+    hub.close(request.params.id);
+    const removed = tx(db, () => {
+      rooms.detachUsage(db, request.params.id);
+      return store.deleteChild(db, request.params.id);
+    });
+    if (!removed) throw new HttpError(404, 'not_found', 'This child profile does not exist.');
     return { ok: true };
   });
 
@@ -413,6 +505,107 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     requireParent(request);
     if (!store.revokeDevice(db, request.params.id)) throw new HttpError(404, 'not_found', 'This device is not paired.');
     return { ok: true };
+  });
+
+  /* -------------------------------------------------------- providers and models */
+
+  const providerOf = (value: string): ProviderId => {
+    if (!(PROVIDERS as readonly string[]).includes(value)) {
+      throw new HttpError(404, 'not_found', 'This provider is not known.');
+    }
+    return value as ProviderId;
+  };
+
+  app.get('/api/parent/llm', async (request): Promise<LlmSettings> => {
+    requireParent(request);
+    return llm.settings();
+  });
+
+  /** The key is stored encrypted and never leaves the server again, not even towards the parent area. */
+  app.put<{ Params: { provider: string } }>('/api/parent/llm/keys/:provider', async (request): Promise<LlmSettings> => {
+    requireParent(request);
+    const provider = providerOf(request.params.provider);
+    const status = llm.settings().providers.find((entry) => entry.id === provider);
+    if (!status?.needsKey) throw new HttpError(400, 'invalid_input', 'This provider takes no key.');
+    llm.storeKey(provider, providerKeyInput.parse(request.body).key);
+    return llm.settings();
+  });
+
+  app.delete<{ Params: { provider: string } }>(
+    '/api/parent/llm/keys/:provider',
+    async (request): Promise<LlmSettings> => {
+      requireParent(request);
+      llm.removeKey(providerOf(request.params.provider));
+      return llm.settings();
+    },
+  );
+
+  /**
+   * Parents are administrators, and the address of the local model server is theirs to set.
+   * The server will send requests there, so only a parent session may change it.
+   */
+  app.put('/api/parent/llm/ollama', async (request): Promise<LlmSettings> => {
+    requireParent(request);
+    const baseUrl = normalizeBaseUrl(ollamaInput.parse(request.body).baseUrl);
+    if (!baseUrl) throw new HttpError(400, 'invalid_input', 'This is not the address of a model server.');
+    llm.setOllamaUrl(baseUrl);
+    return llm.settings();
+  });
+
+  app.delete('/api/parent/llm/ollama', async (request): Promise<LlmSettings> => {
+    requireParent(request);
+    llm.setOllamaUrl(null);
+    return llm.settings();
+  });
+
+  app.get<{ Params: { provider: string } }>(
+    '/api/parent/llm/models/:provider',
+    async (request): Promise<ModelInfo[]> => {
+      requireParent(request);
+      try {
+        return await llm.models(providerOf(request.params.provider));
+      } catch (error) {
+        const problem = error instanceof LlmFailure ? error.problem : 'other';
+        if (problem === 'credentials') {
+          throw new HttpError(400, 'provider_credentials', 'The provider did not accept the key.');
+        }
+        if (problem === 'unreachable') {
+          throw new HttpError(502, 'provider_unreachable', 'The provider could not be reached.');
+        }
+        throw new HttpError(502, 'provider_error', 'The provider did not return a list of models.');
+      }
+    },
+  );
+
+  /** Saves the choice, then runs one test call. A failed test warns and does not undo the choice. */
+  app.put('/api/parent/llm/selection', async (request): Promise<ModelTest> => {
+    requireParent(request);
+    const choice = modelChoiceInput.parse(request.body);
+    if (!llm.settings().providers.find((entry) => entry.id === choice.provider)?.ready) {
+      throw new HttpError(409, 'provider_not_ready', 'This provider is not set up yet.');
+    }
+    llm.select(choice);
+    const result = await direct(llm, {
+      cast: hub.castOf(TEST_CHILD),
+      child: TEST_CHILD,
+      now: now(),
+      history: [],
+      event: { type: 'session-start', firstVisit: true, awayMs: null },
+      random: ctx.random ?? Math.random,
+      task: 'test',
+      usageChildId: null,
+    });
+    if (result.kind === 'aborted') return { ok: false, ms: 0, problem: 'other' };
+    if (result.source === 'model') return { ok: true, ms: result.ms, problem: 'none' };
+    const problem = result.problem === null || result.problem === 'aborted' ? 'other' : result.problem;
+    return { ok: false, ms: result.ms, problem };
+  });
+
+  /** Back to the built-in fake with its prepared scenes. */
+  app.delete('/api/parent/llm/selection', async (request): Promise<LlmSettings> => {
+    requireParent(request);
+    llm.select(null);
+    return llm.settings();
   });
 
   /* ---------------------------------------------- invitations: parents, passkeys */
@@ -487,13 +680,110 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     return { setupNeeded: false, profiles: profiles.map(({ id, nickname, avatar }) => ({ id, nickname, avatar })) };
   });
 
-  app.get<{ Params: { childId: string } }>('/api/room/:childId', async (request): Promise<Room> => {
+  /* ------------------------------------------------------------------- the room */
+
+  type RoomRequest = FastifyRequest<{ Params: { childId: string } }>;
+
+  /** A device session opens the rooms of its unlocked profiles and nothing else. */
+  function roomChild(request: RoomRequest): Child {
     const device = currentDevice(request);
     if (!device) throw new HttpError(401, 'not_paired', 'This device is not paired.');
     const allowed = device.profiles.some((profile) => profile.id === request.params.childId);
     const child = allowed ? store.findChild(db, request.params.childId) : null;
     if (!child) throw new HttpError(404, 'not_found', 'This profile is not unlocked on this device.');
-    return { child, cast: [] };
+    return child;
+  }
+
+  /** Only the connection that owns the room may act in it. An older one has been told that it lost the room. */
+  function ownedRoom(request: RoomRequest, connection: string): Room {
+    const room = hub.find(roomChild(request).id);
+    if (!room?.isOwner(connection)) {
+      throw new HttpError(409, 'room_moved', 'This room is open somewhere else or has been closed.');
+    }
+    return room;
+  }
+
+  /** What the room looks like right now. Looking does not start a session; opening the event stream does. */
+  app.get('/api/room/:childId', async (request: RoomRequest): Promise<RoomSnapshot> => {
+    const child = roomChild(request);
+    return (
+      hub.find(child.id)?.snapshot() ?? {
+        child,
+        language: child.language,
+        cast: hub.castOf(child).map((persona) => characterOf(persona, child.language)),
+        history: rooms.history(db, child.id, SNAPSHOT_LENGTH),
+        phase: 'waiting',
+      }
+    );
+  });
+
+  /**
+   * The live channel of a room as server-sent events. Opening it enters the room: the first visit
+   * of a session starts the greeting, and a second device takes the room over from the first.
+   */
+  app.get('/api/room/:childId/events', (request: RoomRequest, reply) => {
+    const child = roomChild(request);
+    const room = hub.enter(child);
+    reply.hijack();
+    const stream = reply.raw;
+    stream.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      // Tells nginx-style proxies to pass events on at once instead of collecting them.
+      'X-Accel-Buffering': 'no',
+    });
+    const subscriber: Subscriber = {
+      id: randomToken(18),
+      send(event: RoomEvent) {
+        if (!stream.writableEnded) stream.write(`data: ${JSON.stringify(event)}\n\n`);
+      },
+      close() {
+        if (!stream.writableEnded) stream.end();
+      },
+    };
+    const heartbeat = setInterval(() => {
+      if (!stream.writableEnded) stream.write(': still here\n\n');
+    }, HEARTBEAT);
+    heartbeat.unref();
+    stream.on('close', () => {
+      clearInterval(heartbeat);
+      room.detach(subscriber);
+    });
+    room.attach(subscriber);
+  });
+
+  app.post('/api/room/:childId/messages', messageLimit, async (request: RoomRequest) => {
+    const input = roomMessageInput.parse(request.body);
+    const message = ownedRoom(request, input.connection).message(input.text, input.to);
+    if (!message) throw new HttpError(400, 'invalid_input', 'The message is empty.');
+    return { id: message.id };
+  });
+
+  app.post('/api/room/:childId/typing', signalLimit, async (request: RoomRequest) => {
+    const input = roomTypingInput.parse(request.body);
+    ownedRoom(request, input.connection).keystroke(input.hasText);
+    return { ok: true };
+  });
+
+  app.post('/api/room/:childId/reactions', signalLimit, async (request: RoomRequest) => {
+    const input = roomReactionInput.parse(request.body);
+    if (!ownedRoom(request, input.connection).react(input.messageId, input.emoji)) {
+      throw new HttpError(404, 'not_found', 'This line cannot be marked.');
+    }
+    return { ok: true };
+  });
+
+  app.post('/api/room/:childId/visibility', signalLimit, async (request: RoomRequest) => {
+    const input = roomVisibilityInput.parse(request.body);
+    ownedRoom(request, input.connection).setVisible(input.visible);
+    return { ok: true };
+  });
+
+  app.post('/api/room/:childId/leave', async (request: RoomRequest) => {
+    const input = roomLeaveInput.parse(request.body);
+    ownedRoom(request, input.connection).end('left');
+    return { ok: true };
   });
 
   /* ------------------------------------------------------------- web interface */

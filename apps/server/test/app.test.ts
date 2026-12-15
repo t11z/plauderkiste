@@ -243,7 +243,14 @@ describe('device pairing and the child view', () => {
 
     expect((await h.request('GET', '/api/state', { cookie: device })).json().profiles).toHaveLength(1);
     const room = await h.request('GET', `/api/room/${kimId}`, { cookie: device });
-    expect(room.json()).toEqual({ child: { id: kimId, ...kim }, cast: [] });
+    expect(room.json()).toMatchObject({ child: { id: kimId, ...kim }, language: 'de', history: [], phase: 'waiting' });
+    expect(room.json().cast.map((character: { id: string }) => character.id)).toEqual([
+      'bolle',
+      'pixel',
+      'flora',
+      'knurr',
+      'mimi',
+    ]);
     expect((await h.request('GET', `/api/room/${moId}`, { cookie: device })).statusCode).toBe(404);
     expect((await h.request('GET', '/api/room/unknown', { cookie: device })).statusCode).toBe(404);
 

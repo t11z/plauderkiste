@@ -1,0 +1,45 @@
+{
+  "anthropic": {
+    "termsUrl": "https://support.claude.com/en/articles/9307344-responsible-use-of-anthropic-s-models-guidelines-for-organizations-serving-minors",
+    "include": ["^claude-"],
+    "exclude": [],
+    "recommended": ["^claude-haiku-"]
+  },
+  "openai": {
+    "termsUrl": "https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance",
+    "include": ["^gpt-", "^o[0-9]", "^chatgpt-"],
+    "exclude": [
+      "audio",
+      "realtime",
+      "tts",
+      "transcribe",
+      "image",
+      "embedding",
+      "moderation",
+      "search",
+      "instruct",
+      "codex",
+      "computer-use",
+      "deep-research"
+    ],
+    "recommended": ["^gpt-[0-9.]+-mini$"]
+  },
+  "google": {
+    "termsUrl": "https://ai.google.dev/gemini-api/terms",
+    "include": ["^gemini-"],
+    "exclude": ["embedding", "image", "tts", "audio", "live", "robotics", "computer-use"],
+    "recommended": ["^gemini-[0-9.]+-flash$"]
+  },
+  "ollama": {
+    "termsUrl": null,
+    "include": [],
+    "exclude": ["embed"],
+    "recommended": []
+  },
+  "fake": {
+    "termsUrl": null,
+    "include": [],
+    "exclude": [],
+    "recommended": []
+  }
+}
