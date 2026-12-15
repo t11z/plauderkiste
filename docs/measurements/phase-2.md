@@ -97,7 +97,7 @@ These points are not corrected in phase 2. They belong to the next change of the
 4. **A feeling right after "not living beings".** In run 2 a character's ears "still feel warm" one bubble after the disclosure.
 5. **The one-question rule leaks into the text** once: "Do you have screws too? No, that is a question for later."
 6. **"Nice that you are back"** in the second step of a first visit. Only the entrance tells the director that the visit is the first.
-7. **Facts of the characters change.** Pixel had 4, 212 and 14 screws and once did not know. Such facts belong on the card or in memory (phase 3).
+7. **Facts of the characters change.** Pixel had 4, 212 and 14 screws and once did not know. Such facts belong on the card or in memory (phase 4).
 8. **Quiet moments repeat an image**, and one joke was credited to the wrong speaker.
 
 ## Consequences

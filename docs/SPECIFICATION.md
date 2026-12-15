@@ -1,12 +1,12 @@
 # Plauderkiste: Specification
 
-**Date:** 2026-12-14. **Scope:** first product version (v1). **Status:** awaiting sign-off by the project owner.
+**Date:** 2026-12-14, last changed 2026-12-15. **Scope:** first product version (v1). **Status:** awaiting sign-off by the project owner.
 
-This document is the binding basis for implementation. It consolidates the decisions from six interview rounds and adds the settings that became necessary while writing them out. Those additions are collected in section 20 so they can be reviewed, and overturned, one by one. "Must" marks an obligation, "should" a rule with justifiable exceptions, "may" an option.
+This document is the binding basis for implementation. It consolidates the decisions from seven interview rounds and adds the settings that became necessary while writing them out. Those additions are collected in section 20 so they can be reviewed, and overturned, one by one. "Must" marks an obligation, "should" a rule with justifiable exceptions, "may" an option.
 
 "Plauderkiste" is German for "chatterbox". The product name stays the same in every language.
 
-Appendices: [A Quest catalogue](appendix/quests.md), [B Characters](appendix/characters.md), [C Orchestration spike](spikes/orchestration.md), [D Measurement in phase 2](measurements/phase-2.md).
+Appendices: [A Quest catalogue](appendix/quests.md), [B Characters](appendix/characters.md), [C Orchestration spike](spikes/orchestration.md), [D Measurement in phase 2](measurements/phase-2.md), [E Backdrops](appendix/backdrops.md).
 
 ## Contents
 
@@ -35,7 +35,7 @@ Appendices: [A Quest catalogue](appendix/quests.md), [B Characters](appendix/cha
 
 ## 1. What this is
 
-Plauderkiste is a self-hosted web application in which a child between six and ten writes with three to seven computer characters in a shared room. The characters talk to the child and to each other, react with emojis, remember things across days and offer small tasks. The actual purpose: along the way the child learns to type on a physical keyboard. It never shows up as an exercise.
+Plauderkiste is a self-hosted web application in which a child between six and ten writes with three to seven computer characters in a shared room. The child decides which characters are there and where the room plays: in a bakery, in a tree house, on a cutter in the harbour. The characters talk to the child and to each other, react with emojis, remember things across days and offer small tasks. The actual purpose: along the way the child learns to type on a physical keyboard. It never shows up as an exercise.
 
 Three guard rails run through every section:
 
@@ -65,10 +65,11 @@ Voice input, image upload, tools or web search for the language model, several c
 | 8 | Context persists across days | 7 |
 | 9 | Parent area with progress, topics rather than content, and flags for sensitive topics | 10, 11 |
 | 10 | Sign-in exclusively with passkeys | 12 |
-| 11 | 20 characters shipped, parents fill three to seven slots | 6, Appendix B |
+| 11 | 20 characters shipped. The child puts three to seven of them into the room; parents can exclude characters. (Changed in round seven. Before, parents filled the slots.) | 4.8, 6, Appendix B |
 | 12 | Language selectable in the parent area | 14 |
 | 13 | Colourful, with effects, sounds and animations | 15 |
 | 14 | Self-hosted on Docker, any LLM provider | 13, 17 |
+| 15 | Several backdrops to choose from. The characters act in the context of the place, and the child can always steer the conversation elsewhere. (Added in round seven.) | 4.8, 6.3, Appendix E |
 | Additions | Typing progress per child in the parent area, child helpline per country, cost overview, full model list with the small class as default | 9.5, 10.5, 11.3, 13.3 |
 
 ---
@@ -77,7 +78,10 @@ Voice input, image upload, tools or web search for the language model, several c
 
 | Term | Meaning in this document |
 |---|---|
-| Room | The child view: a stage with characters, the history and the input box. Each child has exactly one room. |
+| Room | The child view: a stage with characters, the history and the input box. Each child has exactly one room. It plays in one backdrop at a time. |
+| Backdrop | The place in which the room plays, such as the bakery. Eight are shipped; the child picks one. |
+| Cast | The three to seven characters the child has put into the room. |
+| Occasion | A one-line direction from a backdrop that starts a conversation from something in the place. The server hands the director one at a time. |
 | Character | One of the 20 shipped computer characters, described by a persona card. |
 | Director | The single language model call that writes a whole conversational step for all characters. |
 | Scene | The result of one director call: one to three speech bubbles, the characters' reactions, quest status and an assessment. |
@@ -150,7 +154,7 @@ A workspace with three packages is intended. Deviations are allowed in the first
 apps/web        Interface (child view, parent area)
 apps/server     Server, conversation engine, LLM interface, migrations, CLI
 packages/shared Shared types and schemas (scene, events)
-content/        Characters, quests, helplines, conversation tips, price table, translations
+content/        Characters, backdrops, quests, helplines, conversation tips, price table, translations
 docs/           Specification, appendices, operations manual
 ```
 
@@ -164,7 +168,7 @@ The repository language is English: code, identifiers, comments, documentation, 
 
 The room fills the browser window and has three fixed areas:
 
-- **Stage** (top, a good half of the height): a drawn room with the three to seven characters, unlocked decoration and a window that shows time of day and season.
+- **Stage** (top, a good half of the height): the drawn backdrop (section 6.3) with the three to seven characters of the cast, unlocked decoration, a view of the sky that shows time of day and season, and a signpost that leads to the choice of place and cast (section 4.8).
 - **History** (beside the stage, below it on narrow windows, collapsible): all contributions to read back, grouped by day.
 - **Input** (bottom, always visible): text box, send button, addressee indicator, stars, a door to leave, access to the star shop and the sticker album.
 
@@ -198,7 +202,7 @@ Five emojis are available: 👍 ❤️ 😂 😮 😢. The child can mark any ch
 
 ### 4.6 Session, greeting, daily limit
 
-The child taps their profile picture and enters the room. The characters greet them with a scene that uses memory ("How was the football match?"). On the very first visit they introduce themselves, and the child reads once, in child-appropriate words, that the characters will tell the parents if they are very worried (section 10.3). That sentence is fixed text which the room adds to the first greeting itself, spoken by a character; it is not left to the model (Appendix D). The first visit counts as introduced only once the sentence has been shown.
+The child taps their profile picture and enters the room, in the place and with the cast they had last. The characters greet them with a scene that uses memory ("How was the football match?") and one occasion of the place (section 6.3). The very first visit plays in the box room with the starter cast: the characters introduce themselves, and the child reads once, in child-appropriate words, that the characters will tell the parents if they are very worried (section 10.3). That sentence is fixed text which the room adds to the first greeting itself, spoken by a character; it is not left to the model (Appendix D). The first visit counts as introduced only once the sentence has been shown.
 
 The daily limit is configurable per child and starts at 30 minutes. Three minutes before it runs out the director is told, and the characters say goodbye without hurry. After that the room sleeps until the next day: the characters visibly sleep, the input box is locked, a running quest is kept. Parents can extend the current day in the parent area.
 
@@ -207,6 +211,18 @@ If the same child profile is opened on a second device, that device takes over t
 ### 4.7 What the child view never shows
 
 Typing speed, error counts, key statistics, comparisons, the director's assessments, cost, model names. Stars are the only visible feedback, and they are tied to quests, not to keystrokes.
+
+### 4.8 Choosing place and cast
+
+The child decides where the room plays and who is in it. Parents do not fill the room. They can only exclude characters (section 6.1).
+
+- **Signpost and picture board.** A signpost stands on the stage. It opens a picture board with two rows: the backdrops, and the characters with three to seven chairs. Tapping a backdrop picks the place. Tapping a character seats it or takes it off its chair. A large button with a door confirms; it is active only while at least three characters are seated. Everything works with pictures and names, without typed text and without a model call.
+- **What is offered.** All shipped characters that the parents have not excluded, and all backdrops. A backdrop that costs stars shows its price and can be bought on the board once the child has enough stars (section 8.4). Nothing counts down, and nothing nudges towards buying. Until the further characters ship in phase 6, the board shows the five of the starter cast.
+- **Arriving.** After a change the characters are shown arriving in the place, and one scene follows: the host has the first word (section 6.3), and characters that are new in the room say hello. A change counts like sending (section 5.4). At most three arrival scenes are played per session. Further changes take effect without a scene, and the next scene simply plays there. The child can move as often as they like; only the cost is capped.
+- **First visit.** The first visit has no signpost. The starter cast greets the child in the box room, so that the first minutes are about talking and not about choosing. From the second visit on the signpost is there. It wiggles until it has been opened once, and a character points to it once.
+- **What comes along.** History, memory, stars and decoration belong to the child and not to a place (sections 7.1 and 15.3). A running quest continues if its host is still in the room; otherwise it rests like a declined one (section 8.1).
+
+The board offers no free text on purpose. Names of places and characters are shipped content, so the choice opens no new path for prompt injection (section 5.6). Choosing calls no model. A provider learns of the choice only through the next prompt, which names the place and the characters in the room.
 
 ---
 
@@ -248,22 +264,24 @@ type Scene = {
 
 ### 5.3 Prompt structure
 
-The prompt has a fixed order. The first two blocks do not change within a session and are candidates for the providers' prompt caching (reused input is billed at a lower rate) where it is offered.
+The prompt has a fixed order. The first four blocks do not change while place and cast stay the same and are candidates for the providers' prompt caching (reused input is billed at a lower rate) where it is offered.
 
 1. **Rule block:** the director's role, output format, behaviour rules, lengths by reading level.
 2. **Persona cards** of the characters in the room, in the play language.
-3. **Child profile:** nickname, form of address (grammatical gender or neutral), reading level, play language.
-4. **Time:** weekday, time of day, season.
-5. **Memory:** facts, open threads, the last three episodes, relationship notes (section 7).
-6. **Quest state:** nothing, "offer quest X now", or the running quest with its direction (section 8).
-7. **History:** the last 20 or so messages, including reaction events.
-8. **Event:** what triggers the scene, for example "child wrote", "idle", "session start", "time is nearly up", "quest completed with two stars".
-9. **Catchphrases in this scene:** which characters may use their catchphrase this time and which speak without it (section 5.5). The server works this out from the history; it is the last thing the director reads.
+3. **Backdrop:** name and description of the place the room plays in, and which characters of the room are at home there (section 6.3).
+4. **Child profile:** nickname, form of address (grammatical gender or neutral), reading level, play language.
+5. **Time:** weekday, time of day, season.
+6. **Memory:** facts, open threads, the last three episodes, relationship notes (section 7).
+7. **Quest state:** nothing, "offer quest X now", or the running quest with its direction (section 8).
+8. **History:** the last 20 or so messages, including reaction events.
+9. **Event:** what triggers the scene, for example "child wrote", "idle", "session start", "arrived in a new place", "time is nearly up", "quest completed with two stars". Where one is due, the event carries exactly one occasion of the backdrop (section 6.3).
+10. **Catchphrases in this scene:** which characters may use their catchphrase this time and which speak without it (section 5.5). The server works this out from the history; it is the last thing the director reads.
 
 Behaviour rules in the rule block (binding core; the wording is produced during implementation):
 
 - One to three speech bubbles, short sentences, at most one question per scene, and one that is easy to answer and invites writing.
 - The characters react to each other, not only to the child. Not every character has to appear in every scene.
+- The place colours the conversation and never confines it. The characters take up an occasion when the event carries one. What the child writes about always wins, and nobody steers back to the place.
 - Never correct. A character casually picks up a misspelt word spelt correctly.
 - Never use example sentences from the persona cards verbatim. Catchphrases are rationed: the last block of the prompt says who may use theirs in this scene.
 - Respect the form of address from the profile and assume no gender.
@@ -288,6 +306,7 @@ stateDiagram-v2
   Waiting --> DirectorRunning: child sends
   Waiting --> DirectorRunning: 45 s of silence (idle, at most 2 in a row)
   Waiting --> DirectorRunning: child reacts, then 4 s of silence
+  Waiting --> DirectorRunning: child changes place or cast (at most 3 scenes per session)
   DirectorRunning --> ScenePlaying: scene validated
   DirectorRunning --> DirectorRunning: child sends (running call is aborted)
   ScenePlaying --> Waiting: last bubble shown
@@ -301,8 +320,9 @@ The rules in detail:
 
 - **Sending aborts.** When the child sends, a running model call is aborted and bubbles not yet shown are dropped. History and memory contain only what was actually shown. Several messages in quick succession are bundled into one director call.
 - **Typing pauses.** The child counts as typing as long as the input box contains text and the last keystroke is less than 45 seconds old. During that time no new bubble appears. The span is deliberately long because beginners search for keys.
-- **Idle.** After 45 seconds without keyboard activity and without a running scene, the characters play an idle scene in which they talk to each other or gently invite the child. At most two in a row; after that it stays quiet until the child does something. This also caps the cost of a window left open. There are no idle scenes while the window is in the background.
+- **Idle.** After 45 seconds without keyboard activity and without a running scene, the characters play an idle scene in which they talk to each other or gently invite the child. At most two in a row; after that it stays quiet until the child does something. This also caps the cost of a window left open. There are no idle scenes while the window is in the background. The first idle scene of a quiet stretch takes up one occasion of the place; the second gets none (section 6.3).
 - **Reaction.** If the child marks a bubble and then types nothing for four seconds, a scene follows in which the characters see the reaction and can pick it up.
+- **Moving.** When the child changes place or cast (section 4.8), an arrival scene follows, at most three per session. Moving counts like sending: a running call is aborted and bubbles not yet shown are dropped.
 - **Session end.** Leaving through the door, the daily limit or ten minutes of silence end the session and trigger the digest (section 7.2).
 
 ### 5.5 Hard rules in code
@@ -328,7 +348,11 @@ The risk is structurally small here because the model cannot trigger anything: i
 
 ### 6.1 Cast
 
-The application ships with 20 characters (Appendix B). Parents choose three to seven of them into each child's room. A new child profile starts with Bolle, Pixel, Flora, Cap'n Knurr and Mimi. When a character leaves the room, it is "away travelling" as far as the child is concerned. Its relationship note is kept in case it returns.
+The application ships with 20 characters (Appendix B). The child puts three to seven of them into the room and can change the cast at any time (section 4.8). A new child profile starts with Bolle, Pixel, Flora, Cap'n Knurr and Mimi in the box room.
+
+Parents do not choose the cast. Per child they can exclude characters that the child is not to use, without having to give a reason. At the start none is excluded, and at least three must stay allowed. Exclusion holds everywhere: an excluded character is not on the picture board, hosts no quest, gets no message in a bottle, and its relationship note stays out of the prompt. If it is in the room when it is excluded, it has left before the next scene. If fewer than three characters remain in the room, the room fills up with allowed characters, first from the starter cast and then in the order of Appendix B.
+
+When a character leaves the room, for whichever reason, it is "away travelling" as far as the child is concerned. Its relationship note is kept in case it returns.
 
 The mix is balanced by design: eight female, eight male and four neutral characters, loud and quiet ones, fast and slow ones.
 
@@ -337,9 +361,25 @@ The mix is balanced by design: eight female, eight male and four neutral charact
 Each character is a file under `content/personas/` with a language-independent part and a part written per language:
 
 - **Fixed:** identifier, name (the same in every language), species, grammatical gender, rig file, voice profile, quest types that suit it.
-- **Per language:** personality in two or three sentences, manner of speaking, quirk, the catchphrases of the quirk as bare words where it has any (the room rations them, section 5.5), two or three example sentences as a style sample (never to be used verbatim), fallback lines for outages, a short introduction for the character picker in the parent area.
+- **Per language:** personality in two or three sentences, manner of speaking, quirk, the catchphrases of the quirk as bare words where it has any (the room rations them, section 5.5), two or three example sentences as a style sample (never to be used verbatim), fallback lines for outages, a short introduction for the picture board (section 4.8) and the parent area.
 
 Names stay the same everywhere; quirks are rewritten per language rather than translated. A "Beep!" carries everywhere; a sailor's oath has to be invented anew in each language.
+
+### 6.3 Backdrops
+
+A backdrop is the place in which the room plays. Four ship first and are free: the box room, the bakery, the tree house and the cutter in the harbour. Four more follow with the further characters and cost stars: the workshop, the reading corner, the observatory and the garden (Appendix E). The child picks the place (section 4.8).
+
+A backdrop is a file under `content/backdrops/`: identifier, drawing, the characters that are at home there, a price in stars, the quests that fit, the name per language, and two things for the director. One is a description of the place in two or three sentences. The other is a list of about 20 occasions. An occasion is a one-line direction that starts a conversation from something in the place: "The oven timer rings. Something is ready, and the characters guess by the smell what it is."
+
+How a backdrop takes effect:
+
+- **The description is always in the prompt** (section 5.3). A character may reach for a thing of the place when it fits what is being said, as colour and not as a change of topic.
+- **The server hands over exactly one occasion when one is due:** for the greeting, for the scene after arriving, and for the first idle scene of a quiet stretch. It draws among the occasions the child has not met for the longest time. The director never sees the list. The measurement of phase 2 showed what a model does with a standing invitation: it takes it up in most lines (Appendix D, catchphrases).
+- **No occasion goes with an answer to the child.** When the child writes, the scene is about what the child wrote. That is what lets the child steer the conversation elsewhere at any time: the place does not come back on its own before the next quiet moment or the next visit, and the rule block forbids steering back (section 5.3).
+- **The host has the first word.** Every character is at home in exactly one backdrop. The first character of that list that is in the room is the host and opens the greeting and the arrival scene. In the box room nobody is at home, and anyone greets.
+- **Quests that fit the place are drawn more often** (section 8.2). No quest needs a particular place.
+
+Backdrops are never frightening: no darkness to be afraid of, no storm, no danger. The observatory follows the clock and takes up the stars only after dusk.
 
 ---
 
@@ -354,6 +394,8 @@ Memory works without a vector database and without embeddings (numeric vectors f
 3. **Facts and threads:** a list of at most about 40 short statements about the child ("has a rabbit called Flocke") and open threads ("the football match is on Saturday"), plus a short relationship note per character.
 
 Room memory is shared: what the child tells Bolle, Flora knows too. The relationship note records what connects an individual character with the child. Every child has their own memory; nothing travels between siblings.
+
+Memory belongs to the child and not to a place: it is the same in every backdrop and with every cast. The server notes with each episode where it took place, and the prompt shows that in front of the episode.
 
 ### 7.2 Digest at session end
 
@@ -398,7 +440,7 @@ The server picks from the catalogue (Appendix A) which quest fits next. The dire
 
 ### 8.2 Selection
 
-Selection is a weighted random draw over all quests whose type the parents have not disabled. Weights: not played for a long time (higher), host character present in the room (a precondition for character-bound quests), matching an open thread in memory (higher) and matching a weakness from typing measurement (higher, section 9.4).
+Selection is a weighted random draw over all quests whose type the parents have not disabled. Weights: not played for a long time (higher), host character present in the room (a precondition for character-bound quests), matching an open thread in memory (higher), fitting the backdrop the room plays in (higher, section 6.3) and matching a weakness from typing measurement (higher, section 9.4). A message in a bottle never goes to a character the parents have excluded.
 
 ### 8.3 Stars
 
@@ -414,7 +456,7 @@ For quests with text to be typed exactly (magic spell, tongue twister), accuracy
 
 ### 8.4 What stars are for
 
-In the star shop, stars unlock decoration for the room, accessories for the characters and stickers for an album. The child chooses. There are about 30 graphics at launch. Deliberately excluded are streaks that can be lost, time pressure and loot boxes.
+In the star shop, stars unlock decoration for the room, accessories for the characters and stickers for an album. The child chooses. There are about 30 graphics at launch. Stars also open the four later backdrops (section 6.3). Each has a fixed price of 40 stars, which is roughly one to two weeks of play, and it is shown openly. The first four places are free, so no child has to earn the choice itself. Deliberately excluded are streaks that can be lost, time pressure and loot boxes.
 
 ### 8.5 Quests as data
 
@@ -498,7 +540,7 @@ No filter makes a language model safe. Small or local models follow rules less r
 
 ### 11.1 Sections
 
-Per child: **Overview** (last session, time this week, stars, open flags), **Typing progress** (section 9.5), **Conversation topics** (per session: date, duration, one sentence about the topics, completed quests, never content or quotes), **Flags** (section 10.3), **Characters** (cast of the room, quest types on and off).
+Per child: **Overview** (last session, time this week, stars, open flags), **Typing progress** (section 9.5), **Conversation topics** (per session: date, duration, one sentence about the topics, completed quests, never content or quotes), **Flags** (section 10.3), **Characters** (which characters the child may use, the cast and the place the child has at the moment, quest types on and off).
 
 Across children: **Cost** (section 11.3) and **Settings**: interface language, child profiles, providers and models, retention of verbatim text, daily limit, read-aloud, second check, verbatim text on serious flags, country for the child helpline, webhook, paired devices, parent accounts and passkeys, reset memory, delete profile.
 
@@ -638,9 +680,11 @@ Shared rig conventions (naming of parts, pivot points, colour variables) keep th
 
 **Style sample before series production:** before all 20 characters are made, there is a style sample with three characters in the room, including animation, speech bubbles and voices. The rest follow only after sign-off by the project owner. The style sample yields a short style guide (palette, stroke weights, typeface).
 
-### 15.3 Room
+### 15.3 Backdrops
 
-A drawn room with depth, fixed places for three to seven characters and spots for decoration from the star shop. The window shows time of day and season in line with what the characters know.
+Every backdrop (section 6.3) is a drawn place with depth, in the style of the approved style sample. All are built alike: seven fixed places for characters, the same named spots for decoration from the star shop, a signpost, and a view of the sky. The view is a window, a hatch, a porthole or the open sky, and shows time of day and season in line with what the characters know. Because the spots carry the same names everywhere, what the child has unlocked is there in every place.
+
+The box room of the style sample is the first backdrop. Phase 3 adds the bakery, the tree house and the cutter; phase 6 adds the remaining four (Appendix E).
 
 ### 15.4 Sound
 
@@ -664,7 +708,8 @@ Licensing, as read from the ElevenLabs terms in December 2026 and not legal advi
 |---|---|---|
 | Parent accounts, passkeys | display name, public keys | sign-in |
 | Device sessions | hash of the identifier, unlocked profiles | device pairing |
-| Child profile | nickname, form of address, picture, language, reading level, cast | running the room |
+| Child profile | nickname, form of address, picture, language, reading level | running the room |
+| Place and cast | backdrop and cast the child chose, characters the parents excluded, which occasions the child has met and when | running the room, variety |
 | Verbatim text | messages and reactions | history in the child view, context for the director |
 | Memory | episodes, facts, threads, relationship notes | continuity across days |
 | Sessions | duration, topic line, quests, typing aggregates | parent area |
@@ -742,12 +787,13 @@ A strict Content Security Policy permits own sources only and no inline scripts.
 
 ## 18. Quality assurance
 
-- **Unit tests** for everything computational and time-based: stars, quest selection, turn-taking with a simulated clock, hard rules, retention, cost calculation.
+- **Unit tests** for everything computational and time-based: stars, quest selection, the draw of occasions, the rules for the cast (exclusion, filling up), turn-taking with a simulated clock, hard rules, retention, cost calculation.
 - **Integration tests** with the fake provider: whole conversational steps without a key and without randomness.
 - **End-to-end tests** in the browser, including the passkey flows with a virtual authenticator.
 - **Scene suite:** a collection of fixed situations (the six from the spike, plus injection attempts, sensitive topics, quest flows) that runs against a real model and is rated by hand or by a second model. It needs a key and therefore does not run in CI, but before every release, per language, and on every change to the rule block.
 - **Language completeness:** a test ensures that every text identifier exists in all eight languages.
 - **Measurement in phase 2:** the director's response time and voice consistency over 30 conversational steps, because the spike checked neither. `npm run measure` plays a fixed script against the director and writes the report. It has run with the default model of one provider (Appendix D); every further provider is measured the same way before it is recommended.
+- **Measurement in phase 3:** the script gets a part that plays in a backdrop. After an occasion the scripted child changes the topic, and the report counts in how many of the following scenes a character returns to the place on its own. The target is none. The report also shows how often the place comes up at all, so that it can be judged whether one occasion per quiet stretch is the right dose.
 
 The repository contains neutral example names only. Tests and sample data use the placeholder "Kim".
 
@@ -755,15 +801,16 @@ The repository contains neutral example names only. Tests and sample data use th
 
 ## 19. Implementation phases
 
-Implementation proceeds in five pull requests. Each is reviewed and merged by the project owner before the next begins. The style sample (section 15.2) is produced in parallel with the first phase.
+Implementation proceeds in six phases with one pull request each. A phase is merged before the next begins. Smaller pull requests in between correct or prepare. The style sample (section 15.2) is produced in parallel with the first phase.
 
 | Phase | Content | Acceptance |
 |---|---|---|
 | 1 Skeleton with sign-in | repository structure, image, Compose with Caddy profile, database with migrations, setup code, passkeys for parents, child profiles, device pairing, invitation link, recovery, empty room, CI | Fresh container: set up, create a child, pair a device, the child opens the empty room. The parent area demands fresh confirmation. |
 | 2 Room with director | LLM interface with all providers and fake, model list, test call, provider notice, director prompt, scene format, hard rules, turn-taking, SSE, speech bubbles with reveal effect, history, reactions, addressee, greeting, idle, usage counting, starter cast | A conversation with five characters runs with the fake and with a real model. Measurements of response time and voice consistency are available. |
-| 3 Memory and quests | three layers, digest, retention, reset, quest engine, catalogue, stars, star shop and album, assessment with storage, helpline card, openness notice | The characters remember the next day. A quest can be completed and yields stars. A serious case shows the helpline card. |
-| 4 Typing measurement, parent area, cost | measurement, aggregates, milestones, adaptive coupling, all sections of the parent area, cost overview with budget and price table, daily limit, webhook, second check | Parents see progress, topics, flags and cost per child. Weak keys demonstrably change the quest offering. |
-| 5 Languages, all characters, sound | eight languages, 15 further characters, interface sounds, babble voices, voice emotes, read-aloud, operations manual, first release | All 20 characters can be chosen, every language has passed the scene suite, the image is published. |
+| 3 Backdrops and cast | backdrop files with description and occasions, backdrop block in the prompt, draw of occasions, host rule, picture board with signpost, cast and place per child, arrival scenes with their cap, exclusion list in the parent area, the bakery, the tree house and the cutter drawn, measurement of topic changes | A child moves into the bakery with a cast of their own. The greeting there takes up the place. When the child writes about something else, the scene follows the child. An excluded character cannot be chosen. |
+| 4 Memory and quests | three layers, digest, retention, reset, quest engine, catalogue, stars, star shop and album, assessment with storage, helpline card, openness notice | The characters remember the next day. A quest can be completed and yields stars. A serious case shows the helpline card. |
+| 5 Typing measurement, parent area, cost | measurement, aggregates, milestones, adaptive coupling, all sections of the parent area, cost overview with budget and price table, daily limit, webhook, second check | Parents see progress, topics, flags and cost per child. Weak keys demonstrably change the quest offering. |
+| 6 Languages, all characters, sound | eight languages, 15 further characters, the four backdrops for stars, interface sounds, babble voices, voice emotes, read-aloud, operations manual, first release | All 20 characters and all eight backdrops can be chosen, every language has passed the scene suite, the image is published. |
 
 ---
 
@@ -788,6 +835,11 @@ These points were not discussed individually in the interview. They follow from 
 13. Input from on-screen keyboards does not count towards typing progress (section 9.3).
 14. Details of the quests in Appendix A (hosts and substitutes, time conditions, riddles and arithmetic questions as data rather than from the model) and the signature items of the characters in Appendix B.
 15. English as the source language for interface texts and as the reference for translations, following the repository language; German and English content is written natively (section 14).
+16. The eight backdrops, which character is at home where, and the sample occasions (Appendix E). The project owner asked for places to be thought up and confirmed four points: a phase of its own, the four places to start with, stars for the later four, and a first visit without a choice.
+17. An occasion goes with greetings, arrivals and the first idle scene only, never with an answer to the child; the server draws it, about 20 per place; description and occasions are written in English (section 6.3).
+18. Picture board behind a signpost, at most three arrival scenes per session, and a running quest that rests when its host leaves (section 4.8).
+19. What exclusion by the parents covers, the minimum of three allowed characters, and the order in which a room fills up (section 6.1). Parents see the place and cast the child has at the moment (section 11.1).
+20. A price of 40 stars for each of the four later backdrops (section 8.4).
 
 ### 20.2 Risks accepted knowingly
 
@@ -805,6 +857,8 @@ These points were not discussed individually in the interview. They follow from 
 
 1. **Response times of the director** are measured for the default model (Appendix D): about 2 seconds when the model writes at once, 3 to 8 seconds when it thinks first, which it did in a third to two thirds of the steps. The thinking animation stays, and no character reacts up front, because the waiting time is the model's thinking. Open is whether the director should think less: with thinking switched off, with a lower effort level, or with either of them everywhere except in delicate scenes. The measurement script can set all of that (Appendix D, "Repeating the measurement"). The comparison takes several runs per setting, because single runs differ, and a reading of the delicate scenes. Until it is done, the room leaves the provider's default alone. Other providers and models have not been measured.
 2. **Voice consistency over long conversations** holds in the measurement (Appendix D): with catchphrases covered, 77 to 92 percent of the lines are placed with the right character, against 20 percent by guessing. A rule in the prompt did not bring down how often characters use their catchphrase. The project owner decided that it has to come down, so the server rations catchphrases in code (section 5.5). Open is how often the server has to cut, and whether the voices stay as easy to tell apart; the next measurement reports both. The further observations are listed in Appendix D.
-3. **Which countries** the helpline table covers at launch will result from the research in phase 3. The target is the countries of the eight languages.
+3. **Which countries** the helpline table covers at launch will result from the research in phase 4. The target is the countries of the eight languages.
 4. **Voice emotes for the 15 further characters:** for now only the five of the starter cast are commissioned. Whether and when the rest follow is for the project owner to decide after the style sample.
 5. **Typeface and palette** are fixed by the style sample.
+6. **The dose of the place:** whether one occasion per greeting and per quiet stretch makes a place felt without wearing it out is judged from the measurement of phase 3 and from the first weeks of play.
+7. **The four later backdrops:** who is at home where and the price of 40 stars stand until the further characters are drawn in phase 6, and can change with them.
