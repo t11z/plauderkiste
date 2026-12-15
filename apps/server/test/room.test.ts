@@ -434,10 +434,48 @@ describe('catchphrases', () => {
     expect(device.lines().at(-1)).toBe('pixel: Wie heißt dein Hund?');
     expect(room.snapshot().history.at(-1)).toMatchObject({ author: 'pixel', text: 'Wie heißt dein Hund?' });
   });
+});
 
-  it('leave the provider settings for thinking alone', async () => {
-    await entered();
-    expect(h.llm.calls[0]?.request.reasoning).toBeUndefined();
+describe('the director in the room', () => {
+  it('runs at low effort and leaves thinking switched on', async () => {
+    const { room } = await entered();
+    h.llm.next(answer.ok(scene([['bolle', 'Ein Hund! Wie schön.']])));
+    room.message('Ich habe einen Hund', null);
+    await h.clock.advance(20_000);
+    expect(h.llm.calls.map((call) => call.request.reasoning)).toEqual([{ effort: 'low' }, { effort: 'low' }]);
+  });
+
+  it('brings in a character that has not had a line for a while', async () => {
+    const { room, device } = await entered();
+    const say = async (text: string, bubbles: Array<[string, string]>) => {
+      h.llm.next(answer.ok(scene(bubbles)));
+      room.message(text, null);
+      await h.clock.advance(30_000);
+    };
+    // Five characters are in the room, so ten lines of the others without Mimi make her quiet.
+    // The greeting had three: two of the model and the sentence about the parents.
+    await say('eins', [
+      ['pixel', 'Eins ist eine gute Zahl.'],
+      ['knurr', 'Eins, wie mein einziger Hut.'],
+      ['bolle', 'Ein Brot ist auch eins.'],
+    ]);
+    await say('zwei', [
+      ['flora', 'Zwei Blätter habe ich hier.'],
+      ['pixel', 'Zwei ist doppelt so viel.'],
+      ['knurr', 'Zwei Wellen kamen heran.'],
+    ]);
+    expect(promptOf(3)).not.toContain('has not said anything');
+    await say('drei', [
+      ['bolle', 'Drei Brötchen sind fertig.'],
+      ['flora', 'Drei Käfer sitzen dort.'],
+    ]);
+    const others = device.lines().filter((entry) => !entry.startsWith('child:'));
+    expect(others).toHaveLength(11);
+    expect(others.some((entry) => entry.startsWith('mimi:'))).toBe(false);
+    await say('vier', [['mimi', 'Vier ist meine liebste Zahl.']]);
+    expect(promptOf(4)).toContain("Mimi has not said anything for a while: one bubble of this scene is Mimi's");
+    await say('fünf', [['bolle', 'Fünf Finger hat eine Hand.']]);
+    expect(promptOf(5)).not.toContain('has not said anything');
   });
 });
 

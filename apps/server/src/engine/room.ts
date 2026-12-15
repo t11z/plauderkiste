@@ -17,7 +17,7 @@ import type { LlmProblem } from '../llm/types.ts';
 import * as rooms from '../room-store.ts';
 import { type DirectorResult, direct, isProviderFailure } from './director.ts';
 import { parentsNotice } from './notice.ts';
-import { HISTORY_LENGTH } from './prompt.ts';
+import { HISTORY_FOR_RULES } from './prompt.ts';
 import { castAllowed, drawOccasion, isOpen, loadStage, occasionDue, type Stage, stageView } from './stage.ts';
 import type { SceneEvent } from './types.ts';
 
@@ -388,7 +388,7 @@ export class Room {
         personas: this.deps.content.personas,
         child: this.child,
         now: this.deps.now(),
-        history: rooms.history(this.deps.db, this.child.id, HISTORY_LENGTH),
+        history: rooms.history(this.deps.db, this.child.id, HISTORY_FOR_RULES),
         event,
         turn: rooms.countMessages(this.deps.db, this.child.id),
         signal: controller.signal,

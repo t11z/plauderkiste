@@ -23,7 +23,8 @@ export type LlmProblem = 'format' | 'credentials' | 'unreachable' | 'aborted' | 
 
 /**
  * How much a model thinks before it answers. Whatever is left out stays at the provider's default.
- * Only Anthropic models take these settings so far; the other providers ignore them.
+ * Only Anthropic models take these settings so far; the other providers ignore them. A model that
+ * refuses a setting is asked again without it, and from then on without it straight away.
  */
 export type Reasoning = {
   /** off: the model answers without thinking first, where it allows that to be switched off. */
