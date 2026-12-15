@@ -106,29 +106,39 @@ The description of the place is in the prompt all the time. A character may ther
 
 ## Format of a backdrop file
 
-An abridged example. The final field names are settled in phase 3.
+A backdrop is a JSON file under `content/backdrops/`, like a persona card. An abridged example:
 
-```yaml
-id: bakery
-home: [bolle, hugo]
-price: 0                 # stars; 0 for the free places
-art: backdrops/bakery.svg
-sky: window              # where the view of the sky sits: window, hatch, porthole or open
-quests: [naming, plan-a-party, packing-my-suitcase, explain-to-pixel, number-robot]
-names:
-  en: Bakery
-  de: Backstube
-description: >
-  Bolle's bakery in the morning. A big oven, sacks of flour, a long table,
-  trays cooling by the shop window, shelves full of jars. It smells of bread.
-occasions:
-  - id: timer
-    text: The oven timer rings. Something is ready, and the characters guess by the smell what it is.
-  - id: new-roll
-    text: A new kind of roll needs a shape. Each character suggests one.
-  - id: night-shift
-    when: after-dusk     # optional: day or after-dusk
-    text: The dough for tomorrow is resting under a cloth. The characters whisper so as not to wake it.
+```json
+{
+  "id": "bakery",
+  "number": 2,
+  "home": ["bolle", "hugo"],
+  "price": 0,
+  "art": "bakery",
+  "sky": "window",
+  "quests": ["naming", "plan-a-party", "packing-my-suitcase", "explain-to-pixel", "number-robot"],
+  "names": { "en": "Bakery", "de": "Backstube" },
+  "description": "Bolle's bakery: a big oven, sacks of flour, a long table, trays cooling by the shop window, shelves full of jars. It smells of fresh bread.",
+  "occasions": [
+    { "id": "timer", "text": "The oven timer rings. Something is ready, and the characters guess by the smell what it is." },
+    { "id": "new-roll", "text": "A new kind of roll needs a shape. Each character suggests one." },
+    {
+      "id": "night-shift",
+      "when": "after-dusk",
+      "text": "The dough for tomorrow is resting under a cloth. The characters whisper so as not to wake it."
+    }
+  ]
+}
 ```
+
+| Field | Meaning |
+|---|---|
+| `number` | The number in the table above. The picture board shows the places in this order. |
+| `home` | The characters that are at home here, in the order in which they host. A character that has not shipped yet may be listed. |
+| `price` | Stars. 0 for the free places. |
+| `art` | The drawing in the web interface (`apps/web/src/room/art/places/<art>/`). A place without a drawing of its own borrows the box room's. |
+| `sky` | Where the view of the sky sits: `window`, `hatch`, `porthole` or `open`. |
+| `quests` | The quests of Appendix A that are drawn more often here. |
+| `when` | Optional, per occasion: `day` or `after-dusk`. After dusk is from 18:00 to 6:00 on the household's clock (`TZ`). An occasion without it fits any time. |
 
 Names are written per language, because the child reads them on the picture board. Description and occasions are directions for the director and are written in English, like the rule block: they contain no wordplay, and the director speaks the play language in any case.

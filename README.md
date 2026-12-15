@@ -6,12 +6,14 @@ A room full of computer characters that children between six and ten write with.
 
 ## Status
 
-Implementation proceeds in six phases ([specification, section 19](docs/SPECIFICATION.md#19-implementation-phases)). Two are in place:
+Implementation proceeds in six phases ([specification, section 19](docs/SPECIFICATION.md#19-implementation-phases)). Three are in place:
 
 1. **Skeleton with sign-in.** An instance can be set up, parents sign in with passkeys, create child profiles and pair devices.
 2. **Room with director.** A child opens the room and talks with five characters: speech bubbles that fill word by word, reactions, a history, addressing one character. Parents connect a language model in the parent area; without one the room runs in a demo mode with prepared answers.
 
-Backdrops and a cast that the child puts together, memory across days, quests and stars, the typing measurement with the rest of the parent area, and the remaining languages, characters and sound follow in phases 3 to 6.
+3. **Backdrops and cast.** From the second visit on a signpost stands in the room. It opens a picture board on which the child picks one of four places (box room, bakery, tree house, cutter in the harbour) and seats three to seven characters. The characters take up the place when they greet and in quiet moments, and follow the child as soon as the child writes about something else. Parents can exclude characters per child.
+
+Memory across days, quests and stars, the typing measurement with the rest of the parent area, and the remaining languages, characters, backdrops and sound follow in phases 4 to 6.
 
 - [Specification](docs/SPECIFICATION.md)
 - [Appendix A: Quest catalogue](docs/appendix/quests.md)
@@ -122,7 +124,7 @@ npm run dev:web       # interface on http://localhost:5173
 | `npm test`          | Unit and integration tests of the server                                   |
 | `npm run build`     | Builds all packages                                                        |
 | `npm run e2e`       | Browser tests against the build, with a virtual passkey (Playwright)       |
-| `npm run measure`   | Plays a scripted conversation of 30 steps against a model and reports response times and voice consistency (`-- --help` lists the options) |
+| `npm run measure`   | Plays a scripted conversation against a model and reports response times, voice consistency and how the characters deal with the place (`-- --help` lists the options) |
 
 Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org); releases are cut by release-please from them. The repository contains neutral example names only; tests and sample data use the placeholder "Kim".
 
