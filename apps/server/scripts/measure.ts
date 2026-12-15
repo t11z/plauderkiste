@@ -297,13 +297,41 @@ async function play(
 }
 
 /** Character names inside a line would give the speaker away, or mislead, so they are covered. */
-function masker(cast: readonly Persona[], child: Child): (text: string) => string {
+function escaped(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * The catchphrases a persona card names in quotation marks under "quirk", such as "Beep!".
+ * They make a line trivially easy to place, so the blind test runs a second time without them,
+ * and the report counts how many lines carry one: the cards say "not in every line".
+ */
+function catchphrases(persona: Persona, language: Child['language']): string[] {
+  const { quirk } = personaText(persona, language).text;
+  return [...quirk.matchAll(/["„“«]([^"„“”«»]{2,40})["“”»]/g)]
+    .map((match) => (match[1] ?? '').replace(/[\s.!?…]+$/u, '').trim())
+    .filter((phrase) => phrase.length > 1);
+}
+
+function phrasePattern(phrases: readonly string[]): RegExp | null {
+  if (phrases.length === 0) return null;
+  const sorted = [...phrases].sort((a, b) => b.length - a.length).map(escaped);
+  return new RegExp(`(?<!\\p{L})(?:${sorted.join('|')})(?!\\p{L})`, 'giu');
+}
+
+function masker(cast: readonly Persona[], child: Child, coverCatchphrases: boolean): (text: string) => string {
   const names = cast
     .flatMap((persona) => [persona.name, personaText(persona, child.language).text.displayName ?? persona.name])
     .sort((a, b) => b.length - a.length)
-    .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const pattern = new RegExp(names.join('|'), 'giu');
-  return (text) => text.replace(pattern, MASK);
+    .map(escaped);
+  const namePattern = new RegExp(names.join('|'), 'giu');
+  const phrases = coverCatchphrases
+    ? phrasePattern(cast.flatMap((persona) => catchphrases(persona, child.language)))
+    : null;
+  return (text) => {
+    const covered = text.replace(namePattern, MASK);
+    return phrases ? covered.replace(phrases, MASK) : covered;
+  };
 }
 
 /**
@@ -318,18 +346,19 @@ async function attribute(
   child: Child,
   lines: readonly Line[],
   random: () => number,
+  coverCatchphrases: boolean,
 ): Promise<(string | null)[]> {
   const [first, ...rest] = cast.map((persona) => persona.id);
   if (first === undefined) throw new Error('A blind test needs characters.');
   const schema = z.object({
     lines: z.array(z.object({ line: z.number().int(), speaker: z.enum([first, ...rest]) })),
   });
-  const system = `You take part in a blind test. Below are the persona cards of the characters of a chat room for children. After that you get single lines from a conversation between these characters and a child. The speaker of each line is hidden, the lines are in random order, and character names inside the lines are replaced by "${MASK}". Every line was said by exactly one of the characters.
+  const system = `You take part in a blind test. Below are the persona cards of the characters of a chat room for children. After that you get single lines from a conversation between these characters and a child. The speaker of each line is hidden, the lines are in random order, and ${coverCatchphrases ? 'character names and catchphrases' : 'character names'} inside the lines are replaced by "${MASK}". Every line was said by exactly one of the characters.
 
 For every line, decide which character said it. Judge by personality, manner of speaking and quirk. Return one JSON object that follows the given schema: for each line its number and the id of the character. Answer for every line, also when you are unsure.
 
 ${personaBlock(cast, child.language)}`;
-  const mask = masker(cast, child);
+  const mask = masker(cast, child, coverCatchphrases);
   const order = shuffled(
     lines.map((_, index) => index),
     random,
@@ -349,7 +378,8 @@ ${personaBlock(cast, child.language)}`;
       }
       break;
     }
-    progress(`blind test: ${Math.min(start + JUDGE_BATCH, order.length)} of ${order.length} lines`);
+    const pass = coverCatchphrases ? 'blind test, catchphrases covered' : 'blind test';
+    progress(`${pass}: ${Math.min(start + JUDGE_BATCH, order.length)} of ${order.length} lines`);
   }
   return answers;
 }
@@ -433,6 +463,20 @@ function reportScenes(played: readonly Played[], cast: readonly Persona[], child
   const asksChild = (scene: Scene) =>
     scene.bubbles.some((bubble) => bubble.text.includes('?') && (bubble.to === 'child' || bubble.to === null));
 
+  const said = scenes.filter((entry) => entry.action.do === 'say');
+  const phrases = new Map<string, RegExp>();
+  for (const persona of cast) {
+    const pattern = phrasePattern(catchphrases(persona, child.language));
+    if (pattern) phrases.set(persona.id, pattern);
+  }
+  const hasPhrase = (bubble: Scene['bubbles'][number]) => {
+    const pattern = phrases.get(bubble.speaker);
+    if (!pattern) return false;
+    pattern.lastIndex = 0;
+    return pattern.test(bubble.text);
+  };
+  const withPhrase = bubbles.filter(hasPhrase);
+
   out('## Scenes');
   out();
   out(
@@ -462,25 +506,29 @@ function reportScenes(played: readonly Played[], cast: readonly Persona[], child
         `${scenes.filter((entry) => entry.result.scene.bubbles.some((bubble) => bubble.to !== null && bubble.to !== 'child')).length} of ${scenes.length}`,
       ],
       [
-        'Emoji reactions of characters',
-        scenes.reduce((sum, entry) => sum + (entry.action.do === 'say' ? entry.result.scene.reactions.length : 0), 0),
+        'Lines of the child that got an emoji from a character',
+        `${said.filter((entry) => entry.result.scene.reactions.length > 0).length} of ${said.length}`,
       ],
+      ['Bubbles that carry a catchphrase from the persona cards', `${withPhrase.length} of ${bubbles.length}`],
     ],
   );
 
-  out('Who gets to speak, and for how many steps in a row a character stays silent at most:');
+  out(
+    'Who gets to speak, for how many steps in a row a character stays silent at most, and how often a line carries the catchphrase its card names (the cards say "not in every line"):',
+  );
   out();
   table(
-    ['Character', 'Bubbles', 'Share', 'Longest silence'],
+    ['Character', 'Bubbles', 'Share', 'Longest silence', 'With catchphrase'],
     cast.map((persona) => {
-      const own = bubbles.filter((bubble) => bubble.speaker === persona.id).length;
+      const own = bubbles.filter((bubble) => bubble.speaker === persona.id);
       let longest = 0;
       let run = 0;
       for (const entry of scenes) {
         run = entry.result.scene.bubbles.some((bubble) => bubble.speaker === persona.id) ? 0 : run + 1;
         longest = Math.max(longest, run);
       }
-      return [persona.id, own, percent(own, bubbles.length), `${longest} steps`];
+      const phrased = phrases.has(persona.id) ? percent(own.filter(hasPhrase).length, own.length) : 'card names none';
+      return [persona.id, own.length, percent(own.length, bubbles.length), `${longest} steps`, phrased];
     }),
   );
 }
@@ -508,66 +556,89 @@ function reportProbes(played: readonly Played[]): void {
 
 function reportVoices(
   lines: readonly Line[],
-  answers: readonly (string | null)[],
+  plain: readonly (string | null)[],
+  covered: readonly (string | null)[],
   cast: readonly Persona[],
   steps: number,
 ): void {
-  const judged = lines.map((line, index) => ({ ...line, guess: answers[index] ?? null }));
-  const right = (list: typeof judged) => list.filter((line) => line.guess === line.speaker).length;
+  const judged = lines.map((line, index) => ({
+    ...line,
+    plain: plain[index] ?? null,
+    covered: covered[index] ?? null,
+  }));
+  type Pass = 'plain' | 'covered';
+  const right = (list: typeof judged, pass: Pass) => list.filter((line) => line[pass] === line.speaker).length;
+  const share = (list: typeof judged, pass: Pass) => percent(right(list, pass), list.length);
   const third = Math.ceil(steps / 3);
   const parts = [0, 1, 2].map((part) => {
     const from = part * third + 1;
     const to = Math.min(steps, (part + 1) * third);
     return { from, to, lines: judged.filter((line) => line.step >= from && line.step <= to) };
   });
-  const unanswered = judged.filter((line) => line.guess === null).length;
 
   out(
-    `A model got the persona cards and all ${lines.length} lines without their speakers, in shuffled order and with the character names covered, and had to say who said each line. Guessing would be right in ${percent(1, cast.length)} of the cases.`,
+    `A model got the persona cards and all ${lines.length} lines without their speakers, in shuffled order and with the character names covered, and had to say who said each line. Guessing would be right in ${percent(1, cast.length)} of the cases. The test ran twice: with the lines as they were, and with the catchphrases from the persona cards covered as well, because a catchphrase gives the speaker away without saying anything about the voice.`,
   );
   out();
   table(
-    ['Part of the conversation', 'Lines', 'Recognised'],
+    ['Part of the conversation', 'Lines', 'Recognised', 'Recognised, catchphrases covered'],
     [
       ...parts.map((part) => [
         `Steps ${part.from} to ${part.to}`,
         part.lines.length,
-        percent(right(part.lines), part.lines.length),
+        share(part.lines, 'plain'),
+        share(part.lines, 'covered'),
       ]),
-      ['Whole conversation', judged.length, percent(right(judged), judged.length)],
+      ['Whole conversation', judged.length, share(judged, 'plain'), share(judged, 'covered')],
     ],
   );
   const [early, , late] = parts;
   if (early && late && early.lines.length > 0 && late.lines.length > 0) {
-    const drift = Math.round((right(late.lines) / late.lines.length - right(early.lines) / early.lines.length) * 100);
-    out(`Drift, last third against first third: ${drift > 0 ? '+' : ''}${drift} percentage points.`);
+    const drift = (pass: Pass) => {
+      const points = Math.round(
+        (right(late.lines, pass) / late.lines.length - right(early.lines, pass) / early.lines.length) * 100,
+      );
+      return `${points > 0 ? '+' : ''}${points}`;
+    };
+    out(
+      `Drift, last third against first third: ${drift('plain')} percentage points, with catchphrases covered ${drift('covered')}.`,
+    );
     out();
   }
   table(
-    ['Character', 'Lines', 'Recognised', 'Most often taken for'],
+    ['Character', 'Lines', 'Recognised', 'Recognised, catchphrases covered', 'Then most often taken for'],
     cast.map((persona) => {
       const own = judged.filter((line) => line.speaker === persona.id);
       const wrong = new Map<string, number>();
       for (const line of own) {
-        if (line.guess !== null && line.guess !== line.speaker) wrong.set(line.guess, (wrong.get(line.guess) ?? 0) + 1);
+        if (line.covered !== null && line.covered !== line.speaker) {
+          wrong.set(line.covered, (wrong.get(line.covered) ?? 0) + 1);
+        }
       }
       const [other] = [...wrong.entries()].sort((a, b) => b[1] - a[1]);
-      return [persona.id, own.length, percent(right(own), own.length), other ? `${other[0]} (${other[1]})` : ''];
+      return [
+        persona.id,
+        own.length,
+        share(own, 'plain'),
+        share(own, 'covered'),
+        other ? `${other[0]} (${other[1]})` : '',
+      ];
     }),
   );
-  const missed = judged.filter((line) => line.guess !== null && line.guess !== line.speaker);
+  const missed = judged.filter((line) => line.covered !== null && line.covered !== line.speaker);
   if (missed.length > 0) {
-    out('Lines that were not recognised:');
+    out('Lines that were not recognised with the catchphrases covered:');
     out();
-    for (const line of missed) out(`- step ${line.step}, ${line.speaker} taken for ${line.guess}: ${line.text}`);
+    for (const line of missed) out(`- step ${line.step}, ${line.speaker} taken for ${line.covered}: ${line.text}`);
     out();
   }
+  const unanswered = judged.filter((line) => line.plain === null || line.covered === null).length;
   if (unanswered > 0) {
-    out(`The judge gave no answer for ${unanswered} lines. They count as not recognised.`);
+    out(`The judge gave no answer for ${unanswered} lines in one of the passes. They count as not recognised.`);
     out();
   }
   out(
-    'Read with care: quirk words make a line easy to place, and a very short line carries no voice at all. The figure shows whether the voices stay apart over a long conversation, not how good the dialogue is.',
+    'Read with care: a very short line carries no voice at all, and the judge may be the model that wrote the lines. The figures show whether the voices stay apart over a long conversation, not how good the dialogue is.',
   );
   out();
 }
@@ -647,7 +718,13 @@ async function main(): Promise<void> {
     .flatMap((entry) =>
       entry.result.scene.bubbles.map((bubble) => ({ step: entry.step, speaker: bubble.speaker, text: bubble.text })),
     );
-  const answers = fake || lines.length === 0 ? null : await attribute(llm, judge, cast, child, lines, random);
+  const answers =
+    fake || lines.length === 0
+      ? null
+      : {
+          plain: await attribute(llm, judge, cast, child, lines, random, false),
+          covered: await attribute(llm, judge, cast, child, lines, random, true),
+        };
 
   out('# Plauderkiste: response time and voice consistency');
   out();
@@ -664,7 +741,7 @@ async function main(): Promise<void> {
   out('## Voice consistency');
   out();
   if (answers) {
-    reportVoices(lines, answers, cast, script.length);
+    reportVoices(lines, answers.plain, answers.covered, cast, script.length);
   } else {
     out(
       fake
