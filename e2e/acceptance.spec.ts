@@ -35,6 +35,11 @@ const button = (within: Page | Locator, name: string | RegExp) => within.getByRo
 const bubbles = (page: Page) => page.locator('.bubble');
 const ownLine = (page: Page) => page.locator('.child-bubble');
 const messageBox = (page: Page) => page.getByLabel('Your message');
+/**
+ * Words the room never shows a child. Whole words only, because the page also holds the history of
+ * earlier visits, and a character may well have asked for "three counting questions" there.
+ */
+const NOT_FOR_THE_CHILD = /\b(quests?|tasks?|scores?|typing)\b/i;
 /** Characters take their time to speak, one word after the other. */
 const SCENE = { timeout: 20_000 };
 
@@ -604,7 +609,7 @@ test('a small game brings stars, and the parents choose which kinds the characte
     await expect(burst).toBeHidden({ timeout: 10_000 });
     await expect(room.locator('.star-count')).toContainText(`Your stars: ${earned}`);
     // The room names no quest, no task and no score anywhere: the stars are all the child sees of it.
-    await expect(room.getByText(/quest|task|score|typing/i)).toHaveCount(0);
+    await expect(room.getByText(NOT_FOR_THE_CHILD)).toHaveCount(0);
 
     // The stars are kept: they are there again at the next visit.
     await button(room, 'Go out').click();
@@ -654,7 +659,7 @@ test('the child spends its stars in the star shop, and what it took is still the
     await expect(button(shop, /^Pretzel\s*yours$/)).toHaveAttribute('aria-pressed', 'true');
     await expect(purse).toContainText(`Your stars: ${stars - 1}`);
     // The shop speaks of stars and of things, and of nothing that sounds like work.
-    await expect(room.getByText(/quest|task|score|typing/i)).toHaveCount(0);
+    await expect(room.getByText(NOT_FOR_THE_CHILD)).toHaveCount(0);
 
     // Back in the room the counter shows what is left. It stays, also at zero: it is the way back in.
     await button(shop, 'Close the star shop').click();
