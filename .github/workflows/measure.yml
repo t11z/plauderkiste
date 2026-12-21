@@ -13,16 +13,16 @@ on:
         required: true
         type: string
         default: >-
-          conversation-de-1|--language de --part conversation;
-          conversation-de-2|--language de --part conversation;
-          conversation-de-3|--language de --part conversation;
-          conversation-en|--language en --part conversation;
-          bakery-de|--language de --part place --place bakery;
-          bakery-en|--language en --part place --place bakery --seed 3;
-          tree-house-de|--language de --part place --place tree-house --hour 19 --seed 6;
-          cutter-en|--language en --part place --place cutter --hour 19 --seed 2;
-          memory-de|--language de --part memory;
-          memory-en|--language en --part memory
+          conversation-de-1|--language de --part conversation --transcript;
+          conversation-de-2|--language de --part conversation --transcript;
+          conversation-de-3|--language de --part conversation --transcript;
+          conversation-en|--language en --part conversation --transcript;
+          bakery-de|--language de --part place --place bakery --transcript;
+          bakery-en|--language en --part place --place bakery --seed 3 --transcript;
+          tree-house-de|--language de --part place --place tree-house --hour 19 --seed 6 --transcript;
+          cutter-en|--language en --part place --place cutter --hour 19 --seed 2 --transcript;
+          memory-de|--language de --part memory --transcript;
+          memory-en|--language en --part memory --transcript
 
 permissions:
   contents: read
