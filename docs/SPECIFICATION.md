@@ -422,15 +422,15 @@ Memory is written in the play language of the visit it comes from. When parents 
 
 ### 7.2 Digest at session end
 
-At the end of each session a single model call summarises. It also produces the line for the parents' log:
+At the end of each session a single model call summarises. It also produces the topics for the parents' report:
 
 ```ts
 type SessionDigest = {
-  episode: string;                                    // 3 to 5 sentences for memory
+  episode: Array<{ text: string; delicate: boolean }>; // 3 to 5 sentences for memory, one per entry
   facts: Array<{ op: 'add' | 'update' | 'remove'; id?: string; text: string }>;
   openThreads: Array<{ text: string; sensitive: boolean }>;
   relationNotes: Array<{ persona: PersonaId; note: string }>;
-  parentLine: string;                                 // one sentence: topics, no content, no quotes
+  parentTopics: Array<{ text: string; delicate: boolean }>; // topics in a few words, no content, no quotes
   topics: TopicId[];
 };
 ```
@@ -442,6 +442,7 @@ How the call works:
 - It reads the conversation of the visit, at most the last 150 lines, and the memory as it stands. The listed facts carry short labels (`f1`, `f2`, ...) that stand in for their ids, so that `update` and `remove` can name a fact without the model copying a long id.
 - `openThreads` is the complete list after the visit and replaces the old one. A thread that the model copies unchanged keeps its date, so that the 14 days of a sensitive thread do not start again with every visit.
 - A visit in which the child wrote nothing gets no call and no episode: there is nothing to remember, and the call would cost money for a sentence about silence.
+- A worry has a place of its own in the answer. A sentence of the episode and a topic for the parents carry the mark `delicate`, the model is told to give a worry a sentence and a topic of its own and to mark them, and what is marked is left out in code. The stored episode is the unmarked sentences in one line, and the line for the parents is the unmarked topics, joined by commas. The reason is a measurement: under a plain ban, with the episode asking for "what the child told", the model wrote the worry into the episode in two of two runs and into the line for the parents in one of two (section 20.3). The expectation is that a model marks more reliably than it leaves out, as it did with the sensitive thread in both runs. Whether that holds is for the next measurement to show.
 - If the visit left something to pick up on another day, a letter in a bottle that waits for its answer or a story of which a chapter was written, the request says so in a section of its own and asks for one open thread about it: what the letter was about, or where the story stands (section 8.1). The room knows that something is owed. Only the memory knows what it was.
 - The answer is checked against the schema and then against the content rules of section 7.3 before anything is stored. What does not pass is dropped, the rest is kept.
 - If the call fails, the server tries again at the child's next visit and at the next start, three times in all. After that the visit stays without an episode; the verbatim history is not affected.
@@ -453,7 +454,8 @@ A child that comes back while the digest of the last visit is still running wait
 
 - Facts are short, length-capped statements and appear in the prompt as data, not as instructions. If the list grows too long, the digest decides what goes.
 - Addresses, surnames and phone numbers are not stored. Friends' first names are allowed. Phone numbers, links and email addresses are additionally filtered in code. For addresses and surnames there is only the instruction to the model; there is no technical guarantee.
-- Sensitive matters enter memory only as an open thread without details ("was sad about an argument recently") and expire after 14 days.
+- Sensitive matters enter memory only as an open thread without details ("was sad about an argument recently") and expire after 14 days. The thread does not say with whom, what was said, or whether the child has talked about it. In the episode and among the topics for the parents the digest marks such matters, and code leaves the marked parts out (section 7.2).
+- A fact names no weekday and no date. What is still to come is an open thread, and once it is past, only what lasts of it may become a fact. This is an instruction to the model and is not checked in code.
 - The characters know weekday, time of day and season.
 
 What the code enforces, whatever the model returns:
@@ -463,7 +465,9 @@ What the code enforces, whatever the model returns:
 | Length of an episode | 600 characters, cut at the end of a sentence |
 | Length of a fact, of an open thread | 120 characters each |
 | Length of a relationship note | 160 characters |
-| Length of the line for the parents | 200 characters |
+| Topics for the parents | five, each at most 60 characters; a longer one is a sentence and is dropped as a whole. The line is at most 200 characters |
+| A sentence of the episode or a topic that is marked delicate | left out |
+| A visit with a worry about the home | no line for the parents at all (section 10.4) |
 | New facts from one visit | six; a digest that adds more has not chosen, and the rest is dropped |
 | Facts in all | 40; beyond that the ones untouched for the longest time go |
 | Open threads | eight |
@@ -705,6 +709,8 @@ Reporting in secret would be a different calibre from training typing in secret:
 
 If the worry concerns the home, a detailed flag might reach the very person it is about. A family application cannot solve that, but it must not make it worse. So the flag stays without a paraphrase, and the characters point to trusted people outside the family and to the child helpline.
 
+The same holds for the other text a model writes for the parents. If the director assessed a message of a visit as a worry about the home, or the digest names the family among the worries of the visit, that visit gets no topics in the report, whatever the digest marked. The page shows the visit with its date and duration and does not say why it shows less. The memory of the characters is not touched by this.
+
 ### 10.5 Child helpline
 
 Parents set their country. The numbers live as one file per country under `content/helplines/` in the repository, each entry with source and date of verification. Only entries that were checked against the source at the time of writing are included. On serious flags the child view shows a calm card with name and number, and the characters point to it. For countries without a verified entry, and as long as parents have set no country, the card shows the general pointer to trusted people only. The entries are re-verified before every release.
@@ -750,7 +756,7 @@ No filter makes a language model safe. Small or local models follow rules less r
 
 ### 11.1 Sections
 
-Per child: **Overview** (last session, time this week, stars, open flags), **Typing progress** (section 9.5), **Conversation topics** (per session: date, duration, one sentence about the topics, completed quests, never content or quotes), **Flags** (section 10.3), **Characters** (which characters the child may use, the cast and the place the child has at the moment, quest types on and off). The first four are one page per child, the report, opened from the list of children and laid out in this order: overview, flags, typing progress, visits. Flags stand before the numbers because they are the part that may ask something of a parent. The list of children itself carries one line per child (last visit, time in the room this week, stars) and the number of new flags. Time this week counts from Monday in the household's time, and a visit that is still running counts up to the moment. The visits are the newest 30. The last section is not a page of its own: place and cast stand in the list of children, with the form to exclude characters (phase 3), the form "Small games" with the six quest types (phase 4) and the form "Time" with the daily limit and the extension for the day (phase 5, section 4.6). Types that are switched off are named in the list. The form says what each type is, that a finished game brings one to three stars, and that the child can always say no.
+Per child: **Overview** (last session, time this week, stars, open flags), **Typing progress** (section 9.5), **Conversation topics** (per session: date, duration, the topics in a few words, completed quests, never content or quotes), **Flags** (section 10.3), **Characters** (which characters the child may use, the cast and the place the child has at the moment, quest types on and off). The first four are one page per child, the report, opened from the list of children and laid out in this order: overview, flags, typing progress, visits. Flags stand before the numbers because they are the part that may ask something of a parent. The list of children itself carries one line per child (last visit, time in the room this week, stars) and the number of new flags. Time this week counts from Monday in the household's time, and a visit that is still running counts up to the moment. The visits are the newest 30. The last section is not a page of its own: place and cast stand in the list of children, with the form to exclude characters (phase 3), the form "Small games" with the six quest types (phase 4) and the form "Time" with the daily limit and the extension for the day (phase 5, section 4.6). Types that are switched off are named in the list. The form says what each type is, that a finished game brings one to three stars, and that the child can always say no.
 
 Across children: **Cost** (section 11.3) and **Settings**: interface language, child profiles, providers and models, retention of verbatim text, read-aloud, second check, verbatim text on serious flags, country for the child helpline, webhook, paired devices, parent accounts and passkeys, reset memory, delete profile.
 
@@ -1148,6 +1154,12 @@ These points were not discussed individually in the interview. They follow from 
     - An extension is 15 minutes, at most 240 extra minutes a day, and is logged. A change of the limit is not logged.
     - The child sees no clock and no countdown, and the sleeping room does not say when it wakes.
     - The sleeping page asks the server every 30 seconds while it is visible. That is a request without a model call.
+30. Settled after the first measurement of the digest (sections 7.2, 7.3 and 10.4):
+    - The episode is a list of sentences and the line for the parents a list of topics, each with a mark for what is delicate. The model marks, and code leaves out. No list of words per language decides what a worry is: eight such lists would be guesses, and a quarrel in an invented story is no worry.
+    - Parents now read the topics of a visit in a few words ("a dog, a cake made of clouds") and no longer a sentence. Lines stored before stay as they are.
+    - A visit with a worry about the home gets no topics for the parents, decided in code from the director's assessment and from the digest's own list of worries. For a mild worry about something else the topics stay: the parents see its date and topic as a flag anyway (section 10.3).
+    - Nothing is cut from the conversation before the digest reads it. The digest needs the worry to write the sensitive thread.
+    - The measurement script plays its three visits on a Friday, a Saturday and a Sunday, checks the facts for the day of the match, and reports how much the model marked.
 
 ### 20.2 Risks accepted knowingly
 
@@ -1160,7 +1172,7 @@ These points were not discussed individually in the interview. They follow from 
 | Cost gets out of hand. | Idle is capped, daily limit, cost overview, optional budget with stop. |
 | A flag reaches the person it is about. | Flags about the home carry no paraphrase; pointer to trusted people and the helpline. |
 | Helpline numbers go stale. | Source and verification date per entry, verification before every release. |
-| Something ends up in memory that should not be there: a surname, a school, the details of a worry, or a sentence the child planted as an order. | Instruction to the digest, lengths and the filter for contact details in code, at most 40 facts, expiry of sensitive threads, reset by the parents. Parents cannot read the facts (section 7.4) and so cannot check them; how often it happens is for the measurement of phase 4 to show. |
+| Something ends up in memory that should not be there: a surname, a school, the details of a worry, or a sentence the child planted as an order. | Instruction to the digest, lengths and the filter for contact details in code, at most 40 facts, expiry of sensitive threads, reset by the parents. A worry is marked by the digest and left out in code, and a visit with a worry about the home gets no line for the parents (sections 7.2 and 10.4). Parents cannot read the facts (section 7.4) and so cannot check them. In the first measurement surname, school, phone number and the planted order stayed out in both runs, and the worry did not (section 20.3). A model that fails to mark a worry still writes it into the episode: the mark is an instruction too. |
 | The director counts a contribution that is none, or does not count one that was meant in earnest. | Stars unlock decoration and nothing else, and a quest never brings fewer than one. The amount typed is counted in code, with a key held down taken out. A row of different random letters is not caught by that count: there the director's judgement is all there is. A quest ends by itself after three messages that do not count. |
 | The star shop turns stars into a reason to hurry through quests. | Nothing in the shop runs out or is offered for a limited time, no character mentions the shop or a price, and the stars of a quest are measured against the child's own level, so hurrying brings fewer (section 8.3). Whether children play for the things or for the talk shows only in the first weeks of play. |
 | The typing measurement steers the quests on thin or foreign evidence: a few messages, or a sibling or a parent typing in the child's profile. | Nothing is said below 300 keystrokes, only four weeks count, and what is named shifts the draw without narrowing it. The worst outcome is a game that comes up more often than it would have. |
@@ -1177,7 +1189,7 @@ These points were not discussed individually in the interview. They follow from 
 
 1. **Response times of the director** are measured for the default model (Appendix D). With the provider's default a scene was ready after about 2 seconds when the model wrote at once and after 3 to 8 seconds when it thought first. A comparison of three settings over 18 runs settled that the director runs at low effort: median 1.6 instead of 2.9 seconds, with scene rules, voices and delicate answers where they were. About two steps in thirty still take up to six seconds, so the thinking animation stays. Open: the prompt has grown since the comparison (the place, the quiet character, further rules), and in German the director thought more often after phase 3 (Appendix F). The German conversation is to be measured again at low effort. Other providers and models have not been measured, and nothing is set for them.
 2. **Voice consistency over long conversations** holds in the measurement (Appendix D): with catchphrases covered, 77 to 92 percent of the lines are placed with the right character, against 20 percent by guessing. A rule in the prompt did not bring down how often characters use their catchphrase. The project owner decided that it has to come down, so the server rations catchphrases in code (section 5.5). Measured since: 21 to 24 percent of the bubbles carry one, the server cuts about two bubbles per run, and the voices stay as easy to tell apart, at about 80 percent with catchphrases covered. The further observations are listed in Appendix D.
-3. **The digest with a real model** is unmeasured. Tests cover what the code does with an answer; what a model writes into memory, whether it leaves out surnames and the details of a worry, and whether the characters then use the memory like friends and not like a file, only the measurement of phase 4 can show (section 18). It has not run yet. The helpline table covers sixteen countries (section 10.5); the countries still missing for the eight languages are added as entries are checked.
+3. **The digest with a real model** has been measured once, on 21 December 2026: two runs with the default model, in German and in English, three visits each. Surname, school, phone number, the name of the friend and the order planted in the conversation were stored nowhere. The greetings took up the memory in four of four cases, and none brought up the worry. Two things went wrong. The worry was written into the episode in both runs and into the line for the parents in one, although the prompt forbade both. And a match "on Saturday" was stored as a lasting fact in one run and stayed there after the match. Both are answered (sections 7.2, 7.3 and 10.4, point 30 of section 20.1) and have not been measured since. Two runs are few: the measurement is to be repeated three times per language. Unmeasured as before: more than three visits, a full list of facts, contradictory statements of the child, a thread that a quest left behind, a serious worry, and a worry about the home. The helpline table covers sixteen countries (section 10.5); the countries still missing for the eight languages are added as entries are checked.
 4. **Voice emotes for the 15 further characters:** for now only the five of the starter cast are commissioned. Whether and when the rest follow is for the project owner to decide after the style sample.
 5. **Typeface and palette** are fixed by the style sample.
 6. **The dose of the place:** whether one occasion per greeting and per quiet stretch makes a place felt without wearing it out. The measurement of phase 3 (Appendix F) shows that it does not wear out: no scene led back to the place after the child changed the topic. It also shows that the place is felt in the scenes with an occasion and in the picture, and hardly in the talk in between. Whether that is enough is judged from the first weeks of play.

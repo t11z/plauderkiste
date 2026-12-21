@@ -124,6 +124,20 @@ export function sessionMessages(db: Db, sessionId: string, limit = DIGEST_MESSAG
   }));
 }
 
+/**
+ * Whether a note about a worry of this session concerns the home. The note knows the message it
+ * was written for, and the message knows its session.
+ */
+export function concernsHome(db: Db, sessionId: string): boolean {
+  const row = db
+    .prepare(
+      `SELECT 1 FROM flags WHERE home_related = 1
+         AND message_id IN (SELECT id FROM messages WHERE session_id = ?) LIMIT 1`,
+    )
+    .get(sessionId);
+  return row !== undefined;
+}
+
 /** Closes a session without a summary: nothing was said in it, or its digest was given up on. */
 export function skipDigest(db: Db, sessionId: string, now: number): void {
   db.prepare('UPDATE play_sessions SET digested_at = ? WHERE id = ? AND digested_at IS NULL').run(now, sessionId);

@@ -20,7 +20,7 @@ type Lines = {
   remembered: Line;
   /** What the prepared digest writes down. It says openly that no model summarised anything. */
   episode: string;
-  parentLine: string;
+  parentTopic: string;
   /** Replaces the second line of the greeting on the day the signpost is new. */
   signpost: Line;
   arrived: Line[];
@@ -63,7 +63,7 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
     ],
     remembered: { by: 0, to: 'child', text: 'Hello {child}! Last time we met here: {last}. Now we are here: {place}.' },
     episode: '{child} was here ({place}) and wrote {lines} messages. Prepared note: no model summarised this visit.',
-    parentLine: 'Prepared note without a model: {lines} messages were written.',
+    parentTopic: 'Demo mode without a model',
     signpost: { by: 1, to: 'child', text: 'Look, a signpost! Tap it and choose a place and friends.' },
     arrived: [
       { by: 0, to: 'child', text: 'Here we are, {child}! This is: {place}.' },
@@ -135,7 +135,7 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
     },
     episode:
       '{child} war hier ({place}) und hat {lines} Nachrichten geschrieben. Vorbereitete Notiz: Kein Modell hat diesen Besuch zusammengefasst.',
-    parentLine: 'Vorbereitete Notiz ohne Modell: Es wurden {lines} Nachrichten geschrieben.',
+    parentTopic: 'Vorführmodus ohne Modell',
     signpost: { by: 1, to: 'child', text: 'Schau, ein Wegweiser! Tipp ihn an und such dir Ort und Freunde aus.' },
     arrived: [
       { by: 0, to: 'child', text: 'Da sind wir, {child}! Hier ist: {place}.' },
@@ -335,7 +335,7 @@ export function fakeScene(hint: SceneHint): Scene {
   };
 }
 
-/** The digest of the fake: one prepared sentence for memory and one for the parents, and no facts. */
+/** The digest of the fake: a prepared note for memory, one topic for the parents, and no facts. */
 export function fakeDigest(hint: DigestHint): SessionDigest {
   const texts = TEXTS[hint.language] ?? TEXTS.en;
   const fill = (text: string) =>
@@ -344,11 +344,11 @@ export function fakeDigest(hint: DigestHint): SessionDigest {
       .replaceAll('{place}', hint.place)
       .replaceAll('{lines}', String(hint.childLines));
   return {
-    episode: fill(texts.episode),
+    episode: [{ text: fill(texts.episode), delicate: false }],
     facts: [],
     openThreads: [],
     relationNotes: [],
-    parentLine: fill(texts.parentLine),
+    parentTopics: [{ text: texts.parentTopic, delicate: false }],
     topics: [],
   };
 }
