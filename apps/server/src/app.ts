@@ -861,7 +861,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
 
   app.post('/api/room/:childId/messages', messageLimit, async (request: RoomRequest) => {
     const input = roomMessageInput.parse(request.body);
-    const message = ownedRoom(request, input.connection).message(input.text, input.to);
+    const message = ownedRoom(request, input.connection).message(input.text, input.to, input.typing);
     if (!message) throw new HttpError(400, 'invalid_input', 'The message is empty.');
     return { id: message.id };
   });

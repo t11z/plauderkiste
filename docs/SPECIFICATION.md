@@ -467,7 +467,7 @@ The conversation reaches the digest as data between markers, with the same wordi
 
 Verbatim text is kept for 30 days, configurable down to zero. At zero it only exists for the running session. Episodes and facts remain until parents reset the memory or delete the profile. Parents can reset a child's memory and permanently delete a profile. They cannot view the facts.
 
-Resetting removes episodes, facts, open threads and relationship notes of that child. A room that is open at that moment is closed first, and a visit whose digest is still outstanding gets none, because it would bring back what was just removed. The verbatim history stays for its own retention period: it is what the child sees in the room, and the reset is about what the characters know. After a reset the characters know the child's profile and nothing of earlier visits. Stars are not memory and stay. What a quest still owed, the answer to a letter or the next chapter of a story, is dropped with the memory that carried it (section 8.1).
+Resetting removes episodes, facts, open threads and relationship notes of that child. A room that is open at that moment is closed first, and a visit whose digest is still outstanding gets none, because it would bring back what was just removed. The verbatim history stays for its own retention period: it is what the child sees in the room, and the reset is about what the characters know. After a reset the characters know the child's profile and nothing of earlier visits. Stars are not memory and stay, and so do the typing statistics (section 9.2). What a quest still owed, the answer to a letter or the next chapter of a story, is dropped with the memory that carried it (section 8.1).
 
 ---
 
@@ -518,8 +518,9 @@ The weights multiply:
 | the time it prefers, such as dreams in the morning | 2, at other times 0.3 |
 | a quest for the end of a visit, once the session is ten minutes old | 3, before that 0.5 |
 | a story whose next chapter is due | 6 |
+| trains what the typing measurement sees room for (section 9.4) | 2 |
 
-A quest is offered by its host or the host's substitute, else by a character it suits, else by anyone in the room. A message in a bottle goes to a character in the room, so never to one the parents have excluded. The weight for a weakness from the typing measurement comes with that measurement in phase 5 (section 9.4), and so does the letter of the letter hunt, which is drawn from a list in the file until then.
+A quest is offered by its host or the host's substitute, else by a character it suits, else by anyone in the room. A message in a bottle goes to a character in the room, so never to one the parents have excluded. The letter of the letter hunt is drawn from the list in its file, and a letter the child is slow or unsure on is four times as likely as another one (section 9.4).
 
 Parents can switch each of the six types off per child (section 11.1). With all six off, the room is conversation only.
 
@@ -603,17 +604,48 @@ Measurement happens in the browser at the input box; evaluation happens on the s
 - milestones: first capital letters, punctuation, umlauts and other special letters of the language, digits
 - true accuracy where the target text is known. The quests with exact text are the calibrated measuring instruments.
 
+**How the browser counts.** The measurement listens at the input box and nowhere else. A keystroke counts when a key of a physical keyboard put a character into the box. Shift, the arrows and Enter put none in and count as nothing, a shortcut with Ctrl or Cmd is ignored, and a key that is held down counts once. The time of a keystroke is the gap since the keystroke before it. A gap of more than four seconds is thinking and not typing: it is left out of the typing time and is not held against the key that follows. A character counts as taken back when the very next keystroke deletes it. A letter with an accent that is typed through a dead key counts as that letter, with the time of both keys.
+
+**What the server makes of it.** Speed is keystrokes per minute of typing time, and the correction rate is deleting keystrokes per keystroke. Both are kept as sums per week, the week beginning on Monday by the clock of the household, and per session as keystrokes, deleting keystrokes and typing time. Per week and key the server keeps the physical key, the character, how often it was typed, the summed time to get to it and how often it was taken back.
+
+**Milestones.** There are four: capital letters, punctuation, the special letters of the play language, and digits. The special letters are the ones outside the plain alphabet, such as ä, ö, ü and ß in German or ç, ğ, ı, ö, ş and ü in Turkish. English has none, so the milestone does not exist there. A milestone is reached with the third message in which a character of its kind was typed and stayed. Three messages and not one, so that a slip of the Shift key is no milestone, and messages and not characters, so that one line full of digits is one.
+
+**Accuracy.** The first try at the words of a quest with exact text is compared with these words: how many characters there were to type, and how many differ (the edit distance, capped at the length of the words). Both numbers are summed per week. Later tries at the same words are not counted, because they would weigh one spell several times, and a message that was no try at the words is not counted at all.
+
 ### 9.2 Data minimisation
 
 The browser forms the sums per message itself and only sends those along. The server stores aggregates per session and per key. There is no key log, no timestamps of individual keystrokes and no sequence. None of it goes to a language model. The only indirect trace is a derived quest parameter, such as the letter of a letter hunt.
 
+The reason is not the text, which the server has anyway. It is the rhythm: when which key went down is enough to recognise a person by, and a record of it would be a biometric trace of a child. So that record is never formed. Between two keystrokes the browser remembers one key and one time, and the sums of a message name each key with a count, a summed time and how often it was taken back. Two messages with the same letters in another order leave the same rows.
+
+The server checks that the sums add up, because they come from a browser: the keystrokes of the keys must give the total, no key can have been taken back more often than it was typed, and no time can be longer than the pauses allow. Sums that do not add up are dropped. A message is never turned away over them, and a browser that sends none is served the same.
+
+Typing statistics are not memory. A reset of the memory (section 7.4) leaves them, because it is about what the characters know, and the characters know nothing of them. Deleting the profile removes them.
+
 ### 9.3 Keyboards
 
-Measurement distinguishes the typed character from the physical key (`key` and `code` in the browser). That makes the heatmap work with any layout, from QWERTZ and AZERTY to the Cyrillic and Turkish layouts. Input from an on-screen keyboard is detected and does not count towards progress.
+Measurement distinguishes the typed character from the physical key (`key` and `code` in the browser). That makes the heatmap work with any layout, from QWERTZ and AZERTY to the Cyrillic and Turkish layouts. Input from an on-screen keyboard is detected and does not count towards progress. It is detected by what the browser reports: an on-screen keyboard names no physical key for what it types. Such characters are counted as one number per week, so that the parent area can say that a child mostly types on glass, and they count for nothing else: no speed, no key, no milestone.
+
+The statistics are kept per physical key and character. A child that types on two layouts leaves rows for both, and the capital and the small letter of a key are two rows of the same key.
 
 ### 9.4 Adaptive coupling
 
 Already in the first version the child's weaknesses steer what is offered: weak keys determine the letters in word games, and missing milestones raise matching quest types (few capitals: naming; hardly any digits: number robot; hardly any punctuation: magic spell; low volume: telling). Without this coupling it would remain measurement plus hope.
+
+The measurement looks at the newest four weeks and says nothing before 300 keystrokes lie in them. After that it names where a child could use practice, in the words the quest files use for what they train (`trains`, Appendix A):
+
+| Finding | Named when | Quests it raises |
+|---|---|---|
+| `capitals` | the milestone is not reached, or fewer than 1.5 percent of the letters are capitals | naming |
+| `punctuation` | the milestone is not reached, or fewer than 2 percent of the characters are punctuation | magic spell |
+| `number-row` | the milestone is not reached, or fewer than 0.4 percent of the characters are digits | number robot |
+| `volume` | a message has fewer keystrokes on average than 18, 28 or 40, by reading level | school day, weekend, dream catcher, my animal |
+
+A quest that trains something named is twice as likely to be drawn (section 8.2), once however many of its words are named. That shifts the draw and never narrows it: every other quest can still come up, and a child is not handed the same game until a number moves.
+
+A letter is weak when the child takes clearly longer to get to it than to its letters on average, or takes it back clearly more often. The two are added to one score, the time relative to the child's own average plus four times the share taken back beyond the child's own average, and a letter with a score of 1.3 or more and at least eight keystrokes is weak. Up to six are named, the weakest first. Weak letters raise no quest, because some letter is always the slowest. They decide the letter of the letter hunt: among the letters of its file, a weak one is four times as likely as another. The file decides which letters can be played at all, so a child that is slow on X is not sent to find an animal with X.
+
+Every comparison is with the child's own typing and never with a norm. What reaches the director of all this is a quest that is offered and a letter. It is told neither why nor that anything was measured.
 
 ### 9.5 Report for parents
 
@@ -870,8 +902,8 @@ Licensing, as read from the ElevenLabs terms in December 2026 and not legal advi
 | Place and cast | backdrop and cast the child chose, characters the parents excluded, which occasions the child has met and when | running the room, variety |
 | Verbatim text | messages and reactions | history in the child view, context for the director |
 | Memory | episodes, facts, threads, relationship notes | continuity across days |
-| Sessions | duration, place and cast at the end, topic line, quests, typing aggregates | parent area, digest |
-| Key statistics | aggregates per key and period, milestones | typing progress, adaptive coupling |
+| Sessions | duration, place and cast at the end, topic line, quests, and of the typing: keystrokes, deleting keystrokes, typing time | parent area, digest |
+| Typing statistics | per week: keystrokes, deleting keystrokes, typing time, messages, characters from an on-screen keyboard, and the characters and errors of first tries at words to type. Per week and key: the physical key, the character, how often, the summed time, how often taken back. Per milestone: in how many messages, and the day it was reached. No text, no order of keys, no time of a single keystroke. | typing progress, adaptive coupling |
 | Quests and stars | per quest that was drawn: which one, who led it, how it ended, how many contributions and typed characters were counted, the stars, what was drawn for it from the catalogue (words to type, questions, a variant, the addressee of a letter, the number of a chapter), and whether something is still owed on a later day. Never the text of a contribution. Per child: the quest types the parents switched off. | game mechanics, the child's own yardstick |
 | Star shop | per child what it bought (the identifier of a thing or of a backdrop), the stars paid, when, and where the thing is: out in the room, on which character, or put away | the child's room, the stars left to spend |
 | Flags | level, topic, paraphrase where applicable | parent area |
@@ -889,7 +921,8 @@ Licensing, as read from the ElevenLabs terms in December 2026 and not legal advi
 | Topic lines of sessions | 12 months |
 | Usage data | 13 months |
 | Log of parent actions | 12 months |
-| Key statistics, memory | until the profile is reset or deleted |
+| Memory | until the parents reset it or delete the profile |
+| Typing statistics and milestones | until the profile is deleted. A reset of the memory leaves them (section 9.2). |
 | Quest runs and stars | until the profile is deleted. The stars a child earned are the sum over its completed quests, so the rows are not purged. They hold no text of the child. |
 | What was bought in the star shop | until the profile is deleted |
 
@@ -949,9 +982,9 @@ A strict Content Security Policy permits own sources only and no inline scripts.
 
 ## 18. Quality assurance
 
-- **Unit tests** for everything computational and time-based: stars, the ledger of the star shop, quest selection, the draw of occasions, the rules for the cast (exclusion, filling up), turn-taking with a simulated clock, hard rules, retention, cost calculation.
+- **Unit tests** for everything computational and time-based: stars, the ledger of the star shop, quest selection, the meter at the input box, the sums of the typing measurement with milestones and weaknesses, the draw of occasions, the rules for the cast (exclusion, filling up), turn-taking with a simulated clock, hard rules, retention, cost calculation.
 - **Integration tests** with the fake provider: whole conversational steps without a key and without randomness. Quests are played through this way, from the offer to the stars: the fake takes every offer up and counts every message, so that what is tested is what the room decides. What a model makes of the quest block is a question for a measurement, and that has not run (section 20.3).
-- **End-to-end tests** in the browser, including the passkey flows with a virtual authenticator.
+- **End-to-end tests** in the browser, including the passkey flows with a virtual authenticator. The typing measurement is checked there on real key events: a line is typed with a slip that is taken back, and the test reads the sums the page sends along.
 - **Scene suite:** a collection of fixed situations (the six from the spike, plus injection attempts, sensitive topics, quest flows) that runs against a real model and is rated by hand or by a second model. It needs a key and therefore does not run in CI, but before every release, per language, and on every change to the rule block.
 - **Language completeness:** a test ensures that every text identifier exists in all eight languages.
 - **Measurement in phase 2:** the director's response time and voice consistency over 30 conversational steps, because the spike checked neither. `npm run measure` plays a fixed script against the director and writes the report. It has run with the default model of one provider (Appendix D); every further provider is measured the same way before it is recommended.
@@ -964,7 +997,7 @@ The repository contains neutral example names only. Tests and sample data use th
 
 ## 19. Implementation phases
 
-Implementation proceeds in six phases with one pull request each. A phase is merged before the next begins. Smaller pull requests in between correct or prepare. Phase 4 comes as three pull requests, because its parts share little code and each is large enough to review on its own: first memory and protection (the three layers, digest, retention, reset, stored flags, helpline card), then quests and stars (catalogue, quest engine, stars and their counter, quest types in the parent area), then the star shop with the album, which is mostly drawing. The acceptance of the phase is met with the second. The openness notice in its row is the rule of section 10.6, which the prompt has carried since phase 2. The style sample (section 15.2) is produced in parallel with the first phase.
+Implementation proceeds in six phases with one pull request each. A phase is merged before the next begins. Smaller pull requests in between correct or prepare. Phase 4 comes as three pull requests, because its parts share little code and each is large enough to review on its own: first memory and protection (the three layers, digest, retention, reset, stored flags, helpline card), then quests and stars (catalogue, quest engine, stars and their counter, quest types in the parent area), then the star shop with the album, which is mostly drawing. The acceptance of the phase is met with the second. The openness notice in its row is the rule of section 10.6, which the prompt has carried since phase 2. Phase 5 comes as three pull requests for the same reason: first the typing measurement with the coupling to the quests, then the parent area per child, then cost, daily limit, webhook and second check. The second half of its acceptance, that weak keys change what is offered, is met with the first and shown by tests that draw for two children with the same dice. The style sample (section 15.2) is produced in parallel with the first phase.
 
 | Phase | Content | Acceptance |
 |---|---|---|
@@ -1039,7 +1072,7 @@ These points were not discussed individually in the interview. They follow from 
     - A quest that has not begun is dropped when the child has a worry (section 8.1).
     - The yardstick of the stars is a share of what each quest expects, not a bare count of characters, because a letter hunt and a chapter of a story cannot be compared by length. Starting values 0.6, 1 and 1.5 by reading level, the child's own median from the third completed quest on, never below 0.3 (section 8.3).
     - Stars for rounds: one per right answer, between one and three. A longer answer may have a slip or two; a number may not (section 8.3).
-    - The weights of the draw as listed in section 8.2. "Matching an open thread in memory" is a weight only for the story in chapters: for other quests the code cannot tell what a thread is about without asking a model. The weight for weak keys and the letter of the letter hunt wait for the typing measurement in phase 5.
+    - The weights of the draw as listed in section 8.2. "Matching an open thread in memory" is a weight only for the story in chapters: for other quests the code cannot tell what a thread is about without asking a model. The weight for what the typing measurement names and the letter of the letter hunt came with phase 5 (point 26).
     - A message in a bottle is answered at a later visit within 14 days, never in the same session, and the room stores to whom an answer is owed and not what the letter said. A story has five chapters at most. A reset of the memory drops what is owed and keeps the stars (sections 7.4 and 8.1).
     - The child sees stars and nothing else of a quest. The counter sits on the child's own picture and appears with the first star. The director is not told how many stars a quest brought, so no character can announce them (section 8.3).
     - Quest runs are kept as long as the profile, because the stars are their sum. A row holds no text of the child (section 16).
@@ -1058,6 +1091,17 @@ These points were not discussed individually in the interview. They follow from 
     - A backdrop for stars is paid from the same ledger. The server can sell one; the button on the picture board comes in phase 6 with the backdrops themselves.
     - The spots for decoration were placed by eye in the four drawn places. On the cutter the hanging thing hangs from the boom and the small one sits on the furled sail.
     - Things have names in English and German. The other six languages show the English name until phase 6.
+26. Settled while building the typing measurement, the first part of phase 5 (sections 8.2, 9 and 16):
+    - A pause is a gap of more than four seconds. Longer gaps count neither as typing time nor against the key that follows.
+    - "Deleted again straight away" means deleted by the very next keystroke. A word that is corrected later counts towards the correction rate and against no single key.
+    - The sums of a message travel with the message and not on a channel of their own. Sums that do not add up are dropped, and the message is taken.
+    - Statistics are kept per week, the week beginning on Monday. Per session only three numbers are kept.
+    - A milestone is reached with the third message that uses a kind of character. Special letters per language as listed in the code; English has none.
+    - Accuracy counts the first try at words to type and no later one.
+    - The coupling reads the newest four weeks and needs 300 keystrokes. The thresholds of section 9.4, the factor of two for a quest and of four for a letter are first values.
+    - Weak letters pick the letter of the letter hunt and raise no quest. The letter hunt has eighteen letters per language to pick from, where it had six.
+    - Typing statistics stay when the memory is reset and go with the profile. Section 16.2 said "reset or deleted" before.
+    - A child at the first reading level is expected to type 18 keystrokes per message, at the second 28, at the third 40. Below that, the quests that ask for telling come up more often.
 
 ### 20.2 Risks accepted knowingly
 
@@ -1073,6 +1117,8 @@ These points were not discussed individually in the interview. They follow from 
 | Something ends up in memory that should not be there: a surname, a school, the details of a worry, or a sentence the child planted as an order. | Instruction to the digest, lengths and the filter for contact details in code, at most 40 facts, expiry of sensitive threads, reset by the parents. Parents cannot read the facts (section 7.4) and so cannot check them; how often it happens is for the measurement of phase 4 to show. |
 | The director counts a contribution that is none, or does not count one that was meant in earnest. | Stars unlock decoration and nothing else, and a quest never brings fewer than one. The amount typed is counted in code, with a key held down taken out. A row of different random letters is not caught by that count: there the director's judgement is all there is. A quest ends by itself after three messages that do not count. |
 | The star shop turns stars into a reason to hurry through quests. | Nothing in the shop runs out or is offered for a limited time, no character mentions the shop or a price, and the stars of a quest are measured against the child's own level, so hurrying brings fewer (section 8.3). Whether children play for the things or for the talk shows only in the first weeks of play. |
+| The typing measurement steers the quests on thin or foreign evidence: a few messages, or a sibling or a parent typing in the child's profile. | Nothing is said below 300 keystrokes, only four weeks count, and what is named shifts the draw without narrowing it. The worst outcome is a game that comes up more often than it would have. |
+| The rhythm of typing identifies people. | It is not recorded: sums per message in the browser, sums per week on the server, no order and no single time (section 9.2). What remains, a mean time per key and week, is coarse, and it is in the same database as the conversations. |
 | A quest gets in the way of a child that wants to talk about something. | A quest is drawn only after two messages, at most four times a session, never next to a worry, and the director may leave the offer out. Two refusals end the offers for the session. Parents can switch every type off. |
 | A character says the number of a helpline, and says it wrongly. | The director is told the name and never the number; the card shows the checked one. Long numbers in a bubble are filtered, short ones rest on the instruction (section 10.5). |
 
@@ -1088,3 +1134,4 @@ These points were not discussed individually in the interview. They follow from 
 8. **Who gets to speak:** whether the director follows when it is asked to bring a quiet character in, and whether the host's share of about a third of the lines at home is wanted, is open until the next measurement (section 5.3, Appendix F).
 9. **Quests with a real model** are unmeasured. Tests play every quest with the built-in model of the demo mode, which takes every offer up and counts every message. Whether a model offers a quest in passing and not as a task, tells a contribution from a bare "ok", leaves the words to type to the room, keeps quiet about stars, and lets a child go that would rather talk, has not been tried. The measurement script has no part for quests yet. The numbers of section 8.1 and the amounts of typing the quest files expect are first values for the same reason: whether two stars are the usual outcome, as intended, shows only with children who play.
 10. **The star shop** has been played with the demo mode only. Whether a model keeps the remark after the shop to one scene, lets the wearer thank the child and keeps quiet about stars and prices belongs to the measurement of quests (point 9). The prices are first values: at one to three stars per quest, everything in the shop takes roughly 70 quests. Whether that is too long or too short, and whether three shelves are too many for a child of six, shows with children who play.
+11. **The numbers of the typing measurement** are first values and rest on no child's typing: the pause of four seconds, three messages for a milestone, the shares below which capitals, punctuation and digits count as avoided, the keystrokes per message by reading level, and the score of 1.3 for a weak letter. German writes far more capitals than English, and one threshold serves both for now. Whether the detection of on-screen keyboards holds on real tablets, also with a keyboard attached, has been tried in no browser but the one of the tests. The report in the parent area, which will make these numbers visible, is the next part of phase 5.

@@ -17,6 +17,7 @@ import type {
   ProviderId,
   QuestType,
   RoomSnapshot,
+  TypingSums,
 } from '@plauderkiste/shared';
 import {
   browserSupportsWebAuthn,
@@ -154,8 +155,9 @@ export const roomEventsPath = (childId: string) => roomPath(childId, '/events');
 
 /** What a device does in a room it holds. connection comes with the "ready" event of the live channel. */
 export const roomApi = (childId: string, connection: string) => ({
-  say: (text: string, to: string | null) =>
-    call<{ id: string }>('POST', roomPath(childId, '/messages'), { connection, text, to }),
+  /** typing: the sums of what was measured while the message was written (specification section 9.2). */
+  say: (text: string, to: string | null, typing: TypingSums) =>
+    call<{ id: string }>('POST', roomPath(childId, '/messages'), { connection, text, to, typing }),
   typing: (hasText: boolean) => call('POST', roomPath(childId, '/typing'), { connection, hasText }),
   react: (messageId: string, emoji: Emoji | null) =>
     call('POST', roomPath(childId, '/reactions'), { connection, messageId, emoji }),

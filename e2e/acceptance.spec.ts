@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import type { TypingSums } from '@plauderkiste/shared';
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 /** Gives the page a software passkey authenticator that confirms the user on its own, like a fingerprint that always matches. */
@@ -34,6 +35,11 @@ const button = (within: Page | Locator, name: string | RegExp) => within.getByRo
 const bubbles = (page: Page) => page.locator('.bubble');
 const ownLine = (page: Page) => page.locator('.child-bubble');
 const messageBox = (page: Page) => page.getByLabel('Your message');
+/**
+ * Words the room never shows a child. Whole words only, because the page also holds the history of
+ * earlier visits, and a character may well have asked for "three counting questions" there.
+ */
+const NOT_FOR_THE_CHILD = /\b(quests?|tasks?|scores?|typing)\b/i;
 /** Characters take their time to speak, one word after the other. */
 const SCENE = { timeout: 20_000 };
 
@@ -182,9 +188,21 @@ test('the parent creates a child, pairs the device, and the child talks with fiv
   await parent.keyboard.press('ControlOrMeta+V');
   await expect(messageBox(parent)).toHaveValue('');
 
-  await parent.keyboard.type('I like pirates');
+  // While the child writes, the browser sums up what the keyboard did. The sums go along with the
+  // message: each key and how often, the slip that was taken back, and not which key came when.
+  const sent = parent.waitForRequest((request) => request.method() === 'POST' && request.url().endsWith('/messages'));
+  await parent.keyboard.type('I like pirx', { delay: 20 });
+  await parent.keyboard.press('Backspace');
+  await parent.keyboard.type('ates', { delay: 20 });
   await parent.keyboard.press('Enter');
   await expect(ownLine(parent)).toHaveText('I like pirates');
+  const { typing } = (await sent).postDataJSON() as { typing: TypingSums };
+  expect(typing).toMatchObject({ strokes: 15, deleted: 1, soft: 0 });
+  expect(typing.activeMs).toBeGreaterThan(0);
+  expect(typing.keys.find((key) => key.char === 'x')).toMatchObject({ code: 'KeyX', count: 1, undone: 1 });
+  expect(typing.keys.find((key) => key.char === 'I')).toMatchObject({ code: 'KeyI', count: 1, undone: 0 });
+  expect(typing.keys.find((key) => key.char === 'i')).toMatchObject({ code: 'KeyI', count: 2 });
+  expect(Object.keys(typing).sort()).toEqual(['activeMs', 'deleted', 'keys', 'soft', 'strokes']);
   await expect(messageBox(parent)).toHaveValue('');
   // The characters answer; the child's own line leaves the stage when their scene is over.
   await expect(parent.locator('.child-bubble.leave')).toHaveCount(1, SCENE);
@@ -591,7 +609,7 @@ test('a small game brings stars, and the parents choose which kinds the characte
     await expect(burst).toBeHidden({ timeout: 10_000 });
     await expect(room.locator('.star-count')).toContainText(`Your stars: ${earned}`);
     // The room names no quest, no task and no score anywhere: the stars are all the child sees of it.
-    await expect(room.getByText(/quest|task|score|typing/i)).toHaveCount(0);
+    await expect(room.getByText(NOT_FOR_THE_CHILD)).toHaveCount(0);
 
     // The stars are kept: they are there again at the next visit.
     await button(room, 'Go out').click();
@@ -641,7 +659,7 @@ test('the child spends its stars in the star shop, and what it took is still the
     await expect(button(shop, /^Pretzel\s*yours$/)).toHaveAttribute('aria-pressed', 'true');
     await expect(purse).toContainText(`Your stars: ${stars - 1}`);
     // The shop speaks of stars and of things, and of nothing that sounds like work.
-    await expect(room.getByText(/quest|task|score|typing/i)).toHaveCount(0);
+    await expect(room.getByText(NOT_FOR_THE_CHILD)).toHaveCount(0);
 
     // Back in the room the counter shows what is left. It stays, also at zero: it is the way back in.
     await button(shop, 'Close the star shop').click();

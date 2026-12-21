@@ -1,4 +1,4 @@
-import type { Emoji, RoomEvent, RoomMessage, RoomPhase, RoomSnapshot } from '@plauderkiste/shared';
+import type { Emoji, RoomEvent, RoomMessage, RoomPhase, RoomSnapshot, TypingSums } from '@plauderkiste/shared';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { Failure, roomApi, roomEventsPath } from '../api.ts';
 import { boxesCollide, bubbleBox, castSpots, rigOf } from './rigs.ts';
@@ -322,9 +322,9 @@ export function useRoom(childId: string, { onGone, onCue }: Options) {
   }, [childId, connection]);
 
   const say = useCallback(
-    async (text: string, to: string | null) => {
+    async (text: string, to: string | null, typing: TypingSums) => {
       if (!connection) throw new Failure('network');
-      await roomApi(childId, connection).say(text, to);
+      await roomApi(childId, connection).say(text, to, typing);
       typed.current = { hasText: false, at: 0 };
     },
     [childId, connection],

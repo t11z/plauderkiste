@@ -100,13 +100,13 @@ One JSON file per quest under `content/quests/`, named after the identifier. Abr
       "name": "Letter hunt",
       "offer": "Who can find an animal, a food and a name that start with {variant}?",
       "direction": "A hunt for words that start with the letter {variant}: first an animal, then a food, then a first name, one per contribution. ...",
-      "variants": ["A", "B", "M", "S", "T", "P"]
+      "variants": ["A", "B", "C", "D", "E", "F", "G", "H", "K", "L", "M", "N", "O", "P", "R", "S", "T", "W"]
     },
     "de": {
       "name": "Buchstabenjagd",
       "offer": "Wer findet ein Tier, ein Essen und einen Namen mit {variant} am Anfang?",
       "direction": "Eine Jagd nach Wörtern, die mit dem Buchstaben {variant} anfangen: ...",
-      "variants": ["A", "B", "M", "S", "T", "K"]
+      "variants": ["A", "B", "D", "E", "F", "G", "H", "K", "L", "M", "N", "O", "P", "R", "S", "T", "W", "Z"]
     }
   }
 }
@@ -119,7 +119,7 @@ One JSON file per quest under `content/quests/`, named after the identifier. Abr
 | `mechanic` | `free`, `exact` or `rounds` |
 | `host` | empty: any character can offer the quest. Otherwise the host and its substitutes, in this order. |
 | `prefers` | characters that offer it rather than others when they are in the room. May name characters that ship later. |
-| `trains` | what the quest quietly trains. For the documentation and, from phase 5 on, for the coupling with the typing measurement. |
+| `trains` | what the quest quietly trains. The typing measurement raises quests by four of these words: `capitals`, `punctuation`, `number-row` and `volume` (specification, section 9.4). The others document. |
 | `contributions` | how many contributions complete it. For `rounds`: how many questions a run asks. For `exact`: 1. |
 | `expect` | characters a child of the middle reading level types for it in all |
 | `native` | written anew per language and offered only where it has a text |
@@ -129,7 +129,7 @@ One JSON file per quest under `content/quests/`, named after the identifier. Abr
 | `texts.<language>.name` | for the parent area. The child never reads the name of a quest. |
 | `texts.<language>.offer` | a line as a character might say it to bring the quest up. At most two bubbles of the first reading level. `offerNext`: the same for a further chapter. |
 | `texts.<language>.direction` | how the quest goes, for the director |
-| `texts.<language>.variants` | fills `{variant}` in offer and direction; one is drawn per run |
+| `texts.<language>.variants` | fills `{variant}` in offer and direction; one is drawn per run, of at most 26. Where a quest trains `target-keys` and its variants are single letters, a letter the child is slow on is drawn four times as often. |
 | `texts.<language>.targets` | `exact`: the words to type, at most 80 characters each; one is drawn per run |
 | `texts.<language>.rounds` | `rounds`: questions (`q`) with every answer that counts (`a`) |
 
