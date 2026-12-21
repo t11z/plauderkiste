@@ -1,13 +1,12 @@
-import type { KeySum } from '@plauderkiste/shared';
+import { type KeySum, MILESTONES, type Milestone } from '@plauderkiste/shared';
 import type { Db } from './db.ts';
+
+export { MILESTONES, type Milestone };
 
 /**
  * Data access for the typing measurement (specification section 9). Every row is a sum over a
  * week or a session. Nothing here tells in which order or at what moment a key was pressed.
  */
-
-export const MILESTONES = ['capitals', 'punctuation', 'special', 'digits'] as const;
-export type Milestone = (typeof MILESTONES)[number];
 
 export type WeekSums = {
   /** The Monday the week begins on, as a local date. */

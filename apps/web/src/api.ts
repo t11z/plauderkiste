@@ -3,6 +3,7 @@ import type {
   AppState,
   Child,
   ChildInput,
+  ChildReport,
   ChildRoom,
   Emoji,
   Flow,
@@ -122,6 +123,16 @@ export const api = {
   removeChild: (id: string) => call('DELETE', `/api/parent/children/${encodeURIComponent(id)}`),
   /** Episodes, facts, threads and notes of the child go. The history in the room stays. */
   resetMemory: (id: string) => call('POST', `/api/parent/children/${encodeURIComponent(id)}/memory/reset`),
+  /** What the parent area shows about one child. language: the language the names of the small games come in. */
+  report: (id: string, language: string) =>
+    call<ChildReport>(
+      'GET',
+      `/api/parent/children/${encodeURIComponent(id)}/report?language=${encodeURIComponent(language)}`,
+    ),
+  /** The notes about a child's worries have been read. */
+  markNotesSeen: (id: string) => call('POST', `/api/parent/children/${encodeURIComponent(id)}/flags/seen`),
+  /** Whether a serious note shows what the child wrote. */
+  setVerbatim: (on: boolean) => call('PUT', '/api/parent/verbatim', { on }),
   /** The country whose helpline the child view shows after a serious worry, or null for none. */
   setHelplineCountry: (country: string | null) => call('PUT', '/api/parent/helpline', { country }),
   removeParent: (id: string) => call('DELETE', `/api/parent/parents/${encodeURIComponent(id)}`),

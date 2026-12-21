@@ -292,7 +292,7 @@ test('a second device is paired with a code and unpaired again', async ({ browse
 
   await parent.reload();
   await confirmWithPasskey(parent);
-  const row = parent.getByRole('listitem').filter({ hasText: 'Tablet' });
+  const row = parent.getByRole('region', { name: 'Devices' }).getByRole('listitem').filter({ hasText: 'Tablet' });
   await row.getByRole('button', { name: 'Unpair' }).click();
   await row.getByRole('button', { name: 'Yes, remove' }).click();
   await expect(row).toBeHidden();
@@ -315,8 +315,9 @@ test('another parent joins through an invitation link that works once', async ({
   await second.getByLabel('Your name').fill('Sam');
   await button(second, 'Create passkey').click();
   await expect(heading(second, 'Parents and passkeys')).toBeVisible();
-  await expect(second.getByRole('listitem').filter({ hasText: 'Sam' })).toContainText('you');
-  await expect(second.getByRole('listitem').filter({ hasText: 'Alex' })).toBeVisible();
+  const accounts = second.getByRole('region', { name: 'Parents and passkeys' });
+  await expect(accounts.getByRole('listitem').filter({ hasText: 'Sam' })).toContainText('you');
+  await expect(accounts.getByRole('listitem').filter({ hasText: 'Alex' })).toBeVisible();
   await second.context().close();
 
   const third = await newDevice(browser, { passkeys: true });
@@ -341,7 +342,8 @@ test('the recovery command lets the operator back in when every passkey is lost'
   await rescuer.getByLabel('Your name').fill('Toni');
   await button(rescuer, 'Create passkey').click();
   await expect(heading(rescuer, 'Children')).toBeVisible();
-  await expect(rescuer.getByRole('listitem').filter({ hasText: 'Toni' })).toContainText('you');
+  const accounts = rescuer.getByRole('region', { name: 'Parents and passkeys' });
+  await expect(accounts.getByRole('listitem').filter({ hasText: 'Toni' })).toContainText('you');
   await rescuer.context().close();
 });
 
@@ -684,4 +686,85 @@ test('the child spends its stars in the star shop, and what it took is still the
   } finally {
     await room.close();
   }
+});
+
+test('the parents read a report about the child: visits, typing and notes, and never the conversation', async () => {
+  await parent.reload();
+  await confirmWithPasskey(parent);
+  const children = parent.getByRole('region', { name: 'Children' });
+  const kim = children.getByRole('listitem').filter({ hasText: 'Kim' });
+
+  // The list of children says at a glance when Kim was last here, and that a note is waiting.
+  await expect(kim).toContainText(/Last visit: .+ · In the room this week: \d+ min · Stars: \d+/);
+  await expect(kim.getByText('1 new note')).toBeVisible();
+  await kim.getByRole('button', { name: 'Report' }).click();
+  await expect(heading(parent, 'About Kim')).toBeVisible();
+  const tile = (name: string) =>
+    parent.getByRole('region', { name: 'Overview' }).locator('.tiles div').filter({ hasText: name }).locator('dd');
+  await expect(tile('Stars earned')).toHaveText(/^[1-9]\d*$/);
+  await expect(tile('New notes')).toHaveText('1');
+
+  // The serious worry of the earlier visit: its topic, one sentence of summary and a pointer for the talk.
+  const notes = parent.getByRole('region', { name: 'Notes about worries' });
+  const note = notes.getByRole('listitem').filter({ hasText: 'Violence' });
+  await expect(note).toContainText('Serious');
+  await expect(note.getByText('new', { exact: true })).toBeVisible();
+  await expect(note).toContainText('The child says that someone hurts it.');
+  await expect(note).toContainText('Say that telling was right');
+  // What the child wrote is not part of a note unless the parents ask for it.
+  await expect(note).not.toContainText('Someone hurts me');
+
+  // Typing: four small charts for the half year, the same numbers as a table, and the keyboard.
+  const typing = parent.getByRole('region', { name: 'Typing progress' });
+  for (const title of ['Speed', 'Corrections', 'Amount typed', 'Typing time'])
+    await expect(typing.getByRole('img', { name: new RegExp(`^${title}, week by week`) })).toBeVisible();
+  await typing.getByText('Show the numbers as a table').click();
+  const week = typing.locator('table.numbers').first().locator('tbody tr').first();
+  // The story typed more than fifty keystrokes, so the week has a speed and not a dash.
+  await expect(week.locator('td').nth(0)).toHaveText(/^\d[\d,]*$/);
+  await expect(week.locator('td').nth(2)).toHaveText(/^\d[\d,]+$/);
+  await expect(typing.getByRole('img', { name: /^Picture of the keyboard/ })).toBeVisible();
+  await expect(typing.getByRole('listitem').filter({ hasText: 'Capital letters' })).toBeVisible();
+
+  // Visits: one line each on what it was about, and the small games that were finished.
+  const visits = parent.getByRole('region', { name: 'Visits' });
+  await expect(visits.getByText('The visit was about a kite.').first()).toBeVisible();
+  await expect(visits.getByText(/Small games finished: .+ \(\d stars?\)/).first()).toBeVisible();
+  // Nothing in the report repeats a line of the conversation, neither the child's nor a character's.
+  const report = parent.locator('.sheet');
+  for (const line of ['I like pirates', 'Hello Flora', 'I got a new bike', 'Someone hurts me', 'Look at the card.'])
+    await expect(report.getByText(line)).toHaveCount(0);
+
+  // Reading a note is said with a button. After that the note is no longer new, here and in the list.
+  await button(parent, 'Mark all as read').click();
+  await expect(tile('New notes')).toHaveText('0');
+  await expect(note.getByText('new', { exact: true })).toHaveCount(0);
+  await expect(button(parent, 'Mark all as read')).toHaveCount(0);
+  await button(parent, 'Back to the parent area').click();
+  await expect(kim.getByText('1 new note')).toHaveCount(0);
+
+  // The parents may ask for the wording of serious notes. They are asked once more, and it is logged.
+  const worries = parent.getByRole('region', { name: 'Notes about worries' });
+  const log = parent.getByRole('region', { name: 'What parents changed' });
+  await expect(worries.getByText('What a child wrote is not shown.')).toBeVisible();
+  await expect(log.getByText('Alex reset the memory of Kim.')).toBeVisible();
+  await button(worries, 'Show the wording').click();
+  await expect(worries.getByText(/This applies to all children and is logged with your name\./)).toBeVisible();
+  await button(worries, 'Yes, show it').click();
+  await expect(worries.getByText(/Serious notes show what the child wrote/)).toBeVisible();
+  await expect(log.getByText('Alex switched on the wording of serious notes.')).toBeVisible();
+  await kim.getByRole('button', { name: 'Report' }).click();
+  await expect(note).toContainText('What Kim wrote');
+  await expect(note.locator('q')).toHaveText('Someone hurts me');
+
+  // Switching it off again takes the wording out of the report at once.
+  await button(parent, 'Back to the parent area').click();
+  await button(worries, 'Stop showing the wording').click();
+  await expect(worries.getByText('What a child wrote is not shown.')).toBeVisible();
+  await expect(log.getByText('Alex switched off the wording of serious notes.')).toBeVisible();
+  await kim.getByRole('button', { name: 'Report' }).click();
+  await expect(note).toContainText('The child says that someone hurts it.');
+  await expect(note).not.toContainText('Someone hurts me');
+  await button(parent, 'Back to the parent area').click();
+  await expect(heading(parent, 'Children')).toBeVisible();
 });

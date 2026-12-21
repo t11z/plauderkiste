@@ -137,6 +137,22 @@ export function completedRuns(db: Db, childId: string, limit: number): { quest: 
   return rows.reverse();
 }
 
+/** What a child finished, visit by visit: the quest and the stars it brought, in the order they ended. */
+export function completedBySession(db: Db, childId: string): Map<string, { quest: string; stars: number }[]> {
+  const rows = db
+    .prepare(
+      "SELECT session_id, quest, COALESCE(stars, 0) AS stars FROM quest_runs WHERE child_id = ? AND state = 'completed' ORDER BY seq",
+    )
+    .all(childId) as { session_id: string; quest: string; stars: number }[];
+  const bySession = new Map<string, { quest: string; stars: number }[]>();
+  for (const row of rows) {
+    const list = bySession.get(row.session_id) ?? [];
+    list.push({ quest: row.quest, stars: row.stars });
+    bySession.set(row.session_id, list);
+  }
+  return bySession;
+}
+
 export function totalStars(db: Db, childId: string): number {
   const row = db.prepare('SELECT COALESCE(SUM(stars), 0) AS stars FROM quest_runs WHERE child_id = ?').get(childId) as {
     stars: number;

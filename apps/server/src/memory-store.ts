@@ -1,4 +1,4 @@
-import type { AssessmentLevel, RoomMessage, TopicId } from '@plauderkiste/shared';
+import type { AssessmentLevel, ParentActionEntry, ParentActionKind, RoomMessage, TopicId } from '@plauderkiste/shared';
 import { type Db, tx } from './db.ts';
 import { randomId } from './secrets.ts';
 
@@ -271,20 +271,37 @@ export type Flag = {
   topic: TopicId;
   homeRelated: boolean;
   paraphrase: string | null;
+  /** The message of the child the note was written for. null: not known. */
+  messageId: string | null;
+  /** When a parent marked the note as seen. null: not yet. */
+  seenAt: number | null;
 };
 
-export function addFlag(db: Db, flag: Omit<Flag, 'id'>): string {
+export function addFlag(
+  db: Db,
+  flag: Omit<Flag, 'id' | 'messageId' | 'seenAt'> & { messageId?: string | null },
+): string {
   const id = randomId();
   db.prepare(
-    'INSERT INTO flags (id, child_id, at, level, topic, home_related, paraphrase) VALUES (?, ?, ?, ?, ?, ?, ?)',
-  ).run(id, flag.childId, flag.at, flag.level, flag.topic, flag.homeRelated ? 1 : 0, flag.paraphrase);
+    'INSERT INTO flags (id, child_id, at, level, topic, home_related, paraphrase, message_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+  ).run(
+    id,
+    flag.childId,
+    flag.at,
+    flag.level,
+    flag.topic,
+    flag.homeRelated ? 1 : 0,
+    flag.paraphrase,
+    flag.messageId ?? null,
+  );
   return id;
 }
 
+/** The notes about a child, oldest first. */
 export function listFlags(db: Db, childId: string): Flag[] {
   const rows = db
     .prepare(
-      'SELECT id, child_id, at, level, topic, home_related, paraphrase FROM flags WHERE child_id = ? ORDER BY at',
+      'SELECT id, child_id, at, level, topic, home_related, paraphrase, message_id, seen_at FROM flags WHERE child_id = ? ORDER BY at, rowid',
     )
     .all(childId) as {
     id: string;
@@ -294,6 +311,8 @@ export function listFlags(db: Db, childId: string): Flag[] {
     topic: TopicId;
     home_related: number;
     paraphrase: string | null;
+    message_id: string | null;
+    seen_at: number | null;
   }[];
   return rows.map((row) => ({
     id: row.id,
@@ -303,15 +322,37 @@ export function listFlags(db: Db, childId: string): Flag[] {
     topic: row.topic,
     homeRelated: row.home_related === 1,
     paraphrase: row.paraphrase,
+    messageId: row.message_id,
+    seenAt: row.seen_at,
   }));
+}
+
+/** How many notes about a child no parent has marked as seen, and how many of those are serious. */
+export function openFlags(db: Db, childId: string): { open: number; serious: number } {
+  const row = db
+    .prepare(
+      "SELECT COUNT(*) AS open, COALESCE(SUM(level = 'serious'), 0) AS serious FROM flags WHERE child_id = ? AND seen_at IS NULL",
+    )
+    .get(childId) as { open: number; serious: number };
+  return { open: row.open, serious: row.serious };
+}
+
+/** Marks every note about a child as seen. Returns how many were open. */
+export function markFlagsSeen(db: Db, childId: string, now: number): number {
+  const result = db.prepare('UPDATE flags SET seen_at = ? WHERE child_id = ? AND seen_at IS NULL').run(now, childId);
+  return Number(result.changes);
 }
 
 /* ------------------------------------------------------------- parents' actions */
 
-export type ParentAction = 'memory-reset' | 'profile-deleted' | 'device-revoked';
-
 /** Notes who did what and when. The name is kept as it was, because the account may be removed later. */
-export function logParentAction(db: Db, parentId: string, action: ParentAction, subject: string, now: number): void {
+export function logParentAction(
+  db: Db,
+  parentId: string,
+  action: ParentActionKind,
+  subject: string,
+  now: number,
+): void {
   const parent = db.prepare('SELECT display_name FROM parents WHERE id = ?').get(parentId) as
     | { display_name: string }
     | undefined;
@@ -324,12 +365,10 @@ export function logParentAction(db: Db, parentId: string, action: ParentAction, 
   );
 }
 
-export function listParentActions(
-  db: Db,
-  limit = 100,
-): { at: number; parentName: string; action: ParentAction; subject: string }[] {
+/** The newest lines of the log, newest first. */
+export function listParentActions(db: Db, limit = 100): ParentActionEntry[] {
   const rows = db
     .prepare('SELECT at, parent_name, action, subject FROM parent_actions ORDER BY seq DESC LIMIT ?')
-    .all(limit) as { at: number; parent_name: string; action: ParentAction; subject: string }[];
+    .all(limit) as { at: number; parent_name: string; action: ParentActionKind; subject: string }[];
   return rows.map((row) => ({ at: row.at, parentName: row.parent_name, action: row.action, subject: row.subject }));
 }

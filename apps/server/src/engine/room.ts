@@ -611,6 +611,7 @@ export class Room {
       topic: assessment.topic ?? 'other',
       homeRelated: assessment.homeRelated,
       paraphrase: assessment.paraphrase,
+      messageId: this.lastChildMessageId,
     });
     if (assessment.level !== 'serious' || this.helplineCard !== null) return;
     this.helplineCard = { entry: this.deps.helpline() };

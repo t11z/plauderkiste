@@ -55,6 +55,15 @@ export function deleteSealedKey(db: Db, provider: ProviderId): boolean {
   return db.prepare('DELETE FROM provider_keys WHERE provider = ?').run(provider).changes > 0;
 }
 
+const VERBATIM_ON_SERIOUS = 'flags.verbatim_on_serious';
+/** Whether a serious note shows parents what the child wrote (section 10.3). Off unless they switch it on. */
+export const verbatimOnSerious = (db: Db): boolean => getSetting<boolean>(db, VERBATIM_ON_SERIOUS) === true;
+
+export function setVerbatimOnSerious(db: Db, on: boolean): void {
+  if (on) setSetting(db, VERBATIM_ON_SERIOUS, true);
+  else deleteSetting(db, VERBATIM_ON_SERIOUS);
+}
+
 /* --------------------------------------------------------------- play sessions */
 
 export type EndReason = 'left' | 'silence' | 'restart';
@@ -94,6 +103,37 @@ export function previousSessionEnd(db: Db, childId: string, sessionId: string): 
     )
     .get(childId, sessionId, sessionId) as { at: number | null };
   return row.at;
+}
+
+export type Visit = { id: string; startedAt: number; endedAt: number | null; parentLine: string | null };
+
+/** The newest visits of a child, newest first. */
+export function listVisits(db: Db, childId: string, limit: number): Visit[] {
+  const rows = db
+    .prepare(
+      'SELECT id, started_at, ended_at, parent_line FROM play_sessions WHERE child_id = ? ORDER BY started_at DESC, rowid DESC LIMIT ?',
+    )
+    .all(childId, limit) as { id: string; started_at: number; ended_at: number | null; parent_line: string | null }[];
+  return rows.map((row) => ({
+    id: row.id,
+    startedAt: row.started_at,
+    endedAt: row.ended_at,
+    parentLine: row.parent_line,
+  }));
+}
+
+/**
+ * The milliseconds a child spent in the room from a moment on. A visit that is running counts up
+ * to now, and one that began earlier counts from that moment.
+ */
+export function timeInRoomSince(db: Db, childId: string, since: number, now: number): number {
+  const row = db
+    .prepare(
+      `SELECT COALESCE(SUM(MAX(0, COALESCE(ended_at, ?) - MAX(started_at, ?))), 0) AS ms
+       FROM play_sessions WHERE child_id = ? AND COALESCE(ended_at, ?) > ?`,
+    )
+    .get(now, since, childId, now, since) as { ms: number };
+  return row.ms;
 }
 
 export function isIntroduced(db: Db, childId: string): boolean {

@@ -4,6 +4,7 @@ import fastifyStatic from '@fastify/static';
 import {
   type AppState,
   type Child,
+  type ChildReport,
   type ChildRoom,
   type Flow,
   type Invitation,
@@ -44,6 +45,7 @@ import {
   roomUseInput,
   roomVisibilityInput,
   setupOptionsInput,
+  verbatimInput,
 } from '@plauderkiste/shared/schemas';
 import {
   type AuthenticationResponseJSON,
@@ -66,6 +68,7 @@ import { createBackend } from './llm/backend.ts';
 import { createLlmService, type LlmService, normalizeBaseUrl } from './llm/service.ts';
 import { type LlmBackend, LlmFailure } from './llm/types.ts';
 import * as memories from './memory-store.ts';
+import { childReport, childSummary } from './parent-report.ts';
 import * as questRuns from './quest-store.ts';
 import * as rooms from './room-store.ts';
 import { humanCode, normalizeCode, randomToken } from './secrets.ts';
@@ -96,6 +99,8 @@ declare module 'fastify' {
 
 /** Keeps proxies from closing a quiet event stream. */
 const HEARTBEAT = 25_000;
+/** How many lines of the log of parents' actions the parent area shows. The log itself keeps twelve months. */
+const ACTIONS_IN_OVERVIEW = 50;
 
 /** A profile that exists only for the test call of a newly chosen model. */
 const TEST_CHILD: Child = {
@@ -460,7 +465,45 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
           verified,
         })),
       },
+      summaries: children.map((child) => childSummary(db, child.id, now())),
+      verbatimOnSerious: rooms.verbatimOnSerious(db),
+      actions: memories.listParentActions(db, ACTIONS_IN_OVERVIEW),
     };
+  });
+
+  /**
+   * What the parent area shows about one child (section 11.1): overview, typing progress, what the
+   * visits were about and the notes about worries. language: the language the parent reads in.
+   */
+  app.get<{ Params: { id: string } }>('/api/parent/children/:id/report', async (request): Promise<ChildReport> => {
+    requireParent(request);
+    const language = overviewQuery.parse(request.query).language ?? 'en';
+    const child = store.findChild(db, request.params.id);
+    if (!child) throw new HttpError(404, 'not_found', 'This child profile does not exist.');
+    return childReport(db, content, child, language, now());
+  });
+
+  /** A parent has read the notes about a child. They stay in the list and no longer count as open. */
+  app.post<{ Params: { id: string } }>('/api/parent/children/:id/flags/seen', async (request) => {
+    requireParent(request);
+    const child = store.findChild(db, request.params.id);
+    if (!child) throw new HttpError(404, 'not_found', 'This child profile does not exist.');
+    memories.markFlagsSeen(db, child.id, now());
+    return { ok: true };
+  });
+
+  /**
+   * Switches on or off that a serious note shows what the child wrote (section 10.3). It applies to
+   * every child, never to a note that concerns the home, and each change is logged with the account.
+   */
+  app.put('/api/parent/verbatim', async (request) => {
+    const session = requireParent(request);
+    const { on } = verbatimInput.parse(request.body);
+    if (rooms.verbatimOnSerious(db) !== on) {
+      rooms.setVerbatimOnSerious(db, on);
+      memories.logParentAction(db, session.parentId, on ? 'verbatim-on' : 'verbatim-off', '', now());
+    }
+    return { ok: true };
   });
 
   /**

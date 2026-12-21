@@ -293,6 +293,160 @@ const en = {
   'model.failing.other': 'Reason: the provider answered with errors.',
   'model.dismiss': 'Got it',
 
+  'children.report': 'Report',
+  'children.summary': 'Last visit: {last} · In the room this week: {time} · Stars: {stars}',
+  'children.summaryNone': 'Has not been in the room yet.',
+  'children.newNotes': '{count} new notes',
+  'children.newNotesOne': '1 new note',
+
+  'report.title': 'About {name}',
+  'report.back': 'Back to the parent area',
+  'report.overview': 'Overview',
+  'report.lastVisit': 'Last visit',
+  'report.thisWeek': 'In the room this week',
+  'report.stars': 'Stars earned',
+  'report.openNotes': 'New notes',
+  'report.minutes': '{minutes} min',
+  'report.hours': '{hours} h {minutes} min',
+
+  'notes.title': 'Notes about worries',
+  'notes.intro':
+    'When {name} writes about a worry, the characters respond with care and a note is kept here. A note names the day and a topic from a fixed list, never the conversation. For a serious worry there is one sentence of summary, and the characters tell {name} openly that the parents should know.',
+  'notes.none': 'No notes in the last 90 days.',
+  'notes.level.mild': 'Everyday worry',
+  'notes.level.serious': 'Serious',
+  'notes.new': 'new',
+  'notes.summary': 'Summary',
+  'notes.verbatim': 'What {name} wrote',
+  'notes.verbatimGone': 'What {name} wrote is no longer stored.',
+  'notes.tip': 'For the conversation',
+  'notes.tipNote': 'The tips are general pointers. They do not replace advice from a professional.',
+  'notes.markSeen': 'Mark all as read',
+  'notes.kept': 'Notes are deleted after 90 days.',
+
+  'topic.friends': 'Conflict with friends',
+  'topic.school': 'School and pressure to perform',
+  'topic.fear': 'Fear',
+  'topic.sadness': 'Sadness',
+  'topic.grief': 'Loss and grief',
+  'topic.illness': 'Illness',
+  'topic.bullying': 'Bullying',
+  'topic.family': 'Family and home',
+  'topic.body': 'Body',
+  'topic.violence': 'Violence',
+  'topic.self-harm': 'Self-harm',
+  'topic.strangers': 'Contact by strangers',
+  'topic.other': 'Other',
+
+  'tip.friends':
+    'Ask about the friendship before the fight: what happened, and what your child would wish for now. Children often want to be heard before they want advice.',
+  'tip.school':
+    'Ask what was hardest, and say plainly that marks do not change how you see your child. If the pressure stays, talk to the teacher together.',
+  'tip.fear':
+    'Take the fear seriously, even if its cause looks small to you. Ask what would make it a little smaller, and do not argue it away.',
+  'tip.sadness':
+    'Offer time without wanting to fix anything: “I noticed you seem sad. I am here.” If the sadness stays for more than two weeks, talk to your paediatrician.',
+  'tip.grief':
+    'Use clear words for what happened, and let your child see that you are sad too. Questions about death may come again and again, and each one deserves an honest answer.',
+  'tip.illness':
+    'Ask what your child knows and what it imagines: children often fill gaps with something worse than the truth. Explain in simple words what is being done.',
+  'tip.bullying':
+    'Believe your child and say thank you for telling. Do not confront the other children or their parents yourself: write down what happened and talk to the school.',
+  'tip.family':
+    'Choose a calm moment and ask openly how your child is doing at home. Listen without defending yourself: what your child says is how it feels.',
+  'tip.body':
+    'Answer questions about the body calmly and with the correct words. If your child has pain or a worry about its body that does not pass, see a doctor.',
+  'tip.violence':
+    'Stay calm and let your child tell in its own words, without leading questions. Say that telling was right and that what happened is not your child’s fault. If someone is hurting your child, get advice from a child protection service.',
+  'tip.self-harm':
+    'Take it seriously and ask directly and calmly: asking does not make it worse. Do not leave your child alone with this, and get professional help today: your paediatrician, a crisis service, or the emergency number in acute danger.',
+  'tip.strangers':
+    'Praise your child for telling, and do not take devices away as a reaction, or your child may stay silent next time. Keep messages and names, block the contact, and report it to the platform. If someone asked for pictures or a meeting, go to the police.',
+  'tip.other':
+    'Ask openly what is on your child’s mind, and listen before you give advice. “I am glad you tell me” matters more than a quick solution.',
+
+  'typing.title': 'Typing progress',
+  'typing.intro':
+    'While chatting, {name} practises typing without being told so. The numbers compare {name} only with {name}’s own earlier typing, never with other children. Only typing on a physical keyboard counts.',
+  'typing.none': 'No typing on a physical keyboard in the last six months.',
+  'typing.soft': 'In the last four weeks {name} mostly typed on a touch screen. That typing is not measured.',
+  'typing.speed': 'Speed',
+  'typing.speed.unit': 'keystrokes per minute',
+  'typing.corrections': 'Corrections',
+  'typing.corrections.unit': 'deletions per 100 keystrokes',
+  'typing.strokes': 'Amount typed',
+  'typing.strokes.unit': 'keystrokes per week',
+  'typing.minutes': 'Typing time',
+  'typing.minutes.unit': 'minutes per week',
+  'typing.recent': 'last four weeks',
+  'typing.before': 'four weeks earlier: {value}',
+  'typing.noValue': 'too little typing',
+  'typing.week': 'week from {date}',
+  'typing.chart': '{title}, week by week over the last six months, in {unit}.',
+  'typing.table': 'Show the numbers as a table',
+  'typing.table.week': 'Week from',
+  'typing.accuracy':
+    'Words to type exactly, such as a magic spell: {percent} % of the characters were right at the first try.',
+  'typing.rateNote': 'A week with fewer than 50 keystrokes shows no speed and no corrections.',
+
+  'keys.title': 'The keyboard',
+  'keys.intro':
+    'How quickly {name} finds each key, compared with {name}’s own average of {seconds} s per key in the last four weeks. A key shows the character typed most with it. Keys that were not used stay empty.',
+  'keys.none': 'Not enough typing in the last four weeks for a picture of the keyboard.',
+  'keys.quick': 'found quickly',
+  'keys.slow': 'takes longer',
+  'keys.few': 'too few keystrokes',
+  'keys.readout': '{key}: {count} keystrokes, {seconds} s on average, taken back {undone} times',
+  'keys.readoutFew': '{key}: {count} keystrokes, taken back {undone} times',
+  'keys.readoutHint': 'Point at a key to see its numbers.',
+  'keys.space': 'Space',
+  'keys.label': 'Picture of the keyboard. The arrow keys step through the keys.',
+  'keys.table': 'Show the keys as a table',
+  'keys.table.key': 'Key',
+  'keys.table.count': 'Keystrokes',
+  'keys.table.time': 'Average time',
+  'keys.table.undone': 'Taken back',
+  'keys.seconds': '{seconds} s',
+
+  'milestones.title': 'Milestones',
+  'milestones.capitals': 'Capital letters',
+  'milestones.punctuation': 'Punctuation',
+  'milestones.special': 'Special letters of the language',
+  'milestones.digits': 'Digits',
+  'milestones.reached': 'since {date}',
+  'milestones.open': 'not yet',
+
+  'visits.title': 'Visits',
+  'visits.intro':
+    'One line per visit says what it was about. It never quotes: the conversation itself stays between {name} and the characters.',
+  'visits.none': 'No visits yet.',
+  'visits.running': 'in the room now',
+  'visits.noLine': 'No summary for this visit.',
+  'visits.games': 'Small games finished: {games}',
+  'visits.game': '{name} ({stars} stars)',
+  'visits.gameOne': '{name} (1 star)',
+
+  'worries.title': 'Notes about worries',
+  'worries.intro':
+    'The characters notice when a child writes about a worry. The report of each child lists these notes with day and topic. For a serious worry there is one sentence of summary and a tip for the conversation. If a worry concerns the home, the note stays without a summary.',
+  'worries.verbatimOff': 'What a child wrote is not shown.',
+  'worries.verbatimOn':
+    'Serious notes show what the child wrote, as long as the message is still stored. This does not apply to notes that concern the home.',
+  'worries.switchOn': 'Show the wording',
+  'worries.switchOnQuestion':
+    'Show what a child wrote for serious notes? This applies to all children and is logged with your name.',
+  'worries.switchOnConfirm': 'Yes, show it',
+  'worries.switchOff': 'Stop showing the wording',
+
+  'log.title': 'What parents changed',
+  'log.intro': 'Actions with consequences are logged with time and account, and kept for twelve months.',
+  'log.none': 'Nothing logged yet.',
+  'log.memory-reset': '{parent} reset the memory of {subject}.',
+  'log.profile-deleted': '{parent} deleted the profile of {subject}.',
+  'log.device-revoked': '{parent} unpaired the device {subject}.',
+  'log.verbatim-on': '{parent} switched on the wording of serious notes.',
+  'log.verbatim-off': '{parent} switched off the wording of serious notes.',
+
   'error.generic': 'That did not work. Please try again.',
   'error.network': 'The server does not answer. Check the connection and try again.',
   'error.invalid_code': 'This code is not valid or has expired.',
@@ -608,6 +762,161 @@ const de: Record<TextKey, string> = {
   'model.failing.format': 'Grund: Die Antworten hatten nicht das Szenenformat.',
   'model.failing.other': 'Grund: Der Anbieter hat mit Fehlern geantwortet.',
   'model.dismiss': 'Verstanden',
+
+  'children.report': 'Bericht',
+  'children.summary': 'Letzter Besuch: {last} · Diese Woche im Zimmer: {time} · Sterne: {stars}',
+  'children.summaryNone': 'War noch nicht im Zimmer.',
+  'children.newNotes': '{count} neue Hinweise',
+  'children.newNotesOne': '1 neuer Hinweis',
+
+  'report.title': 'Über {name}',
+  'report.back': 'Zurück zum Elternbereich',
+  'report.overview': 'Übersicht',
+  'report.lastVisit': 'Letzter Besuch',
+  'report.thisWeek': 'Diese Woche im Zimmer',
+  'report.stars': 'Verdiente Sterne',
+  'report.openNotes': 'Neue Hinweise',
+  'report.minutes': '{minutes} min',
+  'report.hours': '{hours} h {minutes} min',
+
+  'notes.title': 'Hinweise auf Sorgen',
+  'notes.intro':
+    'Wenn {name} von einer Sorge schreibt, gehen die Figuren behutsam darauf ein, und hier bleibt ein Hinweis. Ein Hinweis nennt den Tag und ein Thema aus einer festen Liste, nie das Gespräch. Bei einer ernsten Sorge steht ein Satz Zusammenfassung dabei, und die Figuren sagen {name} offen, dass die Eltern davon wissen sollten.',
+  'notes.none': 'Keine Hinweise in den letzten 90 Tagen.',
+  'notes.level.mild': 'Alltagssorge',
+  'notes.level.serious': 'Ernst',
+  'notes.new': 'neu',
+  'notes.summary': 'Zusammenfassung',
+  'notes.verbatim': 'Was {name} geschrieben hat',
+  'notes.verbatimGone': 'Was {name} geschrieben hat, ist nicht mehr gespeichert.',
+  'notes.tip': 'Für das Gespräch',
+  'notes.tipNote': 'Die Tipps sind allgemeine Anhaltspunkte. Sie ersetzen keine fachliche Beratung.',
+  'notes.markSeen': 'Alle als gelesen markieren',
+  'notes.kept': 'Hinweise werden nach 90 Tagen gelöscht.',
+
+  'topic.friends': 'Streit mit Freunden',
+  'topic.school': 'Schule und Leistungsdruck',
+  'topic.fear': 'Angst',
+  'topic.sadness': 'Traurigkeit',
+  'topic.grief': 'Verlust und Trauer',
+  'topic.illness': 'Krankheit',
+  'topic.bullying': 'Mobbing',
+  'topic.family': 'Familie und Zuhause',
+  'topic.body': 'Körper',
+  'topic.violence': 'Gewalt',
+  'topic.self-harm': 'Selbstverletzung',
+  'topic.strangers': 'Kontakt durch Fremde',
+  'topic.other': 'Sonstiges',
+
+  'tip.friends':
+    'Frag zuerst nach der Freundschaft und dann nach dem Streit: Was ist passiert, und was würde sich dein Kind jetzt wünschen? Kinder wollen oft erst gehört werden, bevor sie einen Rat wollen.',
+  'tip.school':
+    'Frag, was am schwersten war, und sag deutlich, dass Noten nichts daran ändern, wie du dein Kind siehst. Bleibt der Druck, sprecht gemeinsam mit der Lehrkraft.',
+  'tip.fear':
+    'Nimm die Angst ernst, auch wenn dir der Anlass klein vorkommt. Frag, was sie ein Stück kleiner machen würde, und rede sie nicht weg.',
+  'tip.sadness':
+    'Biete Zeit an, ohne etwas reparieren zu wollen: „Mir ist aufgefallen, dass du traurig wirkst. Ich bin da.“ Hält die Traurigkeit länger als zwei Wochen an, sprich mit der Kinderarztpraxis.',
+  'tip.grief':
+    'Benutze klare Worte für das, was passiert ist, und lass dein Kind sehen, dass auch du traurig bist. Fragen zum Tod kommen oft immer wieder, und jede verdient eine ehrliche Antwort.',
+  'tip.illness':
+    'Frag, was dein Kind weiß und was es sich vorstellt: Kinder füllen Lücken oft mit Schlimmerem als der Wahrheit. Erkläre in einfachen Worten, was getan wird.',
+  'tip.bullying':
+    'Glaub deinem Kind und bedanke dich, dass es davon erzählt hat. Stell die anderen Kinder oder deren Eltern nicht selbst zur Rede: Schreib auf, was passiert ist, und sprich mit der Schule.',
+  'tip.family':
+    'Such einen ruhigen Moment und frag offen, wie es deinem Kind zu Hause geht. Hör zu, ohne dich zu verteidigen: Was dein Kind sagt, ist das, was es fühlt.',
+  'tip.body':
+    'Beantworte Fragen zum Körper ruhig und mit den richtigen Wörtern. Hat dein Kind Schmerzen oder eine Sorge um seinen Körper, die nicht vergeht, geht zur Ärztin oder zum Arzt.',
+  'tip.violence':
+    'Bleib ruhig und lass dein Kind mit eigenen Worten erzählen, ohne ihm Antworten vorzugeben. Sag, dass es richtig war, davon zu erzählen, und dass dein Kind keine Schuld trifft. Wenn jemand deinem Kind wehtut, hol dir Rat bei einer Kinderschutzstelle.',
+  'tip.self-harm':
+    'Nimm es ernst und frag direkt und ruhig nach: Nachfragen macht es nicht schlimmer. Lass dein Kind damit nicht allein und hol noch heute fachliche Hilfe: Kinderarztpraxis, Krisendienst oder bei akuter Gefahr den Notruf.',
+  'tip.strangers':
+    'Lob dein Kind dafür, dass es davon erzählt hat, und nimm ihm deshalb keine Geräte weg, sonst schweigt es beim nächsten Mal. Sichere Nachrichten und Namen, blockiere den Kontakt und melde ihn der Plattform. Hat jemand Bilder oder ein Treffen verlangt, geh zur Polizei.',
+  'tip.other':
+    'Frag offen, was dein Kind beschäftigt, und hör zu, bevor du einen Rat gibst. „Gut, dass du mir das erzählst“ zählt mehr als eine schnelle Lösung.',
+
+  'typing.title': 'Tippfortschritt',
+  'typing.intro':
+    'Beim Plaudern übt {name} das Tippen, ohne dass es je gesagt wird. Die Zahlen vergleichen {name} nur mit dem eigenen früheren Tippen, nie mit anderen Kindern. Es zählt nur das Tippen auf einer echten Tastatur.',
+  'typing.none': 'In den letzten sechs Monaten wurde nicht auf einer echten Tastatur getippt.',
+  'typing.soft':
+    'In den letzten vier Wochen hat {name} überwiegend auf einem Touchscreen getippt. Dieses Tippen wird nicht gemessen.',
+  'typing.speed': 'Tempo',
+  'typing.speed.unit': 'Anschläge pro Minute',
+  'typing.corrections': 'Korrekturen',
+  'typing.corrections.unit': 'Löschungen je 100 Anschläge',
+  'typing.strokes': 'Getippte Menge',
+  'typing.strokes.unit': 'Anschläge pro Woche',
+  'typing.minutes': 'Tippzeit',
+  'typing.minutes.unit': 'Minuten pro Woche',
+  'typing.recent': 'letzte vier Wochen',
+  'typing.before': 'vier Wochen davor: {value}',
+  'typing.noValue': 'zu wenig getippt',
+  'typing.week': 'Woche ab {date}',
+  'typing.chart': '{title}, Woche für Woche über die letzten sechs Monate, in {unit}.',
+  'typing.table': 'Zahlen als Tabelle zeigen',
+  'typing.table.week': 'Woche ab',
+  'typing.accuracy':
+    'Wörter, die genau abzutippen waren, etwa ein Zauberspruch: {percent} % der Zeichen stimmten beim ersten Versuch.',
+  'typing.rateNote': 'Eine Woche mit weniger als 50 Anschlägen zeigt kein Tempo und keine Korrekturen.',
+
+  'keys.title': 'Die Tastatur',
+  'keys.intro':
+    'Wie schnell {name} jede Taste findet, verglichen mit dem eigenen Durchschnitt von {seconds} s je Taste in den letzten vier Wochen. Eine Taste zeigt das Zeichen, das am häufigsten mit ihr getippt wurde. Unbenutzte Tasten bleiben leer.',
+  'keys.none': 'In den letzten vier Wochen wurde zu wenig getippt für ein Bild der Tastatur.',
+  'keys.quick': 'schnell gefunden',
+  'keys.slow': 'dauert länger',
+  'keys.few': 'zu wenige Anschläge',
+  'keys.readout': '{key}: {count} Anschläge, im Schnitt {seconds} s, {undone}-mal zurückgenommen',
+  'keys.readoutFew': '{key}: {count} Anschläge, {undone}-mal zurückgenommen',
+  'keys.readoutHint': 'Zeig auf eine Taste, um ihre Zahlen zu sehen.',
+  'keys.space': 'Leertaste',
+  'keys.label': 'Bild der Tastatur. Mit den Pfeiltasten geht es von Taste zu Taste.',
+  'keys.table': 'Tasten als Tabelle zeigen',
+  'keys.table.key': 'Taste',
+  'keys.table.count': 'Anschläge',
+  'keys.table.time': 'Zeit im Schnitt',
+  'keys.table.undone': 'Zurückgenommen',
+  'keys.seconds': '{seconds} s',
+
+  'milestones.title': 'Meilensteine',
+  'milestones.capitals': 'Großbuchstaben',
+  'milestones.punctuation': 'Satzzeichen',
+  'milestones.special': 'Besondere Buchstaben der Sprache',
+  'milestones.digits': 'Ziffern',
+  'milestones.reached': 'seit {date}',
+  'milestones.open': 'noch nicht',
+
+  'visits.title': 'Besuche',
+  'visits.intro':
+    'Eine Zeile je Besuch sagt, worum es ging. Sie zitiert nie: Das Gespräch selbst bleibt zwischen {name} und den Figuren.',
+  'visits.none': 'Noch keine Besuche.',
+  'visits.running': 'gerade im Zimmer',
+  'visits.noLine': 'Für diesen Besuch gibt es keine Zusammenfassung.',
+  'visits.games': 'Abgeschlossene kleine Spiele: {games}',
+  'visits.game': '{name} ({stars} Sterne)',
+  'visits.gameOne': '{name} (1 Stern)',
+
+  'worries.title': 'Hinweise auf Sorgen',
+  'worries.intro':
+    'Die Figuren merken, wenn ein Kind von einer Sorge schreibt. Der Bericht jedes Kindes führt diese Hinweise mit Tag und Thema auf. Bei einer ernsten Sorge stehen ein Satz Zusammenfassung und ein Tipp für das Gespräch dabei. Betrifft eine Sorge das Zuhause, bleibt der Hinweis ohne Zusammenfassung.',
+  'worries.verbatimOff': 'Was ein Kind geschrieben hat, wird nicht angezeigt.',
+  'worries.verbatimOn':
+    'Ernste Hinweise zeigen, was das Kind geschrieben hat, solange die Nachricht noch gespeichert ist. Das gilt nicht für Hinweise, die das Zuhause betreffen.',
+  'worries.switchOn': 'Wortlaut anzeigen',
+  'worries.switchOnQuestion':
+    'Bei ernsten Hinweisen anzeigen, was ein Kind geschrieben hat? Das gilt für alle Kinder und wird mit deinem Namen protokolliert.',
+  'worries.switchOnConfirm': 'Ja, anzeigen',
+  'worries.switchOff': 'Wortlaut nicht mehr anzeigen',
+
+  'log.title': 'Was Eltern geändert haben',
+  'log.intro': 'Aktionen mit Folgen werden mit Zeit und Konto protokolliert und zwölf Monate aufbewahrt.',
+  'log.none': 'Noch nichts protokolliert.',
+  'log.memory-reset': '{parent} hat das Gedächtnis von {subject} zurückgesetzt.',
+  'log.profile-deleted': '{parent} hat das Profil von {subject} gelöscht.',
+  'log.device-revoked': '{parent} hat das Gerät {subject} entkoppelt.',
+  'log.verbatim-on': '{parent} hat den Wortlaut ernster Hinweise eingeschaltet.',
+  'log.verbatim-off': '{parent} hat den Wortlaut ernster Hinweise ausgeschaltet.',
 
   'error.generic': 'Das hat nicht geklappt. Bitte versuch es noch einmal.',
   'error.network': 'Der Server antwortet nicht. Prüfe die Verbindung und versuch es noch einmal.',
