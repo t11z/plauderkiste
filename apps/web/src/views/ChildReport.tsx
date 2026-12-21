@@ -106,7 +106,7 @@ export function ChildReportView({ child, verbatimOn, onBack, onLocked, onChanged
           />
           <ErrorNote error={error} />
           <TypingSection name={name} typing={report.typing} />
-          <VisitsSection name={name} visits={report.visits} />
+          <VisitsSection visits={report.visits} />
         </>
       )}
     </Sheet>
@@ -135,7 +135,6 @@ function NotesSection({
   return (
     <section aria-labelledby="report-notes">
       <h2 id="report-notes">{t('notes.title')}</h2>
-      <p>{t('notes.intro', { name })}</p>
       {flags.length === 0 ? (
         <p className="empty">{t('notes.none')}</p>
       ) : (
@@ -241,7 +240,6 @@ function TypingSection({ name, typing }: { name: string; typing: TypingReport })
   return (
     <section aria-labelledby="report-typing">
       <h2 id="report-typing">{t('typing.title')}</h2>
-      <p>{t('typing.intro', { name })}</p>
       {soft > recent.strokes && <p className="notice">{t('typing.soft', { name })}</p>}
       {typedWeeks.length === 0 ? (
         <p className="empty">{t('typing.none')}</p>
@@ -340,12 +338,11 @@ function TypingSection({ name, typing }: { name: string; typing: TypingReport })
 
 /* ---------------------------------------------------------------------- visits */
 
-function VisitsSection({ name, visits }: { name: string; visits: VisitReport[] }) {
+function VisitsSection({ visits }: { visits: VisitReport[] }) {
   const { t, formatDate } = useI18n();
   return (
     <section aria-labelledby="report-visits">
       <h2 id="report-visits">{t('visits.title')}</h2>
-      <p>{t('visits.intro', { name })}</p>
       {visits.length === 0 ? (
         <p className="empty">{t('visits.none')}</p>
       ) : (

@@ -18,8 +18,6 @@ const en = {
   'app.never': 'never',
 
   'setup.title': 'Set up your Plauderkiste',
-  'setup.intro':
-    'This creates the first parent account. You sign in with a passkey: your device confirms it is you with fingerprint, face or PIN. There is no password.',
   'setup.recoveryIntro':
     'Enter a setup code to create a new parent account. Run "plauderkiste setup-code" in the container to get one; it is valid for 15 minutes.',
   'setup.code': 'Setup code',
@@ -36,7 +34,6 @@ const en = {
   'landing.parents': 'Parent area',
 
   'gate.title': 'Parent area',
-  'gate.intro': 'The parent area opens with your passkey, every time.',
   'gate.submit': 'Continue with passkey',
   'gate.lost': 'Lost every passkey?',
 
@@ -127,8 +124,6 @@ const en = {
   'parent.leave': 'Leave parent area',
 
   'children.title': 'Children',
-  'children.intro':
-    'Each child gets a profile of its own. A profile holds a nickname and a picture, never a real name, birthday or photo.',
   'children.none': 'No child profile yet.',
   'children.add': 'Add a child',
   'children.edit': 'Edit',
@@ -164,8 +159,6 @@ const en = {
   'children.gamesOff': 'Small games switched off: {kinds}.',
   'children.gamesNone': 'No small games: the room is conversation only.',
   'games.title': 'Small games for {name}',
-  'games.intro':
-    'Now and then a character suggests a small game: telling about the day, inventing a story, a riddle, a spell to type. Your child can always say no or simply go on talking. A finished game earns one to three stars. Untick a kind, and the characters stop suggesting it. With all six unticked, the room is conversation only.',
   'games.running': 'A game of a kind you untick that is under way ends quietly.',
   'games.kind.telling': 'Telling',
   'games.kind.telling.hint': 'About the school day, the weekend, a dream, an animal.',
@@ -182,16 +175,12 @@ const en = {
   'games.kind.planning.hint':
     'Planning a party, a letter in a bottle that is answered at a later visit, a story that goes on over several days.',
   'exclusions.title': 'Characters for {name}',
-  'exclusions.intro':
-    'Your child puts the room together: it picks the place and three to seven of these characters. Untick a character, and your child cannot choose it. You need not give a reason. At least three stay allowed.',
   'exclusions.leaving':
     'A character that is in the room when you exclude it has left before the next scene. For your child it is away travelling.',
   'exclusions.allowed': '{count} of {total} allowed',
   'exclusions.inRoom': 'in the room now',
 
   'helpline.title': 'Child helpline',
-  'helpline.intro':
-    'When a child writes about something serious, the room shows a calm card: it says to talk to a trusted grown-up and names a helpline for children. The characters point to the card and never say a number themselves. Choose your country so that the card shows the right number.',
   'helpline.country': 'Country',
   'helpline.none': 'No country chosen',
   'helpline.noneHint': 'Without a country the card only points to trusted grown-ups.',
@@ -199,8 +188,6 @@ const en = {
   'helpline.missing': 'Your country is not in the list? Then there is no checked entry for it yet.',
 
   'devices.title': 'Devices',
-  'devices.intro':
-    'A paired device shows only the child view and only the profiles you unlock for it. The parent area still asks for your passkey there.',
   'devices.none': 'No device is paired yet.',
   'devices.thisDevice': 'this device',
   'devices.lastUsed': 'last used {date}',
@@ -219,7 +206,6 @@ const en = {
     'Open Plauderkiste on the other device and enter this code, or scan the picture. Valid for 15 minutes, once.',
 
   'parents.title': 'Parents and passkeys',
-  'parents.intro': 'All parents have the same rights. Each signs in with passkeys of their own.',
   'parents.passkeyCount': '{count} passkeys',
   'parents.passkeyCountOne': '1 passkey',
   'parents.removeQuestion': 'Remove the account of {name}? Their passkeys stop working at once.',
@@ -236,8 +222,6 @@ const en = {
   'parents.copied': 'Copied',
 
   'model.title': 'Language model',
-  'model.intro':
-    'A language model plays the characters. The server sends the conversation to the provider you choose and to nobody else. The browser never sees a key.',
   'model.demo': 'No model is chosen: the room runs in demo mode with prepared answers, and nothing leaves this server.',
   'model.current': 'In use: {provider}, model {model}',
   'model.toDemo': 'Back to demo mode',
@@ -310,8 +294,6 @@ const en = {
   'report.hours': '{hours} h {minutes} min',
 
   'notes.title': 'Notes about worries',
-  'notes.intro':
-    'When {name} writes about a worry, the characters respond with care and a note is kept here. A note names the day and a topic from a fixed list, never the conversation. For a serious worry there is one sentence of summary, and the characters tell {name} openly that the parents should know.',
   'notes.none': 'No notes in the last 90 days.',
   'notes.level.mild': 'Everyday worry',
   'notes.level.serious': 'Serious',
@@ -366,8 +348,6 @@ const en = {
     'Ask openly what is on your child’s mind, and listen before you give advice. “I am glad you tell me” matters more than a quick solution.',
 
   'typing.title': 'Typing progress',
-  'typing.intro':
-    'While chatting, {name} practises typing without being told so. The numbers compare {name} only with {name}’s own earlier typing, never with other children. Only typing on a physical keyboard counts.',
   'typing.none': 'No typing on a physical keyboard in the last six months.',
   'typing.soft': 'In the last four weeks {name} mostly typed on a touch screen. That typing is not measured.',
   'typing.speed': 'Speed',
@@ -417,8 +397,6 @@ const en = {
   'milestones.open': 'not yet',
 
   'visits.title': 'Visits',
-  'visits.intro':
-    'One line per visit says what it was about. It never quotes: the conversation itself stays between {name} and the characters.',
   'visits.none': 'No visits yet.',
   'visits.running': 'in the room now',
   'visits.noLine': 'No summary for this visit.',
@@ -427,8 +405,6 @@ const en = {
   'visits.gameOne': '{name} (1 star)',
 
   'worries.title': 'Notes about worries',
-  'worries.intro':
-    'The characters notice when a child writes about a worry. The report of each child lists these notes with day and topic. For a serious worry there is one sentence of summary and a tip for the conversation. If a worry concerns the home, the note stays without a summary.',
   'worries.verbatimOff': 'What a child wrote is not shown.',
   'worries.verbatimOn':
     'Serious notes show what the child wrote, as long as the message is still stored. This does not apply to notes that concern the home.',
@@ -439,7 +415,6 @@ const en = {
   'worries.switchOff': 'Stop showing the wording',
 
   'log.title': 'What parents changed',
-  'log.intro': 'Actions with consequences are logged with time and account, and kept for twelve months.',
   'log.none': 'Nothing logged yet.',
   'log.memory-reset': '{parent} reset the memory of {subject}.',
   'log.profile-deleted': '{parent} deleted the profile of {subject}.',
@@ -483,8 +458,6 @@ const de: Record<TextKey, string> = {
   'app.never': 'nie',
 
   'setup.title': 'Plauderkiste einrichten',
-  'setup.intro':
-    'Hier entsteht das erste Elternkonto. Die Anmeldung läuft über einen Passkey: Dein Gerät bestätigt per Fingerabdruck, Gesicht oder PIN, dass du es bist. Ein Passwort gibt es nicht.',
   'setup.recoveryIntro':
     'Mit einem Einrichtungscode legst du ein neues Elternkonto an. Den Code liefert "plauderkiste setup-code" im Container; er gilt 15 Minuten.',
   'setup.code': 'Einrichtungscode',
@@ -501,7 +474,6 @@ const de: Record<TextKey, string> = {
   'landing.parents': 'Elternbereich',
 
   'gate.title': 'Elternbereich',
-  'gate.intro': 'Der Elternbereich öffnet sich mit deinem Passkey, jedes Mal.',
   'gate.submit': 'Weiter mit Passkey',
   'gate.lost': 'Alle Passkeys verloren?',
 
@@ -592,8 +564,6 @@ const de: Record<TextKey, string> = {
   'parent.leave': 'Elternbereich verlassen',
 
   'children.title': 'Kinder',
-  'children.intro':
-    'Jedes Kind bekommt ein eigenes Profil. Darin stehen ein Spitzname und ein Bild, nie Klarname, Geburtstag oder Foto.',
   'children.none': 'Noch kein Kinderprofil.',
   'children.add': 'Kind hinzufügen',
   'children.edit': 'Bearbeiten',
@@ -629,8 +599,6 @@ const de: Record<TextKey, string> = {
   'children.gamesOff': 'Abgeschaltete kleine Spiele: {kinds}.',
   'children.gamesNone': 'Keine kleinen Spiele: im Zimmer wird nur geplaudert.',
   'games.title': 'Kleine Spiele für {name}',
-  'games.intro':
-    'Ab und zu schlägt eine Figur ein kleines Spiel vor: vom Tag erzählen, eine Geschichte erfinden, ein Rätsel, ein Zauberspruch zum Abtippen. Dein Kind kann immer Nein sagen oder einfach weiterreden. Ein fertiges Spiel bringt einen bis drei Sterne. Nimm den Haken bei einer Art weg, und die Figuren schlagen sie nicht mehr vor. Ohne einen einzigen Haken wird im Zimmer nur geplaudert.',
   'games.running': 'Läuft gerade ein Spiel einer Art, die du abwählst, endet es still.',
   'games.kind.telling': 'Erzählen',
   'games.kind.telling.hint': 'Vom Schultag, vom Wochenende, von einem Traum, von einem Tier.',
@@ -649,16 +617,12 @@ const de: Record<TextKey, string> = {
   'games.kind.planning.hint':
     'Eine Party planen, eine Flaschenpost, die bei einem späteren Besuch beantwortet wird, eine Geschichte über mehrere Tage.',
   'exclusions.title': 'Figuren für {name}',
-  'exclusions.intro':
-    'Dein Kind stellt das Zimmer selbst zusammen: Es sucht den Ort aus und drei bis sieben dieser Figuren. Nimm den Haken bei einer Figur weg, und dein Kind kann sie nicht auswählen. Einen Grund musst du nicht angeben. Mindestens drei bleiben erlaubt.',
   'exclusions.leaving':
     'Ist eine Figur gerade im Zimmer, wenn du sie abwählst, ist sie vor der nächsten Szene gegangen. Für dein Kind ist sie verreist.',
   'exclusions.allowed': '{count} von {total} erlaubt',
   'exclusions.inRoom': 'gerade im Zimmer',
 
   'helpline.title': 'Hilfetelefon für Kinder',
-  'helpline.intro':
-    'Schreibt ein Kind von etwas Ernstem, zeigt der Raum eine ruhige Karte: Sie rät, mit einem vertrauten Erwachsenen zu sprechen, und nennt ein Hilfetelefon für Kinder. Die Figuren weisen auf die Karte hin und sagen selbst nie eine Nummer. Wählt euer Land, damit die Karte die richtige Nummer zeigt.',
   'helpline.country': 'Land',
   'helpline.none': 'Kein Land gewählt',
   'helpline.noneHint': 'Ohne Land weist die Karte nur auf vertraute Erwachsene hin.',
@@ -666,8 +630,6 @@ const de: Record<TextKey, string> = {
   'helpline.missing': 'Euer Land fehlt in der Liste? Dann gibt es dafür noch keinen geprüften Eintrag.',
 
   'devices.title': 'Geräte',
-  'devices.intro':
-    'Ein gekoppeltes Gerät zeigt nur die Kinderansicht und nur die Profile, die du dafür freischaltest. Der Elternbereich verlangt auch dort deinen Passkey.',
   'devices.none': 'Noch kein Gerät gekoppelt.',
   'devices.thisDevice': 'dieses Gerät',
   'devices.lastUsed': 'zuletzt benutzt {date}',
@@ -686,7 +648,6 @@ const de: Record<TextKey, string> = {
     'Öffne die Plauderkiste auf dem anderen Gerät und gib diesen Code ein, oder scanne das Bild. Gilt 15 Minuten und nur einmal.',
 
   'parents.title': 'Eltern und Passkeys',
-  'parents.intro': 'Alle Eltern haben dieselben Rechte. Jedes Elternteil meldet sich mit eigenen Passkeys an.',
   'parents.passkeyCount': '{count} Passkeys',
   'parents.passkeyCountOne': '1 Passkey',
   'parents.removeQuestion': 'Das Konto von {name} entfernen? Die Passkeys dazu funktionieren sofort nicht mehr.',
@@ -704,8 +665,6 @@ const de: Record<TextKey, string> = {
   'parents.copied': 'Kopiert',
 
   'model.title': 'Sprachmodell',
-  'model.intro':
-    'Ein Sprachmodell spielt die Figuren. Der Server schickt das Gespräch an den Anbieter, den du wählst, und an niemanden sonst. Der Browser sieht nie einen Schlüssel.',
   'model.demo':
     'Es ist kein Modell gewählt: Das Zimmer läuft im Vorführmodus mit vorbereiteten Antworten, und nichts verlässt diesen Server.',
   'model.current': 'In Verwendung: {provider}, Modell {model}',
@@ -780,8 +739,6 @@ const de: Record<TextKey, string> = {
   'report.hours': '{hours} h {minutes} min',
 
   'notes.title': 'Hinweise auf Sorgen',
-  'notes.intro':
-    'Wenn {name} von einer Sorge schreibt, gehen die Figuren behutsam darauf ein, und hier bleibt ein Hinweis. Ein Hinweis nennt den Tag und ein Thema aus einer festen Liste, nie das Gespräch. Bei einer ernsten Sorge steht ein Satz Zusammenfassung dabei, und die Figuren sagen {name} offen, dass die Eltern davon wissen sollten.',
   'notes.none': 'Keine Hinweise in den letzten 90 Tagen.',
   'notes.level.mild': 'Alltagssorge',
   'notes.level.serious': 'Ernst',
@@ -836,8 +793,6 @@ const de: Record<TextKey, string> = {
     'Frag offen, was dein Kind beschäftigt, und hör zu, bevor du einen Rat gibst. „Gut, dass du mir das erzählst“ zählt mehr als eine schnelle Lösung.',
 
   'typing.title': 'Tippfortschritt',
-  'typing.intro':
-    'Beim Plaudern übt {name} das Tippen, ohne dass es je gesagt wird. Die Zahlen vergleichen {name} nur mit dem eigenen früheren Tippen, nie mit anderen Kindern. Es zählt nur das Tippen auf einer echten Tastatur.',
   'typing.none': 'In den letzten sechs Monaten wurde nicht auf einer echten Tastatur getippt.',
   'typing.soft':
     'In den letzten vier Wochen hat {name} überwiegend auf einem Touchscreen getippt. Dieses Tippen wird nicht gemessen.',
@@ -888,8 +843,6 @@ const de: Record<TextKey, string> = {
   'milestones.open': 'noch nicht',
 
   'visits.title': 'Besuche',
-  'visits.intro':
-    'Eine Zeile je Besuch sagt, worum es ging. Sie zitiert nie: Das Gespräch selbst bleibt zwischen {name} und den Figuren.',
   'visits.none': 'Noch keine Besuche.',
   'visits.running': 'gerade im Zimmer',
   'visits.noLine': 'Für diesen Besuch gibt es keine Zusammenfassung.',
@@ -898,8 +851,6 @@ const de: Record<TextKey, string> = {
   'visits.gameOne': '{name} (1 Stern)',
 
   'worries.title': 'Hinweise auf Sorgen',
-  'worries.intro':
-    'Die Figuren merken, wenn ein Kind von einer Sorge schreibt. Der Bericht jedes Kindes führt diese Hinweise mit Tag und Thema auf. Bei einer ernsten Sorge stehen ein Satz Zusammenfassung und ein Tipp für das Gespräch dabei. Betrifft eine Sorge das Zuhause, bleibt der Hinweis ohne Zusammenfassung.',
   'worries.verbatimOff': 'Was ein Kind geschrieben hat, wird nicht angezeigt.',
   'worries.verbatimOn':
     'Ernste Hinweise zeigen, was das Kind geschrieben hat, solange die Nachricht noch gespeichert ist. Das gilt nicht für Hinweise, die das Zuhause betreffen.',
@@ -910,7 +861,6 @@ const de: Record<TextKey, string> = {
   'worries.switchOff': 'Wortlaut nicht mehr anzeigen',
 
   'log.title': 'Was Eltern geändert haben',
-  'log.intro': 'Aktionen mit Folgen werden mit Zeit und Konto protokolliert und zwölf Monate aufbewahrt.',
   'log.none': 'Noch nichts protokolliert.',
   'log.memory-reset': '{parent} hat das Gedächtnis von {subject} zurückgesetzt.',
   'log.profile-deleted': '{parent} hat das Profil von {subject} gelöscht.',

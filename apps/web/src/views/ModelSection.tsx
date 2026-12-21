@@ -77,7 +77,6 @@ export function ModelSection({ overview, act }: { overview: ParentOverview; act:
   return (
     <section aria-labelledby="model-title">
       <h2 id="model-title">{t('model.title')}</h2>
-      <p>{t('model.intro')}</p>
 
       {failing && (
         <Failing
