@@ -117,6 +117,11 @@ export const api = {
   /** The kinds of quests the characters do not offer to this child. */
   setQuestTypes: (id: string, off: QuestType[]) =>
     call<ChildRoom>('PUT', `/api/parent/children/${encodeURIComponent(id)}/quest-types`, { off }),
+  /** The daily limit of a child in minutes, or null for none. It holds at once, also for today. */
+  setDayLimit: (id: string, minutes: number | null) =>
+    call<ChildRoom>('PUT', `/api/parent/children/${encodeURIComponent(id)}/day-limit`, { minutes }),
+  /** More time for the day that is running. */
+  extendDay: (id: string) => call<ChildRoom>('POST', `/api/parent/children/${encodeURIComponent(id)}/day-limit/extend`),
   createChild: (input: ChildInput) => call<Child>('POST', '/api/parent/children', input),
   updateChild: (id: string, input: ChildInput) =>
     call<Child>('PUT', `/api/parent/children/${encodeURIComponent(id)}`, input),

@@ -7,7 +7,7 @@ import type { Memory } from '../memory-store.ts';
 import { buildPrompt, catchphrasesOf, RETRY_NOTE } from './prompt.ts';
 import type { QuestCue } from './quests.ts';
 import { applyHardRules, limitCatchphrases } from './rules.ts';
-import type { SceneEvent } from './types.ts';
+import type { Closing, SceneEvent } from './types.ts';
 
 /**
  * One conversational step: prompt, model call, hard rules, one retry, fallback line
@@ -30,6 +30,8 @@ export type DirectorInput = {
   helpline?: Helpline | null;
   /** What the director is to know about a quest in this scene (section 8). */
   quest?: QuestCue | null;
+  /** The day's time is nearly or fully used up (section 4.6). */
+  closing?: Closing | null;
   event: SceneEvent;
   turn?: number;
   signal?: AbortSignal;

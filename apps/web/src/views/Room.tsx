@@ -166,6 +166,11 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
               {t('room.reconnecting')}
             </p>
           )}
+          {status === 'night' && (
+            <p className="room-chip" role="status">
+              {t('room.night')}
+            </p>
+          )}
           {snapshot.helpline && <HelpCard card={snapshot.helpline} t={t} />}
           {state.starBurst && <StarBurst key={state.starBurst.id} earned={state.starBurst.earned} t={t} />}
           <History
@@ -229,6 +234,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
         onShop={canShop ? openShop : null}
         to={to}
         ready={live}
+        locked={status === 'night'}
         historyOpen={historyOpen}
         focusSignal={focusSignal}
         onSend={onSend}

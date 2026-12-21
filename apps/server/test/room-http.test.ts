@@ -477,6 +477,7 @@ describe('characters the parents exclude', () => {
       cast: ['bolle', 'flora', 'knurr'],
       excluded: ['pixel', 'mimi'],
       questTypesOff: [],
+      day: { limit: 30, extra: 0, used: 0 },
     });
     // Allowing a character again does not put it back into the room. The child can seat it again.
     expect((await exclude(child.id, parent, [])).json()).toMatchObject({
@@ -530,6 +531,7 @@ describe('characters the parents exclude', () => {
         cast: ['bolle', 'pixel', 'flora', 'knurr', 'mimi'],
         excluded: [],
         questTypesOff: [],
+        day: { limit: 30, extra: 0, used: 0 },
       },
       {
         childId: sam.child.id,
@@ -537,6 +539,7 @@ describe('characters the parents exclude', () => {
         cast: ['bolle', 'mimi', 'pixel'],
         excluded: ['knurr'],
         questTypesOff: [],
+        day: { limit: 30, extra: 0, used: 0 },
       },
     ]);
     expect(overview.places.map((place: { name: string }) => place.name)).toEqual([

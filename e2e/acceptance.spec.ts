@@ -768,3 +768,78 @@ test('the parents read a report about the child: visits, typing and notes, and n
   await button(parent, 'Back to the parent area').click();
   await expect(heading(parent, 'Children')).toBeVisible();
 });
+
+test('the day in the room ends when its time is used up, and the parents can give more', async () => {
+  await parent.reload();
+  await confirmWithPasskey(parent);
+  const children = parent.getByRole('region', { name: 'Children' });
+  const kim = children.getByRole('listitem').filter({ hasText: 'Kim' });
+  const form = children.locator('form').filter({ hasText: 'Time in the room for Kim' });
+  const log = parent.getByRole('region', { name: 'What parents changed' });
+
+  // The visits of this story took a few of Kim's thirty minutes.
+  await expect(kim).toContainText(/Today: [1-9]\d* of 30 min/);
+
+  // The parents choose the daily limit from a list. It holds at once.
+  await kim.getByRole('button', { name: 'Time' }).click();
+  await form.getByLabel('Daily limit').selectOption({ label: '45 min' });
+  await button(form, 'Save').click();
+  await expect(kim).toContainText(/Today: [1-9]\d* of 45 min/);
+
+  // The list starts at ten minutes. A limit of one minute, set the way the page sets it, lets the
+  // story reach the end of the day without waiting for it.
+  const status = await parent.evaluate(async () => {
+    const overview = (await (await fetch('/api/parent/overview?language=en')).json()) as {
+      children: { id: string; nickname: string }[];
+    };
+    const id = overview.children.find((child) => child.nickname === 'Kim')?.id ?? '';
+    const response = await fetch(`/api/parent/children/${id}/day-limit`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ minutes: 1 }),
+    });
+    return response.status;
+  });
+  expect(status).toBe(200);
+
+  const room = await parent.context().newPage();
+  try {
+    await room.goto('/');
+    await button(room, 'Kim').click();
+    // Everyone sleeps. Nobody greets, nothing can be written or pressed, and the page says nothing of time.
+    await expect(room.getByText('Shh! Everyone is asleep. See you tomorrow!')).toBeVisible();
+    await expect(room.locator('.stage.night')).toBeVisible();
+    await expect(room.locator('.cast .char[data-mood="asleep"]').first()).toBeVisible();
+    await expect(room.locator('.cast .char:not([data-mood="asleep"])')).toHaveCount(0);
+    await expect(messageBox(room)).toBeDisabled();
+    await expect(button(room, 'Send')).toBeDisabled();
+    await expect(bubbles(room)).toHaveCount(0);
+    await expect(button(room, /^Write to /)).toHaveCount(0);
+    await expect(room.locator('.room-chip')).not.toContainText(/limit|minute|parent/i);
+
+    // The parents give fifteen minutes more for today, and that is logged with the account.
+    await kim.getByRole('button', { name: 'Time' }).click();
+    await button(form, '15 min more today').click();
+    await expect(form.getByText(/Today: [1-9]\d* of 16 min/)).toBeVisible();
+    await button(form, 'Cancel').click();
+    await expect(log.getByText('Alex gave Kim more time for the day.')).toBeVisible();
+
+    // The child's page asks now and then, and whenever it is looked at again: the room wakes by itself.
+    await room.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(room.locator('.stage.night')).toHaveCount(0, SCENE);
+    await expect(bubbles(room).first()).toBeVisible(SCENE);
+    await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+    await expect(room.locator('.cast .char[data-mood="asleep"]')).toHaveCount(0);
+    await expect(messageBox(room)).toBeEnabled();
+    await button(room, 'Go out').click();
+    await expect(heading(room, 'Who is chatting today?')).toBeVisible();
+  } finally {
+    await room.close();
+  }
+
+  // Back to thirty minutes. What was given for today stays for today.
+  await kim.getByRole('button', { name: 'Time' }).click();
+  await form.getByLabel('Daily limit').selectOption({ label: '30 min' });
+  await button(form, 'Save').click();
+  await expect(kim).toContainText(/Today: [1-9]\d* of 45 min/);
+});

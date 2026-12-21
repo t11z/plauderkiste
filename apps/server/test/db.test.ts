@@ -127,6 +127,43 @@ describe('migrations', () => {
     db.close();
   });
 
+  it('carry the visits of the eighth release over to the daily limit, with every message they hold', () => {
+    const db = openDb(join(dir, 'a.sqlite'));
+    migrate(db, { migrations: MIGRATIONS.slice(0, 8) });
+    const child = store.createChild(
+      db,
+      { nickname: 'Kim', address: 'neutral', avatar: 'star', language: 'en', readingLevel: 2 },
+      1,
+    );
+    const visit = db.prepare(
+      'INSERT INTO play_sessions (id, child_id, started_at, ended_at, end_reason) VALUES (?, ?, ?, ?, ?)',
+    );
+    visit.run('s1', child.id, 10, 20, 'left');
+    visit.run('s2', child.id, 30, 40, 'silence');
+    visit.run('s3', child.id, 50, null, null);
+    db.prepare(
+      "INSERT INTO messages (id, child_id, session_id, at, author, text) VALUES ('m1', ?, 's1', 11, 'child', 'Hello')",
+    ).run(child.id);
+    db.prepare("INSERT INTO room_setups (child_id, backdrop, cast_ids) VALUES (?, 'bakery', '[]')").run(child.id);
+
+    expect(migrate(db)).toMatchObject({ from: 8, to: LATEST_SCHEMA_VERSION });
+    // The column that says how a visit ended was replaced, and what it said is still there.
+    const reasons = db.prepare('SELECT id, end_reason FROM play_sessions ORDER BY started_at').all();
+    expect(reasons).toEqual([
+      { id: 's1', end_reason: 'left' },
+      { id: 's2', end_reason: 'silence' },
+      { id: 's3', end_reason: null },
+    ]);
+    expect(memories.sessionMessages(db, 's1').map((message) => message.text)).toEqual(['Hello']);
+    // A visit can now end because the day's time is used up, and in no way the room does not know.
+    rooms.endPlaySession(db, 's3', 'limit', 60, { backdrop: 'bakery', cast: [] });
+    expect(db.prepare("SELECT end_reason FROM play_sessions WHERE id = 's3'").get()).toEqual({ end_reason: 'limit' });
+    expect(() => db.prepare("UPDATE play_sessions SET end_reason = 'tired' WHERE id = 's1'").run()).toThrow(/CHECK/);
+    // Every child starts with thirty minutes a day, whether it has a room already or not.
+    expect(rooms.dayLimit(db, child.id, 100)).toEqual({ limit: 30, extra: 0 });
+    db.close();
+  });
+
   it('write a backup of the old state before a later release changes the schema', () => {
     const db = openDb(join(dir, 'a.sqlite'));
     migrate(db);

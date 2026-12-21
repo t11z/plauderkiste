@@ -33,6 +33,8 @@ type Lines = {
   wrote: Line[][];
   idle: Line[][];
   reaction: Line[];
+  /** The last line of a scene once the characters begin to say goodbye for the day. */
+  winding: Line;
   /** What the character that leads a quest says as it goes along. The offer itself comes from the catalogue. */
   quest: {
     taken: string;
@@ -102,6 +104,7 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
       ],
     ],
     reaction: [{ by: 0, to: 'child', text: 'Oh, a {emoji}! Thank you, {child}.' }],
+    winding: { by: 1, to: 'child', text: 'I am getting sleepy, {child}. See you next time!' },
     quest: {
       taken: "Lovely, {child}! Then let's begin.",
       next: 'Good! And what comes next?',
@@ -173,6 +176,7 @@ const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
       ],
     ],
     reaction: [{ by: 0, to: 'child', text: 'Oh, ein {emoji}! Danke, {child}.' }],
+    winding: { by: 1, to: 'child', text: 'Ich werde langsam müde, {child}. Bis zum nächsten Mal!' },
     quest: {
       taken: 'Schön, {child}! Dann fangen wir an.',
       next: 'Gut! Und was kommt dann?',
@@ -276,7 +280,7 @@ export function fakeScene(hint: SceneHint): Scene {
   const back = [hello, event.type === 'session-start' && event.signpost ? texts.signpost : texts.back[1]].flatMap(
     (line) => line ?? [],
   );
-  const lines =
+  const written =
     event.type === 'session-start'
       ? event.firstVisit
         ? texts.first
@@ -294,6 +298,14 @@ export function fakeScene(hint: SceneHint): Scene {
               : quietIsSecond && answer.length < 2
                 ? pick(texts.wrote, turn + 1)
                 : answer;
+  // Near the end of the day the last word of a scene is a first goodbye. Once the time is used
+  // up, a scene is one short answer: the goodbye itself is the room's own line.
+  const lines =
+    hint.closing === 'soon'
+      ? [...written.slice(0, Math.max(written.length - 1, 1)), texts.winding]
+      : hint.closing === 'now'
+        ? written.slice(0, 1)
+        : written;
   const fill = (text: string) =>
     text
       .replaceAll('{child}', hint.childName)

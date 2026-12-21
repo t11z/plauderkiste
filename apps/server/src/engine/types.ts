@@ -34,6 +34,9 @@ export type DigestHint = {
 };
 
 /** Enough for the built-in fake provider to pick a prepared scene without reading the prompt. */
+/** How near the end of the day's time a scene is (section 4.6). */
+export type Closing = 'soon' | 'now';
+
 export type SceneHint = {
   cast: { id: PersonaId; name: string }[];
   childName: string;
@@ -50,6 +53,11 @@ export type SceneHint = {
   lastVisit: string | null;
   /** What the scene is to do about a quest, if anything. */
   quest: QuestCue | null;
+  /**
+   * The day's time in the room is running out (section 4.6). soon: the characters begin to say
+   * goodbye. now: it is used up, and this scene only answers what the child still wrote.
+   */
+  closing: Closing | null;
   event: SceneEvent;
   /** Number of messages shown so far. Rotates speakers and lines, so the fake is varied but not random. */
   turn: number;

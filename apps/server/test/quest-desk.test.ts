@@ -177,6 +177,27 @@ describe('when a quest is offered', () => {
   });
 });
 
+describe('while the characters say goodbye for the day', () => {
+  it('no quest is drawn or offered, and one that is under way goes on', () => {
+    const s = setup();
+    const { desk, say, until } = s.visit();
+    desk.windDown(true);
+    for (let message = 0; message < 6; message++) expect(say('Hallo ihr alle')).toBeNull();
+    expect(s.all()).toEqual([]);
+    // The parents gave more time: the desk works as before.
+    desk.windDown(false);
+    expect(until('offer')).toMatchObject({ kind: 'offer' });
+    expect(say('Au ja!', 'active')).toMatchObject({ kind: 'offered' });
+    desk.windDown(true);
+    // What the child began is not taken away from it.
+    expect(say('Wir hatten Sport und ich war im Tor drin', 'active', { counts: true })).toMatchObject({
+      kind: 'active',
+      done: 0,
+    });
+    expect(s.last()).toMatchObject({ state: 'active', contributions: 1 });
+  });
+});
+
 describe('a quest the director judges', () => {
   it('runs from the offer to the stars, and the child is measured by what it typed for it', () => {
     const s = setup();

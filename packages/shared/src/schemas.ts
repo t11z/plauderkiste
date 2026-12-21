@@ -127,6 +127,8 @@ export const verbatimInput = z.object({ on: z.boolean() });
  */
 /** The kinds of quests a child is not offered. An empty list switches all of them on. */
 export const questTypesInput = z.object({ off: z.array(z.enum(QUEST_TYPES)).max(QUEST_TYPES.length) });
+/** The daily limit of a child in minutes (section 4.6). null: the parents set none. */
+export const dayLimitInput = z.object({ minutes: z.number().int().min(1).max(240).nullable() });
 
 export function sceneSchema(castIds: readonly string[]) {
   const [first, ...rest] = castIds;

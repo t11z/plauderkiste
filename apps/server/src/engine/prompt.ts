@@ -6,7 +6,7 @@ import { memoryBlock } from './memory.ts';
 import { type QuestCue, questBlock } from './quests.ts';
 import { quietCharacter, restedCharacters } from './rules.ts';
 import { hostOf } from './stage.ts';
-import type { SceneEvent, SceneHint } from './types.ts';
+import type { Closing, SceneEvent, SceneHint } from './types.ts';
 
 /**
  * Builds the director's prompt in the fixed order of specification section 5.3. The first part
@@ -281,6 +281,18 @@ function eventBlock(event: SceneEvent, names: ReadonlyMap<string, string>, setti
 }
 
 /**
+ * The end of the day's time (section 4.6). The director learns that the visit ends and nothing
+ * about why: a clock or a limit in a bubble would turn the goodbye into a countdown, and the
+ * parents into the ones who end the fun. A worry of the child outranks the goodbye in both.
+ */
+const CLOSING_BLOCKS: Record<Closing, string> = {
+  soon: `# Time to say goodbye
+The visit ends in a few minutes: the characters are getting tired and will go to sleep. In this scene they begin to say goodbye, calmly and warmly. They still answer what the child wrote. One of them says in its own way that it is getting sleepy, and that it looks forward to the next time. Nobody opens a new topic, suggests a game or asks a question that needs a long answer. Nobody mentions a clock, minutes, a limit, a rule or the parents, and nobody makes the child feel that it did something wrong. If the child has a worry, the worry comes first.`,
+  now: `# The visit is ending
+The characters are falling asleep. This scene only answers what the child just wrote: one or two short bubbles, warm and calm. Nobody asks the child a question, opens a new topic or suggests a game. Right after this scene one of the characters says the goodbye for today, so nobody says goodbye or good night in this scene. Nobody mentions a clock, minutes, a limit, a rule or the parents, and nobody makes the child feel that it did something wrong. If the child has a worry, the worry comes first and gets all the care the rules ask for.`,
+};
+
+/**
  * Tells the director for this one scene who may use a catchphrase. A general rule about how often
  * did not hold in the measurement, a concrete one per scene is easier to follow, and the room
  * enforces it afterwards in any case (limitCatchphrases).
@@ -354,6 +366,8 @@ export type PromptInput = {
   helpline?: Helpline | null;
   /** What the director is to know about a quest in this scene, with the names of the characters filled in. */
   quest?: QuestCue | null;
+  /** The day's time is nearly or fully used up (section 4.6). */
+  closing?: Closing | null;
   event: SceneEvent;
   /** How many messages the room has seen in total. Only the fake provider uses it. */
   turn?: number;
@@ -388,6 +402,8 @@ export function buildPrompt(input: PromptInput): {
   const opening = event.type === 'session-start' || event.type === 'arrived';
   const due = opening || (event.type === 'idle' && event.count === 1);
   const first = event.type === 'session-start' && event.firstVisit;
+  // Not on the very first visit: its scene is the introduction.
+  const closing = first ? null : (input.closing ?? null);
   const occasion = due && !first ? (input.occasion ?? null) : null;
   const since = input.since ?? Number.NEGATIVE_INFINITY;
   const history = input.history.filter((message) => message.at >= since).slice(-HISTORY_LENGTH);
@@ -419,6 +435,7 @@ export function buildPrompt(input: PromptInput): {
       occasion,
       quiet: quiet ? (names.get(quiet) ?? null) : null,
     }),
+    closing ? CLOSING_BLOCKS[closing] : null,
     catchphraseBlock(cast, phrases, names, rested),
   ];
   return {
@@ -441,6 +458,7 @@ export function buildPrompt(input: PromptInput): {
       quiet,
       lastVisit: lastPlace ? backdropName(lastPlace, child.language) : null,
       quest: input.quest ?? null,
+      closing,
       event,
       turn: input.turn ?? input.history.length,
     },

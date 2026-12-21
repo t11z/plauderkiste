@@ -205,6 +205,11 @@ export type RoomSnapshot = {
   /** The stars the child has to spend. The only number the child view ever shows (section 4.7). */
   stars: number;
   shop: Shop;
+  /**
+   * Today's time in the room is used up (section 4.6): the characters sleep until tomorrow and the
+   * room takes nothing in. The child view never learns how much time there is, only that it is over.
+   */
+  asleep: boolean;
 };
 
 export type RoomEvent =
@@ -224,4 +229,31 @@ export type RoomEvent =
   | { type: 'shop'; stars: number; shop: Shop }
   /** The same profile was opened on another device, which now owns the room. */
   | { type: 'taken-over' }
-  | { type: 'closed'; reason: 'left' | 'silence' };
+  /** limit: today's time is used up, and the characters have gone to sleep (section 4.6). */
+  | { type: 'closed'; reason: 'left' | 'silence' | 'limit' }
+  /**
+   * The only event of a channel that was opened when today's time was used up already: what the
+   * sleeping room looks like. Nobody entered, and the channel closes after it.
+   */
+  | { type: 'night'; snapshot: RoomSnapshot };
+
+/* ------------------------------------------------------------------ daily limit */
+
+/** The daily limit a new profile starts with, in minutes (section 4.6). */
+export const DEFAULT_DAY_LIMIT = 30;
+/** What the parent area offers as a daily limit, in minutes. */
+export const DAY_LIMIT_OPTIONS = [10, 15, 20, 30, 45, 60, 90, 120] as const;
+/** What one press of "more time today" adds, in minutes. */
+export const DAY_EXTENSION = 15;
+/** The most that parents can add to one day, in minutes. */
+export const MAX_DAY_EXTRA = 240;
+
+/** A child's time in the room today, in whole minutes (section 4.6). Only the parent area sees it. */
+export type DayBudget = {
+  /** The daily limit, or null if the parents set none. */
+  limit: number | null;
+  /** What the parents added for today. */
+  extra: number;
+  /** How long the child has been in the room today, a visit that is running included. */
+  used: number;
+};
