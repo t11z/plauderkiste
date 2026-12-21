@@ -861,6 +861,10 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
 
   app.post('/api/room/:childId/messages', messageLimit, async (request: RoomRequest) => {
     const input = roomMessageInput.parse(request.body);
+    // Sums that are not well-formed never turn a message away. A meter that sends them is broken,
+    // though, and nobody would notice: the log says so.
+    if (input.typing === undefined && (request.body as { typing?: unknown } | null)?.typing != null)
+      request.log.warn('typing sums were not well-formed and are left out');
     const message = ownedRoom(request, input.connection).message(input.text, input.to, input.typing);
     if (!message) throw new HttpError(400, 'invalid_input', 'The message is empty.');
     return { id: message.id };

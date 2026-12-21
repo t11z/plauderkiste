@@ -198,6 +198,9 @@ test('the parent creates a child, pairs the device, and the child talks with fiv
   await expect(ownLine(parent)).toHaveText('I like pirates');
   const { typing } = (await sent).postDataJSON() as { typing: TypingSums };
   expect(typing).toMatchObject({ strokes: 15, deleted: 1, soft: 0 });
+  // Times are whole milliseconds. The server takes nothing else, and it would drop the sums without a word.
+  expect(Number.isInteger(typing.activeMs)).toBe(true);
+  expect(typing.keys.every((key) => Number.isInteger(key.ms))).toBe(true);
   expect(typing.activeMs).toBeGreaterThan(0);
   expect(typing.keys.find((key) => key.char === 'x')).toMatchObject({ code: 'KeyX', count: 1, undone: 1 });
   expect(typing.keys.find((key) => key.char === 'I')).toMatchObject({ code: 'KeyI', count: 1, undone: 0 });

@@ -1,4 +1,5 @@
 import { TYPING_KEYS_MAX, TYPING_PAUSE_MS, TypingMeter } from '@plauderkiste/shared';
+import { typingSumsInput } from '@plauderkiste/shared/schemas';
 import { describe, expect, it } from 'vitest';
 
 /** A physical keyboard: every key that puts a character into the box is followed by that character. */
@@ -156,6 +157,19 @@ describe('the meter at the input box', () => {
     board.type('KeyN', 'n');
     // No time is carried over from the message before.
     expect(meter.sums()).toMatchObject({ strokes: 1, activeMs: 0 });
+  });
+
+  it('hands over whole milliseconds, though a browser clock counts in fractions', () => {
+    const meter = new TypingMeter();
+    // The pauses a browser reports between two keys: its clock is finer than a millisecond.
+    keyboard(meter).word('hallo du', 187.30000000447035);
+    const sums = meter.sums();
+    expect(sums.activeMs).toBe(1311);
+    expect(keyOf(meter, 'l')?.ms).toBe(375);
+    for (const key of sums.keys) expect(Number.isInteger(key.ms)).toBe(true);
+    // What the meter sends is what the server accepts: sums it turned away would be lost without a word.
+    expect(typingSumsInput.safeParse(sums).success).toBe(true);
+    expect(typingSumsInput.safeParse({ ...sums, activeMs: 1311.1 }).success).toBe(false);
   });
 
   it('names no more keys than a keyboard can have', () => {
