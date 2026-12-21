@@ -438,7 +438,7 @@ legend {
   gap: 2px;
 }
 
-.row-text span {
+.row-text > span {
   color: var(--ink-soft);
   font-size: 16px;
 }
@@ -513,6 +513,384 @@ legend {
   .qr {
     max-width: 200px;
   }
+}
+
+/* ---------------------------------------------------------------- report */
+
+/*
+ * The report about a child. Its charts use one hue, the blue of the sheets: a single series needs
+ * no second colour, and the five shades of the keyboard are that hue from light to dark, in even
+ * steps of lightness, the lightest still clear of the card. Text keeps the ink colours.
+ */
+.sheet {
+  --chart: var(--blue);
+  --chart-deep: var(--blue-deep);
+  --heat-0: #90a4fe;
+  --heat-1: #6f84f4;
+  --heat-2: #5668d5;
+  --heat-3: #3f4cb7;
+  --heat-4: #2b3099;
+  --grid: #e6e8f5;
+  --axis: #b9bedf;
+}
+
+.tiles {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.tiles > div {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  background: var(--paper);
+  border-radius: 18px;
+}
+
+.tiles dt,
+.trend-title {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.tiles dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.trends {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px 28px;
+}
+
+.trend {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.trend figcaption {
+  display: grid;
+}
+
+.trend-reading {
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+/* Two lines are kept free, so that the plot does not jump when the pointer shortens the line. */
+.trend-caption {
+  min-height: 2.8em;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.trend svg,
+.keyboard svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  touch-action: pan-y;
+}
+
+.trend svg:focus-visible,
+.keyboard svg:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.trend-grid {
+  stroke: var(--grid);
+}
+
+.trend-axis {
+  stroke: var(--axis);
+}
+
+.trend-tick {
+  fill: var(--ink-soft);
+  font: 400 11px var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-line {
+  fill: none;
+  stroke: var(--chart);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trend-wash {
+  fill: var(--chart);
+  fill-opacity: 0.1;
+}
+
+.trend-dot,
+.trend-column {
+  fill: var(--chart);
+}
+
+.trend-column.is-hover {
+  fill: var(--chart-deep);
+}
+
+/* The ring in the colour of the card keeps the dot readable where it sits on the line. */
+.trend-end {
+  fill: var(--chart);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+
+.trend-crosshair {
+  stroke: var(--ink-soft);
+}
+
+.keyboard {
+  display: grid;
+  gap: 10px;
+}
+
+.keyboard svg {
+  max-width: 640px;
+}
+
+/* A key the child never used is an empty cap. */
+.key rect {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.key-few rect {
+  fill: var(--paper);
+}
+
+.key-step-0 rect {
+  fill: var(--heat-0);
+  stroke: none;
+}
+
+.key-step-1 rect {
+  fill: var(--heat-1);
+  stroke: none;
+}
+
+.key-step-2 rect {
+  fill: var(--heat-2);
+  stroke: none;
+}
+
+.key-step-3 rect {
+  fill: var(--heat-3);
+  stroke: none;
+}
+
+.key-step-4 rect {
+  fill: var(--heat-4);
+  stroke: none;
+}
+
+.key text {
+  fill: #ffffff;
+  font: 700 16px var(--font-body);
+  pointer-events: none;
+}
+
+.key-few text,
+.key-step-0 text {
+  fill: var(--ink);
+}
+
+.key.is-active rect {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.keyboard-readout {
+  margin: 0;
+  min-height: 1.55em;
+  font-weight: 700;
+}
+
+.keyboard-scale {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.swatch-0 {
+  background: var(--heat-0);
+}
+
+.swatch-1 {
+  background: var(--heat-1);
+}
+
+.swatch-2 {
+  background: var(--heat-2);
+}
+
+.swatch-3 {
+  background: var(--heat-3);
+}
+
+.swatch-4 {
+  background: var(--heat-4);
+}
+
+.swatch-few {
+  margin-left: 14px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.sheet details {
+  overflow-x: auto;
+}
+
+.sheet summary {
+  color: var(--blue-deep);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.numbers {
+  margin: 10px 0;
+  border-collapse: collapse;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers th,
+.numbers td {
+  padding: 4px 18px 4px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.numbers th:first-child {
+  text-align: left;
+}
+
+.numbers thead th {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.milestones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.milestones li {
+  display: grid;
+  align-content: start;
+  padding: 10px 14px;
+  background: var(--paper);
+  border-radius: 14px;
+}
+
+.milestones li.is-reached {
+  background: #e6f6ee;
+}
+
+.milestones span {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.note,
+.visit {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+}
+
+.note p,
+.visit p {
+  margin: 0;
+}
+
+.note-serious {
+  border-color: var(--berry-deep);
+}
+
+.note-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+
+.note-head .badge {
+  margin-left: 0;
+}
+
+.note-date {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.note-label {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.badge-mild {
+  background: var(--paper);
+}
+
+.badge-serious {
+  background: var(--berry-deep);
+  color: #ffffff;
+}
+
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.log li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.log .note-date {
+  margin-left: 0;
+  min-width: 11em;
 }
 
 /* ------------------------------------------------------------ playground */

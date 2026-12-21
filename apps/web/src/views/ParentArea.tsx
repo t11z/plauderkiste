@@ -24,6 +24,7 @@ import { Qr } from '../components/Qr.tsx';
 import { Button, ConfirmRemove, ErrorNote, Field, Sheet, useTask } from '../components/ui.tsx';
 import { PLAY_LANGUAGE_NAMES, useI18n } from '../i18n.tsx';
 import { Sprite } from '../room/Stage.tsx';
+import { ChildReportView, duration } from './ChildReport.tsx';
 import { ModelSection } from './ModelSection.tsx';
 
 const isUnauthorized = (error: unknown) => error instanceof Failure && error.status === 401;
@@ -43,6 +44,8 @@ export function ParentArea({ onLeave, onDeviceChange, onRecover }: Props) {
   const [overview, setOverview] = useState<ParentOverview | null>(null);
   const [locked, setLocked] = useState(false);
   const [loadError, setLoadError] = useState<unknown>(null);
+  /** The child whose report is open in place of the sections. */
+  const [reportFor, setReportFor] = useState<string | null>(null);
 
   // Characters and places come with their texts in the language the parent reads in.
   const load = useCallback(async () => {
@@ -94,16 +97,31 @@ export function ParentArea({ onLeave, onDeviceChange, onRecover }: Props) {
     );
   }
 
+  const reported = overview.children.find((child) => child.id === reportFor);
+  if (reported) {
+    return (
+      <ChildReportView
+        child={reported}
+        verbatimOn={overview.verbatimOnSerious}
+        onBack={() => setReportFor(null)}
+        onLocked={load}
+        onChanged={load}
+      />
+    );
+  }
+
   return (
     <Sheet title={t('parent.title')} wide>
       <div className="sheet-top">
         <Button onClick={onLeave}>{t('parent.leave')}</Button>
       </div>
-      <ChildrenSection overview={overview} act={act} />
+      <ChildrenSection overview={overview} act={act} onReport={setReportFor} />
+      <WorriesSection overview={overview} act={act} />
       <HelplineSection overview={overview} act={act} />
       <DevicesSection overview={overview} act={act} onDeviceChange={onDeviceChange} onLeave={onLeave} />
       <ModelSection overview={overview} act={act} />
       <ParentsSection overview={overview} act={act} />
+      <LogSection overview={overview} />
     </Sheet>
   );
 }
@@ -149,8 +167,16 @@ function Gate({
 
 /* -------------------------------------------------------------------- children */
 
-function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act }) {
-  const { t } = useI18n();
+function ChildrenSection({
+  overview,
+  act,
+  onReport,
+}: {
+  overview: ParentOverview;
+  act: Act;
+  onReport: (childId: string) => void;
+}) {
+  const { t, formatDate } = useI18n();
   const [editing, setEditing] = useState<string | 'new' | null>(null);
   /** The child whose characters are being allowed or excluded. */
   const [choosing, setChoosing] = useState<string | null>(null);
@@ -161,6 +187,7 @@ function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act
   const { busy, error, run } = useTask();
   const { children, characters, places } = overview;
   const roomOf = (childId: string) => overview.rooms.find((room) => room.childId === childId);
+  const summaryOf = (childId: string) => overview.summaries.find((summary) => summary.childId === childId);
   const nameOf = (id: string) => characters.find((character) => character.id === id)?.name ?? id;
 
   return (
@@ -172,6 +199,7 @@ function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act
       <ul className="rows">
         {children.map((child) => {
           const room = roomOf(child.id);
+          const summary = summaryOf(child.id);
           if (editing === child.id) {
             return (
               <li key={child.id}>
@@ -221,7 +249,27 @@ function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act
             <li key={child.id} className="row">
               <AvatarPicture avatar={child.avatar} size={56} />
               <div className="row-text">
-                <strong>{child.nickname}</strong>
+                <strong>
+                  {child.nickname}
+                  {summary && summary.openFlags > 0 && (
+                    <span className={`badge${summary.openSerious > 0 ? ' badge-serious' : ''}`}>
+                      {summary.openFlags === 1
+                        ? t('children.newNotesOne')
+                        : t('children.newNotes', { count: summary.openFlags })}
+                    </span>
+                  )}
+                </strong>
+                {summary && (
+                  <span>
+                    {summary.lastVisit === null
+                      ? t('children.summaryNone')
+                      : t('children.summary', {
+                          last: formatDate(summary.lastVisit),
+                          time: duration(t, summary.minutesThisWeek),
+                          stars: summary.stars,
+                        })}
+                  </span>
+                )}
                 <span>
                   {PLAY_LANGUAGE_NAMES[child.language]} · {t('children.readingLevel')}:{' '}
                   {t(`children.readingLevel.${child.readingLevel}`)}
@@ -245,6 +293,9 @@ function ChildrenSection({ overview, act }: { overview: ParentOverview; act: Act
                 )}
               </div>
               <div className="row-actions">
+                <Button look="primary" onClick={() => onReport(child.id)}>
+                  {t('children.report')}
+                </Button>
                 <Button onClick={() => setEditing(child.id)}>{t('children.edit')}</Button>
                 <Button onClick={() => setChoosing(child.id)}>{t('children.characters')}</Button>
                 <Button onClick={() => setGaming(child.id)}>{t('children.games')}</Button>
@@ -553,6 +604,66 @@ function GamesForm({
         <Button onClick={onCancel}>{t('app.cancel')}</Button>
       </div>
     </form>
+  );
+}
+
+/* --------------------------------------------------------------------- worries */
+
+/**
+ * What parents get to see of a child's worries (specification section 10.3), and the one switch
+ * there is: whether a serious note shows what the child wrote. It is off unless a parent turns it
+ * on, turning it on asks once more, and each change is logged with the account.
+ */
+function WorriesSection({ overview, act }: { overview: ParentOverview; act: Act }) {
+  const { t } = useI18n();
+  const { busy, error, run } = useTask();
+  const on = overview.verbatimOnSerious;
+  return (
+    <section aria-labelledby="worries-title">
+      <h2 id="worries-title">{t('worries.title')}</h2>
+      <p>{t('worries.intro')}</p>
+      <p role="status">{on ? t('worries.verbatimOn') : t('worries.verbatimOff')}</p>
+      <ErrorNote error={error} />
+      {on ? (
+        <Button disabled={busy} onClick={() => run(() => act(() => api.setVerbatim(false)))}>
+          {t('worries.switchOff')}
+        </Button>
+      ) : (
+        <ConfirmRemove
+          label={t('worries.switchOn')}
+          question={t('worries.switchOnQuestion')}
+          confirmLabel={t('worries.switchOnConfirm')}
+          busy={busy}
+          onConfirm={() => run(() => act(() => api.setVerbatim(true)))}
+        />
+      )}
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------------- log */
+
+/** What parents did that has consequences, with time and account (specification section 11.1). */
+function LogSection({ overview }: { overview: ParentOverview }) {
+  const { t, formatDate } = useI18n();
+  return (
+    <section aria-labelledby="log-title">
+      <h2 id="log-title">{t('log.title')}</h2>
+      <p>{t('log.intro')}</p>
+      {overview.actions.length === 0 ? (
+        <p className="empty">{t('log.none')}</p>
+      ) : (
+        <ul className="log">
+          {overview.actions.map((entry, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: two lines can share a moment, and the list is never reordered
+            <li key={index}>
+              <span className="note-date">{formatDate(entry.at)}</span>
+              {t(`log.${entry.action}`, { parent: entry.parentName, subject: entry.subject })}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

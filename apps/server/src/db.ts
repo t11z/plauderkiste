@@ -347,6 +347,14 @@ export const MIGRATIONS: readonly string[] = [
   ALTER TABLE play_sessions ADD COLUMN typed_deleted INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE play_sessions ADD COLUMN typed_ms INTEGER NOT NULL DEFAULT 0;
   `,
+  `
+  -- The parent area shows the notes about worries (specification sections 10.3 and 11.1).
+  -- seen_at: when a parent marked the note as seen. message_id: the message of the child the note was
+  -- written for. It is no foreign key: the message goes when its retention ends, the note stays longer.
+  -- Nothing reads it but the switch that shows parents the wording of a serious note.
+  ALTER TABLE flags ADD COLUMN seen_at INTEGER;
+  ALTER TABLE flags ADD COLUMN message_id TEXT;
+  `,
 ];
 
 export function schemaVersion(db: Db): number {

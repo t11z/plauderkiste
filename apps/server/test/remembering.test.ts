@@ -451,6 +451,10 @@ describe('a worry the director flags', () => {
     expect(memories.listFlags(h.db, child.id)).toMatchObject([
       { level: 'serious', topic: 'bullying', paraphrase: 'Das Kind wird in der Schule von Älteren geschlagen.' },
     ]);
+    // The note knows which message it was written for, and no parent has seen it yet.
+    const written = rooms.history(h.db, child.id, 50).find((message) => message.author === 'child');
+    expect(memories.listFlags(h.db, child.id)[0]).toMatchObject({ messageId: written?.id, seenAt: null });
+    expect(written?.text).toBe('In der Schule hauen mich die Großen');
     const card = { entry: { name: 'Nummer gegen Kummer', number: '116 111' } };
     expect(device.of('helpline')).toEqual([{ type: 'helpline', card }]);
     expect(room.snapshot().helpline).toEqual(card);

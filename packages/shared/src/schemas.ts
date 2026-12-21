@@ -117,6 +117,8 @@ export const helplineInput = z.object({
     .nullable(),
 });
 export const overviewQuery = z.object({ language: z.enum(LANGUAGES).optional() });
+/** Whether a serious note shows parents what the child wrote (section 10.3). */
+export const verbatimInput = z.object({ on: z.boolean() });
 
 /**
  * What the director has to return for a room with the given cast (specification section 5.2).
