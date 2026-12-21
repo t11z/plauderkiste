@@ -1,9 +1,9 @@
 import type { Emoji, RoomEvent, RoomMessage, RoomPhase, RoomSnapshot, TypingSums } from '@plauderkiste/shared';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { Failure, roomApi, roomEventsPath } from '../api.ts';
+import { api, Failure, roomApi, roomEventsPath } from '../api.ts';
 import { boxesCollide, bubbleBox, castSpots, rigOf } from './rigs.ts';
 
-export type Mood = 'neutral' | 'happy' | 'amazed' | 'thinking' | 'caring';
+export type Mood = 'neutral' | 'happy' | 'amazed' | 'thinking' | 'caring' | 'asleep';
 export type Gesture = 'wave' | 'hop' | 'nod' | 'giggle' | 'cheer';
 
 /** A character's line on stage. revealMs is how long its words take to appear. */
@@ -11,9 +11,11 @@ export type StageBubble = { message: RoomMessage; revealMs: number };
 
 /**
  * connecting: no live channel yet, or it broke and the browser is trying again.
- * moved: the profile was opened on another device. asleep: the session ended after a long silence.
+ * moved: the profile was opened on another device. asleep: the session ended after a long silence,
+ * and the child can wake everyone up. night: today's time is used up, and nobody wakes before
+ * tomorrow or before the parents give more time.
  */
-export type RoomStatus = 'connecting' | 'live' | 'moved' | 'asleep';
+export type RoomStatus = 'connecting' | 'live' | 'moved' | 'asleep' | 'night';
 
 export type RoomState = {
   status: RoomStatus;
@@ -158,10 +160,15 @@ function onEvent(state: RoomState, event: RoomEvent): RoomState {
         : state;
     case 'taken-over':
       return { ...state, status: 'moved', connection: null, speaking: null, pondering: false };
-    case 'closed':
-      return event.reason === 'silence'
-        ? { ...state, status: 'asleep', connection: null, speaking: null, pondering: false, bubbles: [] }
-        : state;
+    case 'closed': {
+      if (event.reason === 'left') return state;
+      const quiet = { connection: null, speaking: null, pondering: false, bubbles: [], flashes: {} };
+      return event.reason === 'limit'
+        ? { ...state, ...quiet, status: 'night', childBubble: null, starBurst: null }
+        : { ...state, ...quiet, status: 'asleep' };
+    }
+    case 'night':
+      return { ...INITIAL, status: 'night', snapshot: event.snapshot, messages: event.snapshot.history };
   }
 }
 
@@ -199,6 +206,8 @@ const FLASH_SPAN = 2600;
 const BURST_SPAN = 3200;
 /** While the child types, the server hears of it at least this often. */
 const TYPING_EVERY = 3000;
+/** While everyone sleeps, the page asks this often whether the day has time again. */
+const NIGHT_CHECK = 30_000;
 
 /** What a reaction does to the character it concerns. */
 const RESPONSES: Record<Emoji, { mood: Mood; gesture: Gesture | null }> = {
@@ -259,8 +268,8 @@ export function useRoom(childId: string, { onGone, onCue }: Options) {
     source.onmessage = (incoming) => {
       const event = JSON.parse(incoming.data as string) as RoomEvent;
       // Without this the browser would reconnect by itself, take the room back or start a new session.
-      if (event.type === 'taken-over' || event.type === 'closed') source.close();
-      if (event.type === 'closed' && event.reason !== 'silence') {
+      if (event.type === 'taken-over' || event.type === 'closed' || event.type === 'night') source.close();
+      if (event.type === 'closed' && event.reason === 'left') {
         leave();
         return;
       }
@@ -309,6 +318,32 @@ export function useRoom(childId: string, { onGone, onCue }: Options) {
   }, [childId, attempt]);
 
   const { connection } = state;
+  const night = state.status === 'night';
+
+  /**
+   * Nobody can wake the room at night, but the day may get time again: the parents add some, or
+   * it is tomorrow. The page asks while it is looked at, and enters as soon as the room is awake.
+   */
+  useEffect(() => {
+    if (!night) return;
+    let stopped = false;
+    const ask = () => {
+      if (document.hidden) return;
+      void api
+        .room(childId)
+        .then((snapshot) => {
+          if (!stopped && !snapshot.asleep) setAttempt((count) => count + 1);
+        })
+        .catch(() => undefined);
+    };
+    const timer = window.setInterval(ask, NIGHT_CHECK);
+    document.addEventListener('visibilitychange', ask);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', ask);
+    };
+  }, [childId, night]);
 
   /** There are no scenes among the characters while nobody can see the room. */
   useEffect(() => {

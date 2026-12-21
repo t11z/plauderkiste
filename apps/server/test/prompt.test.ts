@@ -242,6 +242,7 @@ describe('the prompt', () => {
       occasion: false,
       quiet: null,
       quest: null,
+      closing: null,
       event: { type: 'child-wrote', to: 'mimi' },
       turn: 1,
     });
@@ -438,6 +439,60 @@ describe('a quiet character in the prompt', () => {
     // With two quiet characters the other one is asked in.
     const twoQuiet = talk(['bolle', 'pixel', 'flora'], 4);
     expect(build({ type: 'child-wrote', to: 'knurr' }, twoQuiet).quiet).toBe('mimi');
+  });
+});
+
+describe('the end of the day in the prompt', () => {
+  const wrote: SceneEvent = { type: 'child-wrote', to: null };
+  const ending = (closing: 'soon' | 'now' | null, event: SceneEvent = wrote) =>
+    buildPrompt({ cast, backdrop: boxRoom, child, now: NOON, history: [line('child', 'Hallo')], event, closing });
+
+  it('is not mentioned as long as there is time', () => {
+    const { prompt, system, hint } = ending(null);
+    expect(system + prompt).not.toMatch(/Time to say goodbye|The visit is ending/);
+    expect(hint.closing).toBeNull();
+    expect(build(wrote).hint.closing).toBeNull();
+  });
+
+  it('comes as a goodbye without hurry in the last minutes, and as one short answer once the time is up', () => {
+    const soon = ending('soon');
+    expect(soon.prompt).toContain('# Time to say goodbye');
+    expect(soon.prompt).not.toContain('# The visit is ending');
+    expect(soon.hint.closing).toBe('soon');
+    const now = ending('now');
+    expect(now.prompt).toContain('# The visit is ending');
+    expect(now.prompt).toMatch(/nobody says goodbye or good night in this scene/);
+    expect(now.hint.closing).toBe('now');
+    // It changes from scene to scene, so it is not in the part that providers cache.
+    expect(soon.system).toBe(ending(null).system);
+    expect(now.system).toBe(ending(null).system);
+  });
+
+  it('never gives the reason, and never ranks above a worry', () => {
+    for (const closing of ['soon', 'now'] as const) {
+      const { prompt } = ending(closing);
+      const block = prompt.slice(
+        prompt.indexOf(closing === 'soon' ? '# Time to say goodbye' : '# The visit is ending'),
+      );
+      expect(block).toMatch(/Nobody mentions a clock, minutes, a limit, a rule or the parents/);
+      expect(block).toMatch(/If the child has a worry, the worry comes first/);
+    }
+  });
+
+  it('stays out of the introduction on the very first visit', () => {
+    const first = ending('soon', { type: 'session-start', firstVisit: true, awayMs: null });
+    expect(first.prompt).not.toContain('# Time to say goodbye');
+    expect(first.hint.closing).toBeNull();
+  });
+
+  it('is played by the built-in demo as well: a first goodbye, and then one short answer', () => {
+    const usual = fakeScene(ending(null).hint).bubbles;
+    const soon = fakeScene(ending('soon').hint).bubbles;
+    expect(soon.at(-1)?.text).toBe('Ich werde langsam müde, Kim. Bis zum nächsten Mal!');
+    expect(soon.length).toBeLessThanOrEqual(Math.max(usual.length, 2));
+    const now = fakeScene(ending('now').hint).bubbles;
+    expect(now).toHaveLength(1);
+    expect(now[0]?.text).toBe(usual[0]?.text);
   });
 });
 

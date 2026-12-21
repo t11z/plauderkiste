@@ -355,6 +355,22 @@ export const MIGRATIONS: readonly string[] = [
   ALTER TABLE flags ADD COLUMN seen_at INTEGER;
   ALTER TABLE flags ADD COLUMN message_id TEXT;
   `,
+  `
+  -- The daily limit of a child in minutes (specification section 4.6). NULL: the parents set none.
+  -- A child without a row here has the default, like a row that was never touched.
+  ALTER TABLE room_setups ADD COLUMN day_limit INTEGER DEFAULT 30;
+  -- What the parents added to one day: the local date it belongs to, and the minutes.
+  ALTER TABLE room_setups ADD COLUMN extra_day TEXT;
+  ALTER TABLE room_setups ADD COLUMN extra_minutes INTEGER NOT NULL DEFAULT 0;
+
+  -- A visit can end because the day's time is used up. The reasons are a CHECK on the column, which
+  -- SQLite cannot change in place, and rebuilding the table would take the messages with it. So the
+  -- column is replaced: a new one with the longer list takes the values over and then the old name.
+  ALTER TABLE play_sessions ADD COLUMN ended_by TEXT CHECK (ended_by IN ('left', 'silence', 'restart', 'limit'));
+  UPDATE play_sessions SET ended_by = end_reason;
+  ALTER TABLE play_sessions DROP COLUMN end_reason;
+  ALTER TABLE play_sessions RENAME COLUMN ended_by TO end_reason;
+  `,
 ];
 
 export function schemaVersion(db: Db): number {

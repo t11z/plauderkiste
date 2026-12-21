@@ -1,4 +1,13 @@
-import type { Addressee, Emoji, ProviderId, RoomMessage, RoomReaction } from '@plauderkiste/shared';
+import {
+  type Addressee,
+  type DayBudget,
+  DEFAULT_DAY_LIMIT,
+  type Emoji,
+  MAX_DAY_EXTRA,
+  type ProviderId,
+  type RoomMessage,
+  type RoomReaction,
+} from '@plauderkiste/shared';
 import type { Db } from './db.ts';
 import { randomId } from './secrets.ts';
 
@@ -66,7 +75,8 @@ export function setVerbatimOnSerious(db: Db, on: boolean): void {
 
 /* --------------------------------------------------------------- play sessions */
 
-export type EndReason = 'left' | 'silence' | 'restart';
+/** limit: the day's time was used up and the characters went to sleep (section 4.6). */
+export type EndReason = 'left' | 'silence' | 'restart' | 'limit';
 
 export function startPlaySession(db: Db, childId: string, now: number): string {
   const id = randomId();
@@ -87,10 +97,18 @@ export function endPlaySession(
   ).run(now, reason, where.backdrop, JSON.stringify(where.cast), id);
 }
 
-/** Rooms live in memory. After a restart no session is running, whatever the table says. */
+/**
+ * Rooms live in memory. After a restart no session is running, whatever the table says. A session
+ * that a crash left open ends with its last message and not with the restart: the hours in which
+ * the server was down are not time in the room, and they must not use up the child's day.
+ */
 export function closeOpenSessions(db: Db, now: number): number {
   const result = db
-    .prepare("UPDATE play_sessions SET ended_at = ?, end_reason = 'restart' WHERE ended_at IS NULL")
+    .prepare(
+      `UPDATE play_sessions SET end_reason = 'restart', ended_at = MIN(?, MAX(started_at,
+         COALESCE((SELECT MAX(at) FROM messages WHERE messages.session_id = play_sessions.id), started_at)))
+       WHERE ended_at IS NULL`,
+    )
     .run(now);
   return Number(result.changes);
 }
@@ -134,6 +152,59 @@ export function timeInRoomSince(db: Db, childId: string, since: number, now: num
     )
     .get(now, since, childId, now, since) as { ms: number };
   return row.ms;
+}
+
+/** The first moment of the local calendar day, because the daily limit follows the household's clock (TZ). */
+export function startOfLocalDay(now: number): number {
+  const date = new Date(now);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+/* ------------------------------------------------------------------ daily limit */
+
+/**
+ * How long a child may be in the room today (section 4.6). limit: the daily limit in minutes, null
+ * if the parents set none. extra: what they added for today. Yesterday's extra is worth nothing.
+ */
+export function dayLimit(db: Db, childId: string, now: number): { limit: number | null; extra: number } {
+  const row = db
+    .prepare('SELECT day_limit, extra_day, extra_minutes FROM room_setups WHERE child_id = ?')
+    .get(childId) as { day_limit: number | null; extra_day: string | null; extra_minutes: number } | undefined;
+  if (!row) return { limit: DEFAULT_DAY_LIMIT, extra: 0 };
+  return { limit: row.day_limit, extra: row.extra_day === localDay(now) ? row.extra_minutes : 0 };
+}
+
+export function setDayLimit(db: Db, childId: string, minutes: number | null): void {
+  db.prepare(
+    `INSERT INTO room_setups (child_id, day_limit) VALUES (?, ?)
+     ON CONFLICT (child_id) DO UPDATE SET day_limit = excluded.day_limit`,
+  ).run(childId, minutes);
+}
+
+/** Adds minutes to the day that is running, up to MAX_DAY_EXTRA in all. Returns what the day has now. */
+export function extendDay(db: Db, childId: string, minutes: number, now: number): number {
+  const extra = Math.min(dayLimit(db, childId, now).extra + minutes, MAX_DAY_EXTRA);
+  db.prepare(
+    `INSERT INTO room_setups (child_id, extra_day, extra_minutes) VALUES (?, ?, ?)
+     ON CONFLICT (child_id) DO UPDATE SET extra_day = excluded.extra_day, extra_minutes = excluded.extra_minutes`,
+  ).run(childId, localDay(now), extra);
+  return extra;
+}
+
+/**
+ * The milliseconds of today that are left to a child, counted against every visit of the day, the
+ * running one included. Zero or less: the room sleeps. null: there is no limit.
+ */
+export function timeLeftToday(db: Db, childId: string, now: number): number | null {
+  const { limit, extra } = dayLimit(db, childId, now);
+  if (limit === null) return null;
+  return (limit + extra) * 60_000 - timeInRoomSince(db, childId, startOfLocalDay(now), now);
+}
+
+/** What the parent area shows of a child's day, in whole minutes. */
+export function dayBudget(db: Db, childId: string, now: number): DayBudget {
+  const used = Math.floor(timeInRoomSince(db, childId, startOfLocalDay(now), now) / 60_000);
+  return { ...dayLimit(db, childId, now), used };
 }
 
 export function isIntroduced(db: Db, childId: string): boolean {

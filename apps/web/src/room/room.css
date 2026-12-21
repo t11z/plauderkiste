@@ -2912,6 +2912,10 @@
   border-color: var(--c-child);
   box-shadow: 0 0 0 4px rgb(79 95 204 / 18%);
 }
+.composer textarea:disabled {
+  background: #e4e6f4;
+  border-style: dashed;
+}
 .btn-send {
   flex: none;
   width: 64px;
@@ -3028,6 +3032,84 @@
   .btn-send {
     flex: 2;
     height: 52px;
+  }
+}
+
+/* -------------------------------------------------------------- the night */
+/* Today's time is used up (specification section 4.6): everyone sleeps, and nothing can be pressed. */
+.night-shade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: rgb(22 26 70 / 40%);
+  pointer-events: none;
+  animation: night-falls 1.6s ease-out both;
+}
+@keyframes night-falls {
+  from {
+    opacity: 0;
+  }
+}
+.char[data-mood="asleep"] .m-neutral,
+.char[data-mood="asleep"]:not(.is-talking) .mo-soft {
+  display: inline;
+}
+.char[data-mood="asleep"] .lid {
+  transform: scaleY(1);
+  transition-duration: 0.8s;
+}
+.char[data-char="pixel"][data-mood="asleep"] {
+  --px-ball: #6f7bd0;
+}
+.char[data-char="pixel"][data-mood="asleep"] .px-eye {
+  transform: scaleY(0.1);
+  transition-duration: 0.8s;
+}
+.char[data-mood="asleep"] .rig-body {
+  animation-duration: 6.8s;
+}
+.char[data-mood="asleep"] .rig-head {
+  animation-name: head-asleep;
+  animation-duration: 6.8s;
+}
+@keyframes head-asleep {
+  0%,
+  100% {
+    transform: rotate(4deg) translateY(5px);
+  }
+  50% {
+    transform: rotate(5.5deg) translateY(9px);
+  }
+}
+.zzz .z {
+  fill: #ffffff;
+  stroke: var(--ink);
+  stroke-width: 7;
+  paint-order: stroke;
+  font: 800 58px / 1 var(--font-display);
+  opacity: 0.9;
+  animation: z-rise 3.6s ease-in-out infinite;
+}
+.zzz .z:nth-child(2) {
+  font-size: 76px;
+  animation-delay: 0.5s;
+}
+.zzz .z:nth-child(3) {
+  font-size: 98px;
+  animation-delay: 1s;
+}
+@keyframes z-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-10px, 16px);
+  }
+  30%,
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(12px, -22px);
   }
 }
 

@@ -64,6 +64,8 @@ export class QuestDesk {
   private typed = 0;
   /** What the code found in the newest message, with the run as it stood then, until a scene has dealt with it. */
   private judged: { run: QuestRun; quest: Quest; verdict: Verdict } | null = null;
+  /** The day's time is nearly used up: no quest is drawn or offered any more (section 4.6). */
+  private winding = false;
   /**
    * A line the room adds after the next scene: the words to type, or the next question. It is owed
    * until the child has seen it. gate: the child cannot answer before it has seen this line, so its
@@ -94,6 +96,14 @@ export class QuestDesk {
   }
 
   /** The session ends. An unfinished quest ends with it, without resting: it can be drawn again. */
+  /**
+   * The characters begin to say goodbye, or the parents gave more time and they stop again. A quest
+   * that is under way goes on; none begins.
+   */
+  windDown(on: boolean): void {
+    this.winding = on;
+  }
+
   end(): void {
     store.dropOpenRuns(this.deps.db, this.child.id, this.deps.now());
     this.run = null;
@@ -173,8 +183,9 @@ export class QuestDesk {
     const adds = quest.mechanic === 'exact' ? 'words' : quest.mechanic === 'rounds' ? 'question' : null;
     switch (run.state) {
       case 'drawn':
-        // An offer goes with an answer to the child, never with a quiet moment or an arrival.
-        if (!judges) return null;
+        // An offer goes with an answer to the child, never with a quiet moment or an arrival,
+        // and never with a goodbye.
+        if (!judges || this.winding) return null;
         if (run.attempts >= OFFER_TRIES) {
           this.close(run, 'dropped');
           return null;
@@ -295,6 +306,7 @@ export class QuestDesk {
 
   private draw(cast: readonly Persona[], placeQuests: readonly string[]): QuestRun | null {
     const { db, content, now, random } = this.deps;
+    if (this.winding) return null;
     if (this.sessionId === null || this.untilNext > 0 || content.quests.size === 0) return null;
     const counts = store.sessionCounts(db, this.sessionId);
     if (counts.offered >= MAX_OFFERS || counts.refused >= MAX_REFUSALS) return null;

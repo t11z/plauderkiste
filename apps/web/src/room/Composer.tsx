@@ -23,6 +23,8 @@ type ComposerProps = {
   to: Character | null;
   /** False while the room cannot take messages: no connection, another device, everyone asleep. */
   ready: boolean;
+  /** Today's time is used up: the box takes no text until the room is awake again. */
+  locked: boolean;
   historyOpen: boolean;
   /** Changes whenever the box should get the keyboard back, for example after a character was clicked. */
   focusSignal: number;
@@ -41,6 +43,7 @@ export function Composer({
   onShop,
   to,
   ready,
+  locked,
   historyOpen,
   focusSignal,
   onSend,
@@ -174,8 +177,9 @@ export function Composer({
           rows={1}
           value={text}
           maxLength={MESSAGE_MAX_LENGTH}
-          placeholder={to ? t('room.placeholderTo', { name: to.name }) : t('room.placeholder')}
+          placeholder={locked ? '' : to ? t('room.placeholderTo', { name: to.name }) : t('room.placeholder')}
           readOnly={busy}
+          disabled={locked}
           spellCheck={false}
           autoComplete="off"
           autoCorrect="off"

@@ -4,12 +4,15 @@ import {
   type Child,
   type ChildInput,
   type ChildRoom,
+  DAY_EXTENSION,
+  DAY_LIMIT_OPTIONS,
   FORMS_OF_ADDRESS,
   type Invitation,
   type InvitationKind,
   LABEL_MAX_LENGTH,
   LANGUAGES,
   MAX_CHILDREN,
+  MAX_DAY_EXTRA,
   NAME_MAX_LENGTH,
   type PairingCode,
   type ParentOverview,
@@ -181,6 +184,8 @@ function ChildrenSection({
   const [choosing, setChoosing] = useState<string | null>(null);
   /** The child whose kinds of small games are being switched on or off. */
   const [gaming, setGaming] = useState<string | null>(null);
+  /** The child whose daily limit is being set. */
+  const [timing, setTiming] = useState<string | null>(null);
   /** The child whose memory was reset a moment ago, so that the page can say that it happened. */
   const [forgotten, setForgotten] = useState<string | null>(null);
   const { busy, error, run } = useTask();
@@ -243,6 +248,22 @@ function ChildrenSection({
               </li>
             );
           }
+          if (timing === child.id && room) {
+            return (
+              <li key={child.id}>
+                <TimeForm
+                  child={child}
+                  room={room}
+                  onClose={() => setTiming(null)}
+                  onSubmit={async (minutes) => {
+                    await act(() => api.setDayLimit(child.id, minutes));
+                    setTiming(null);
+                  }}
+                  onExtend={() => act(() => api.extendDay(child.id))}
+                />
+              </li>
+            );
+          }
           return (
             <li key={child.id} className="row">
               <AvatarPicture avatar={child.avatar} size={56} />
@@ -280,6 +301,7 @@ function ChildrenSection({
                     })}
                   </span>
                 )}
+                {room && <span>{dayLine(t, room)}</span>}
                 {room && room.questTypesOff.length > 0 && (
                   <span>
                     {room.questTypesOff.length === QUEST_TYPES.length
@@ -297,6 +319,7 @@ function ChildrenSection({
                 <Button onClick={() => setEditing(child.id)}>{t('children.edit')}</Button>
                 <Button onClick={() => setChoosing(child.id)}>{t('children.characters')}</Button>
                 <Button onClick={() => setGaming(child.id)}>{t('children.games')}</Button>
+                <Button onClick={() => setTiming(child.id)}>{t('children.time')}</Button>
                 <ConfirmRemove
                   label={t('children.resetMemory')}
                   question={t('children.resetMemoryQuestion', { name: child.nickname })}
@@ -598,6 +621,83 @@ function GamesForm({
           {t('app.save')}
         </Button>
         <Button onClick={onCancel}>{t('app.cancel')}</Button>
+      </div>
+    </form>
+  );
+}
+
+/** How much of today's time in the room a child has used (specification section 4.6). */
+function dayLine(t: ReturnType<typeof useI18n>['t'], { day }: ChildRoom): string {
+  return day.limit === null
+    ? t('time.todayOpen', { used: day.used })
+    : t('time.today', { used: day.used, total: day.limit + day.extra });
+}
+
+/**
+ * The daily limit of a child, and more time for the day that is running (specification section
+ * 4.6). The limit is saved with the form. More time is given at once, because a child is waiting.
+ */
+function TimeForm({
+  child,
+  room,
+  onSubmit,
+  onExtend,
+  onClose,
+}: {
+  child: Child;
+  room: ChildRoom;
+  onSubmit: (minutes: number | null) => Promise<void>;
+  onExtend: () => Promise<void>;
+  onClose: () => void;
+}) {
+  const { t } = useI18n();
+  const { day } = room;
+  const [limit, setLimit] = useState<number | null>(day.limit);
+  const { busy, error, run } = useTask();
+  // A limit that was set some other way is still shown as what it is.
+  const options = [...new Set([...DAY_LIMIT_OPTIONS, ...(day.limit === null ? [] : [day.limit])])].sort(
+    (a, b) => a - b,
+  );
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void run(() => onSubmit(limit));
+  };
+
+  return (
+    <form onSubmit={submit} className="stack panel">
+      <h3>{t('time.title', { name: child.nickname })}</h3>
+      <Field label={t('time.limit')} hint={t('time.limitHint')}>
+        {(id, hintId) => (
+          <select
+            id={id}
+            aria-describedby={hintId}
+            value={limit === null ? 'none' : String(limit)}
+            onChange={(event) => setLimit(event.target.value === 'none' ? null : Number(event.target.value))}
+          >
+            {options.map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {t('time.minutes', { count: minutes })}
+              </option>
+            ))}
+            <option value="none">{t('time.none')}</option>
+          </select>
+        )}
+      </Field>
+      <p role="status">{dayLine(t, room)}</p>
+      {day.limit !== null && (
+        <div className="actions">
+          <Button disabled={busy || day.extra >= MAX_DAY_EXTRA} onClick={() => void run(onExtend)}>
+            {t('time.extend', { count: DAY_EXTENSION })}
+          </Button>
+        </div>
+      )}
+      <ErrorNote error={error} />
+      <div className="actions">
+        <Button look="primary" type="submit" disabled={busy}>
+          {t('app.save')}
+        </Button>
+        <Button onClick={onClose}>{t('app.cancel')}</Button>
       </div>
     </form>
   );

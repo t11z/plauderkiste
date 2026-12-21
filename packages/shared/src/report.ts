@@ -92,6 +92,7 @@ export const PARENT_ACTIONS = [
   'device-revoked',
   'verbatim-on',
   'verbatim-off',
+  'day-extended',
 ] as const;
 export type ParentActionKind = (typeof PARENT_ACTIONS)[number];
 /** One line of the log. The names are kept as they were when it happened. */

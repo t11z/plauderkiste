@@ -23,7 +23,7 @@ import * as memories from '../memory-store.ts';
 import * as rooms from '../room-store.ts';
 import { Digester } from './digest.ts';
 import { type DirectorResult, direct, isProviderFailure } from './director.ts';
-import { parentsNotice } from './notice.ts';
+import { goodnight, parentsNotice } from './notice.ts';
 import { HISTORY_FOR_RULES } from './prompt.ts';
 import { QuestDesk } from './quest-desk.ts';
 import { type BuyResult, buy, shopView, starsLeft, use } from './shop.ts';
@@ -62,6 +62,25 @@ export const MAX_SHOP_SCENES = 2;
  * After that the characters greet without it, and the memory catches up for the next visit.
  */
 export const MEMORY_WAIT = 8_000;
+/**
+ * This long before the day's time runs out the director is told, and the characters begin to say
+ * goodbye (section 4.6).
+ */
+export const CLOSING_SPAN = 3 * 60_000;
+/**
+ * A child that gave no sign of life for this long counts as gone when the day's time runs out.
+ * Nobody says good night to an empty room: the visit ends where the child left it, and what is
+ * left of the day stays.
+ */
+export const AWAY_AFTER = 3 * 60_000;
+/**
+ * Once the day's time is used up, a message of the child is still answered, so that no worry goes
+ * unheard, and the last line waits like every bubble while the child types. This long after the
+ * day's time ran out nothing is answered any more.
+ */
+export const CURFEW = 2 * 60_000;
+/** An answer that is being written or shown at that moment gets this long to finish. Then the room sleeps in any case. */
+export const LAST_SCENE = 45_000;
 
 /** Injected so tests can move time by hand. */
 export type Timers = { set(callback: () => void, ms: number): unknown; clear(handle: unknown): void };
@@ -97,7 +116,8 @@ export type RoomDeps = {
   onError?: (error: unknown) => void;
 };
 
-type TimerName = 'idle' | 'memory' | 'reaction' | 'silence' | 'step' | 'typing';
+type TimerName =
+  'bed' | 'closing' | 'curfew' | 'idle' | 'limit' | 'memory' | 'reaction' | 'silence' | 'step' | 'typing';
 
 export class Room {
   readonly child: Child;
@@ -146,6 +166,19 @@ export class Room {
   private restUntil = 0;
   private pendingReaction: { emoji: Emoji; author: PersonaId; text: string } | null = null;
   private lastChildMessageId: string | null = null;
+  /** The child's last sign of life. A visit that ends through silence ends here. */
+  private lastSeenAt = 0;
+  /** The day's time is nearly used up: the director is told, and no new quest begins (section 4.6). */
+  private closing = false;
+  /** The day's time is used up. From here on only a message of the child still gets a scene. */
+  private over = false;
+  /** The curfew has passed: nothing gets a scene any more. */
+  private late = false;
+  /** The bubble being shown is the last line of the day. Once it is out, the room goes to sleep. */
+  private nightLine = false;
+  private saidGoodnight = false;
+  /** How often the last line was said in this visit: a child that still writes hears another one. */
+  private goodnights = 0;
   private readonly handles = new Map<TimerName, unknown>();
 
   constructor(child: Child, deps: RoomDeps) {
@@ -176,6 +209,8 @@ export class Room {
       helpline: this.helplineCard,
       stars: starsLeft(this.deps.db, this.child.id),
       shop: shopView(this.deps.db, this.deps.content, this.child.id, this.child.language),
+      // A room that is open is awake, also in the minute in which the characters say good night.
+      asleep: false,
     };
   }
 
@@ -203,6 +238,25 @@ export class Room {
       this.poke();
       this.armIdle();
     }
+  }
+
+  /** The parents changed the daily limit or gave more time for today (section 4.6). */
+  dayChanged(): void {
+    if (this.ended || this.sessionId === null) return;
+    const left = rooms.timeLeftToday(this.deps.db, this.child.id, this.deps.now());
+    if (this.over && (left === null || left > 0)) {
+      // The day has time again, and nobody goes to sleep. A last line that was said already was a yawn.
+      this.over = false;
+      this.late = false;
+      this.clear('curfew');
+      this.clear('bed');
+      if (this.nightLine || this.saidGoodnight) {
+        this.supersede();
+        this.saidGoodnight = false;
+        this.settle();
+      }
+    }
+    this.armLimit();
   }
 
   /** A lost connection does not end the session: the page may just be reloading. Silence ends it. */
@@ -246,8 +300,16 @@ export class Room {
     // Sending has right of way: a running call is aborted and bubbles not yet shown are dropped.
     this.supersede();
     this.quests.wrote(clean);
-    if (this.phase === 'resting' && this.deps.now() < this.restUntil) {
+    if (this.over && !this.late) {
+      // The day's time is used up, but what the child still wrote is answered and assessed like
+      // every message: a worry must not fall into the gap between the last scene and the sleep.
+      // The last line is said again after the answer.
+      this.clear('bed');
+      this.saidGoodnight = false;
+    }
+    if (this.late || (this.phase === 'resting' && this.deps.now() < this.restUntil)) {
       this.showStars();
+      if (this.over) this.sayGoodnight();
       return message;
     }
     void this.direct({ type: 'child-wrote', to: target });
@@ -475,7 +537,9 @@ export class Room {
     for (const name of [...this.handles.keys()]) this.clear(name);
     this.quests.end();
     if (this.sessionId !== null) {
-      rooms.endPlaySession(this.deps.db, this.sessionId, reason, this.deps.now(), {
+      // The quiet minutes before a visit ends by itself are not time in the room: nobody was there.
+      const at = reason === 'silence' ? Math.max(this.lastSeenAt, this.sessionStartedAt) : this.deps.now();
+      rooms.endPlaySession(this.deps.db, this.sessionId, reason, at, {
         backdrop: this.stage.backdrop.id,
         cast: this.stage.cast.map((persona) => persona.id),
       });
@@ -494,6 +558,7 @@ export class Room {
     this.sessionStartedAt = now();
     this.sessionId = rooms.startPlaySession(db, this.child.id, this.sessionStartedAt);
     this.quests.start(this.sessionId, this.sessionStartedAt);
+    this.armLimit();
     const previous = rooms.previousSessionEnd(db, this.child.id, this.sessionId);
     const greet = () =>
       void this.direct({
@@ -530,6 +595,12 @@ export class Room {
   }
 
   private async direct(event: SceneEvent): Promise<void> {
+    // Once the day's time is used up, nothing but a message of the child starts a scene.
+    if (this.over && (this.late || event.type !== 'child-wrote')) {
+      // An answer to the child that is under way is not cut short for it.
+      if (this.phase === 'waiting' || this.phase === 'resting') this.sayGoodnight();
+      return;
+    }
     this.supersede();
     const run = this.run;
     this.clear('idle');
@@ -556,6 +627,7 @@ export class Room {
         backdrops: this.deps.content.backdrops,
         helpline: this.deps.helpline(),
         quest,
+        closing: this.over ? 'now' : this.closing ? 'soon' : null,
         event,
         turn: rooms.countMessages(this.deps.db, this.child.id),
         signal: controller.signal,
@@ -696,6 +768,17 @@ export class Room {
       this.introducing = false;
     }
     const pause = this.queue.length > 0 ? readingPause(next.text, this.child.readingLevel) : 0;
+    if (this.nightLine && this.queue.length === 0) {
+      // The line is out. The child reads it, and then the room sleeps, whatever else happens.
+      this.nightLine = false;
+      this.saidGoodnight = true;
+      this.goodnights += 1;
+      this.handles.set(
+        'bed',
+        timers.set(() => this.end('limit'), revealMs + readingPause(next.text, this.child.readingLevel)),
+      );
+      return;
+    }
     this.handles.set(
       'step',
       timers.set(() => this.step(run), revealMs + pause),
@@ -725,16 +808,117 @@ export class Room {
   }
 
   private settle(): void {
+    if (this.over) {
+      this.sayGoodnight();
+      return;
+    }
     this.showStars();
     this.setPhase('waiting');
     this.armIdle();
     this.armReaction();
   }
 
+  /* -------------------------------------------------------------- daily limit */
+
+  /**
+   * Sets the two moments of the daily limit (section 4.6): when the characters begin to say
+   * goodbye, and when the day's time is used up. Every visit of today counts, this one up to now.
+   */
+  private armLimit(): void {
+    this.clear('closing');
+    this.clear('limit');
+    const { db, now, timers } = this.deps;
+    const left = rooms.timeLeftToday(db, this.child.id, now());
+    this.wind(left !== null && left <= CLOSING_SPAN);
+    if (left === null) return;
+    if (!this.closing) {
+      this.handles.set(
+        'closing',
+        timers.set(() => this.wind(true), left - CLOSING_SPAN),
+      );
+    }
+    this.handles.set(
+      'limit',
+      timers.set(() => this.onLimit(), Math.max(left, 0)),
+    );
+  }
+
+  private wind(closing: boolean): void {
+    this.closing = closing;
+    this.quests.windDown(closing);
+  }
+
+  private onLimit(): void {
+    this.clear('limit');
+    if (this.ended || this.over) return;
+    const { db, now, timers } = this.deps;
+    const left = rooms.timeLeftToday(db, this.child.id, now());
+    // Midnight has passed, or the count changed under the timer: the day has time again.
+    if (left === null || left > 0) {
+      this.armLimit();
+      return;
+    }
+    if (now() - this.lastSeenAt >= AWAY_AFTER) {
+      this.end('silence');
+      return;
+    }
+    this.over = true;
+    this.handles.set(
+      'curfew',
+      timers.set(() => this.onCurfew(), CURFEW),
+    );
+    // A scene that is being written or shown is still finished. The last line follows it.
+    if (this.phase === 'waiting' || this.phase === 'resting') this.sayGoodnight();
+  }
+
+  /**
+   * Nothing is answered any more. An answer to the child that is under way may finish, and the last
+   * line with it. Whatever is not out after LAST_SCENE stays unsaid: the room sleeps.
+   */
+  private onCurfew(): void {
+    this.clear('curfew');
+    if (this.ended || !this.over) return;
+    const busy = this.phase === 'thinking' || (this.phase === 'playing' && !this.saidGoodnight);
+    if (this.late || !busy) {
+      this.end('limit');
+      return;
+    }
+    this.late = true;
+    this.handles.set(
+      'curfew',
+      this.deps.timers.set(() => this.onCurfew(), LAST_SCENE),
+    );
+  }
+
+  /**
+   * The fixed line at the end of the day, said by a character of the room. It waits like every
+   * bubble while the child types. If the child sends something first, that is answered, and the
+   * line is said after the answer.
+   */
+  private sayGoodnight(): void {
+    if (this.ended || this.saidGoodnight || this.nightLine) return;
+    this.supersede();
+    this.showStars();
+    this.setPhase('playing');
+    const last = rooms.history(this.deps.db, this.child.id, 1).at(-1);
+    this.queue = [
+      goodnight(
+        this.stage.cast.map((persona) => persona.id),
+        last?.author ?? null,
+        this.child,
+        this.goodnights,
+      ),
+    ];
+    this.nightLine = true;
+    this.step(this.run);
+  }
+
   private rest(problem: LlmProblem | null): void {
     this.restUntil = this.deps.now() + REST_SPAN;
     rooms.putNotice(this.deps.db, 'provider-failing', problem ?? 'other', this.deps.now());
     this.setPhase('resting');
+    // The day's time ran out while the model was failing: the fixed line needs no model.
+    if (this.over) this.sayGoodnight();
   }
 
   private supersede(): void {
@@ -747,6 +931,7 @@ export class Room {
     this.introducing = false;
     this.markLeft = null;
     this.lineQueued = false;
+    this.nightLine = false;
     this.clear('step');
   }
 
@@ -790,6 +975,7 @@ export class Room {
 
   /** Every sign of life of the child pushes the end of the session ten minutes ahead. */
   private touch(): void {
+    this.lastSeenAt = this.deps.now();
     this.clear('silence');
     this.handles.set(
       'silence',
@@ -868,7 +1054,23 @@ export class RoomHub {
       helpline: null,
       stars: starsLeft(db, child.id),
       shop: shopView(db, content, child.id, child.language),
+      asleep: this.asleep(child.id),
     };
+  }
+
+  /**
+   * Today's time of a child is used up and no room is open: the characters sleep until tomorrow
+   * (section 4.6). Nobody enters such a room, so it starts no session and asks no model.
+   */
+  asleep(childId: string): boolean {
+    if (this.open.has(childId)) return false;
+    const left = rooms.timeLeftToday(this.deps.db, childId, this.deps.now());
+    return left !== null && left <= 0;
+  }
+
+  /** Tells an open room that the parents changed the daily limit or gave more time for today. */
+  dayChanged(childId: string): void {
+    this.open.get(childId)?.dayChanged();
   }
 
   /** Tells an open room that the parents changed whom the child may use. */

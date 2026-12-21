@@ -3,7 +3,7 @@
  * dependencies, so the web bundle stays small; the validation schemas live in "./schemas".
  */
 import type { ChildSummary, ParentActionEntry } from './report.ts';
-import type { BackdropId, Character, Helpline, PersonaId, Place, QuestType } from './room.ts';
+import type { BackdropId, Character, DayBudget, Helpline, PersonaId, Place, QuestType } from './room.ts';
 import type { ChildInput, InvitationKind } from './schemas.ts';
 
 export type { ChildInput, InvitationKind };
@@ -66,6 +66,8 @@ export type ChildRoom = {
   excluded: PersonaId[];
   /** The kinds of quests the parents switched off for this child (section 8.5). */
   questTypesOff: QuestType[];
+  /** The daily limit and what is used of it today (section 4.6). */
+  day: DayBudget;
 };
 
 export type ParentOverview = {

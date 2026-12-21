@@ -110,17 +110,19 @@ function Figure({ character, rig, wornAt, wornId, mood, look, talking, figures }
       figure.classList.add(name);
       later(() => figure.classList.remove(name), ms);
     };
+    // Whoever sleeps keeps still: no blinking, no twitching, no habits.
+    const awake = () => figure.dataset.mood !== 'asleep';
     const blink = () => {
-      show('blink', 130);
-      if (Math.random() < 0.18) later(() => show('blink', 120), 260);
+      if (awake()) show('blink', 130);
+      if (awake() && Math.random() < 0.18) later(() => show('blink', 120), 260);
       later(blink, between(2300, 5600));
     };
     const twitch = () => {
-      show(Math.random() < 0.5 ? 'twitch' : 'twitch-r', 520);
+      if (awake()) show(Math.random() < 0.5 ? 'twitch' : 'twitch-r', 520);
       later(twitch, between(3800, 8200));
     };
     const habit = () => {
-      if (!figure.classList.contains('is-talking')) show(rig.habit.name, rig.habit.ms);
+      if (awake() && !figure.classList.contains('is-talking')) show(rig.habit.name, rig.habit.ms);
       later(habit, between(18_000, 42_000));
     };
     later(blink, between(900, 3000));
@@ -317,6 +319,8 @@ function speakingMood(text: string): Mood {
 
 export function Stage({ state, picked, typing, figures, onPick, onReact, onSignpost, t, children }: StageProps) {
   const { snapshot, bubbles, childBubble, speaking, pondering, phase, flashes, arrivals } = state;
+  // Today's time is used up: everyone sleeps, and nothing in the room can be pressed (section 4.6).
+  const night = state.status === 'night';
   const art = placeArt(snapshot?.place.art ?? '');
   const shop = snapshot?.shop;
   const stars = snapshot?.stars ?? 0;
@@ -347,6 +351,7 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, onSignp
   const toward = (from: number, to: number): Look => (to < from ? 'left' : to > from ? 'right' : 'child');
 
   const moodOf = (id: string): Mood => {
+    if (night) return 'asleep';
     const flash = flashes[id];
     if (flash) return flash;
     if (speaking?.author === id) return speakingMood(speaking.text);
@@ -366,7 +371,7 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, onSignp
   const order = cast.map((_, index) => index).sort((a, b) => (spots[a]?.y ?? 0) - (spots[b]?.y ?? 0));
 
   return (
-    <div className={`stage${typing ? ' child-typing' : ''}`} data-phase={phase}>
+    <div className={`stage${typing ? ' child-typing' : ''}${night ? ' night' : ''}`} data-phase={phase}>
       <Sprite characters={snapshot?.characters ?? []} shop={shop} />
 
       <svg
@@ -405,14 +410,28 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, onSignp
                     figures={figures}
                   />
                 </g>
+                {night && (
+                  <g className="zzz" transform={`translate(${Math.round(rig.reach * 0.5)} ${-rig.face - 70})`}>
+                    <text className="z" x="0" y="0">
+                      z
+                    </text>
+                    <text className="z" x="34" y="-44">
+                      z
+                    </text>
+                    <text className="z" x="76" y="-96">
+                      Z
+                    </text>
+                  </g>
+                )}
               </g>
             );
           })}
         </g>
         <Art key={`front-${snapshot?.place.id}`} markup={art.front} />
       </svg>
+      {night && <div className="night-shade" />}
 
-      {snapshot?.board && (
+      {!night && snapshot?.board && (
         <button
           type="button"
           className={`signpost${snapshot.board.fresh ? ' is-fresh' : ''}`}
@@ -432,7 +451,7 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, onSignp
 
       {cast.map((character, index) => {
         const spot = spots[index];
-        if (!spot) return null;
+        if (!spot || night) return null;
         const rig = rigOf(character.rig);
         const width = 2 * rig.reach * spot.scale;
         const height = rig.top * spot.scale + 12;

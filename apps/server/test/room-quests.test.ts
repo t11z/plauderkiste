@@ -414,6 +414,7 @@ describe('the kinds of games the parents allow', () => {
       cast: ['bolle', 'pixel', 'flora', 'knurr', 'mimi'],
       excluded: [],
       questTypesOff: ['word-games', 'planning'],
+      day: { limit: 30, extra: 0, used: 0 },
     });
     const overview = (await h.request('GET', '/api/parent/overview?language=de', { cookie: parent })).json();
     expect(overview.rooms[0].questTypesOff).toEqual(['word-games', 'planning']);

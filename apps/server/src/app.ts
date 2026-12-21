@@ -6,6 +6,7 @@ import {
   type Child,
   type ChildReport,
   type ChildRoom,
+  DAY_EXTENSION,
   type Flow,
   type Invitation,
   type InvitationKind,
@@ -22,6 +23,7 @@ import {
 } from '@plauderkiste/shared';
 import {
   childInput,
+  dayLimitInput,
   exclusionsInput,
   flowVerifyInput,
   helplineInput,
@@ -435,6 +437,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
       cast: stage.cast.map((persona) => persona.id),
       excluded: stage.excluded,
       questTypesOff: questRuns.questTypesOff(db, childId),
+      day: rooms.dayBudget(db, childId, now()),
     };
   }
 
@@ -598,6 +601,38 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     hub.find(child.id)?.questTypesChanged();
     return childRoom(child.id);
   });
+
+  /**
+   * Sets how long a child may be in the room per day (section 4.6), or lifts the limit with null.
+   * An open room counts anew at once: with less time than was used, the characters say good night.
+   */
+  app.put<{ Params: { id: string } }>('/api/parent/children/:id/day-limit', async (request): Promise<ChildRoom> => {
+    requireParent(request);
+    const child = store.findChild(db, request.params.id);
+    if (!child) throw new HttpError(404, 'not_found', 'This child profile does not exist.');
+    rooms.setDayLimit(db, child.id, dayLimitInput.parse(request.body).minutes);
+    hub.dayChanged(child.id);
+    return childRoom(child.id);
+  });
+
+  /**
+   * Gives a child DAY_EXTENSION more minutes for the day that is running. Tomorrow the limit is
+   * what it was. It is logged with the account, because the other parent may wonder where the time went.
+   */
+  app.post<{ Params: { id: string } }>(
+    '/api/parent/children/:id/day-limit/extend',
+    async (request): Promise<ChildRoom> => {
+      const session = requireParent(request);
+      const child = store.findChild(db, request.params.id);
+      if (!child) throw new HttpError(404, 'not_found', 'This child profile does not exist.');
+      const before = rooms.dayLimit(db, child.id, now()).extra;
+      if (rooms.extendDay(db, child.id, DAY_EXTENSION, now()) > before) {
+        memories.logParentAction(db, session.parentId, 'day-extended', child.nickname, now());
+        hub.dayChanged(child.id);
+      }
+      return childRoom(child.id);
+    },
+  );
 
   /**
    * The characters forget what they know about the child (section 7.4): episodes, facts, threads
@@ -872,7 +907,8 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
    */
   app.get('/api/room/:childId/events', (request: RoomRequest, reply) => {
     const child = roomChild(request);
-    const room = hub.enter(child);
+    const asleep = hub.asleep(child.id);
+    const room = asleep ? null : hub.enter(child);
     reply.hijack();
     const stream = reply.raw;
     stream.writeHead(200, {
@@ -882,6 +918,13 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
       // Tells nginx-style proxies to pass events on at once instead of collecting them.
       'X-Accel-Buffering': 'no',
     });
+    if (room === null) {
+      // The day's time is used up: nobody enters, so no session starts and no model is asked
+      // (section 4.6). The page gets the sleeping room to show and asks again later.
+      const night: RoomEvent = { type: 'night', snapshot: hub.snapshotOf(child) };
+      stream.end(`data: ${JSON.stringify(night)}\n\n`);
+      return;
+    }
     const subscriber: Subscriber = {
       id: randomToken(18),
       send(event: RoomEvent) {
