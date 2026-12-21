@@ -1,0 +1,86 @@
+name: Measure with a real model
+
+# Plays the scripted conversations of "npm run measure" against a real model and prints the
+# reports to the job log. It starts by hand only, because every run is paid for with the key of
+# the repository owner. The log of a public repository is public: nothing here prints the
+# environment, and the conversations are played by a scripted child, not by a person.
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: 'Runs as "name|flags", separated by ";". The flags go to "npm run measure" after "--provider anthropic".'
+        required: true
+        type: string
+        default: >-
+          conversation-de-1|--language de --part conversation;
+          conversation-de-2|--language de --part conversation;
+          conversation-de-3|--language de --part conversation;
+          conversation-en|--language en --part conversation;
+          bakery-de|--language de --part place --place bakery;
+          bakery-en|--language en --part place --place bakery --seed 3;
+          tree-house-de|--language de --part place --place tree-house --hour 19 --seed 6;
+          cutter-en|--language en --part place --place cutter --hour 19 --seed 2;
+          memory-de|--language de --part memory;
+          memory-en|--language en --part memory
+
+permissions:
+  contents: read
+
+# One at a time: two sets at once would share the rate limit of the key and distort the response times.
+concurrency:
+  group: measure
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    name: Scripted conversations against a real model
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Play the runs one after the other
+        shell: bash
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.MEASURE_ANTHROPIC_API_KEY }}
+          # Handed over as data and split into words below. It is never pasted into the script.
+          RUNS: ${{ inputs.runs }}
+        run: |
+          set -u
+          if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
+            echo "::error::The repository secret MEASURE_ANTHROPIC_API_KEY is missing or empty. Add it under Settings, Secrets and variables, Actions."
+            exit 1
+          fi
+          echo "Commit: $(git rev-parse HEAD)"
+          failed=0
+          played=0
+          IFS=';' read -r -a runs <<< "$RUNS"
+          for run in "${runs[@]}"; do
+            name="${run%%|*}"
+            name="${name//[[:space:]]/}"
+            if [ -z "${run//[[:space:]]/}" ]; then
+              continue
+            fi
+            if [ "$name" = "${run//[[:space:]]/}" ] || ! [[ "$name" =~ ^[a-z0-9-]+$ ]]; then
+              echo "::error::Not a run: \"$run\". A run is a name of lower-case letters, digits and dashes, then \"|\", then the flags."
+              failed=1
+              continue
+            fi
+            read -r -a flags <<< "${run#*|}"
+            echo "=====BEGIN $name====="
+            code=0
+            # One run that fails does not stop the ones after it. What it wrote to stderr is part of its report.
+            npm run --silent measure -- --provider anthropic "${flags[@]}" 2>&1 || code=$?
+            echo "=====END $name exit $code====="
+            played=$((played + 1))
+            if [ "$code" -ne 0 ]; then
+              failed=1
+            fi
+          done
+          echo "Played $played runs."
+          exit "$failed"
