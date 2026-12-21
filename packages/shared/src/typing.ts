@@ -132,14 +132,17 @@ export class TypingMeter {
     // Anything else nobody typed just now: the echo of a dead key, a held key repeating.
   }
 
-  /** The sums so far. The meter goes on counting until it is reset. */
+  /**
+   * The sums so far. The meter goes on counting until it is reset. Times leave as whole
+   * milliseconds: a browser's clock counts in fractions, and the server takes whole numbers only.
+   */
   sums(): TypingSums {
     return {
       strokes: this.strokes,
       deleted: this.deleted,
-      activeMs: this.activeMs,
+      activeMs: Math.round(this.activeMs),
       soft: this.soft,
-      keys: [...this.keys.values()].map((key) => ({ ...key })),
+      keys: [...this.keys.values()].map((key) => ({ ...key, ms: Math.round(key.ms) })),
     };
   }
 

@@ -618,7 +618,7 @@ The browser forms the sums per message itself and only sends those along. The se
 
 The reason is not the text, which the server has anyway. It is the rhythm: when which key went down is enough to recognise a person by, and a record of it would be a biometric trace of a child. So that record is never formed. Between two keystrokes the browser remembers one key and one time, and the sums of a message name each key with a count, a summed time and how often it was taken back. Two messages with the same letters in another order leave the same rows.
 
-The server checks that the sums add up, because they come from a browser: the keystrokes of the keys must give the total, no key can have been taken back more often than it was typed, and no time can be longer than the pauses allow. Sums that do not add up are dropped. A message is never turned away over them, and a browser that sends none is served the same.
+The server checks that the sums add up, because they come from a browser: the keystrokes of the keys must give the total, no key can have been taken back more often than it was typed, and no time can be longer than the pauses allow. Times travel as whole milliseconds: the browser rounds what its finer clock measured. Sums that are not well-formed are dropped with a line in the server log, and sums that do not add up are dropped as well. A message is never turned away over them, and a browser that sends none is served the same.
 
 Typing statistics are not memory. A reset of the memory (section 7.4) leaves them, because it is about what the characters know, and the characters know nothing of them. Deleting the profile removes them.
 
