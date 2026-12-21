@@ -746,6 +746,8 @@ Across children: **Cost** (section 11.3) and **Settings**: interface language, c
 
 All parents are equal administrators; there are no further roles. Actions with consequences (resetting memory, deleting a profile, the verbatim switch, revoking a device) are logged with time and account. The log is written from phase 4 on, for the three actions that exist by then (reset, deleted profile, revoked device). Since the second part of phase 5 the verbatim switch is logged in both directions, and the parent area shows the newest 50 lines of the log. A line names the account as it was called at the time and what was acted on, by nickname or device label, so that it still reads after the profile or the device is gone.
 
+**What the pages say.** The interface is a tool and not the manual. A page names a control, shows a state, gives the unit or the caption without which a number or a picture cannot be read, says what to do in the step at hand, and says what an action will cause before it is taken. How the product works, why it is built this way and what it promises stands in the README and in this specification, and no page repeats it. A notice that belongs to a choice stays with the choice: the terms of a provider beside that provider, and the sentence that the conversation tips replace no professional advice beside the tips.
+
 ### 11.2 Child profile
 
 A child profile consists of nickname, form of address, picture (from a shipped selection), play language and reading level. There is no real name, no date of birth and no email address.
@@ -1126,6 +1128,7 @@ These points were not discussed individually in the interview. They follow from 
     - A flag that concerns the home gets no tip either, and the page does not say why it shows less.
     - The conversation tips are interface texts in English and German, one per topic.
     - Characters and small games stay forms in the list of children. They did not move into the report.
+28. Decided on review of the parent area: interface and documentation are kept apart (section 11.1). The paragraphs that introduced the sections of the parent area, of the report and of the forms explained the product, and all fourteen were removed. Hints at a field, states, captions, the consequences of an action and the notices that belong to a choice stay.
 
 ### 20.2 Risks accepted knowingly
 

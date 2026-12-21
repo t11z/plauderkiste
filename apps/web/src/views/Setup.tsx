@@ -29,7 +29,7 @@ export function SetupView({
 
   return (
     <Sheet title={t('setup.title')}>
-      <p>{t(recovery ? 'setup.recoveryIntro' : 'setup.intro')}</p>
+      {recovery && <p>{t('setup.recoveryIntro')}</p>}
       <form onSubmit={submit} className="stack">
         <Field label={t('setup.code')} hint={recovery ? undefined : t('setup.codeHint')}>
           {(id, hintId) => (

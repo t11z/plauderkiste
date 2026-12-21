@@ -139,7 +139,6 @@ function Gate({
   const { busy, error, run } = useTask();
   return (
     <Sheet title={t('gate.title')}>
-      <p>{t('gate.intro')}</p>
       <ErrorNote error={error} />
       <div className="actions">
         <Button
@@ -194,7 +193,6 @@ function ChildrenSection({
     <section aria-labelledby="children-title">
       <Sprite characters={characters} />
       <h2 id="children-title">{t('children.title')}</h2>
-      <p>{t('children.intro')}</p>
       {children.length === 0 && editing !== 'new' && <p className="empty">{t('children.none')}</p>}
       <ul className="rows">
         {children.map((child) => {
@@ -502,7 +500,6 @@ function CharactersForm({
   return (
     <form onSubmit={submit} className="stack panel">
       <h3>{t('exclusions.title', { name: child.nickname })}</h3>
-      <p>{t('exclusions.intro')}</p>
       <ul className="character-choice">
         {characters.map((character) => {
           const isAllowed = !excluded.includes(character.id);
@@ -572,7 +569,6 @@ function GamesForm({
   return (
     <form onSubmit={submit} className="stack panel">
       <h3>{t('games.title', { name: child.nickname })}</h3>
-      <p>{t('games.intro')}</p>
       <ul className="character-choice plain">
         {QUEST_TYPES.map((kind) => (
           <li key={kind}>
@@ -621,7 +617,6 @@ function WorriesSection({ overview, act }: { overview: ParentOverview; act: Act 
   return (
     <section aria-labelledby="worries-title">
       <h2 id="worries-title">{t('worries.title')}</h2>
-      <p>{t('worries.intro')}</p>
       <p role="status">{on ? t('worries.verbatimOn') : t('worries.verbatimOff')}</p>
       <ErrorNote error={error} />
       {on ? (
@@ -649,7 +644,6 @@ function LogSection({ overview }: { overview: ParentOverview }) {
   return (
     <section aria-labelledby="log-title">
       <h2 id="log-title">{t('log.title')}</h2>
-      <p>{t('log.intro')}</p>
       {overview.actions.length === 0 ? (
         <p className="empty">{t('log.none')}</p>
       ) : (
@@ -687,7 +681,6 @@ function HelplineSection({ overview, act }: { overview: ParentOverview; act: Act
   return (
     <section aria-labelledby="helpline-title">
       <h2 id="helpline-title">{t('helpline.title')}</h2>
-      <p>{t('helpline.intro')}</p>
       <Field label={t('helpline.country')} hint={t('helpline.missing')}>
         {(id, hintId) => (
           <select
@@ -756,7 +749,6 @@ function DevicesSection({
   return (
     <section aria-labelledby="devices-title">
       <h2 id="devices-title">{t('devices.title')}</h2>
-      <p>{t('devices.intro')}</p>
       {devices.length === 0 && <p className="empty">{t('devices.none')}</p>}
       <ul className="rows">
         {devices.map((device) => (
@@ -879,7 +871,6 @@ function ParentsSection({ overview, act }: { overview: ParentOverview; act: Act 
   return (
     <section aria-labelledby="parents-title">
       <h2 id="parents-title">{t('parents.title')}</h2>
-      <p>{t('parents.intro')}</p>
       <ul className="rows">
         {overview.parents.map((parent) => (
           <li key={parent.id} className="row">
