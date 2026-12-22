@@ -385,11 +385,11 @@ describe('a text of the digest', () => {
 
 describe('the digest before it is stored', () => {
   const raw = (changes: Partial<SessionDigest> = {}): SessionDigest => ({
-    episode: 'Kim erzählte von einem Hund.',
+    episode: [{ text: 'Kim erzählte von einem Hund.', delicate: false }],
     facts: [],
     openThreads: [],
     relationNotes: [],
-    parentLine: 'Es ging um Hunde.',
+    parentTopics: [{ text: 'Hunde', delicate: false }],
     topics: [],
     ...changes,
   });
@@ -457,7 +457,7 @@ describe('the digest before it is stored', () => {
   it('drops facts with contact details and keeps the rest', () => {
     const clean = cleanDigest(
       raw({
-        episode: 'Kim nannte die Seite www.example.org und hatte Spaß.',
+        episode: [{ text: 'Kim nannte die Seite www.example.org und hatte Spaß.', delicate: false }],
         facts: [
           { op: 'add', id: null, text: 'Die Nummer der Oma ist 0170 1234567' },
           { op: 'update', id: 'f1', text: 'Schreibt an kim@example.org' },
@@ -465,7 +465,7 @@ describe('the digest before it is stored', () => {
         ],
         openThreads: [{ text: 'Will https://example.org zeigen', sensitive: false }],
         relationNotes: [{ persona: 'bolle', note: 'Ruft 0170 1234567 an' }],
-        parentLine: 'Es ging um https://example.org',
+        parentTopics: [{ text: 'https://example.org', delicate: false }],
       }),
       context,
     );
@@ -503,6 +503,91 @@ describe('the digest before it is stored', () => {
     ]);
     expect(clean.notes).toEqual([{ persona: 'bolle', note: 'Backen zusammen einen Wolkenkuchen.' }]);
     expect(clean.topics).toEqual(['friends', 'school']);
+  });
+
+  it('leaves out what the model marked as delicate, in the episode and in the topics for the parents', () => {
+    const clean = cleanDigest(
+      raw({
+        episode: [
+          { text: 'Kim erzählte von Bello, dem Hund.', delicate: false },
+          { text: 'Kim war traurig wegen eines Streits mit einer Freundin.', delicate: true },
+          { text: 'Bolle riet, mit jemandem zu Hause darüber zu reden.', delicate: true },
+          { text: 'Zusammen erfanden alle einen Wolkenkuchen.', delicate: false },
+        ],
+        openThreads: [{ text: 'Kim war neulich wegen eines Streits traurig.', sensitive: true }],
+        parentTopics: [
+          { text: 'ein Hund', delicate: false },
+          { text: 'Streit mit einer Freundin', delicate: true },
+          { text: 'ein Wolkenkuchen.', delicate: false },
+        ],
+        topics: ['friends'],
+      }),
+      context,
+    );
+    expect(clean.episode).toBe('Kim erzählte von Bello, dem Hund. Zusammen erfanden alle einen Wolkenkuchen.');
+    expect(clean.parentLine).toBe('ein Hund, ein Wolkenkuchen');
+    // The worry is where it belongs: one thread that the director reads as "gently", and the topic for the note.
+    expect(clean.threads).toEqual([{ text: 'Kim war neulich wegen eines Streits traurig.', sensitive: true }]);
+    expect(clean.topics).toEqual(['friends']);
+  });
+
+  it('keeps no episode and no line when everything in them is delicate', () => {
+    const clean = cleanDigest(
+      raw({
+        episode: [{ text: 'Kim hatte Angst vor der Klassenarbeit.', delicate: true }],
+        parentTopics: [{ text: 'Angst vor der Schule', delicate: true }],
+      }),
+      context,
+    );
+    expect(clean.episode).toBeNull();
+    expect(clean.parentLine).toBeNull();
+  });
+
+  it('gives the parents no line for a visit with a worry about the home, whatever the model marked', () => {
+    const digest = raw({
+      parentTopics: [
+        { text: 'Fußball', delicate: false },
+        { text: 'Papa schreit viel', delicate: false },
+      ],
+    });
+    expect(cleanDigest(digest, context).parentLine).toBe('Fußball, Papa schreit viel');
+    // The director assessed a message of the visit as a worry about the home.
+    expect(cleanDigest(digest, { ...context, concernsHome: true }).parentLine).toBeNull();
+    // Or the digest itself names the family among the worries.
+    expect(cleanDigest({ ...digest, topics: ['family'] }, context).parentLine).toBeNull();
+    // The memory of the characters is not touched by that.
+    expect(cleanDigest(digest, { ...context, concernsHome: true }).episode).toBe('Kim erzählte von einem Hund.');
+  });
+
+  it('takes a few short topics for the parents: no sentences, none twice, at most five', () => {
+    const clean = cleanDigest(
+      raw({
+        parentTopics: [
+          { text: 'Fußball', delicate: false },
+          { text: 'fußball', delicate: false },
+          {
+            text: 'Kim hat lange und ausführlich davon erzählt, wie das Spiel am Samstag gelaufen ist',
+            delicate: false,
+          },
+          ...Array.from({ length: 6 }, (_, index) => ({ text: `Thema ${index + 1}`, delicate: false })),
+        ],
+      }),
+      context,
+    );
+    expect(clean.parentLine).toBe('Fußball, Thema 1, Thema 2, Thema 3, Thema 4');
+  });
+
+  it('drops one sentence of the episode with a contact detail and keeps the others', () => {
+    const clean = cleanDigest(
+      raw({
+        episode: [
+          { text: 'Kim erzählte von einem Hund.', delicate: false },
+          { text: 'Kim nannte die Nummer 0170 1234567.', delicate: false },
+        ],
+      }),
+      context,
+    );
+    expect(clean.episode).toBe('Kim erzählte von einem Hund.');
   });
 
   it('accepts only characters of the room in the answer of the model', () => {
@@ -582,6 +667,10 @@ describe('the request for a digest', () => {
   it('says what never goes into memory', () => {
     expect(built.system).toContain('No surnames, addresses, names of schools');
     expect(built.system).toContain('one open thread with "sensitive" true and without any detail');
+    // A worry has a place where the model may put it, and code leaves that place out (section 7.3).
+    expect(built.system).toContain('A worry or a delicate matter gets a sentence of its own with "delicate" true');
+    expect(built.system).toContain('A worry or a delicate matter is a topic of its own with "delicate" true');
+    expect(built.system).toContain('it names no weekday, no date');
     expect(built.system).toContain(`The list holds at most ${memories.MAX_FACTS}`);
   });
 

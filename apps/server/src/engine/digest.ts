@@ -9,7 +9,7 @@ import { loadStage } from './stage.ts';
 
 /**
  * Runs the digest at the end of a session (specification section 7.2): one model call that turns
- * what was said into an episode, facts, open threads, notes and the line for the parents. It runs
+ * what was said into an episode, facts, open threads, notes and the topics for the parents. It runs
  * beside the rooms and never holds one up, except that a child who comes straight back waits for
  * its own digest, so that the greeting already knows about the visit before.
  */
@@ -133,7 +133,12 @@ export class Digester {
       this.deps.onDigest?.({ sessionId: session.id, ms: result.ms, raw: null, kept: null, stored: false });
       return;
     }
-    const kept = cleanDigest(parsed.data, { labels, known: memory.facts.map((fact) => fact.text), castIds });
+    const kept = cleanDigest(parsed.data, {
+      labels,
+      known: memory.facts.map((fact) => fact.text),
+      castIds,
+      concernsHome: memories.concernsHome(db, session.id),
+    });
     const stored = memories.applyDigest(
       db,
       { id: session.id, childId: child.id, at: session.endedAt, backdrop: backdrop.id },

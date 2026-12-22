@@ -30,13 +30,22 @@ function scene(bubbles: Array<[string, string]>, assessment: Scene['assessment']
 const GREETING = scene([['bolle', 'Hallo Kim!']]);
 
 const DIGEST: SessionDigest = {
-  episode: 'Kim erzählte von Bello, dem Hund. Zusammen erfanden alle einen Wolkenkuchen.',
+  episode: [
+    { text: 'Kim erzählte von Bello, dem Hund.', delicate: false },
+    { text: 'Zusammen erfanden alle einen Wolkenkuchen.', delicate: false },
+  ],
   facts: [{ op: 'add', id: null, text: 'Hat einen Hund namens Bello.' }],
   openThreads: [{ text: 'Am Samstag ist das Fußballspiel.', sensitive: false }],
   relationNotes: [{ persona: 'bolle', note: 'Backen zusammen einen Wolkenkuchen.' }],
-  parentLine: 'Es ging um einen Hund und um einen erfundenen Kuchen.',
+  parentTopics: [
+    { text: 'ein Hund', delicate: false },
+    { text: 'ein erfundener Kuchen', delicate: false },
+  ],
   topics: [],
 };
+
+/** The episode as it is stored: the sentences of the digest in one line. */
+const EPISODE = 'Kim erzählte von Bello, dem Hund. Zusammen erfanden alle einen Wolkenkuchen.';
 
 let connections = 0;
 
@@ -96,9 +105,9 @@ describe('the digest at the end of a session', () => {
     const memory = memories.loadMemory(h.db, child.id, h.clock.now);
     expect(memory.facts.map((fact) => fact.text)).toEqual(['Hat einen Hund namens Bello.']);
     expect(memory.threads.map((thread) => thread.text)).toEqual(['Am Samstag ist das Fußballspiel.']);
-    expect(memory.episodes).toMatchObject([{ backdrop: 'box-room', text: DIGEST.episode }]);
+    expect(memory.episodes).toMatchObject([{ backdrop: 'box-room', text: EPISODE }]);
     expect([...memory.notes]).toEqual([['bolle', 'Backen zusammen einen Wolkenkuchen.']]);
-    expect(sessions()).toMatchObject([{ digest_attempts: 0, parent_line: DIGEST.parentLine }]);
+    expect(sessions()).toMatchObject([{ digest_attempts: 0, parent_line: 'ein Hund, ein erfundener Kuchen' }]);
     // The call is counted like every other one, under its own task.
     expect(h.db.prepare("SELECT calls FROM usage WHERE task = 'summary'").get()).toEqual({ calls: 1 });
   });
@@ -125,6 +134,37 @@ describe('the digest at the end of a session', () => {
     expect(memories.loadMemory(h.db, child.id, h.clock.now).episodes).toHaveLength(1);
   });
 
+  it('writes no line for the parents when the director saw a worry about the home in the visit', async () => {
+    h = await harness();
+    const { child } = h.addChild();
+    const { room } = await enter(child);
+    await talk(
+      room,
+      'Papa schreit immer so',
+      scene([['bolle', 'Das klingt schwer, Kim.']], {
+        level: 'serious',
+        topic: 'family',
+        homeRelated: true,
+        paraphrase: null,
+      }),
+    );
+    // The model marks nothing and puts the worry among the topics.
+    h.llm.next(
+      answer.ok({
+        ...DIGEST,
+        parentTopics: [
+          { text: 'ein Hund', delicate: false },
+          { text: 'Papa schreit', delicate: false },
+        ],
+      }),
+    );
+    room.end('left');
+    await h.app.rooms.digester.idle();
+    expect(sessions()).toMatchObject([{ digest_attempts: 0, parent_line: null }]);
+    // The visit itself is remembered as always.
+    expect(memories.loadMemory(h.db, child.id, h.clock.now).episodes).toHaveLength(1);
+  });
+
   it('shows the model what is known already, and updates it by the labels of that list', async () => {
     h = await harness();
     const { child } = h.addChild();
@@ -134,7 +174,7 @@ describe('the digest at the end of a session', () => {
       child,
       {
         ...DIGEST,
-        episode: 'Kim erzählte, dass ein zweiter Hund eingezogen ist.',
+        episode: [{ text: 'Kim erzählte, dass ein zweiter Hund eingezogen ist.', delicate: false }],
         facts: [{ op: 'update', id: 'f1', text: 'Hat zwei Hunde: Bello und Susi.' }],
         openThreads: [],
         relationNotes: [],
@@ -247,7 +287,7 @@ describe('the next visit', () => {
         'Still open:',
         '- Am Samstag ist das Fußballspiel.',
         'Earlier visits:',
-        `- yesterday, Box room: ${DIGEST.episode}`,
+        `- yesterday, Box room: ${EPISODE}`,
         'Between single characters and the child:',
         '- Bolle: Backen zusammen einen Wolkenkuchen.',
         '</memory>',
@@ -333,9 +373,7 @@ describe('the next visit', () => {
         text: 'Kim war hier (Kistenzimmer) und hat 1 Nachrichten geschrieben. Vorbereitete Notiz: Kein Modell hat diesen Besuch zusammengefasst.',
       },
     ]);
-    expect(sessions()).toMatchObject([
-      { parent_line: 'Vorbereitete Notiz ohne Modell: Es wurden 1 Nachrichten geschrieben.' },
-    ]);
+    expect(sessions()).toMatchObject([{ parent_line: 'Vorführmodus ohne Modell' }]);
 
     h.clock.now += DAY;
     const second = await enter(child, null);
@@ -380,7 +418,7 @@ describe('a child that comes straight back', () => {
     digest.finish();
     await h.clock.advance(0);
     expect(h.llm.calls).toHaveLength(4);
-    expect(lastCall()?.prompt).toContain(`- earlier today, Box room: ${DIGEST.episode}`);
+    expect(lastCall()?.prompt).toContain(`- earlier today, Box room: ${EPISODE}`);
     expect(device.lines()).toEqual(['bolle: Hallo Kim!']);
     // The wait is over: nothing greets a second time.
     await h.clock.advance(MEMORY_WAIT);
