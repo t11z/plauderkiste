@@ -1,5 +1,6 @@
-import type { Board, Character, PersonaId, Place } from '@plauderkiste/shared';
-import type { ReactNode } from 'react';
+import type { Board, Character, Language, PersonaId, Place } from '@plauderkiste/shared';
+import type { InterfaceTexts } from '../text/en/interface.ts';
+import type { Scene } from './chapters.ts';
 
 /** Something a character says in the room above a page. */
 export type Line = { by: PersonaId; text: string };
@@ -12,16 +13,12 @@ export type Section = {
   say: string;
   /** Words people ask with that neither title nor text contain. */
   words: string;
-  body: ReactNode;
+  html: string;
 };
 
-export type Chapter = {
-  slug: string;
+export type Chapter = Scene & {
   title: string;
-  /** Where the chapter plays, and who is there. */
-  place: string;
-  cast: PersonaId[];
-  /** What the chapter is about: the first paragraph, and the description for search engines. */
+  /** What the page is about: the first paragraph of a chapter, and the description for search engines. */
   lead: string;
   lines: Line[];
   sections: Section[];
@@ -38,11 +35,28 @@ export type Entry = {
   text: string;
 };
 
+/** What the search has to know about a language. */
+export type SearchRules = {
+  /** Words that say nothing about what somebody is looking for. */
+  ignore: string;
+  /** What is cut off a word, so that its forms become one. A regular expression. */
+  endings: string;
+  /** Words a visitor says hello with. */
+  greetings: string;
+};
+
+/** The file the browser fetches when somebody begins to type. */
+export type SearchFile = { rules: SearchRules; entries: Entry[] };
+
 export type ChapterLink = { slug: string; title: string; place: string };
 
 /** What the browser needs to bring a page to life. It is written into the page as JSON. */
 export type PageData = {
   slug: string;
+  language: Language;
+  /** The languages of the guide, each by its own name. */
+  languages: { language: Language; name: string }[];
+  texts: InterfaceTexts;
   title: string;
   place: Place;
   cast: Character[];

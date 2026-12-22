@@ -156,10 +156,10 @@ apps/server     Server, conversation engine, LLM interface, migrations, CLI
 packages/shared Shared types and schemas (scene, events)
 content/        Characters, backdrops, quests, helplines, conversation tips, price table, translations
 docs/           Specification, appendices, operations manual, pictures
-site/           User guide for families, published as a website. Uses the stage and the styles of apps/web
+site/           User guide for families in the eight languages, published as a website. Uses the stage and the styles of apps/web
 ```
 
-The repository language is English: code, identifiers, comments, documentation, commit messages and pull requests. Languages of the product itself are covered in section 14.
+The repository language is English: code, identifiers, comments, documentation, commit messages and pull requests. The user guide is the exception: it is written in every language the product speaks. Both are covered in section 14.
 
 ---
 
@@ -911,6 +911,7 @@ Limitation: conversation quality has so far been demonstrated for German only. T
 - **Persona cards, quests and names** carry their texts per language in the content files. What a child reads or types as it stands is found anew in the language: tongue twisters, magic spells, riddles, counting questions, rhyme words, the letters of the letter hunt and the first word of the word chain.
 - **The mark.** Every language but German reads "(not proofread)" where a parent chooses a language: at the switch for the interface and in the list of play languages. English carries the mark as well, because no native speaker has read it either. Which languages count as proofread is one line of code (`PROOFREAD_LANGUAGES`).
 - **Punctuation between two texts** is a text of its own (`{label}: {value}`), because French sets a space before the colon.
+- **The user guide** is written in all eight languages, one folder per language with one Markdown file per chapter (`site/text/`). English is the source. Chapters and sections have the same addresses in every language, and the build stops when a language lacks one, or when a link leads nowhere. Names of buttons and headings are not written into the text but taken from the interface texts, so the guide cannot name a button that is called something else. The pictures show the interface in the language of the page. The first page follows the language of the browser until a reader picks another. The guide is not proofread in any language and says so. The operations manual, this specification and the README exist in English only.
 
 French as written: parents are addressed with "vous", the child with "tu". No fixed text agrees with the gender of the child or of the parent, and what is said about a thing from the star shop does not agree with the gender of its name. Characters without a gender are called by name, without a pronoun and without an adjective that would have to agree. French sets a no-break space before a question mark, an exclamation mark, a colon and a semicolon and inside its quotation marks. The files carry it as the visible escape `\u00a0`, so that a reviewer sees it. Words to type count with or without that space. Cap'n Knurr is "Capitaine Knurr" in French, and every other name stays as it is.
 
@@ -1396,6 +1397,10 @@ These points were not discussed individually in the interview. They follow from 
     - The list is always in the prompt. It adds about 1,200 characters, a tenth of the part that can be cached. The two ways to send it only when needed are worse: recognising the question takes word lists in eight languages, and letting the model ask for the facts takes a second call before the child gets an answer.
     - The cards of the characters in the room were introduced as the only characters that exist. That was wrong as soon as the child could choose from twenty, and is now "only these are here".
     - One sentence is not true for every child: where the parents have switched off all kinds of small games, no character suggests one. This is accepted, because a child without games has no stars to ask about, unless it earned them before.
+49. Decided by the project owner on 22 December 2026 (section 14): the user guide is exempt from the rule that everything in the repository is English, and is written in every language the game speaks. Settled while doing it:
+    - English stays the source and stays at the root of the site; the other languages are folders. The first page forwards by the language of the browser, every other page stays where it is.
+    - The search on the pages works per language with its own word endings and synonyms, without a model.
+    - A language counts as complete only as a whole. The build stops when a chapter, a section or a picture is missing.
 
 ### 20.2 Risks accepted knowingly
 

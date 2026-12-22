@@ -11,6 +11,17 @@
   <a href="docs/SPECIFICATION.md">Specification</a>
 </p>
 
+<p align="center">
+  User guide also in
+  <a href="https://t11z.github.io/plauderkiste/de/">Deutsch</a> ·
+  <a href="https://t11z.github.io/plauderkiste/fr/">Français</a> ·
+  <a href="https://t11z.github.io/plauderkiste/es/">Español</a> ·
+  <a href="https://t11z.github.io/plauderkiste/pt/">Português</a> ·
+  <a href="https://t11z.github.io/plauderkiste/ru/">Русский</a> ·
+  <a href="https://t11z.github.io/plauderkiste/tr/">Türkçe</a> ·
+  <a href="https://t11z.github.io/plauderkiste/it/">Italiano</a>
+</p>
+
 A room full of computer characters that children between six and ten write with. The characters answer, talk to each other, remember things and offer small tasks. Along the way the child learns to type on a keyboard, and nobody calls it an exercise.
 
 It runs on your own server, for one household, in eight languages. "Plauderkiste" is German for "chatterbox".
@@ -64,12 +75,12 @@ The interface and the characters speak German, English, French, Spanish, Portugu
 
 - With a cloud provider, what the child writes leaves your network and is processed under that provider's terms. Google's terms for the Gemini API exclude services for people under 18. A local model keeps everything at home.
 - A language model can miss a worry, see one where there is none, and say things that are wrong. The notes for parents help and do not replace being around.
-- Only German counts as proofread. The other seven languages carry a mark where a parent chooses one.
+- Only German counts as proofread. The other seven languages carry a mark where a parent chooses one. The user guide has not been proofread in any language.
 - The characters have been tried with one model only, Claude Haiku, in German and English and with a scripted child. The other six languages and nineteen of the 25 small games have not been tried with any model, and no real child has played yet. What is open is listed in the [specification, section 20.3](docs/SPECIFICATION.md#203-open).
 
 ## Documentation
 
-- [User guide](https://t11z.github.io/plauderkiste/): for families, from setting up to worries
+- [User guide](https://t11z.github.io/plauderkiste/): for families, from setting up to worries, in eight languages
 - [Operating Plauderkiste](docs/OPERATIONS.md): installation, configuration, backup, updates, troubleshooting
 - [Specification](docs/SPECIFICATION.md): what the product does and why
 - [Appendix A: Quest catalogue](docs/appendix/quests.md)
@@ -102,7 +113,7 @@ For the household you need a hostname and HTTPS. Decide on the hostname first, b
 
 ## Development
 
-Node.js 22.18 or newer (the image runs 26). The repository is an npm workspace: `apps/server` (Fastify, SQLite through `node:sqlite`), `apps/web` (React, Vite) and `packages/shared` (types and validation used by both). `site` is the user guide. It uses the stage, the drawings and the styles of `apps/web`.
+Node.js 22.18 or newer (the image runs 26). The repository is an npm workspace: `apps/server` (Fastify, SQLite through `node:sqlite`), `apps/web` (React, Vite) and `packages/shared` (types and validation used by both). `site` is the user guide. It uses the stage, the drawings and the styles of `apps/web`, and its texts are Markdown in `site/text/<language>/`.
 
 ```sh
 npm ci
@@ -120,7 +131,7 @@ npm run dev:web       # interface on http://localhost:5173
 | `npm run e2e`       | Browser tests against the build, with a virtual passkey (Playwright)       |
 | `npm run dev:site`  | The user guide on http://localhost:5174/plauderkiste/                      |
 | `npm run build:site` | Builds the user guide into `site/dist/www` and follows every link in it   |
-| `npm run pictures`  | Takes the pictures of the user guide and of this page again (Playwright)   |
+| `npm run pictures`  | Takes the pictures of the user guide, in every language, and of this page again (Playwright) |
 | `npm run measure`   | Plays a scripted conversation against a model and reports response times, voice consistency, how the characters deal with the place and, each as a part of its own, what they remember over three visits (`-- --part memory`), how they play quests (`-- --part quests`) and what the second check finds (`-- --part check`); `-- --help` lists the options |
 
 Runs against a real model cost money and need a key, so they do not happen in the checks of a pull request. The workflow "Measure with a real model" (`.github/workflows/measure.yml`) is started by hand under Actions. It takes an Anthropic key from the repository secret `MEASURE_ANTHROPIC_API_KEY`, plays a list of runs one after the other and prints each report to the job log between a `=====BEGIN <name>=====` and a `=====END <name> exit <code>=====` line. Its one input is that list: `name|flags` pairs separated by `;`, where the flags are those of `npm run measure`. The log of a public repository is public. The conversations in it are played by a scripted child.

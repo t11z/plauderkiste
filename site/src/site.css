@@ -434,19 +434,84 @@ html {
 .page-foot {
   width: min(100% - 32px, 880px);
   margin: 40px auto 28px;
-  padding: 12px 24px;
+  padding: 14px 24px;
+  background: rgb(255 255 255 / 85%);
+  border-radius: 32px;
+  font-size: 16px;
+}
+.page-foot p,
+.language-list {
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 4px 26px;
-  background: rgb(255 255 255 / 85%);
-  border-radius: 999px;
-  font-size: 16px;
+  gap: 2px 26px;
+  list-style: none;
 }
-.page-foot a {
+.page-foot p {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 2px solid var(--line);
+}
+.page-foot a,
+.language-list a {
+  display: block;
   padding: 6px 0;
   color: var(--ink);
   text-underline-offset: 3px;
+}
+.language-list a[aria-current] {
+  font-weight: 700;
+  text-decoration: none;
+}
+/* The documents in the repository are in English only. */
+html:not(:lang(en)) :is(.page, .page-foot p) a[hreflang="en"]::after {
+  content: " (EN)";
+}
+.board-languages {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 2px solid var(--line);
+  font-size: 17px;
+}
+
+/* The language in the corner of the first page, where a visitor from elsewhere looks for it. */
+.corner {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  right: 14px;
+  font-size: 17px;
+}
+.corner summary {
+  padding: 8px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #fff8ec;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  font: 700 17px / 1.2 var(--font-display);
+  cursor: pointer;
+  list-style: none;
+}
+.corner summary::-webkit-details-marker {
+  display: none;
+}
+.corner summary svg {
+  width: 20px;
+  height: 20px;
+}
+.corner .language-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  padding: 10px 22px;
+  display: grid;
+  background: #fff8ec;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
 }
 
 /* --------------------------------------------------- the box for a question */
@@ -610,8 +675,16 @@ html {
   .games > div {
     grid-template-columns: 1fr;
   }
-  .page-foot {
-    border-radius: 24px;
+  /* Beside the lower board there is room for the globe, and not for a name. */
+  .corner {
+    top: auto;
+    right: 10px;
+    bottom: calc(56.25cqw + 28px);
+  }
+  .corner summary {
+    padding: 10px;
+    font-size: 0;
+    gap: 0;
   }
   /* One row: the way back, the box, and the signpost. */
   .ask .composer {

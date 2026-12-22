@@ -34,17 +34,25 @@ await build({
 
 const manifest: Manifest = JSON.parse(await readFile(join(www, 'manifest.json'), 'utf8'));
 await rm(join(www, 'manifest.json'));
-const entry = Object.values(manifest).find(({ isEntry }) => isEntry);
+const chunks = Object.entries(manifest);
+const entry = chunks.find(([, { isEntry }]) => isEntry)?.[1];
 if (!entry) throw new Error('The build has no entry.');
 const styles = (entry.css ?? []).map((file) => `<link rel="stylesheet" href="${base}${file}">`);
 
-const { pages, searchIndex }: Rendered = await import(pathToFileURL(join(server, 'render.js')).href);
-const all = pages({ head: styles.join('\n'), body: `<script type="module" src="${base}${entry.file}"></script>` });
-for (const [path, html] of all) {
+const { pages }: Rendered = await import(pathToFileURL(join(server, 'render.js')).href);
+const all = pages((language) => {
+  // The labels of the language are needed before the page comes alive, so they are fetched early.
+  const labels = chunks.find(([source]) => source.endsWith(`/i18n/${language}.ts`))?.[1];
+  if (!labels) throw new Error(`The build has no labels in "${language}".`);
+  return {
+    head: [...styles, `<link rel="modulepreload" href="${base}${labels.file}">`].join('\n'),
+    body: `<script type="module" src="${base}${entry.file}"></script>`,
+  };
+});
+for (const [path, text] of all) {
   await mkdir(dirname(join(www, path)), { recursive: true });
-  await writeFile(join(www, path), html);
+  await writeFile(join(www, path), text);
 }
-await writeFile(join(www, 'search.json'), JSON.stringify(searchIndex()));
 await cp(join(here, '../docs/pictures'), join(www, 'pictures'), {
   recursive: true,
   filter: (source) => !source.endsWith('.json'),
@@ -54,12 +62,13 @@ await cp(join(here, '../docs/pictures'), join(www, 'pictures'), {
 
 const broken: string[] = [];
 const idsOf = (html: string) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id));
-const ids = new Map([...all].map(([path, html]) => [path, idsOf(html)]));
+const documents = [...all].filter(([path]) => path.endsWith('.html'));
+const ids = new Map(documents.map(([path, html]) => [path, idsOf(html)]));
 
 /** The page an address inside the guide leads to, or null if it is a file. */
 const pageOf = (address: string) => (address === '' || address.endsWith('/') ? `${address}index.html` : null);
 
-for (const [path, html] of all) {
+for (const [path, html] of documents) {
   // The picture a shared link shows is named with its full address, in an attribute that also holds texts.
   for (const [, address = ''] of html
     .replaceAll(site, base)
@@ -92,7 +101,7 @@ const anchorOf = (heading: string) =>
     .replace(/[^\p{L}\p{N}\s-]/gu, '')
     .trim()
     .replace(/\s/g, '-');
-for (const [path, html] of all) {
+for (const [path, html] of documents) {
   for (const [, address = ''] of html.matchAll(/\shref="([^"]+)"/g)) {
     if (!address.startsWith(repository)) continue;
     const [file = '', id] = address.slice(repository.length).split('#');
@@ -117,5 +126,5 @@ if (broken.length > 0) {
   console.error(`Links that lead nowhere:\n${[...new Set(broken)].join('\n')}`);
   process.exitCode = 1;
 } else {
-  console.log(`${all.size} pages in ${www}`);
+  console.log(`${documents.length} pages in ${www}`);
 }

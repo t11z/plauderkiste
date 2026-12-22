@@ -1,15 +1,15 @@
 import type { Emoji } from '@plauderkiste/shared';
 import { fillText } from '@plauderkiste/shared';
 import { lazy, type MouseEvent, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { en } from '../../apps/web/src/i18n/en.ts';
 import type { Translate } from '../../apps/web/src/i18n.tsx';
 import { afterDusk, type Figures, Stage, timeOfDay } from '../../apps/web/src/room/Stage.tsx';
 import type { RoomSound } from '../../apps/web/src/room/sound.ts';
 import { AskBar } from './AskBar.tsx';
 import { Contents } from './Contents.tsx';
-import type { Entry, Line, PageData } from './guide.ts';
-import { BASE, href, REPO } from './links.tsx';
-import { searcher } from './search.ts';
+import type { Entry, Line, PageData, SearchFile } from './guide.ts';
+import { Corner, Languages } from './Languages.tsx';
+import { href, REPO } from './links.ts';
+import { type Search, searcher } from './search.ts';
 import { useGuideRoom } from './useGuideRoom.ts';
 
 const PictureBoard = lazy(() =>
@@ -22,45 +22,40 @@ const LISTENING = 1500;
 /** Where this visitor's choice about the sound is kept while the guide is open. */
 const SOUND_KEY = 'plauderkiste.guide.sound';
 
-const t: Translate = (key, values) => (values ? fillText(en[key], values, 'en') : en[key]);
-
-/** In the guide a tap on a character does not address a message, and the signpost leads to the chapters. */
-const guideTexts: Translate = (key, values) => {
-  if (key === 'room.pick') return `${values?.name}, ${values?.role}: say something`;
-  if (key === 'board.open') return 'Signpost: the chapters of this guide';
-  return t(key, values);
-};
-
-let index: Promise<(question: string) => Entry[]> | null = null;
+let index: Promise<Search> | null = null;
 /** The index is fetched when somebody begins to type. */
-function loadIndex() {
-  index ??= fetch(`${BASE}search.json`)
-    .then((response) => response.json() as Promise<Entry[]>)
+function loadIndex({ language }: PageData): Promise<Search> {
+  index ??= fetch(`${href(language, '')}search.json`)
+    .then((response) => response.json() as Promise<SearchFile>)
     .then(searcher);
   return index;
-}
-
-const GREETING = /^\W*(hi|hello|hey|hallo|hola|good (morning|evening|day))\b/i;
-
-function answerTo(question: string, found: readonly Entry[]): string {
-  const [best] = found;
-  if (best) return best.say;
-  if (GREETING.test(question)) return 'Hello! What would you like to know?';
-  return 'We only know what is in this guide. Try one word, or look behind the signpost.';
 }
 
 type GuideProps = {
   page: PageData;
   /** The text of the page as finished HTML. The browser takes over what the build wrote. */
   article: string;
+  /** The labels of the product in the language of the page. */
+  t: Translate;
 };
 
-export function Guide({ page, article }: GuideProps) {
+export function Guide({ page, article, t }: GuideProps) {
+  const { language, texts } = page;
   const figures = useRef<Figures>(new Map()).current;
   const sound = useRef<RoomSound | null>(null);
   const [soundOn, setSoundOn] = useState(false);
   const { state, ask, tap, react, move, open } = useGuideRoom(page, figures, sound);
   const { snapshot } = state;
+
+  /** In the guide a tap on a character does not address a message, and the signpost leads to the chapters. */
+  const guideTexts = useCallback<Translate>(
+    (key, values) => {
+      if (key === 'room.pick' && values) return fillText(texts.pick, values, language);
+      if (key === 'board.open') return texts.signpost;
+      return t(key, values);
+    },
+    [language, t, texts],
+  );
 
   // Written at build time by daylight. The clock of the visitor takes over once the page is alive.
   const [hour, setHour] = useState(12);
@@ -73,12 +68,15 @@ export function Guide({ page, article }: GuideProps) {
 
   const [listening, setListening] = useState(false);
   const quiet = useRef(0);
-  const onKey = useCallback((hasText: boolean) => {
-    void loadIndex().catch(() => undefined);
-    window.clearTimeout(quiet.current);
-    setListening(hasText);
-    if (hasText) quiet.current = window.setTimeout(() => setListening(false), LISTENING);
-  }, []);
+  const onKey = useCallback(
+    (hasText: boolean) => {
+      void loadIndex(page).catch(() => undefined);
+      window.clearTimeout(quiet.current);
+      setListening(hasText);
+      if (hasText) quiet.current = window.setTimeout(() => setListening(false), LISTENING);
+    },
+    [page],
+  );
 
   const [reply, setReply] = useState<{ line: Line; found: Entry[] } | null>(null);
   const turn = useRef(0);
@@ -87,17 +85,20 @@ export function Guide({ page, article }: GuideProps) {
       setListening(false);
       setReply(null);
       const by = page.speakers[turn.current++ % page.speakers.length] ?? 'bolle';
-      const answer = loadIndex()
-        .then((search) => search(question))
-        .catch(() => [])
-        .then((found) => ({ line: { by, text: answerTo(question, found) }, found }));
+      const answer = loadIndex(page)
+        .then(({ find, greets }) => {
+          const found = find(question);
+          return { found, text: found[0]?.say ?? (greets(question) ? texts.hello : texts.unknown) };
+        })
+        .catch(() => ({ found: [], text: texts.unknown }))
+        .then(({ found, text }) => ({ found, line: { by, text } }));
       ask(
         question,
         answer.then(({ line }) => line),
       );
       void answer.then(setReply);
     },
-    [ask, page.speakers],
+    [ask, page, texts],
   );
 
   // Whoever has scrolled down to the text does not see the room: the answer then stands above the box.
@@ -199,9 +200,12 @@ export function Guide({ page, article }: GuideProps) {
           t={guideTexts}
         />
         {home && (
-          <h1 className="sign">
-            <span className="sign-name">Plauderkiste</span> <span className="sign-what">The user guide</span>
-          </h1>
+          <>
+            <h1 className="sign">
+              <span className="sign-name">Plauderkiste</span> <span className="sign-what">{texts.sign}</span>
+            </h1>
+            <Corner page={page} />
+          </>
         )}
       </div>
 
@@ -214,14 +218,23 @@ export function Guide({ page, article }: GuideProps) {
       />
 
       <footer className="page-foot">
-        <a href={REPO}>Source code</a>
-        <a href={`${REPO}/blob/main/docs/OPERATIONS.md`}>Operations manual</a>
-        <a href={`${REPO}/blob/main/docs/SPECIFICATION.md`}>Specification</a>
-        <a href={`${REPO}/issues`}>Report a problem</a>
+        <nav aria-label={texts.language}>
+          <Languages page={page} />
+        </nav>
+        <p>
+          <a href={REPO}>{texts.source}</a>
+          <a href={`${REPO}/blob/main/docs/OPERATIONS.md`} hrefLang="en">
+            {texts.operations}
+          </a>
+          <a href={`${REPO}/blob/main/docs/SPECIFICATION.md`} hrefLang="en">
+            {texts.specification}
+          </a>
+          <a href={`${REPO}/issues`}>{texts.problem}</a>
+        </p>
       </footer>
 
       <AskBar
-        home={home}
+        page={page}
         onAsk={onAsk}
         onKey={onKey}
         onContents={openContents}
@@ -236,21 +249,29 @@ export function Guide({ page, article }: GuideProps) {
       <dialog
         className="board"
         ref={contents}
-        aria-label="The chapters of this guide"
+        aria-label={texts.chaptersTitle}
         // A click beside the card closes it: only the backdrop reports the dialog itself as its target.
         onClick={(event) => event.target === contents.current && contents.current?.close()}
         onKeyDown={() => undefined}
       >
         <div className="board-card">
-          <button type="button" className="board-close" aria-label="Close" onClick={() => contents.current?.close()}>
+          <button
+            type="button"
+            className="board-close"
+            aria-label={texts.close}
+            onClick={() => contents.current?.close()}
+          >
             ×
           </button>
-          <Contents chapters={page.chapters} heading="Where do we go?" id="signpost-board" here={page.slug} />
+          <Contents page={page} heading={texts.where} id="signpost-board" />
           {!home && (
             <p className="to-start">
-              <a href={href('')}>Back to the first page</a>
+              <a href={href(language, '')}>{texts.toStart}</a>
             </p>
           )}
+          <nav className="board-languages" aria-label={texts.language}>
+            <Languages page={page} />
+          </nav>
         </div>
       </dialog>
 
@@ -268,7 +289,7 @@ export function Guide({ page, article }: GuideProps) {
               setBoardOpen(false);
               if (!place || !first) return;
               frame.current?.scrollIntoView({ block: 'center' });
-              move(place, seated, { by: first.id, text: `Here we are! This is: ${place.name}.` });
+              move(place, seated, { by: first.id, text: fillText(texts.arrived, { place: place.name }, language) });
             }}
             onOpen={async (id) => open(id)}
             onClose={() => setBoardOpen(false)}

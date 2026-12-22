@@ -1,35 +1,38 @@
-import type { Entry } from './guide.ts';
-
-/** Words that say nothing about what somebody is looking for. */
-const EMPTY = new Set(
-  `a about am an and any are as at be been being but by can could did do does for from get go has have how i if in is it its
-  just like long made many may me mean much my no not of on one or our should so some than that the their them then there these they this
-  to too us use was we what when where which who why will with work works would you your
-  child children kid kids son daughter plauderkiste`.split(/\s+/),
-);
-
-/** Cuts a word down to what its forms have in common. Crude, and good enough for a guide of this size. */
-const stem = (word: string): string =>
-  word.length > 3
-    ? word
-        .replace(/(es|s|ing|ed|er|ly|e)$/, '')
-        .replace(/(.)\1$/, '$1')
-        .replace(/y$/, 'i')
-    : word;
-
-const words = (text: string): string[] =>
-  text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((word) => word.length > 1 && !EMPTY.has(word))
-    .map(stem);
+import type { Entry, SearchFile } from './guide.ts';
 
 type Indexed = { entry: Entry; fields: Array<{ weight: number; words: Set<string> }> };
 
+export type Search = {
+  find: (question: string) => Entry[];
+  /** Whether somebody only says hello. */
+  greets: (question: string) => boolean;
+};
+
+/** Small letters without accents. The Turkish ı becomes an i, because many keyboards have no ı. */
+const small = (text: string): string => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
+
 /** Finds the sections that fit a question. There is no language model behind it: it counts words. */
-export function searcher(entries: readonly Entry[]): (question: string) => Entry[] {
+export function searcher({ rules, entries }: SearchFile): Search {
+  const split = (text: string): string[] =>
+    small(text)
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((word) => word.length > 1);
+  const ignored = new Set(split(rules.ignore));
+  const endings = new RegExp(rules.endings, 'u');
+
+  /** Cuts a word down to what its forms have in common. Crude, and good enough for a guide of this size. */
+  const stem = (word: string): string =>
+    word.length > 3
+      ? word
+          .replace(endings, '')
+          .replace(/(.)\1$/u, '$1')
+          .replace(/y$/, 'i')
+      : word;
+  const words = (text: string): string[] =>
+    split(text)
+      .filter((word) => !ignored.has(word))
+      .map(stem);
+
   const index: Indexed[] = entries.map((entry) => ({
     entry,
     fields: [
@@ -53,9 +56,9 @@ export function searcher(entries: readonly Entry[]): (question: string) => Entry
     return best;
   };
 
-  return (question) => {
+  const find = (question: string): Entry[] => {
     const asked = [...new Set(words(question))];
-    const scores = index.map((section) => ({ entry: section.entry, score: 0, hits: 0 }));
+    const scores = index.map((section) => ({ entry: section.entry, score: 0 }));
     for (const word of asked) {
       const fits = index.map((section) => fit(section, word));
       const known = fits.filter((value) => value > 0).length;
@@ -64,9 +67,7 @@ export function searcher(entries: readonly Entry[]): (question: string) => Entry
       const rarity = Math.log(1 + index.length / known);
       fits.forEach((value, position) => {
         const score = scores[position];
-        if (!score || value === 0) return;
-        score.score += value * rarity;
-        score.hits += 1;
+        if (score) score.score += value * rarity;
       });
     }
     const best = Math.max(...scores.map(({ score }) => score));
@@ -76,4 +77,7 @@ export function searcher(entries: readonly Entry[]): (question: string) => Entry
       .slice(0, 3)
       .map(({ entry }) => entry);
   };
+
+  const greetings = new Set(split(rules.greetings));
+  return { find, greets: (question) => split(question).some((word) => greetings.has(word)) };
 }
