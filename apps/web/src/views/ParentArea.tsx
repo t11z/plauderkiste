@@ -25,7 +25,7 @@ import { api, Failure } from '../api.ts';
 import { AvatarPicture } from '../components/Avatar.tsx';
 import { Qr } from '../components/Qr.tsx';
 import { Button, ConfirmRemove, ErrorNote, Field, Sheet, useTask } from '../components/ui.tsx';
-import { PLAY_LANGUAGE_NAMES, useI18n } from '../i18n.tsx';
+import { LANGUAGE_NAMES, languageLabel, useI18n } from '../i18n.tsx';
 import { Sprite } from '../room/Stage.tsx';
 import { ChildReportView, duration } from './ChildReport.tsx';
 import { CostSection } from './CostSection.tsx';
@@ -276,9 +276,7 @@ function ChildrenSection({
                   {child.nickname}
                   {summary && summary.openFlags > 0 && (
                     <span className={`badge${summary.openSerious > 0 ? ' badge-serious' : ''}`}>
-                      {summary.openFlags === 1
-                        ? t('children.newNotesOne')
-                        : t('children.newNotes', { count: summary.openFlags })}
+                      {t('children.newNotes', { count: summary.openFlags })}
                     </span>
                   )}
                 </strong>
@@ -294,8 +292,11 @@ function ChildrenSection({
                   </span>
                 )}
                 <span>
-                  {PLAY_LANGUAGE_NAMES[child.language]} · {t('children.readingLevel')}:{' '}
-                  {t(`children.readingLevel.${child.readingLevel}`)}
+                  {LANGUAGE_NAMES[child.language]} ·{' '}
+                  {t('app.pair', {
+                    label: t('children.readingLevel'),
+                    value: t(`children.readingLevel.${child.readingLevel}`),
+                  })}
                 </span>
                 {room && (
                   <span>
@@ -461,7 +462,7 @@ function ChildForm({
           >
             {LANGUAGES.map((code) => (
               <option key={code} value={code}>
-                {PLAY_LANGUAGE_NAMES[code]}
+                {languageLabel(code, t)}
               </option>
             ))}
           </select>
@@ -888,7 +889,7 @@ function RetentionSection({ overview, act }: { overview: ParentOverview; act: Ac
   const steps = RETENTION_STEPS.includes(days) ? RETENTION_STEPS : [...RETENTION_STEPS, days].sort((a, b) => a - b);
   const name = (step: number) => {
     if (step === 0) return t('retention.visit');
-    return step === 1 ? t('retention.day') : t('retention.days', { count: step });
+    return t('retention.days', { count: step });
   };
   return (
     <section aria-labelledby="retention-title">
@@ -1203,11 +1204,7 @@ function ParentsSection({ overview, act }: { overview: ParentOverview; act: Act 
                 {parent.displayName}
                 {parent.isYou && <span className="badge">{t('app.you')}</span>}
               </strong>
-              <span>
-                {parent.passkeys === 1
-                  ? t('parents.passkeyCountOne')
-                  : t('parents.passkeyCount', { count: parent.passkeys })}
-              </span>
+              <span>{t('parents.passkeyCount', { count: parent.passkeys })}</span>
             </div>
             {!parent.isYou && (
               <div className="row-actions">

@@ -18,6 +18,11 @@
       "name": "Spielregeln",
       "offer": "Was ist dein Lieblingsspiel? Ich würde gern lernen, wie es geht.",
       "direction": "Das Kind erklärt sein Lieblingsspiel, draußen, auf dem Brett oder am Bildschirm: wie es heißt und was man braucht, wie man es spielt und wie man gewinnt oder wann es zu Ende ist. Die Figuren würden am liebsten sofort mitspielen und fragen immer nur nach einer Regel."
+    },
+    "fr": {
+      "name": "Règles du jeu",
+      "offer": "Quel est ton jeu préféré\u00a0? J’aimerais apprendre comment on y joue.",
+      "direction": "L’enfant explique son jeu préféré, auquel on joue dehors, sur un plateau ou sur un écran\u00a0: comment il s’appelle et ce qu’il faut, comment on y joue, et comment on gagne ou quand c’est fini. Les personnages aimeraient y jouer tout de suite et posent des questions sur une règle à la fois."
     }
   }
 }

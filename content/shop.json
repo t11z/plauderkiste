@@ -1,120 +1,174 @@
 {
   "things": [
-    { "id": "kite", "kind": "decoration", "spot": "sky", "price": 6, "names": { "en": "Kite", "de": "Drachen" } },
+    {
+      "id": "kite",
+      "kind": "decoration",
+      "spot": "sky",
+      "price": 6,
+      "names": { "en": "Kite", "de": "Drachen", "fr": "Cerf-volant" }
+    },
     {
       "id": "hot-air-balloon",
       "kind": "decoration",
       "spot": "sky",
       "price": 8,
-      "names": { "en": "Hot-air balloon", "de": "Heißluftballon" }
+      "names": { "en": "Hot-air balloon", "de": "Heißluftballon", "fr": "Montgolfière" }
     },
     {
       "id": "rainbow",
       "kind": "decoration",
       "spot": "sky",
       "price": 10,
-      "names": { "en": "Rainbow", "de": "Regenbogen" }
+      "names": { "en": "Rainbow", "de": "Regenbogen", "fr": "Arc-en-ciel" }
     },
     {
       "id": "paper-lantern",
       "kind": "decoration",
       "spot": "hang",
       "price": 6,
-      "names": { "en": "Paper lantern", "de": "Lampion" }
+      "names": { "en": "Paper lantern", "de": "Lampion", "fr": "Lampion" }
     },
     {
       "id": "flower-basket",
       "kind": "decoration",
       "spot": "hang",
       "price": 6,
-      "names": { "en": "Hanging flowers", "de": "Blumenampel" }
+      "names": { "en": "Hanging flowers", "de": "Blumenampel", "fr": "Fleurs suspendues" }
     },
     {
       "id": "star-mobile",
       "kind": "decoration",
       "spot": "hang",
       "price": 8,
-      "names": { "en": "Star mobile", "de": "Sternenmobile" }
+      "names": { "en": "Star mobile", "de": "Sternenmobile", "fr": "Mobile d’étoiles" }
     },
     {
       "id": "disco-ball",
       "kind": "decoration",
       "spot": "hang",
       "price": 10,
-      "names": { "en": "Disco ball", "de": "Discokugel" }
+      "names": { "en": "Disco ball", "de": "Discokugel", "fr": "Boule à facettes" }
     },
     {
       "id": "ladybird",
       "kind": "decoration",
       "spot": "perch",
       "price": 4,
-      "names": { "en": "Ladybird", "de": "Marienkäfer" }
+      "names": { "en": "Ladybird", "de": "Marienkäfer", "fr": "Coccinelle" }
     },
     {
       "id": "butterfly",
       "kind": "decoration",
       "spot": "perch",
       "price": 4,
-      "names": { "en": "Butterfly", "de": "Schmetterling" }
+      "names": { "en": "Butterfly", "de": "Schmetterling", "fr": "Papillon" }
     },
-    { "id": "snail", "kind": "decoration", "spot": "perch", "price": 5, "names": { "en": "Snail", "de": "Schnecke" } },
+    {
+      "id": "snail",
+      "kind": "decoration",
+      "spot": "perch",
+      "price": 5,
+      "names": { "en": "Snail", "de": "Schnecke", "fr": "Escargot" }
+    },
 
     {
       "id": "party-hat",
       "kind": "accessory",
       "slot": "top",
       "price": 5,
-      "names": { "en": "Party hat", "de": "Partyhut" }
+      "names": { "en": "Party hat", "de": "Partyhut", "fr": "Chapeau de fête" }
     },
     {
       "id": "propeller-cap",
       "kind": "accessory",
       "slot": "top",
       "price": 7,
-      "names": { "en": "Propeller cap", "de": "Propellermütze" }
+      "names": { "en": "Propeller cap", "de": "Propellermütze", "fr": "Casquette à hélice" }
     },
-    { "id": "crown", "kind": "accessory", "slot": "top", "price": 8, "names": { "en": "Crown", "de": "Krone" } },
+    {
+      "id": "crown",
+      "kind": "accessory",
+      "slot": "top",
+      "price": 8,
+      "names": { "en": "Crown", "de": "Krone", "fr": "Couronne" }
+    },
     {
       "id": "star-glasses",
       "kind": "accessory",
       "slot": "eyes",
       "price": 6,
-      "names": { "en": "Star glasses", "de": "Sternenbrille" }
+      "names": { "en": "Star glasses", "de": "Sternenbrille", "fr": "Lunettes étoiles" }
     },
     {
       "id": "heart-glasses",
       "kind": "accessory",
       "slot": "eyes",
       "price": 6,
-      "names": { "en": "Heart glasses", "de": "Herzbrille" }
+      "names": { "en": "Heart glasses", "de": "Herzbrille", "fr": "Lunettes cœurs" }
     },
-    { "id": "bow-tie", "kind": "accessory", "slot": "neck", "price": 5, "names": { "en": "Bow tie", "de": "Fliege" } },
+    {
+      "id": "bow-tie",
+      "kind": "accessory",
+      "slot": "neck",
+      "price": 5,
+      "names": { "en": "Bow tie", "de": "Fliege", "fr": "Nœud papillon" }
+    },
     {
       "id": "bell",
       "kind": "accessory",
       "slot": "neck",
       "price": 5,
-      "names": { "en": "Little bell", "de": "Glöckchen" }
+      "names": { "en": "Little bell", "de": "Glöckchen", "fr": "Clochette" }
     },
     {
       "id": "flower-garland",
       "kind": "accessory",
       "slot": "neck",
       "price": 6,
-      "names": { "en": "Flower garland", "de": "Blumenkette" }
+      "names": { "en": "Flower garland", "de": "Blumenkette", "fr": "Collier de fleurs" }
     },
 
-    { "id": "pretzel", "kind": "sticker", "price": 1, "names": { "en": "Pretzel", "de": "Brezel" } },
-    { "id": "apple", "kind": "sticker", "price": 1, "names": { "en": "Apple", "de": "Apfel" } },
-    { "id": "acorn", "kind": "sticker", "price": 1, "names": { "en": "Acorn", "de": "Eichel" } },
-    { "id": "paw", "kind": "sticker", "price": 1, "names": { "en": "Paw print", "de": "Pfote" } },
-    { "id": "sun", "kind": "sticker", "price": 1, "names": { "en": "Sun", "de": "Sonne" } },
-    { "id": "teacup", "kind": "sticker", "price": 2, "names": { "en": "Teacup", "de": "Teetasse" } },
-    { "id": "cupcake", "kind": "sticker", "price": 2, "names": { "en": "Cupcake", "de": "Törtchen" } },
-    { "id": "anchor", "kind": "sticker", "price": 2, "names": { "en": "Anchor", "de": "Anker" } },
-    { "id": "magnifier", "kind": "sticker", "price": 2, "names": { "en": "Magnifying glass", "de": "Lupe" } },
-    { "id": "sailing-boat", "kind": "sticker", "price": 3, "names": { "en": "Sailing boat", "de": "Segelboot" } },
-    { "id": "lighthouse", "kind": "sticker", "price": 3, "names": { "en": "Lighthouse", "de": "Leuchtturm" } },
-    { "id": "rocket", "kind": "sticker", "price": 3, "names": { "en": "Rocket", "de": "Rakete" } }
+    { "id": "pretzel", "kind": "sticker", "price": 1, "names": { "en": "Pretzel", "de": "Brezel", "fr": "Bretzel" } },
+    { "id": "apple", "kind": "sticker", "price": 1, "names": { "en": "Apple", "de": "Apfel", "fr": "Pomme" } },
+    { "id": "acorn", "kind": "sticker", "price": 1, "names": { "en": "Acorn", "de": "Eichel", "fr": "Gland" } },
+    {
+      "id": "paw",
+      "kind": "sticker",
+      "price": 1,
+      "names": { "en": "Paw print", "de": "Pfote", "fr": "Empreinte de patte" }
+    },
+    { "id": "sun", "kind": "sticker", "price": 1, "names": { "en": "Sun", "de": "Sonne", "fr": "Soleil" } },
+    {
+      "id": "teacup",
+      "kind": "sticker",
+      "price": 2,
+      "names": { "en": "Teacup", "de": "Teetasse", "fr": "Tasse de thé" }
+    },
+    {
+      "id": "cupcake",
+      "kind": "sticker",
+      "price": 2,
+      "names": { "en": "Cupcake", "de": "Törtchen", "fr": "Petit gâteau" }
+    },
+    { "id": "anchor", "kind": "sticker", "price": 2, "names": { "en": "Anchor", "de": "Anker", "fr": "Ancre" } },
+    {
+      "id": "magnifier",
+      "kind": "sticker",
+      "price": 2,
+      "names": { "en": "Magnifying glass", "de": "Lupe", "fr": "Loupe" }
+    },
+    {
+      "id": "sailing-boat",
+      "kind": "sticker",
+      "price": 3,
+      "names": { "en": "Sailing boat", "de": "Segelboot", "fr": "Voilier" }
+    },
+    {
+      "id": "lighthouse",
+      "kind": "sticker",
+      "price": 3,
+      "names": { "en": "Lighthouse", "de": "Leuchtturm", "fr": "Phare" }
+    },
+    { "id": "rocket", "kind": "sticker", "price": 3, "names": { "en": "Rocket", "de": "Rakete", "fr": "Fusée" } }
   ]
 }

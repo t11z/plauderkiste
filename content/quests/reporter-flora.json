@@ -21,6 +21,11 @@
       "name": "Reporterin Flora",
       "offer": "Heute schreibe ich für die Waldzeitung. Darf ich dich zu etwas befragen, das du richtig gut kannst?",
       "direction": "{host} ist Reporterin und befragt das Kind zu einem Hobby oder zu etwas, womit es sich gut auskennt. Nennt das Gedächtnis eines, fragt {host} danach. Sonst fragt {host} zuerst, was das Kind gern macht. Drei Fragen, immer nur eine: wie es geht, was daran schwer ist, und ein Tipp für Anfänger. {host} notiert die besonderen Wörter, die das Kind benutzt, und ist von ihnen beeindruckt."
+    },
+    "fr": {
+      "name": "Flora reporter",
+      "offer": "Aujourd’hui, j’écris pour le journal de la forêt. Je peux t’interviewer sur une chose que tu fais très bien\u00a0?",
+      "direction": "{host} est reporter et interviewe l’enfant sur un passe-temps ou sur quelque chose que l’enfant connaît bien. Si la mémoire en nomme un, {host} pose des questions sur celui-là. Sinon, {host} demande d’abord ce que l’enfant aime faire. Trois questions, une à la fois\u00a0: comment ça marche, ce qui est difficile, et un conseil pour les débutants. {host} note les mots spéciaux que l’enfant emploie et les trouve impressionnants."
     }
   }
 }

@@ -8,7 +8,8 @@
   "quests": ["what-if", "dream-catcher", "three-good-things", "fantasy-creature", "number-robot"],
   "names": {
     "en": "Observatory",
-    "de": "Sternwarte"
+    "de": "Sternwarte",
+    "fr": "Observatoire"
   },
   "description": "A round room under a dome: a big telescope, star charts on the wall, a model of the planets, a desk with the logbook. By day the dome is closed and the characters prepare for the night. After dusk it stands open to the sky.",
   "occasions": [

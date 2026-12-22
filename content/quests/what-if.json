@@ -34,6 +34,19 @@
         "Einen Tag lang gehört dir ein Schiff.",
         "Einen Tag lang regnet es Limonade."
       ]
+    },
+    "fr": {
+      "name": "Et si",
+      "offer": "Imagine\u00a0: {variant} Que ferais-tu en premier\u00a0?",
+      "direction": "Un jeu de «\u00a0et si\u00a0» autour de cette idée\u00a0: {variant} L’enfant dit ce qu’il ferait en premier, puis ce qui se passe ensuite, puis comment la journée se termine. Les personnages participent avec de petites idées à eux et ne disent jamais que quelque chose est impossible.",
+      "variants": [
+        "Pendant une journée, tu es invisible.",
+        "Pendant une journée, tu as la taille d’une maison.",
+        "Pendant une journée, tu sais voler.",
+        "Pendant une journée, tous les animaux savent parler.",
+        "Pendant une journée, un bateau t’appartient.",
+        "Pendant une journée, il pleut de la limonade."
+      ]
     }
   }
 }

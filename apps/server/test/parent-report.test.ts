@@ -227,7 +227,7 @@ describe('the report about a child in the parent area', () => {
       },
     ]);
     // A language the game has no text in reads the English name.
-    expect((await report(child.id, parent, 'fr')).visits[2]?.games.map((game) => game.name)).toEqual([
+    expect((await report(child.id, parent, 'tr')).visits[2]?.games.map((game) => game.name)).toEqual([
       'Letter hunt',
       'Naming',
     ]);

@@ -34,6 +34,19 @@
         "Wie packt man ein Geschenk ein?",
         "Wie baut man einen Schneemann?"
       ]
+    },
+    "fr": {
+      "name": "Explique-le à Pixel",
+      "offer": "Je ne comprends pas une chose\u00a0: {variant} Tu peux me l’expliquer, étape par étape\u00a0?",
+      "direction": "{host} ne comprend pas une chose de tous les jours\u00a0: {variant} L’enfant l’explique en trois étapes. {host} prend chaque étape au pied de la lettre et demande ce qui vient d’abord, ce qui vient ensuite et ce qui vient à la fin. De temps en temps, {host} comprend de travers, d’une façon drôle et sans conséquence, et remercie l’enfant à la fin.",
+      "variants": [
+        "Comment se brosse-t-on les dents\u00a0?",
+        "Comment fait-on un sandwich\u00a0?",
+        "Comment fait-on ses lacets\u00a0?",
+        "Comment fait-on du vélo\u00a0?",
+        "Comment emballe-t-on un cadeau\u00a0?",
+        "Comment fait-on un bonhomme de neige\u00a0?"
+      ]
     }
   }
 }

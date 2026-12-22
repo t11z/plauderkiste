@@ -21,6 +21,12 @@
       "offer": "Wer findet ein Tier, ein Essen und einen Namen mit {variant} am Anfang?",
       "direction": "Eine Jagd nach Wörtern, die mit dem Buchstaben {variant} anfangen: erst ein Tier, dann ein Essen, dann ein Vorname, eins je Beitrag. Die Figuren freuen sich über jeden Fund und steuern ab und zu einen eigenen bei. Ein Wort mit einem anderen Anfangsbuchstaben zählt nicht. Die Figur nennt den Buchstaben dann noch einmal.",
       "variants": ["A", "B", "D", "E", "F", "G", "H", "K", "L", "M", "N", "O", "P", "R", "S", "T", "W", "Z"]
+    },
+    "fr": {
+      "name": "Chasse aux lettres",
+      "offer": "Qui trouve un animal, un aliment et un prénom qui commencent par {variant}\u00a0?",
+      "direction": "Une chasse aux mots qui commencent par la lettre {variant}\u00a0: d’abord un animal, puis un aliment, puis un prénom, un par contribution. Les personnages se réjouissent de chaque trouvaille et en ajoutent une à eux de temps en temps. Un mot qui commence par une autre lettre ne compte pas. Le personnage redit alors la lettre.",
+      "variants": ["A", "B", "C", "D", "E", "F", "G", "H", "J", "L", "M", "N", "O", "P", "R", "S", "T", "V"]
     }
   }
 }

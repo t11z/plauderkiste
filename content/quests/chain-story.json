@@ -18,6 +18,11 @@
       "name": "Kettengeschichte",
       "offer": "Wollen wir zusammen eine Geschichte erzählen? Ich fange an, und du schreibst den nächsten Satz.",
       "direction": "Eine Geschichte reihum: Eine Figur beginnt mit einem Satz, das Kind schreibt den nächsten, eine Figur hängt einen an, und so weiter, bis das Kind vier Sätze geschrieben hat. Die Figuren greifen auf, was das Kind schreibt, und werfen es nie um. Jeder ihrer Beiträge ist ein Satz und endet offen, damit das Kind weiterschreiben kann."
+    },
+    "fr": {
+      "name": "Histoire à la chaîne",
+      "offer": "On raconte une histoire ensemble\u00a0? Je commence, et tu écris la phrase suivante.",
+      "direction": "Une histoire racontée à tour de rôle\u00a0: un personnage commence par une phrase, l’enfant écrit la suivante, un personnage en ajoute une, et ainsi de suite jusqu’à quatre phrases de l’enfant. Les personnages reprennent ce que l’enfant a écrit et ne le contredisent jamais. Chacun de leurs tours tient en une phrase et se termine de façon ouverte, pour que l’enfant puisse continuer."
     }
   }
 }

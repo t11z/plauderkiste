@@ -18,6 +18,11 @@
       "name": "Mein Tier",
       "offer": "Hast du ein Haustier oder ein Lieblingstier? Erzähl uns davon!",
       "direction": "Das Kind stellt ein Haustier oder ein Lieblingstier vor: wie es heißt und aussieht, was es gern macht und etwas Lustiges oder Besonderes an ihm. Nennt das Gedächtnis schon ein Tier des Kindes, fragen die Figuren mit Namen nach diesem."
+    },
+    "fr": {
+      "name": "Mon animal",
+      "offer": "As-tu un animal à la maison, ou un animal préféré\u00a0? Parle-nous de lui\u00a0!",
+      "direction": "L’enfant présente un animal de compagnie ou un animal préféré\u00a0: comment il s’appelle et à quoi il ressemble, ce qu’il aime faire, et une chose drôle ou particulière à son sujet. Si la mémoire nomme déjà un animal de l’enfant, les personnages posent des questions sur celui-là en l’appelant par son nom."
     }
   }
 }

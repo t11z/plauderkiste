@@ -44,7 +44,7 @@ describe('the backdrops', () => {
     expect(content.starterBackdrop).toBe('box-room');
     for (const backdrop of content.backdrops.values()) {
       expect(backdrop.price, backdrop.id).toBe(backdrop.number <= 4 ? 0 : 40);
-      expect(Object.keys(backdrop.names).sort(), backdrop.id).toEqual(['de', 'en']);
+      expect(Object.keys(backdrop.names), backdrop.id).toEqual(expect.arrayContaining(['de', 'en']));
     }
     expect([...content.backdrops.values()].map((backdrop) => backdrop.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
@@ -378,6 +378,11 @@ describe('what is stored per child', () => {
     expect(view.board?.fresh).toBe(true);
     // The first visit has no signpost.
     expect(stageView(content, loadStage(db, content, child.id), 'fr', false)).toMatchObject({
+      place: { name: 'Boulangerie' },
+      board: null,
+    });
+    // A language the place has no name in reads the English one.
+    expect(stageView(content, loadStage(db, content, child.id), 'tr', false)).toMatchObject({
       place: { name: 'Bakery' },
       board: null,
     });

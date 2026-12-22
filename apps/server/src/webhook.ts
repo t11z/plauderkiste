@@ -2,6 +2,7 @@ import type { Language, WebhookState } from '@plauderkiste/shared';
 import type { Db } from './db.ts';
 import type { Timers } from './engine/room.ts';
 import * as rooms from './room-store.ts';
+import { serverTexts } from './texts/index.ts';
 import type { Vault } from './vault.ts';
 
 /**
@@ -11,12 +12,8 @@ import type { Vault } from './vault.ts';
  * word of the conversation. It is the only thing besides the prompts that leaves the instance.
  */
 
-/** What the call says, in the language of the parent who set the address. English where there is no text yet. */
-const MESSAGES: Partial<Record<Language, string>> & { en: string } = {
-  en: 'Plauderkiste: a new note is waiting in the parent area.',
-  de: 'Plauderkiste: Im Elternbereich wartet ein neuer Hinweis.',
-};
-export const webhookMessage = (language: Language): string => MESSAGES[language] ?? MESSAGES.en;
+/** What the call says, in the language of the parent who set the address. */
+export const webhookMessage = (language: Language): string => serverTexts(language).webhook;
 
 /** How long a call may take. */
 export const WEBHOOK_TIMEOUT = 5_000;

@@ -21,6 +21,11 @@
       "name": "Traumfänger",
       "offer": "Ich sammle Träume in einem kleinen Glas. Hast du heute Nacht etwas geträumt?",
       "direction": "{host} sammelt Träume. {host} fragt, was das Kind geträumt hat, dann, wie es aussah oder sich anfühlte, dann, wie es weiterging oder wie es hätte ausgehen sollen. Wer sich an keinen Traum erinnert, darf einen erfinden. Ein schlimmer Traum wird ernst genommen und getröstet und nicht wie ein Schatz gesammelt."
+    },
+    "fr": {
+      "name": "Attrape-rêves",
+      "offer": "Je collectionne les rêves dans un petit bocal. As-tu rêvé de quelque chose cette nuit\u00a0?",
+      "direction": "{host} collectionne les rêves. {host} demande ce que l’enfant a rêvé, puis à quoi cela ressemblait ou ce qu’on y ressentait, puis comment cela a continué ou comment cela aurait dû finir. Un enfant qui ne se souvient d’aucun rêve peut en inventer un. Un mauvais rêve est pris au sérieux et consolé, et pas collectionné comme un trésor."
     }
   }
 }

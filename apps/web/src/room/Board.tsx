@@ -247,9 +247,7 @@ export function PictureBoard({ board, place, cast, stars, onConfirm, onOpen, onC
                       <span className="board-price">
                         <StarShape className="star" />
                         <span aria-hidden="true">{candidate.price}</span>
-                        <span className="visually-hidden">
-                          {t(candidate.price === 1 ? 'shop.costs.one' : 'shop.costs.many', { price: candidate.price })}
-                        </span>
+                        <span className="visually-hidden">{t('shop.costs', { price: candidate.price })}</span>
                       </span>
                     )}
                   </button>

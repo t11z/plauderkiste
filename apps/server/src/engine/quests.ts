@@ -138,7 +138,11 @@ export function starsForAmount(chars: number, expect: number, level: number): 1 
 
 /* ------------------------------------------------------------- judged in code */
 
-/** Typographic variants of the same key do not count as slips: curly quotes, long dashes, doubled spaces. */
+/**
+ * Typographic variants of the same key do not count as slips: curly quotes, long dashes, doubled
+ * spaces. Nor does the space French sets before a question mark, an exclamation mark, a colon or a
+ * semicolon: a child may type it or leave it out.
+ */
 function tidy(text: string): string {
   return text
     .normalize('NFKC')
@@ -146,6 +150,7 @@ function tidy(text: string): string {
     .replace(/[“”„«»]/g, '"')
     .replace(/[–—]/g, '-')
     .replace(/\s+/g, ' ')
+    .replace(/ (?=[?!:;])/g, '')
     .trim();
 }
 

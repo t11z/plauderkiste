@@ -231,11 +231,7 @@ export function StarShop({ shop, stars, cast, characters, onBuy, onUse, onClose,
                         <span className="shop-price">
                           <StarShape className="star" />
                           <span aria-hidden="true">{candidate.price}</span>
-                          <span className="visually-hidden">
-                            {t(candidate.price === 1 ? 'shop.costs.one' : 'shop.costs.many', {
-                              price: candidate.price,
-                            })}
-                          </span>
+                          <span className="visually-hidden">{t('shop.costs', { price: candidate.price })}</span>
                         </span>
                       )}
                       {wearer && <Face character={wearer} className="shop-worn-by" />}

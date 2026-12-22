@@ -21,6 +21,12 @@
       "offer": "Was reimt sich auf {variant}? Komm, wir machen ein kleines Gedicht daraus!",
       "direction": "Ein Reimspiel um das Wort {variant}: Erst findet das Kind ein Wort, das sich reimt, dann noch eins, dann schreibt es eine kurze Zeile, die auf einen der Reime endet. Die Figuren hängen eine eigene Zeile an, sodass zwei oder drei Zeilen eines kleinen Gedichts zusammenkommen. Auch ein Wort, das sich nicht ganz reimt, ist willkommen.",
       "variants": ["Maus", "Haus", "Hase", "Stern", "Kuchen", "Baum"]
+    },
+    "fr": {
+      "name": "L’heure des rimes",
+      "offer": "Qu’est-ce qui rime avec {variant}\u00a0? Viens, on en fait un petit poème\u00a0!",
+      "direction": "Un jeu de rimes autour du mot {variant}\u00a0: d’abord l’enfant trouve un mot qui rime, puis un autre, puis il écrit une courte ligne qui se termine par l’une des rimes. Les personnages ajoutent une ligne à eux, pour que deux ou trois lignes d’un petit poème se rassemblent. Un mot qui ne rime pas tout à fait est le bienvenu aussi.",
+      "variants": ["chat", "souris", "bateau", "lune", "maison", "étoile"]
     }
   }
 }

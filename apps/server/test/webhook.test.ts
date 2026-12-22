@@ -105,7 +105,7 @@ describe('a call of the webhook', () => {
   it('speaks English where there is no sentence in the language yet', () => {
     expect(webhookMessage('de')).toBe(GERMAN);
     expect(webhookMessage('en')).toBe('Plauderkiste: a new note is waiting in the parent area.');
-    expect(webhookMessage('fr')).toBe(webhookMessage('en'));
+    expect(webhookMessage('tr')).toBe(webhookMessage('en'));
   });
 
   it('counts as failed when the address answers with a redirect or an error, or not at all', async () => {

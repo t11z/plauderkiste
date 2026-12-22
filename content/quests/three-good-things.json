@@ -21,6 +21,11 @@
       "name": "Drei gute Dinge",
       "offer": "Bevor der Tag vorbei ist: Wollen wir drei gute Dinge von heute sammeln?",
       "direction": "Das Kind nennt drei gute Dinge des Tages, eins je Beitrag, große oder kleine. Die Figuren freuen sich über jedes und steuern ab und zu ein eigenes bei. Findet das Kind, dass der Tag nicht gut war, wird das zuerst ernst genommen. Ein kleines gutes Ding darf danach auftauchen, und niemand besteht darauf."
+    },
+    "fr": {
+      "name": "Trois bonnes choses",
+      "offer": "Avant la fin de la journée\u00a0: on rassemble trois bonnes choses d’aujourd’hui\u00a0?",
+      "direction": "L’enfant nomme trois bonnes choses de la journée, une par contribution, grandes ou petites. Les personnages se réjouissent de chacune et ajoutent de temps en temps une bonne chose à eux. Si l’enfant trouve que la journée n’était pas bonne, cela est d’abord pris au sérieux. Une petite bonne chose peut apparaître ensuite, et personne n’insiste."
     }
   }
 }

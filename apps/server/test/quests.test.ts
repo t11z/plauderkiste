@@ -110,12 +110,14 @@ describe('the catalogue', () => {
       quests.filter((entry) => questText(entry, language) !== null).map((entry) => entry.id);
     expect(offeredIn('de')).toHaveLength(25);
     // Words the child reads or types as they stand are not borrowed from another language.
-    const french = offeredIn('fr');
-    expect(french).toHaveLength(18);
+    expect(offeredIn('fr')).toHaveLength(25);
+    // Turkish is not written yet.
+    const borrowed = offeredIn('tr');
+    expect(borrowed).toHaveLength(18);
     for (const id of ['magic-spell', 'tongue-twister', 'riddle-time', 'number-robot', 'rhyme-time', 'letter-hunt']) {
-      expect(french, id).not.toContain(id);
+      expect(borrowed, id).not.toContain(id);
     }
-    expect(questText(quest('school-day'), 'fr')).toBe(quest('school-day').texts.en);
+    expect(questText(quest('school-day'), 'tr')).toBe(quest('school-day').texts.en);
   });
 
   it('gives every quest with words to type several of them, each short enough for one bubble', () => {
@@ -261,6 +263,11 @@ describe('words to type', () => {
     expect(judgeExact(spell, spell)).toBe('exact');
     expect(judgeExact(spell, '  Abrakadabra,  Deckel, spring auf! ')).toBe('exact');
     expect(judgeExact("Potz Blitz, 's ist offen!", 'Potz Blitz, ’s ist offen!')).toBe('exact');
+    // French sets a space before the exclamation mark and the colon. A child may type it or not.
+    const french = 'Un, deux, trois\u00a0: coffre, ouvre-toi\u00a0!';
+    expect(judgeExact(french, 'Un, deux, trois: coffre, ouvre-toi!')).toBe('exact');
+    expect(judgeExact(french, 'Un, deux, trois : coffre, ouvre-toi !')).toBe('exact');
+    expect(judgeExact(french, 'Un, deux, trois coffre, ouvre-toi')).toBe('close');
   });
 
   it('are close with other capitals or punctuation, or with a slip or two', () => {
@@ -362,8 +369,9 @@ describe('which quests can be drawn', () => {
   });
 
   it('offers nothing in a language whose words the child would have to read or type as they stand', () => {
-    expect(eligible(quest('magic-spell'), context({ language: 'fr' }))).toBe(false);
-    expect(eligible(quest('what-if'), context({ language: 'fr' }))).toBe(true);
+    expect(eligible(quest('magic-spell'), context({ language: 'tr' }))).toBe(false);
+    expect(eligible(quest('what-if'), context({ language: 'tr' }))).toBe(true);
+    expect(eligible(quest('magic-spell'), context({ language: 'fr' }))).toBe(true);
   });
 });
 

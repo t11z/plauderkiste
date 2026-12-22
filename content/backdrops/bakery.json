@@ -8,7 +8,8 @@
   "quests": ["naming", "plan-a-party", "packing-my-suitcase", "explain-to-pixel", "number-robot"],
   "names": {
     "en": "Bakery",
-    "de": "Backstube"
+    "de": "Backstube",
+    "fr": "Boulangerie"
   },
   "description": "Bolle's bakery: a big oven, sacks of flour, a long table, trays cooling by the shop window, shelves full of jars. It smells of fresh bread.",
   "occasions": [

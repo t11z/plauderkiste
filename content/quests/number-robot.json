@@ -119,6 +119,61 @@
           "a": ["8", "acht"]
         }
       ]
+    },
+    "fr": {
+      "name": "Robot des nombres",
+      "offer": "Aujourd’hui, je collectionne les nombres. Je peux te poser trois questions pour compter\u00a0?",
+      "direction": "Trois questions dont la réponse est un nombre. {host} collectionne les nombres, se réjouit quand l’enfant les tape avec les touches des chiffres, et compte à voix haute avec lui. Un mauvais nombre n’est pas un échec\u00a0: {host} recompte avec l’enfant.",
+      "rounds": [
+        {
+          "q": "Combien de pattes ont trois chiens\u00a0?",
+          "a": ["12", "douze"]
+        },
+        {
+          "q": "Combien de roues ont deux voitures et un vélo\u00a0?",
+          "a": ["10", "dix"]
+        },
+        {
+          "q": "Combien de doigts ont deux mains\u00a0?",
+          "a": ["10", "dix"]
+        },
+        {
+          "q": "Combien de jours a une semaine\u00a0?",
+          "a": ["7", "sept"]
+        },
+        {
+          "q": "Combien de pattes ont deux oiseaux et un chat\u00a0?",
+          "a": ["8", "huit"]
+        },
+        {
+          "q": "Combien d’oreilles ont cinq lapins\u00a0?",
+          "a": ["10", "dix"]
+        },
+        {
+          "q": "Combien de roues ont quatre vélos\u00a0?",
+          "a": ["8", "huit"]
+        },
+        {
+          "q": "Combien d’yeux ont trois hiboux\u00a0?",
+          "a": ["6", "six"]
+        },
+        {
+          "q": "Combien de pattes a une araignée\u00a0?",
+          "a": ["8", "huit"]
+        },
+        {
+          "q": "Combien de mois a une année\u00a0?",
+          "a": ["12", "douze"]
+        },
+        {
+          "q": "Combien de pattes ont quatre poules\u00a0?",
+          "a": ["8", "huit"]
+        },
+        {
+          "q": "Combien de coins ont deux carrés\u00a0?",
+          "a": ["8", "huit"]
+        }
+      ]
     }
   }
 }
