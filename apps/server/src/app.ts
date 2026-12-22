@@ -40,6 +40,7 @@ import {
   priceInput,
   providerKeyInput,
   questTypesInput,
+  readAloudInput,
   retentionInput,
   roomBoardInput,
   roomBuyInput,
@@ -494,6 +495,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
       cost: costNow(),
       verbatimDays: rooms.verbatimDays(db),
       secondCheck: rooms.secondCheck(db),
+      readAloud: rooms.readAloud(db),
       webhook: webhook.state(),
     };
   });
@@ -552,6 +554,13 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
   app.put('/api/parent/second-check', async (request) => {
     requireParent(request);
     rooms.setSecondCheck(db, secondCheckInput.parse(request.body).on);
+    return { ok: true };
+  });
+
+  /** Takes the button that reads a bubble aloud away from every room, or puts it back (section 15.4). */
+  app.put('/api/parent/read-aloud', async (request) => {
+    requireParent(request);
+    rooms.setReadAloud(db, readAloudInput.parse(request.body).on);
     return { ok: true };
   });
 

@@ -106,7 +106,13 @@ describe('room access', () => {
     const { child, device } = h.addChild();
     const room = (await h.request('GET', `/api/room/${child.id}`, { cookie: device })).json();
     expect(room).toMatchObject({ child: { id: child.id, nickname: 'Kim' }, language: 'de', phase: 'waiting' });
-    expect(room.cast).toContainEqual({ id: 'knurr', name: "Käpt'n Knurr", role: 'Kater, Seefahrer', rig: 'knurr' });
+    expect(room.cast).toContainEqual({
+      id: 'knurr',
+      name: "Käpt'n Knurr",
+      role: 'Kater, Seefahrer',
+      rig: 'knurr',
+      voice: { pitch: 185, pace: 0.95, timbre: 'gruff' },
+    });
     // Before the first visit there is the box room, the starter cast and no signpost.
     expect(room.place).toEqual({ id: 'box-room', name: 'Kistenzimmer', art: 'box-room', price: 0, open: true });
     expect(room.characters).toHaveLength(5);
@@ -388,9 +394,9 @@ describe('the picture board over the wire', () => {
         type: 'stage',
         place: { id: 'cutter', name: 'Kutter im Hafen', art: 'cutter', price: 0, open: true },
         cast: [
-          { id: 'mimi', name: 'Mimi', role: 'Maus', rig: 'mimi' },
-          { id: 'knurr', name: "Käpt'n Knurr", role: 'Kater, Seefahrer', rig: 'knurr' },
-          { id: 'flora', name: 'Flora', role: 'Füchsin, Forscherin', rig: 'flora' },
+          expect.objectContaining({ id: 'mimi', name: 'Mimi', role: 'Maus', rig: 'mimi' }),
+          expect.objectContaining({ id: 'knurr', name: "Käpt'n Knurr", role: 'Kater, Seefahrer', rig: 'knurr' }),
+          expect.objectContaining({ id: 'flora', name: 'Flora', role: 'Füchsin, Forscherin', rig: 'flora' }),
         ],
         board: expect.objectContaining({ fresh: false }),
       },
@@ -553,6 +559,7 @@ describe('characters the parents exclude', () => {
       name: 'Bolle',
       role: 'Bär, Bäcker',
       rig: 'bolle',
+      voice: { pitch: 138, pace: 0.85, timbre: 'warm' },
       intro: 'Der gemütliche Bäckerbär. Herzlich, geduldig und immer ein bisschen mit Mehl bestäubt.',
     });
     const english = (await h.request('GET', '/api/parent/overview', { cookie: parent })).json();

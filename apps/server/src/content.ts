@@ -13,6 +13,7 @@ import {
   QUEST_TYPES,
   READING,
   type Thing,
+  TIMBRES,
   WEAR_SLOTS,
 } from '@plauderkiste/shared';
 import { z } from 'zod';
@@ -59,7 +60,7 @@ const personaSchema = z.object({
   gender: z.enum(['f', 'm', 'n']),
   rig: z.string().regex(/^[a-z][a-z0-9-]{1,30}$/),
   /** For the babble voice produced in the browser: base pitch in hertz, relative pace, timbre. */
-  voice: z.object({ pitch: z.number().min(60).max(2000), pace: z.number().min(0.5).max(2), timbre: z.string() }),
+  voice: z.object({ pitch: z.number().min(60).max(2000), pace: z.number().min(0.5).max(2), timbre: z.enum(TIMBRES) }),
   /** The kinds of quests that suit the character. It offers those rather than others (Appendix B). */
   questTypes: z.array(z.enum(QUEST_TYPES)).max(6),
   texts: z.partialRecord(z.enum(LANGUAGES), personaTextSchema),
@@ -463,7 +464,13 @@ export function questText(quest: Quest, language: Language): QuestText | null {
 
 export function characterOf(persona: Persona, language: Language): Character {
   const { text } = personaText(persona, language);
-  return { id: persona.id, name: text.displayName ?? persona.name, role: text.role, rig: persona.rig };
+  return {
+    id: persona.id,
+    name: text.displayName ?? persona.name,
+    role: text.role,
+    rig: persona.rig,
+    voice: persona.voice,
+  };
 }
 
 /** The name of a place in the play language, or in English while it has not been translated. */

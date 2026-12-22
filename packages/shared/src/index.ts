@@ -98,6 +98,8 @@ export type ParentOverview = {
   /** Whether a second model call assesses every message of a child (section 10.1). */
   secondCheck: boolean;
   webhook: WebhookState;
+  /** Whether speech bubbles carry the button that reads them aloud (section 15.4). */
+  readAloud: boolean;
 };
 
 /** How long the wording is kept unless the parents say otherwise, and the longest they can say. */
@@ -149,4 +151,5 @@ export type ApiError = { error: string; message: string };
 export * from './cost.ts';
 export * from './report.ts';
 export * from './room.ts';
+export * from './sound.ts';
 export * from './typing.ts';

@@ -4,6 +4,7 @@
  */
 import type { SleepReason } from './cost.ts';
 import type { Child, Language, ReadingLevel } from './index.ts';
+import type { Voice } from './sound.ts';
 
 /** The five reactions of the product. Nothing else is ever stored or shown as a reaction. */
 export const EMOJIS = ['👍', '❤️', '😂', '😮', '😢'] as const;
@@ -100,6 +101,8 @@ export type Character = {
   role: string;
   /** Which drawing to use. */
   rig: string;
+  /** How the character sounds when it babbles (section 15.4). */
+  voice: Voice;
 };
 
 export type BackdropId = string;
@@ -206,6 +209,8 @@ export type RoomSnapshot = {
   /** The stars the child has to spend. The only number the child view ever shows (section 4.7). */
   stars: number;
   shop: Shop;
+  /** The parents left the button on that reads a bubble aloud (section 15.4). */
+  readAloud: boolean;
   /**
    * Set while the room takes nothing in: today's time is used up (section 4.6) or the budget of the
    * period is (section 11.3), and the characters sleep. The child view never learns how much time

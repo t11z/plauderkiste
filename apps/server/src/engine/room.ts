@@ -218,6 +218,7 @@ export class Room {
       helpline: this.helplineCard,
       stars: starsLeft(this.deps.db, this.child.id),
       shop: shopView(this.deps.db, this.deps.content, this.child.id, this.child.language),
+      readAloud: rooms.readAloud(this.deps.db),
       // A room that is open is awake, also in the minute in which the characters say good night.
       asleep: null,
     };
@@ -1125,6 +1126,7 @@ export class RoomHub {
       helpline: null,
       stars: starsLeft(db, child.id),
       shop: shopView(db, content, child.id, child.language),
+      readAloud: rooms.readAloud(db),
       asleep: this.asleep(child.id),
     };
   }
