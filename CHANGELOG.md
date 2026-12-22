@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/t11z/plauderkiste/compare/v0.1.0...v0.1.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* let the characters know the room they are in ([#43](https://github.com/t11z/plauderkiste/issues/43)) ([3fcc5d8](https://github.com/t11z/plauderkiste/commit/3fcc5d8e45061ae1e2b2b2b2747d8c22c739addc23af97ea9ca4ae19acfe2eb8))
+
 ## 0.1.0 (2026-12-22)
 
 
