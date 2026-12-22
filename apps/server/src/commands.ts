@@ -29,6 +29,12 @@ function openExisting(): ReturnType<typeof openDb> {
   return db;
 }
 
+/** The page that takes the code. The command also works where only the volume is at hand and no address is set. */
+function setupAddress(): string {
+  const origin = process.env.PUBLIC_URL;
+  return origin && URL.canParse(origin) ? new URL('/setup', origin).href : 'the page /setup of your Plauderkiste';
+}
+
 async function health(): Promise<boolean> {
   const port = Number(process.env.PORT ?? 8080);
   try {
@@ -47,7 +53,7 @@ export async function runCommand(command: string, args: string[], out: Out = con
       try {
         const code = store.issueRecoveryCode(db, Date.now());
         out(`Setup code:  ${code}`);
-        out('Valid for 15 minutes. Open the address of your Plauderkiste and choose "Set up with a code".');
+        out(`Valid for 15 minutes. Open ${setupAddress()} and enter it there.`);
       } finally {
         db.close();
       }

@@ -1065,6 +1065,8 @@ One container image for amd64 and arm64 in the GitHub Container Registry, built 
 
 About the instance key: if it lives in the same volume as the database, encrypting the API keys only protects when the database file alone goes astray, such as a backup that was passed on. Those who want more separation pass the key in from outside.
 
+The operations manual ([OPERATIONS.md](OPERATIONS.md)) lists every variable and explains the steps of this section for whoever runs the container.
+
 ### 17.4 Backup, update, recovery
 
 A command in the container creates a consistent backup of the running database. The instance key must be backed up as well, otherwise the stored API keys are lost. Updates consist of swapping the image. Migrations run at start, forward only, and create a backup automatically beforehand. Further commands: create a new setup code (section 12.5), show status.
@@ -1228,7 +1230,7 @@ These points were not discussed individually in the interview. They follow from 
 
 31. Settled while building the cost overview, the second pull request of the third part of phase 5 (sections 4.6 and 11.3):
     - Amounts are computed when they are read and not frozen at the call. That keeps one table of tokens and lets a corrected price correct the period; the price is that a provider's price change in the middle of a period is applied to all of it.
-    - The price table was written from the providers' own price pages on 21 and 22 December 2026. Anthropic's page was read live. OpenAI's and Google's pages could be read only as stored copies, Google's from the end of October 2026, so that part of the table is the least certain. Two Gemini models carry the price announced from 1 January 2027; until then they cost half, and the overview overstates them for the last days of 2026.
+    - The price table was written from the providers' own price pages on 21 and 22 December 2026. Anthropic's page was read live. OpenAI's and Google's pages could be read only as stored copies, Google's from the end of October 2026, so that part of the table was the least certain until point 44. Two Gemini models carry the price announced from 1 January 2027; until then they cost half, and the overview overstates them for the last days of 2026.
     - Cache writes and prices by prompt length are left out, as section 11.3 says. For a session with a cached prompt the first is a surcharge of under one percent.
     - The warning at 80 percent is a state of the overview and raises nothing. A message to the parents would need a channel, and the only one, the webhook, is reserved for serious flags about a child.
     - The stop reuses the sleeping room, and a child's message is answered and assessed for two more minutes after it, as after the daily limit. Protecting a child comes before the cents this costs.
@@ -1348,6 +1350,13 @@ These points were not discussed individually in the interview. They follow from 
     - The digest has an output limit of its own, 6000 tokens, and a time limit of its own, two minutes. The largest digest that came through is estimated at about 1800 tokens for a visit with eight lines of the child, and real visits are longer. The higher limit costs nothing unless it is used, and with the default model a digest that used all of it would cost about 0.3 cents.
     - Thinking stays on for the digest. Less of it would also have kept the answer under the old limit. But the marks on worries were measured with it, and they are what keeps a worry out of the memory.
     - A child that comes straight back waits at most twelve seconds and not eight. Three of five German digests of a first visit took between eight and nine seconds, so the old wait ended just before the memory was there.
+44. Settled while preparing the first release (sections 11.3, 13.3 and 17):
+    - The operations manual is a document of its own, for the one person in the household who runs the container. The README keeps what someone needs to decide whether to try it, and one way to try it.
+    - The price table was checked again on 22 December 2026. Google's prices are now on a page that could be read live. Four text models of the Gemini 4 series are new in the table. Models the page no longer lists keep their row, because usage of the past is priced with the table of today.
+    - Google names models for pictures, films, transcripts and decisions with the same first word as its text models. The list a parent chooses from leaves them out.
+    - The Compose file takes the version of the image from a variable, so that a household can stay with a version or go back to one without editing the file.
+    - The command for a new setup code prints the address of the page that takes it. Before, it named a button that does not exist.
+    - There is no command that restores a backup. The manual has the three steps, and they keep the replaced database. A command would have to refuse while the server runs, and the case is rare.
 
 ### 20.2 Risks accepted knowingly
 

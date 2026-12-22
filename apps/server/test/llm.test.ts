@@ -110,6 +110,19 @@ describe('model lists', () => {
       'gemini-3.0-flash',
       'gemini-3.0-pro',
     ]);
+    // What listens, draws, films or only decides carries the same first name as the text models.
+    expect(
+      ids('google', [
+        'gemini-4-carbon',
+        'gemini-nano-banana-3',
+        'gemini-omni-1.2-flash',
+        'gemini-transcribe-1',
+        'gemini-decision-2',
+        'gemini-live-1',
+        'gemini-3.8-flash-tts',
+        'gemini-3.8-flash',
+      ]),
+    ).toEqual(['gemini-3.8-flash', 'gemini-4-carbon']);
     expect(ids('ollama', ['llama3.3:latest', 'nomic-embed-text:latest', 'qwen3:8b'])).toEqual([
       'qwen3:8b',
       'llama3.3:latest',

@@ -27,7 +27,19 @@
   "google": {
     "termsUrl": "https://ai.google.dev/gemini-api/terms",
     "include": ["^gemini-"],
-    "exclude": ["embedding", "image", "tts", "audio", "live", "robotics", "computer-use"],
+    "exclude": [
+      "embedding",
+      "image",
+      "nano-banana",
+      "omni",
+      "tts",
+      "audio",
+      "live",
+      "transcribe",
+      "decision",
+      "robotics",
+      "computer-use"
+    ],
     "recommended": ["^gemini-[0-9.]+-flash$"]
   },
   "ollama": {
