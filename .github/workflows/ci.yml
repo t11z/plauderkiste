@@ -32,6 +32,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # also fails on a link that leads nowhere
+      - run: npm run build:site
 
   e2e:
     name: Browser tests with a virtual passkey

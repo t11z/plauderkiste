@@ -6,6 +6,7 @@
 data
 docs
 e2e
+site
 test-results
 playwright-report
 .env
