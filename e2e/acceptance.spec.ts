@@ -454,17 +454,34 @@ test('the child moves into the bakery with a cast of its own, without the charac
   // The parents take one character out. They give no reason, and at least three stay allowed.
   await kim.getByRole('button', { name: 'Characters' }).click();
   await expect(heading(parent, 'Characters for Kim')).toBeVisible();
-  // All characters that ship are allowed at first: the five that start and ten further ones.
-  await expect(children.getByText('15 of 15 allowed')).toBeVisible();
+  // All twenty characters are allowed at first: the five that start and fifteen further ones.
+  await expect(children.getByText('20 of 20 allowed')).toBeVisible();
   await children.getByRole('checkbox', { name: /Mimi/ }).uncheck();
-  await expect(children.getByText('14 of 15 allowed')).toBeVisible();
-  // With twelve taken out three are left, and none of those three can be taken out.
-  const more = [/Flora/, /Luna/, /Zipp/, /Okto/, /Gigi/, /Hugo/, /Suri/, /Bodo/, /Nimbi/, /Funki/, /Theo/];
+  await expect(children.getByText('19 of 20 allowed')).toBeVisible();
+  // With seventeen taken out three are left, and none of those three can be taken out.
+  const more = [
+    /Flora/,
+    /Luna/,
+    /Zipp/,
+    /Okto/,
+    /Gigi/,
+    /Hugo/,
+    /Suri/,
+    /Bodo/,
+    /Nimbi/,
+    /Funki/,
+    /Theo/,
+    /Kiki/,
+    /Sputnik/,
+    /Lotte/,
+    /Piko/,
+    /Quibbel/,
+  ];
   for (const name of more) await children.getByRole('checkbox', { name }).uncheck();
-  await expect(children.getByText('3 of 15 allowed')).toBeVisible();
+  await expect(children.getByText('3 of 20 allowed')).toBeVisible();
   await expect(children.getByRole('checkbox', { name: /Bolle/ })).toBeDisabled();
   for (const name of more) await children.getByRole('checkbox', { name }).check();
-  await expect(children.getByText('14 of 15 allowed')).toBeVisible();
+  await expect(children.getByText('19 of 20 allowed')).toBeVisible();
   await button(parent, 'Save').click();
   await expect(kim).toContainText("In the room: Bolle, Pixel, Flora, Cap'n Knurr. Place: Box room.");
 
@@ -510,7 +527,7 @@ test('the child moves into the bakery with a cast of its own, without the charac
   await who.click();
   await expect(who).toHaveAttribute('aria-selected', 'true');
   await expect(board.locator('.board-place')).toHaveCount(0);
-  await expect(board.locator('.board-person')).toHaveCount(14);
+  await expect(board.locator('.board-person')).toHaveCount(19);
   await expect(board.getByRole('button', { name: /Mimi/ })).toHaveCount(0);
   await expect(board.getByRole('button', { name: 'Luna (owl, stargazer): take a seat' })).toBeVisible();
 

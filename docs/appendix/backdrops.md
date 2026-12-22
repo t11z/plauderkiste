@@ -28,7 +28,7 @@ The first four ship with phase 3 and are free. The other four ship in phase 6 an
 | 7 | `observatory` | Observatory (Sternwarte) | A round room under a dome: a big telescope, star charts on the wall, a model of the planets, a desk with the logbook. It follows the clock: the dome is closed by day and stands open after dusk. | Luna, Sputnik | 40 stars |
 | 8 | `garden` | Garden (Garten) | A garden behind a wooden fence: beds with young plants, a small greenhouse, a pond with water lilies, an apple tree and a letterbox at the gate. | Gigi, Nimbi, Piko, Quibbel | 40 stars |
 
-Every character is at home somewhere: two in the bakery, three each in the tree house, on the cutter, in the workshop and in the reading corner, two in the observatory, four in the garden. The starter cast has three hosts among the free places (Bolle, Flora, Cap'n Knurr). Pixel and Mimi are at home in places that cost stars. A character that has not shipped yet is never in the room, so it never hosts: the first of the list who is there does.
+Every character is at home somewhere: two in the bakery, three each in the tree house, on the cutter, in the workshop and in the reading corner, two in the observatory, four in the garden. The starter cast has three hosts among the free places (Bolle, Flora, Cap'n Knurr). Pixel and Mimi are at home in places that cost stars. The first of a list who is in the room hosts.
 
 ## What each place brings
 
@@ -138,7 +138,7 @@ A backdrop is a JSON file under `content/backdrops/`, like a persona card. An ab
 | Field | Meaning |
 |---|---|
 | `number` | The number in the table above. The picture board shows the places in this order. |
-| `home` | The characters that are at home here, in the order in which they host. A character that has not shipped yet may be listed. |
+| `home` | The characters that are at home here, in the order in which they host. An id without a persona card may be listed: nobody of that name is ever in the room. |
 | `price` | Stars. 0 for the free places. |
 | `art` | The drawing in the web interface (`apps/web/src/room/art/places/<art>/`). A place without a drawing of its own borrows the box room's. |
 | `sky` | Where the view of the sky sits: `window`, `hatch`, `porthole` or `open`. |

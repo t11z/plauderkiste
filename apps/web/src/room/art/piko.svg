@@ -1,0 +1,150 @@
+<!-- Piko: hedgehog and postman. He stands on a parcel. Local origin = on the floor, under the middle of the parcel. -->
+  <ellipse class="floor-shadow" cx="0" cy="-2" rx="150" ry="15"/>
+  <!-- the parcel stays where it is when he hops -->
+  <g class="parcel">
+    <rect x="-92" y="-60" width="184" height="60" rx="8" fill="#C99A5B"/>
+    <rect x="40" y="-60" width="52" height="60" rx="8" fill="#B28448"/>
+    <rect x="-92" y="-60" width="184" height="12" rx="6" fill="#DDB277"/>
+    <path d="M-20,-60 L-20,0 M-92,-28 L92,-28" fill="none" stroke="#E0527B" stroke-width="6"/>
+    <path d="M-20,-60 L-20,0 M-92,-28 L92,-28" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-dasharray="7 9"/>
+    <path d="M-20,-28 C-40,-52 -56,-46 -44,-32 C-36,-24 -26,-26 -20,-28 C-14,-26 -4,-24 4,-32 C16,-46 0,-52 -20,-28 Z" fill="#E0527B"/>
+    <rect x="6" y="-54" width="44" height="18" rx="3" fill="#FFF8EC"/>
+    <path d="M12,-48 l30,0 M12,-42 l22,0" fill="none" stroke="#B9A98F" stroke-width="2.6" stroke-linecap="round"/>
+    <g transform="translate(70 -13) rotate(8) scale(.82)"><rect x="-11" y="-13" width="22" height="26" rx="2" fill="#FFFFFF"/><rect x="-8" y="-10" width="16" height="20" fill="#6C8DFF"/><circle cx="0" cy="0" r="5" fill="#FFD24A"/></g>
+  </g>
+  <g class="rig-hop">
+  <g transform="translate(0 -60)">
+    <!-- the spines of his back -->
+    <g class="spines">
+      <path d="M-101.8,-97.1 L-139.2,-99.6 L-115.5,-135.7 L-153.7,-150.6 L-120,-177.4 L-152.5,-204.8 L-114.9,-219 L-136.3,-254.5 L-100.6,-257.2 L-109.9,-295.3 L-78.2,-288.9 L-77.9,-327.4 L-49.6,-311.5 L-41.3,-351.3 L-17,-323.3 L0,-364.2 L17,-323.3 L43.4,-360.4 L49.6,-311.5 L83.1,-337.5 L78.2,-288.9 L113.5,-299.2 L100.6,-257.2 L132.8,-252.6 L114.9,-219 L143.1,-203 L120,-177.4 L145.6,-151.9 L115.5,-135.7 L138.3,-100.1 L101.8,-97.1 L60,-30 L-60,-30 Z" fill="#5E4129"/>
+      <path d="M-90.4,-115.2 L-122.6,-122.8 L-100.9,-153.8 L-131.7,-173.8 L-101.3,-194.7 L-125.1,-225.6 L-91.7,-233.7 L-104.3,-270.3 L-72.9,-267 L-74.1,-303.7 L-46.9,-291.2 L-38.7,-325.4 L-16.2,-304 L0,-335.5 L16.2,-304 L40.3,-331.5 L46.9,-291.2 L77.9,-310.2 L72.9,-267 L106.8,-272.6 L91.7,-233.7 L122.7,-224.6 L101.3,-194.7 L125.4,-173.9 L100.9,-153.8 L117.5,-125 L90.4,-115.2 L56,-34 L-56,-34 Z" fill="#7A5636"/>
+      <!-- a stamp that got stuck on one of them -->
+      <g class="stamp" transform="translate(-112 -300) rotate(-24)">
+        <path d="M-15,-18 h30 v36 h-30 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="3 3.5" stroke-linejoin="round"/>
+        <rect x="-11" y="-14" width="22" height="28" fill="#E0527B"/>
+        <path d="M0,8 C-12,-1 -9,-10 -4,-10 C-1,-10 0,-7 0,-6 C0,-7 1,-10 4,-10 C9,-10 12,-1 0,8 Z" fill="#FFFFFF"/>
+      </g>
+    </g>
+
+    <!-- feet -->
+    <g class="legs">
+      <ellipse cx="-36" cy="-10" rx="26" ry="13" fill="#E3C08D"/>
+      <ellipse cx="36" cy="-10" rx="26" ry="13" fill="#D2AC76"/>
+      <path d="M-50,-6 l0,-6 M-38,-4 l0,-7 M38,-4 l0,-7 M50,-6 l0,-6" fill="none" stroke="#B28448" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+
+    <g class="rig-body">
+      <path d="M0,-214 C50,-214 80,-176 80,-116 C80,-58 50,-18 0,-18 C-50,-18 -80,-58 -80,-116 C-80,-176 -50,-214 0,-214 Z" fill="#E8C99A"/>
+      <path d="M0,-214 C50,-214 80,-176 80,-116 C80,-58 50,-18 0,-18 C36,-42 56,-76 56,-118 C56,-166 36,-202 0,-214 Z" fill="#D2AC76" opacity=".8"/>
+      <path d="M0,-190 C34,-190 54,-158 54,-112 C54,-66 34,-34 0,-34 C-34,-34 -54,-66 -54,-112 C-54,-158 -34,-190 0,-190 Z" fill="#FBEFD8"/>
+      <g fill="none" stroke="#E3C08D" stroke-width="3" stroke-linecap="round">
+        <path d="M-20,-88 q6,7 12,0"/><path d="M4,-88 q6,7 12,0"/><path d="M-8,-64 q6,7 12,0"/>
+      </g>
+      <!-- the strap of the bag, across the chest -->
+      <path d="M-58,-196 L-42,-204 L74,-116 L62,-102 Z" fill="#2456C8"/>
+      <path d="M-50,-199 L66,-110" fill="none" stroke="#6C8DFF" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 7"/>
+      <!-- the bag, full of letters -->
+      <g class="bag">
+        <g transform="translate(60 -128) rotate(-10)"><g class="letter letter-1"><rect x="-17" y="-12" width="34" height="24" rx="2" fill="#FFF8EC"/><path d="M-17,-12 L0,2 L17,-12" fill="none" stroke="#C9B8A0" stroke-width="2.4" stroke-linejoin="round"/></g></g>
+        <g transform="translate(84 -134) rotate(4)"><g class="letter letter-2"><rect x="-17" y="-12" width="34" height="24" rx="2" fill="#BFE9FF"/><path d="M-17,-12 L0,2 L17,-12" fill="none" stroke="#7FB8D6" stroke-width="2.4" stroke-linejoin="round"/></g></g>
+        <g transform="translate(106 -126) rotate(14)"><g class="letter letter-3"><rect x="-17" y="-12" width="34" height="24" rx="2" fill="#FFE49A"/><path d="M-17,-12 L0,2 L17,-12" fill="none" stroke="#D9B44A" stroke-width="2.4" stroke-linejoin="round"/></g></g>
+        <path d="M40,-122 L128,-122 L122,-56 C120,-46 112,-42 102,-42 L64,-42 C54,-42 48,-46 46,-56 Z" fill="#8A5A33"/>
+        <path d="M98,-122 L128,-122 L122,-56 C120,-46 112,-42 102,-42 L92,-42 C100,-60 102,-92 98,-122 Z" fill="#6E4526"/>
+        <path d="M38,-124 L130,-124 L126,-92 Q84,-74 42,-92 Z" fill="#A06B3E"/>
+        <path d="M42,-92 Q84,-74 126,-92" fill="none" stroke="#6E4526" stroke-width="3" stroke-linecap="round"/>
+        <rect x="76" y="-92" width="16" height="18" rx="3" fill="#F2B92E"/>
+        <rect x="80" y="-87" width="8" height="8" rx="2" fill="#8A5A33"/>
+        <path d="M50,-112 l70,0" fill="none" stroke="#C99A5B" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 6"/>
+      </g>
+    </g>
+
+    <!-- arm that holds a letter out (viewer's right) -->
+    <g class="arm arm-post">
+      <path d="M58,-196 C84,-196 104,-184 114,-166 C120,-154 110,-144 98,-150 C88,-160 72,-166 52,-170 Z" fill="#D2AC76"/>
+      <g transform="translate(120 -172) rotate(-14)">
+        <rect x="-26" y="-18" width="52" height="36" rx="3" fill="#FFFDF8"/>
+        <path d="M-26,-18 L0,4 L26,-18" fill="none" stroke="#C9B8A0" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M-26,18 L-8,0 M26,18 L8,0" fill="none" stroke="#E4D8C4" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M0,12 C-9,5 -7,-2 -3,-2 C-1,-2 0,0 0,1 C0,0 1,-2 3,-2 C7,-2 9,5 0,12 Z" fill="#E0527B"/>
+      </g>
+      <ellipse cx="104" cy="-158" rx="13" ry="11" fill="#E8C99A"/>
+    </g>
+
+    <!-- waving arm (viewer's left) -->
+    <g class="arm arm-l">
+      <path d="M-58,-198 C-86,-190 -100,-160 -98,-126 C-97,-112 -84,-108 -78,-118 C-76,-142 -68,-162 -52,-174 Z" fill="#D9B682"/>
+      <ellipse cx="-88" cy="-120" rx="12" ry="11" fill="#EBD0A4"/>
+      <path d="M-93,-118 l-1,7 M-86,-116 l0,7" fill="none" stroke="#B28448" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- head -->
+    <g class="rig-head">
+      <g class="ear ear-l"><circle cx="-66" cy="-318" r="20" fill="#B28448"/><circle cx="-64" cy="-316" r="11" fill="#F4A6A0"/></g>
+      <g class="ear ear-r"><circle cx="66" cy="-318" r="20" fill="#9A7038"/><circle cx="64" cy="-316" r="11" fill="#E89690"/></g>
+      <ellipse cx="0" cy="-268" rx="86" ry="72" fill="#F6E6C8"/>
+      <path d="M0,-340 C48,-340 86,-308 86,-268 C86,-230 50,-198 0,-196 C38,-208 62,-234 62,-270 C62,-304 38,-332 0,-340 Z" fill="#E3C08D" opacity=".7"/>
+      <ellipse class="blush" cx="-56" cy="-250" rx="13" ry="8" fill="#F4A6A0" opacity=".75"/>
+      <ellipse class="blush" cx="56" cy="-250" rx="13" ry="8" fill="#F4A6A0" opacity=".75"/>
+      <!-- the snout -->
+      <ellipse cx="0" cy="-238" rx="38" ry="28" fill="#FFF8EC"/>
+      <g fill="#D9C4A0"><circle cx="-22" cy="-236" r="2.2"/><circle cx="-16" cy="-228" r="2.2"/><circle cx="22" cy="-236" r="2.2"/><circle cx="16" cy="-228" r="2.2"/></g>
+
+      <!-- mouth shapes -->
+      <g class="mouth" stroke-linecap="round" stroke-linejoin="round">
+        <path class="mo mo-smile" d="M-14,-230 Q0,-218 14,-230" fill="none" stroke="#6B4526" stroke-width="3.6"/>
+        <g class="mo mo-grin">
+          <path d="M-16,-232 Q0,-228 16,-232 Q13,-212 0,-210 Q-13,-212 -16,-232 Z" fill="#5A2418"/>
+          <path d="M-8,-217 Q0,-222 8,-217 Q5,-211 0,-210 Q-5,-211 -8,-217 Z" fill="#F28080"/>
+        </g>
+        <ellipse class="mo mo-o" cx="0" cy="-224" rx="6.5" ry="8" fill="#5A2418"/>
+        <path class="mo mo-hm" d="M-10,-224 Q2,-230 13,-222" fill="none" stroke="#6B4526" stroke-width="3.6"/>
+        <path class="mo mo-soft" d="M-11,-229 Q0,-221 11,-229" fill="none" stroke="#6B4526" stroke-width="3.6"/>
+        <ellipse class="mo mo-a" cx="0" cy="-225" rx="9" ry="6" fill="#5A2418"/>
+        <g class="mo mo-b">
+          <path d="M-13,-232 Q0,-229 13,-232 Q11,-215 0,-213 Q-11,-215 -13,-232 Z" fill="#5A2418"/>
+          <path d="M-6,-219 Q0,-223 6,-219 Q3,-214 0,-213 Q-3,-214 -6,-219 Z" fill="#F28080"/>
+        </g>
+      </g>
+      <g class="nose">
+        <ellipse cx="0" cy="-250" rx="13" ry="10" fill="#2B2330"/>
+        <ellipse cx="-4" cy="-253" rx="4.5" ry="2.4" fill="#FFFFFF" opacity=".6"/>
+        <path d="M0,-240 L0,-234" fill="none" stroke="#6B4526" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+
+      <!-- eyes -->
+      <g class="eye eye-l">
+        <ellipse cx="-34" cy="-282" rx="17" ry="19" fill="#FFFFFF"/>
+        <g class="pupil"><circle cx="-34" cy="-280" r="11.5" fill="#2B2147"/><circle cx="-38" cy="-286" r="4.4" fill="#FFFFFF"/><circle cx="-30" cy="-275" r="2" fill="#FFFFFF" opacity=".7"/></g>
+        <path class="m m-happy" d="M-53,-275 Q-34,-294 -15,-275 C-15,-267 -23,-262 -34,-262 C-45,-262 -53,-267 -53,-275 Z" fill="#F6E6C8"/>
+        <g class="lid"><ellipse cx="-34" cy="-282" rx="19" ry="21" fill="#E3C08D"/><path d="M-47,-274 Q-34,-264 -21,-274" fill="none" stroke="#8A6240" stroke-width="3.6" stroke-linecap="round"/></g>
+      </g>
+      <g class="eye eye-r">
+        <ellipse cx="34" cy="-282" rx="17" ry="19" fill="#FFFFFF"/>
+        <g class="pupil"><circle cx="34" cy="-280" r="11.5" fill="#2B2147"/><circle cx="30" cy="-286" r="4.4" fill="#FFFFFF"/><circle cx="38" cy="-275" r="2" fill="#FFFFFF" opacity=".7"/></g>
+        <path class="m m-happy" d="M15,-275 Q34,-294 53,-275 C53,-267 45,-262 34,-262 C23,-262 15,-267 15,-275 Z" fill="#F6E6C8"/>
+        <g class="lid"><ellipse cx="34" cy="-282" rx="19" ry="21" fill="#E3C08D"/><path d="M21,-274 Q34,-264 47,-274" fill="none" stroke="#8A6240" stroke-width="3.6" stroke-linecap="round"/></g>
+      </g>
+      <path class="brow brow-l" d="M-52,-306 Q-36,-314 -20,-308" fill="none" stroke="#5E4129" stroke-width="5" stroke-linecap="round"/>
+      <path class="brow brow-r" d="M52,-306 Q36,-314 20,-308" fill="none" stroke="#5E4129" stroke-width="5" stroke-linecap="round"/>
+
+      <!-- his postman's cap -->
+      <g class="cap" transform="translate(0 -9)">
+        <path d="M-70,-330 C-70,-372 -44,-388 0,-388 C44,-388 70,-372 70,-330 Z" fill="#2456C8"/>
+        <path d="M0,-388 C44,-388 70,-372 70,-330 L40,-330 C44,-356 30,-380 0,-388 Z" fill="#1B44A3"/>
+        <rect x="-72" y="-338" width="144" height="16" rx="4" fill="#F2B92E"/>
+        <rect x="40" y="-338" width="32" height="16" rx="4" fill="#D9A21C"/>
+        <path d="M-78,-322 C-60,-334 60,-334 78,-322 C66,-306 -66,-306 -78,-322 Z" fill="#1B2F6B"/>
+        <path d="M-60,-318 C-30,-324 30,-324 60,-318" fill="none" stroke="#4E6FD6" stroke-width="3" stroke-linecap="round"/>
+        <!-- the badge: a small envelope -->
+        <rect x="-15" y="-372" width="30" height="22" rx="3" fill="#FFFDF8"/>
+        <path d="M-15,-372 L0,-360 L15,-372" fill="none" stroke="#C9B8A0" stroke-width="2.6" stroke-linejoin="round"/>
+      </g>
+      <!-- where the child can put glasses -->
+      <g class="wear-at" data-at="eyes" transform="translate(0 -282) scale(.72)"></g>
+      <!-- where the child can put something on the head: on top of the cap -->
+      <g class="wear-at" data-at="top" transform="translate(0 -395) scale(.64)"></g>
+    </g>
+    <!-- where the child can put something round the neck: under the chin -->
+    <g class="wear-at" data-at="neck" transform="translate(0 -190) scale(.64)"></g>
+  </g>
+  </g>
