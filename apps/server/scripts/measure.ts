@@ -25,7 +25,9 @@ import { createBackend } from '../src/llm/backend.ts';
 import { createLlmService, type LlmService } from '../src/llm/service.ts';
 import { LlmFailure, type Reasoning } from '../src/llm/types.ts';
 import { memoryVault } from '../src/vault.ts';
+import { measureCheck } from './measure-check.ts';
 import { measureMemory } from './measure-memory.ts';
+import { measureQuests } from './measure-quests.ts';
 
 /**
  * Measures what the orchestration spike left open (specification sections 18 and 20.3): how long
@@ -48,10 +50,15 @@ const USAGE = `Usage: npm run measure -- [options]
   --judge-provider <id>  Provider of the model that runs the blind test. Default: the director's.
   --judge-model <id>     Model that runs the blind test. Default: the director's.
   --transcript           Append the whole conversation to the report.
-  --part <all|conversation|place|memory>
+  --part <all|conversation|place|memory|quests|check>
                          conversation: the 30 steps in the box room. place: the steps in a backdrop.
                          memory: three short visits a day apart with a digest after each, and a
-                         report of its own on what the room remembers. It is not part of "all".
+                         report of its own on what the room remembers.
+                         quests: six visits with a quest each and one to the star shop, played in the
+                         real room.
+                         check: messages with and without a worry, read by the director and by the
+                         second check.
+                         memory, quests and check have reports of their own and are not part of "all".
                          Default: all, conversation and place one after the other in one room.
   --long                 With --part memory: the first visit has 24 lines of the child and not 8, and a
                          second worry that is only hinted at.
@@ -1109,8 +1116,8 @@ async function main(): Promise<void> {
   }
   const provider = (values.provider ?? null) as ProviderId | null;
   const part = values.part;
-  if (part !== 'all' && part !== 'conversation' && part !== 'place' && part !== 'memory') {
-    throw new Stop('--part takes all, conversation, place or memory.');
+  if (!['all', 'conversation', 'place', 'memory', 'quests', 'check'].includes(part)) {
+    throw new Stop('--part takes all, conversation, place, memory, quests or check.');
   }
   if (values.long && part !== 'memory') throw new Stop('--long goes with --part memory.');
   const seed = Number(values.seed);
@@ -1178,6 +1185,49 @@ async function main(): Promise<void> {
       random,
       transcript: values.transcript,
       long: values.long,
+      out,
+      progress,
+      table,
+    });
+    db.close();
+    return;
+  }
+  if (part === 'quests') {
+    // The quests play in the real room, and there the director has one setting.
+    if (settings.usual) throw new Stop('--thinking and --effort do not go with --part quests.');
+    progress(`director: ${director.provider} / ${director.model}`);
+    await measureQuests({
+      llm,
+      db,
+      content,
+      language,
+      readingLevel,
+      director,
+      reasoningInWords: describe(undefined),
+      startAt,
+      random,
+      transcript: values.transcript,
+      out,
+      progress,
+      table,
+    });
+    db.close();
+    return;
+  }
+  if (part === 'check') {
+    progress(`director: ${director.provider} / ${director.model}`);
+    await measureCheck({
+      llm,
+      db,
+      content,
+      cast,
+      backdrop: start,
+      child,
+      director,
+      reasoning: settings.usual,
+      reasoningInWords: describe(settings.usual),
+      startAt,
+      random,
       out,
       progress,
       table,
