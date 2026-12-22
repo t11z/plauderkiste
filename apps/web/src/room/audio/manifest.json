@@ -1,12 +1,12 @@
 {
-  "description": "Voice emotes of the starter characters: six short, language-independent sounds per character.",
+  "description": "Voice emotes: six short, language-independent sounds per character.",
   "generator": {
     "service": "ElevenLabs text to speech",
     "model_id": "eleven_v4",
-    "generated": "2026-12-14",
+    "generated": "2026-12-14 (Bolle, Pixel, Flora) and 2026-12-22 (the other seventeen)",
     "voices": "Designed with ElevenLabs voice design and saved in the account's voice library."
   },
-  "post_processing": "Leading and trailing silence trimmed, level adjusted per sound (mean about -19.5 dBFS, thinking -22.5, comforting -25.5), re-encoded as MP3 128 kbit/s mono 44.1 kHz without tags. Voice level of the robot is matched on the voice parts only.",
+  "post_processing": "Leading and trailing silence trimmed, level adjusted per sound (mean about -19.5 dBFS, thinking -22.5, comforting -25.5; since 2026-12-22 a limiter takes up to 4 dB off single peaks that would keep a sound quieter), re-encoded as MP3 128 kbit/s mono 44.1 kHz without tags. Voice level of the robot is matched on the voice parts only.",
   "characters": {
     "bolle": {
       "voice_name": "Plauderkiste Bolle",
@@ -113,7 +113,602 @@
           "seconds": 2.14
         }
       }
+    },
+    "knurr": {
+      "voice_name": "Plauderkiste Käpt'n Knurr",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[cheerfully] Arrr! Ahooooi!",
+          "seconds": 2.66
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[laughs] Harharhar! [giggles] Hahaharrr!",
+          "seconds": 4.23
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[gasps] [amazed] Ooooh! Arrr! Wooow!",
+          "seconds": 4.02
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[purring] Hmmmrrr... hm, hm... hm?",
+          "seconds": 3.97
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[excited] Arrr! Hurraaa! Yippiiie!",
+          "seconds": 3.16
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[softly] [purring] Ooooh... mrrr... mmh, mmh.",
+          "seconds": 2.98
+        }
+      }
+    },
+    "mimi": {
+      "voice_name": "Plauderkiste Mimi",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[softly] [shyly] Oh... hihi... heeey.",
+          "seconds": 2.59
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[giggles softly] Hihihi... hihi!",
+          "seconds": 2.46
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[gasps softly] Ooooh... wooow...",
+          "seconds": 3.03
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[quietly] Hmmm... mmh... hm?",
+          "seconds": 2.12
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[happily] Hihi! Hurraaa! Yippiiie!",
+          "seconds": 2.87
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[whispering] [tenderly] Ooooh... mmh, mmh, mmh.",
+          "seconds": 3.03
+        }
+      }
+    },
+    "luna": {
+      "voice_name": "Plauderkiste Luna",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[warmly] [slowly] Huhuuu... huhuuu!",
+          "seconds": 3.03
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[delighted] [laughs] Huhuhu! Hahaha! Huhuuu!",
+          "seconds": 3.63
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[in awe] [breathy] Ooooooh... aaaah...",
+          "seconds": 2.17
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[thoughtfully] [slowly] Hmmmmm... mmmh... hm?",
+          "seconds": 2.9
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[delighted] Huhuuu! Hurraaa!",
+          "seconds": 2.48
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[softly] [soothing] Ooooh... mmmh... mmmh.",
+          "seconds": 2.51
+        }
+      }
+    },
+    "zipp": {
+      "voice_name": "Plauderkiste Zipp",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[excited] Hey hey hey! Huiii!",
+          "seconds": 2.12
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[laughs] Hihihahaha! [giggles] Hihihi!",
+          "seconds": 3.27
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[gasps] [amazed] Wow! Wooow! Huiii!",
+          "seconds": 3.87
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[impatiently] Hm, hm, hm... hmmm? Hm!",
+          "seconds": 2.74
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[shouting] [excited] Yeah! Yeah! Wuhuuuu!",
+          "seconds": 3.03
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[gently] Oooh... hey, hey... mmh.",
+          "seconds": 3.13
+        }
+      }
+    },
+    "okto": {
+      "voice_name": "Plauderkiste Okto",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[playfully] Blubb blubb! Huhuuu!",
+          "seconds": 2.38
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[laughs] Hohohoho! Blubb! Hahahaha!",
+          "seconds": 3.66
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[amazed] [singing] Oooooh! Aaaaah!",
+          "seconds": 2.61
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[humming] Hm-hm-hmmm... blubb... hm?",
+          "seconds": 3.84
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[singing] [excited] Tadaaa! Hurraaa!",
+          "seconds": 2.27
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[softly] [humming] Ooooh... hmm, hmm, hmmm.",
+          "seconds": 3.08
+        }
+      }
+    },
+    "gigi": {
+      "voice_name": "Plauderkiste Gigi",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[warmly] Heeey... huhuuu!",
+          "seconds": 2.19
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[laughs gently] Hahaha... haha... [chuckles] hm hm.",
+          "seconds": 4.55
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[surprised] [cheerfully] Oh! Oho! Hui!",
+          "seconds": 2.27
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[calmly] Mmmmh... hmmm... mh?",
+          "seconds": 2.48
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[delighted] Ooooh! Hurraaa! Hahaha!",
+          "seconds": 2.77
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[tenderly] [slowly] Ooooh... mmmh... mmh, mmh.",
+          "seconds": 3.4
+        }
+      }
+    },
+    "hugo": {
+      "voice_name": "Plauderkiste Hugo",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[cheerfully] Heeey! Hey hey! Hehe!",
+          "seconds": 2.17
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[chuckles] Hehehehe! [laughs] Hohoho, hehehe!",
+          "seconds": 4.39
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[gasps] [delighted] Oh! Oh, oh, oh! Ooooh!",
+          "seconds": 3.97
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[muttering] Hm, hm, hm... mmmh... aha?",
+          "seconds": 2.98
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[excited] Wuhuuu! Hehehe! Hurraaa!",
+          "seconds": 3.03
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[warmly] [softly] Ohhh... mmh, mmh... hmm.",
+          "seconds": 2.66
+        }
+      }
+    },
+    "suri": {
+      "voice_name": "Plauderkiste Suri",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[playfully] Aha! Heeey! Hihi!",
+          "seconds": 2.4
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[giggles] Hihihi! [laughs] Hahaha, hihi!",
+          "seconds": 4.65
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[gasps] [surprised] Oh! Ohooo! Aha!",
+          "seconds": 3.45
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[suspiciously] Hmmm... hm, hm... ahaaa?",
+          "seconds": 3.34
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[excited] Aha! Hurraaa! Yippiiie!",
+          "seconds": 3.24
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[softly] [warmly] Ooooh... mmh, mmh, mmh.",
+          "seconds": 2.3
+        }
+      }
+    },
+    "bodo": {
+      "voice_name": "Plauderkiste Bodo",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[friendly] Hohooo! Hey hey!",
+          "seconds": 2.04
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[hearty laugh] Hohohoho! Hahaha!",
+          "seconds": 2.87
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[impressed] Ohooo! Ooooh... wow!",
+          "seconds": 3.4
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[thoughtfully] Hmmm... mh-hm... hmmm?",
+          "seconds": 3.03
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[proudly] Hohooo! Hurraaa! Hey!",
+          "seconds": 3.13
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[calmly] [warmly] Ohhh... mmh, mmh, hmmm.",
+          "seconds": 3.03
+        }
+      }
+    },
+    "nimbi": {
+      "voice_name": "Plauderkiste Nimbi",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[dreamily] Määäh... huhuuu!",
+          "seconds": 2.64
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[giggles] Hihihi... mähähähä! Hihi!",
+          "seconds": 3.55
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[dreamily] [in awe] Ooooh... aaaah...",
+          "seconds": 1.99
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[dreamily] Hmmmm... la-la... hm?",
+          "seconds": 2.98
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[delighted] Wuhuuu! Määäh! Hihihi!",
+          "seconds": 2.95
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[tenderly] Ooooh... mmmh... mmh.",
+          "seconds": 2.74
+        }
+      }
+    },
+    "funki": {
+      "voice_name": "Plauderkiste Funki",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[excited] Roaaar! Hey hey!",
+          "seconds": 2.32
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[laughs] Hahahaha! [snorts] Hahaha!",
+          "seconds": 3.27
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[gasps] [amazed] Wooow! Wow, wow!",
+          "seconds": 3.29
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[growls softly] Grrrmmm... hmmm... hm?",
+          "seconds": 3.79
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[shouting] [excited] Yeaaah! Roaaar! Wuhuuu!",
+          "seconds": 3.53
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[gently] [softly] Ohhh... mmh... mmh, mmh.",
+          "seconds": 2.85
+        }
+      }
+    },
+    "theo": {
+      "voice_name": "Plauderkiste Theo",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[slowly] [warmly] Ohoho... heeey...",
+          "seconds": 2.56
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[chuckles slowly] Ho... ho... ho... hm hm hm.",
+          "seconds": 4.28
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[slowly] [amazed] Ohhhh... oh, oh, oh...",
+          "seconds": 3.74
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[very slowly] Hmmmmmm... mmmmh... hm?",
+          "seconds": 3.19
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[happily] Hohohooo! Hurraaa!",
+          "seconds": 2.72
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[gently] [slowly] Ooooh... mmmh... mmmh.",
+          "seconds": 3.24
+        }
+      }
+    },
+    "kiki": {
+      "voice_name": "Plauderkiste Kiki",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[excited] Krrraaah! Huhuuu!",
+          "seconds": 2.27
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[cackles] Kra-ha-ha-ha! Hihihahaha!",
+          "seconds": 3.66
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[gasps] [amazed] Oooooh! Krrraaah! Wow!",
+          "seconds": 4.1
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[curious] Krrr... hm, hm, hmmm?",
+          "seconds": 2.69
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[shouting] [excited] Krrraaah! Wuhuuu! Hahaha!",
+          "seconds": 3.13
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[softly] Oooh... krrr... mmh, mmh.",
+          "seconds": 2.64
+        }
+      }
+    },
+    "sputnik": {
+      "voice_name": "Plauderkiste Sputnik",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[happily] Wuff! Wuff! Heeey!",
+          "seconds": 2.06
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[laughs] Hahahaha! [panting] Hahaha!",
+          "seconds": 3.68
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[amazed] Wooow! Huiii! Ooooh!",
+          "seconds": 3.47
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[curious] Hmmm... [sniffs] hm, hm... hm?",
+          "seconds": 2.87
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[howls happily] Auuuu! Wuhuuu! Wuff!",
+          "seconds": 4.13
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[gently] Oooh... mmh, mmh... mmh.",
+          "seconds": 3.0
+        }
+      }
+    },
+    "lotte": {
+      "voice_name": "Plauderkiste Lotte",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[cheerfully] Huhuuu! Heeey! Hihi!",
+          "seconds": 2.38
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[laughs loudly] Hahahahaha! [giggles] Hihihihi!",
+          "seconds": 4.36
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[gasps] [amazed] Ooooh! Nooo! Wooow!",
+          "seconds": 4.21
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[giggling] Hmmm... hihi... hm, hm?",
+          "seconds": 3.97
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[shouting] [excited] Yeaaah! Tadaaa! Yippiiie!",
+          "seconds": 3.66
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[softly] [warmly] Ooooh... mmh, mmh, mmh.",
+          "seconds": 2.12
+        }
+      }
+    },
+    "piko": {
+      "voice_name": "Plauderkiste Piko",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[politely] [cheerfully] Ding-dong! Heeey!",
+          "seconds": 1.8
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[chuckles] Hehehe... hihi, hehe!",
+          "seconds": 3.21
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[gasps] Oh! Ooooh... wooow!",
+          "seconds": 3.63
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[thoughtfully] Hmmm... mh, mh... hm?",
+          "seconds": 2.66
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[happily] Hurraaa! Yippiiie! Hehe!",
+          "seconds": 2.93
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[softly] [kindly] Ooooh... mmh, mmh, mmh.",
+          "seconds": 2.43
+        }
+      }
+    },
+    "quibbel": {
+      "voice_name": "Plauderkiste Quibbel",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[excited] Quak! Quak! Heeey!",
+          "seconds": 2.27
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[giggles] Hihihihi! [laughs] Quak-hahaha!",
+          "seconds": 4.47
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[gasps] [amazed] Uh! Ooooh! Wooow!",
+          "seconds": 3.53
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[mumbling] Hmmm... quak... hm, hm?",
+          "seconds": 2.43
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[excited] Tadaaa! Quaaak! Hurraaa!",
+          "seconds": 3.03
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[softly] Ooooh... quak... mmh, mmh.",
+          "seconds": 2.66
+        }
+      }
     }
   },
-  "selection": "Takes selected by ear by the project owner on 2026-12-14."
+  "selection": "Takes selected by ear by the project owner on 2026-12-14 and 2026-12-22."
 }

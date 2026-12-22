@@ -76,7 +76,7 @@ Each character has a voice profile for the babble voice produced in the browser:
 | Piko | 277 Hz | 0.95 | warm |
 | Quibbel | 311 Hz | 1.2 | gruff |
 
-The five characters of the starter cast additionally get six recorded sounds each: greeting, laughing, amazement, thinking, cheering, comforting (specification, section 15.4). Bolle, Pixel and Flora have theirs. The voices of Cap'n Knurr and Mimi are not chosen yet.
+Every character additionally has six recorded sounds: greeting, laughing, amazement, thinking, cheering, comforting (specification, section 15.4).
 
 ### Pixel's beep
 
