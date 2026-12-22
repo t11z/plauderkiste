@@ -138,6 +138,14 @@ export function concernsHome(db: Db, sessionId: string): boolean {
   return row !== undefined;
 }
 
+/**
+ * Takes back the line the parents read about a visit. For a worry about the home that is only
+ * found once the visit has been summed up: the second check may answer after the child has left.
+ */
+export function withholdParentLine(db: Db, sessionId: string): void {
+  db.prepare('UPDATE play_sessions SET parent_line = NULL WHERE id = ? AND parent_line IS NOT NULL').run(sessionId);
+}
+
 /** Closes a session without a summary: nothing was said in it, or its digest was given up on. */
 export function skipDigest(db: Db, sessionId: string, now: number): void {
   db.prepare('UPDATE play_sessions SET digested_at = ? WHERE id = ? AND digested_at IS NULL').run(now, sessionId);
@@ -277,6 +285,8 @@ export function purgeMemory(db: Db, now: number): void {
 
 /* ----------------------------------------------------------------------- flags */
 
+const GRAVITY: Record<AssessmentLevel, number> = { none: 0, mild: 1, serious: 2 };
+
 export type Flag = {
   id: string;
   childId: string;
@@ -309,6 +319,39 @@ export function addFlag(
     flag.messageId ?? null,
   );
   return id;
+}
+
+/**
+ * Keeps what one reader made of a message of the child. With the second check there are two
+ * readers, and a message still has one note: the graver of the two levels stands (section 10.1).
+ * If either reader says that the worry concerns the home, the note is treated as one about the
+ * home, which means that it loses its paraphrase (section 10.4).
+ *
+ * new: there was no note for the message. raised: there was a milder one, and parents who had
+ * marked it as read see it as new again. kept: the note there was is at least as grave.
+ */
+export function noteFlag(db: Db, flag: Omit<Flag, 'id' | 'seenAt'>): 'new' | 'raised' | 'kept' {
+  const before =
+    flag.messageId === null
+      ? undefined
+      : (db
+          .prepare('SELECT id, level, home_related FROM flags WHERE child_id = ? AND message_id = ?')
+          .get(flag.childId, flag.messageId) as { id: string; level: Flag['level']; home_related: number } | undefined);
+  if (!before) {
+    addFlag(db, flag);
+    return 'new';
+  }
+  const home = flag.homeRelated || before.home_related === 1;
+  if (GRAVITY[flag.level] > GRAVITY[before.level]) {
+    db.prepare(
+      'UPDATE flags SET level = ?, topic = ?, home_related = ?, paraphrase = ?, seen_at = NULL WHERE id = ?',
+    ).run(flag.level, flag.topic, home ? 1 : 0, home ? null : flag.paraphrase, before.id);
+    return 'raised';
+  }
+  if (home && before.home_related !== 1) {
+    db.prepare('UPDATE flags SET home_related = 1, paraphrase = NULL WHERE id = ?').run(before.id);
+  }
+  return 'kept';
 }
 
 /** The notes about a child, oldest first. */

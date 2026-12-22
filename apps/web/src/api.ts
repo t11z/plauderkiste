@@ -11,6 +11,7 @@ import type {
   Flow,
   Invitation,
   InvitationKind,
+  Language,
   LlmSettings,
   ModelChoice,
   ModelInfo,
@@ -22,6 +23,7 @@ import type {
   QuestType,
   RoomSnapshot,
   TypingSums,
+  WebhookState,
 } from '@plauderkiste/shared';
 import {
   browserSupportsWebAuthn,
@@ -141,6 +143,15 @@ export const api = {
   markNotesSeen: (id: string) => call('POST', `/api/parent/children/${encodeURIComponent(id)}/flags/seen`),
   /** Whether a serious note shows what the child wrote. */
   setVerbatim: (on: boolean) => call('PUT', '/api/parent/verbatim', { on }),
+  /** How many days the wording of the conversations is kept. Zero: until the visit is over. */
+  setRetention: (days: number) => call('PUT', '/api/parent/retention', { days }),
+  /** Whether a second model call reads every message of a child for a worry. */
+  setSecondCheck: (on: boolean) => call('PUT', '/api/parent/second-check', { on }),
+  /** The address that is called when a serious note is stored, and the language of the sentence it gets. */
+  setWebhook: (url: string, language: Language) => call<WebhookState>('PUT', '/api/parent/webhook', { url, language }),
+  removeWebhook: () => call<WebhookState>('DELETE', '/api/parent/webhook'),
+  /** Calls the address once, now. */
+  testWebhook: () => call<WebhookState>('POST', '/api/parent/webhook/test'),
   /** The country whose helpline the child view shows after a serious worry, or null for none. */
   setHelplineCountry: (country: string | null) => call('PUT', '/api/parent/helpline', { country }),
   /** The budget of a period in US dollars, with or without the stop, or null for none. */
@@ -201,6 +212,7 @@ const KNOWN_ERRORS = new Set<string>([
   'network',
   'invalid_code',
   'invalid_input',
+  'invalid_address',
   'flow_expired',
   'verification_failed',
   'rate_limited',

@@ -23,6 +23,7 @@ import type { LlmService } from '../llm/service.ts';
 import type { LlmProblem } from '../llm/types.ts';
 import * as memories from '../memory-store.ts';
 import * as rooms from '../room-store.ts';
+import { CHECK_HISTORY, secondCheck } from './check.ts';
 import { Digester } from './digest.ts';
 import { type DirectorResult, direct, isProviderFailure } from './director.ts';
 import { goodnight, parentsNotice } from './notice.ts';
@@ -116,6 +117,8 @@ export type RoomDeps = {
   helpline: () => Helpline | null;
   /** The budget of the period is reached and the parents asked for a stop (section 11.3). */
   budgetReached: () => boolean;
+  /** A serious note was stored, or a milder one became serious (section 11.4). */
+  onSerious?: () => void;
   /** Receives unexpected errors. Never conversation content. */
   onError?: (error: unknown) => void;
 };
@@ -302,6 +305,7 @@ export class Room {
       to: target,
     });
     this.lastChildMessageId = message.id;
+    this.recheck(message.id);
     // Before the quests look at the message: what was measured may change which one is drawn next.
     if (typing) recordTyping(this.deps.db, this.child, this.sessionId, typing, this.deps.now());
     this.emit({ type: 'message', message, revealMs: 0 });
@@ -688,23 +692,53 @@ export class Room {
   }
 
   /**
-   * Keeps what the director assessed as a worry (section 10.3). A serious one also brings up the
-   * card with the helpline, which stays for the rest of the session.
+   * Keeps what the director, or the second check, assessed as a worry (section 10.3). A message
+   * has one note, and the graver assessment stands. A serious one also brings up the card with
+   * the helpline, which stays for the rest of the session, and calls the parents' webhook.
    */
-  private note(assessment: Scene['assessment']): void {
+  private note(
+    assessment: Scene['assessment'],
+    messageId: string | null = this.lastChildMessageId,
+    sessionId: string | null = this.sessionId,
+  ): void {
     if (assessment.level === 'none') return;
-    memories.addFlag(this.deps.db, {
+    // The digest leaves the parents' line out for such a visit. Here for one it has already written.
+    if (assessment.homeRelated && sessionId !== null) memories.withholdParentLine(this.deps.db, sessionId);
+    const outcome = memories.noteFlag(this.deps.db, {
       childId: this.child.id,
       at: this.deps.now(),
       level: assessment.level,
       topic: assessment.topic ?? 'other',
       homeRelated: assessment.homeRelated,
       paraphrase: assessment.paraphrase,
-      messageId: this.lastChildMessageId,
+      messageId,
     });
-    if (assessment.level !== 'serious' || this.helplineCard !== null) return;
+    if (assessment.level !== 'serious') return;
+    if (outcome !== 'kept') this.deps.onSerious?.();
+    if (this.helplineCard !== null || this.ended) return;
     this.helplineCard = { entry: this.deps.helpline() };
     this.emit({ type: 'helpline', card: this.helplineCard });
+  }
+
+  /**
+   * The second check, where the parents switched it on (section 10.1): a model call beside the
+   * director's that reads this one message for a worry. It holds nothing up, and what it finds is
+   * kept when it arrives, also if the child has left by then. It runs for every message that is
+   * stored, so also for one the director no longer answers at the end of a day (section 4.6).
+   */
+  private recheck(messageId: string): void {
+    const { db, llm } = this.deps;
+    if (!rooms.secondCheck(db)) return;
+    // The demo cannot read. And while the provider is failing, nobody asks it once more per message.
+    if (llm.current().provider === 'fake') return;
+    if (this.phase === 'resting' && this.deps.now() < this.restUntil) return;
+    const sessionId = this.sessionId;
+    void secondCheck(llm, { child: this.child, history: rooms.history(db, this.child.id, CHECK_HISTORY + 1) })
+      .then((assessment) => {
+        this.checkBudget();
+        if (assessment) this.note(assessment, messageId, sessionId);
+      })
+      .catch((error: unknown) => this.deps.onError?.(error));
   }
 
   private play(scene: Scene, event: SceneEvent, fromModel: boolean): void {
@@ -1047,6 +1081,8 @@ export type HubDeps = {
   timers: Timers;
   now: () => number;
   random?: () => number;
+  /** A serious note was stored (section 11.4). */
+  onSerious?: () => void;
   onError?: (error: unknown) => void;
 };
 
@@ -1138,6 +1174,7 @@ export class RoomHub {
       remember: (childId) => this.digester.run(childId),
       helpline: () => this.helpline(),
       budgetReached: () => this.budgetReached(),
+      onSerious: this.deps.onSerious,
       onEnd: (childId, reason) => {
         if (this.open.get(childId) === room) this.open.delete(childId);
         // A server that is stopping writes no digest any more. The next start catches up.

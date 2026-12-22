@@ -7,6 +7,7 @@ import {
   type ProviderId,
   type RoomMessage,
   type RoomReaction,
+  VERBATIM_DAYS_DEFAULT,
 } from '@plauderkiste/shared';
 import type { Db } from './db.ts';
 import { randomId } from './secrets.ts';
@@ -15,8 +16,8 @@ import { randomId } from './secrets.ts';
 
 const DAY = 24 * 60 * 60_000;
 
-/** Verbatim text is kept this long. The setting for parents (0 to 90 days) follows with the parent area. */
-export const VERBATIM_RETENTION = 30 * DAY;
+/** How many months the tokens that were used are kept (section 16.2): a year to compare with, and the running month. */
+export const USAGE_RETENTION_MONTHS = 13;
 
 /* -------------------------------------------------------------------- settings */
 
@@ -71,6 +72,24 @@ export const verbatimOnSerious = (db: Db): boolean => getSetting<boolean>(db, VE
 export function setVerbatimOnSerious(db: Db, on: boolean): void {
   if (on) setSetting(db, VERBATIM_ON_SERIOUS, true);
   else deleteSetting(db, VERBATIM_ON_SERIOUS);
+}
+
+const SECOND_CHECK = 'flags.second_check';
+/** Whether a second model call assesses every message of a child (section 10.1). Off unless parents switch it on. */
+export const secondCheck = (db: Db): boolean => getSetting<boolean>(db, SECOND_CHECK) === true;
+
+export function setSecondCheck(db: Db, on: boolean): void {
+  if (on) setSetting(db, SECOND_CHECK, true);
+  else deleteSetting(db, SECOND_CHECK);
+}
+
+const VERBATIM_DAYS = 'verbatim.days';
+/** How many days what was said in the room is kept word for word (section 16.2). */
+export const verbatimDays = (db: Db): number => getSetting<number>(db, VERBATIM_DAYS) ?? VERBATIM_DAYS_DEFAULT;
+
+export function setVerbatimDays(db: Db, days: number): void {
+  if (days === VERBATIM_DAYS_DEFAULT) deleteSetting(db, VERBATIM_DAYS);
+  else setSetting(db, VERBATIM_DAYS, days);
 }
 
 /* --------------------------------------------------------------- play sessions */
@@ -369,8 +388,21 @@ export function setReaction(db: Db, messageId: string, author: string, emoji: Em
   ).run(messageId, author, emoji, now);
 }
 
+/**
+ * Deletes the wording that has run out (section 16.2). With zero days nothing outlasts its visit:
+ * the lines go as soon as the visit is over and its digest is written, or given up on. A running
+ * visit keeps its lines, because the room shows them and the director reads them.
+ */
 export function purgeVerbatim(db: Db, now: number): number {
-  const result = db.prepare('DELETE FROM messages WHERE at < ?').run(now - VERBATIM_RETENTION);
+  const days = verbatimDays(db);
+  const result =
+    days === 0
+      ? db
+          .prepare(
+            'DELETE FROM messages WHERE session_id IN (SELECT id FROM play_sessions WHERE ended_at IS NOT NULL AND digested_at IS NOT NULL)',
+          )
+          .run()
+      : db.prepare('DELETE FROM messages WHERE at < ?').run(now - days * DAY);
   return Number(result.changes);
 }
 
@@ -435,6 +467,13 @@ export function detachUsage(db: Db, childId: string): void {
        output_tokens = output_tokens + excluded.output_tokens`,
   ).run(childId);
   db.prepare('DELETE FROM usage WHERE child_id = ?').run(childId);
+}
+
+/** Deletes the tokens of days that are more than thirteen months back (section 16.2). */
+export function purgeUsage(db: Db, now: number): number {
+  const date = new Date(now);
+  date.setMonth(date.getMonth() - USAGE_RETENTION_MONTHS);
+  return Number(db.prepare('DELETE FROM usage WHERE day < ?').run(localDay(date.getTime())).changes);
 }
 
 /* --------------------------------------------------------------------- notices */

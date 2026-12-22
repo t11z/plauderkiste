@@ -21,6 +21,7 @@ import {
   type ProviderId,
   type RoomEvent,
   type RoomSnapshot,
+  type WebhookState,
 } from '@plauderkiste/shared';
 import {
   budgetInput,
@@ -39,6 +40,7 @@ import {
   priceInput,
   providerKeyInput,
   questTypesInput,
+  retentionInput,
   roomBoardInput,
   roomBuyInput,
   roomLeaveInput,
@@ -49,9 +51,11 @@ import {
   roomTypingInput,
   roomUseInput,
   roomVisibilityInput,
+  secondCheckInput,
   setupOptionsInput,
   startDayInput,
   verbatimInput,
+  webhookInput,
 } from '@plauderkiste/shared/schemas';
 import {
   type AuthenticationResponseJSON,
@@ -81,6 +85,7 @@ import * as rooms from './room-store.ts';
 import { humanCode, normalizeCode, randomToken } from './secrets.ts';
 import * as store from './store.ts';
 import { instanceVault, type Vault } from './vault.ts';
+import { createWebhook, WebhookAddressError } from './webhook.ts';
 
 export type Context = {
   config: Config;
@@ -95,6 +100,8 @@ export type Context = {
   backend?: LlmBackend;
   env?: Record<string, string | undefined>;
   random?: () => number;
+  /** What calls the parents' webhook. */
+  fetch?: typeof fetch;
 };
 
 declare module 'fastify' {
@@ -170,9 +177,12 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
   const signalLimit = limit(240);
 
   const content = ctx.content ?? loadContent(config.contentDir);
+  const vault = ctx.vault ?? instanceVault(config.dataDir, ctx.env);
+  const timers = ctx.timers ?? realTimers;
+  const webhook = createWebhook({ db, vault, now, timers, fetch: ctx.fetch });
   const llm = createLlmService({
     db,
-    vault: ctx.vault ?? instanceVault(config.dataDir, ctx.env),
+    vault,
     backend: ctx.backend ?? createBackend(),
     rules: content.models,
     now,
@@ -182,15 +192,17 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     db,
     llm,
     content,
-    timers: ctx.timers ?? realTimers,
+    timers,
     now,
     random: ctx.random,
+    onSerious: () => webhook.flagged(),
     // Whatever goes wrong inside a room is logged without the conversation it happened in.
     onError: (error) => app.log.error({ kind: error instanceof Error ? error.name : 'unknown' }, 'room failed'),
   });
   app.decorate('rooms', hub);
   app.decorate('llm', llm);
   app.addHook('onClose', async () => {
+    webhook.stop();
     hub.shutdown();
     // A digest that is being written finishes before the database closes.
     await hub.digester.idle();
@@ -480,6 +492,9 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
       verbatimOnSerious: rooms.verbatimOnSerious(db),
       actions: memories.listParentActions(db, ACTIONS_IN_OVERVIEW),
       cost: costNow(),
+      verbatimDays: rooms.verbatimDays(db),
+      secondCheck: rooms.secondCheck(db),
+      webhook: webhook.state(),
     };
   });
 
@@ -516,6 +531,62 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
       memories.logParentAction(db, session.parentId, on ? 'verbatim-on' : 'verbatim-off', '', now());
     }
     return { ok: true };
+  });
+
+  /**
+   * Sets how many days the wording of the conversations is kept (section 16.2). A shorter time
+   * holds at once: what is older than it is deleted before the answer goes out.
+   */
+  app.put('/api/parent/retention', async (request) => {
+    const session = requireParent(request);
+    const { days } = retentionInput.parse(request.body);
+    if (rooms.verbatimDays(db) !== days) {
+      rooms.setVerbatimDays(db, days);
+      memories.logParentAction(db, session.parentId, 'retention-changed', String(days), now());
+    }
+    rooms.purgeVerbatim(db, now());
+    return { ok: true };
+  });
+
+  /** Switches the second check of every message on or off (section 10.1). It costs a model call per message. */
+  app.put('/api/parent/second-check', async (request) => {
+    requireParent(request);
+    rooms.setSecondCheck(db, secondCheckInput.parse(request.body).on);
+    return { ok: true };
+  });
+
+  /**
+   * Sets the address that is called when a serious note is stored (section 11.4). The address is
+   * kept sealed and never sent back: the parent area shows scheme and host.
+   */
+  app.put('/api/parent/webhook', async (request): Promise<WebhookState> => {
+    const session = requireParent(request);
+    const { url, language } = webhookInput.parse(request.body);
+    try {
+      webhook.set(url, language);
+    } catch (error) {
+      if (error instanceof WebhookAddressError) throw new HttpError(400, 'invalid_address', error.message);
+      throw error;
+    }
+    const state = webhook.state();
+    // From here on something leaves the instance. Every parent of the household can see who set that up.
+    memories.logParentAction(db, session.parentId, 'webhook-set', state.target ?? '', now());
+    return state;
+  });
+
+  app.delete('/api/parent/webhook', async (request): Promise<WebhookState> => {
+    const session = requireParent(request);
+    const { target } = webhook.state();
+    webhook.clear();
+    if (target !== null) memories.logParentAction(db, session.parentId, 'webhook-removed', target, now());
+    return webhook.state();
+  });
+
+  /** Calls the address once, so that parents see the message arrive where they expect it. */
+  app.post('/api/parent/webhook/test', throttled, async (request): Promise<WebhookState> => {
+    requireParent(request);
+    if ((await webhook.test()) === null) throw new HttpError(409, 'no_webhook', 'No address is set.');
+    return webhook.state();
   });
 
   /**

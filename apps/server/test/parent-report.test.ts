@@ -330,7 +330,7 @@ describe('the notes about worries in the parent area', () => {
     expect(shown.get(stray)).toBeNull();
 
     // The wording goes when its retention ends. The note and its sentence stay for their own time.
-    rooms.purgeVerbatim(h.db, WEDNESDAY + rooms.VERBATIM_RETENTION);
+    rooms.purgeVerbatim(h.db, WEDNESDAY + 30 * DAY);
     const later = (await report(child.id, parent)).flags.find((flag) => flag.id === ids.serious);
     expect(later).toMatchObject({ paraphrase: PARAPHRASE, verbatim: null });
 

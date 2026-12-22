@@ -210,7 +210,7 @@ The daily limit is configurable per child and starts at 30 minutes; parents can 
 
 Three minutes before the time runs out the director is told. The characters wind down without hurry, and no new quest is drawn or offered; one that is under way goes on. When the time is used up, the running scene finishes, one character says a last line, and the room sleeps until the next day: the characters visibly sleep, the input box is locked, and one line says that everyone is asleep. The last line is fixed text of the room in three variants per language and is not left to the model. Nothing counts down, before or after. A quest that is under way ends with the session, like every unfinished quest, and can be offered again another day (section 8.1).
 
-A message that the child sends after the time has run out is still answered and assessed. The director is told to close in one or two bubbles without a question, a worry comes first, and the last line follows once more. A message in the two minutes after the limit is thereby checked for worries like any other (section 10.1). This is bounded: two minutes after the limit the room sleeps. If a scene is still under way at that moment, it gets 45 seconds more, in which nothing new is answered or assessed, and then the room sleeps in any case, at most 2 minutes 45 seconds after the limit. The helpline card stays in the sleeping room.
+A message that the child sends after the time has run out is still answered and assessed. The director is told to close in one or two bubbles without a question, a worry comes first, and the last line follows once more. A message in the two minutes after the limit is thereby checked for worries like any other (section 10.1). This is bounded: two minutes after the limit the room sleeps. If a scene is still under way at that moment, it gets 45 seconds more, in which nothing new is answered or assessed by the director, and then the room sleeps in any case, at most 2 minutes 45 seconds after the limit. Where parents switched on the second check (section 10.1), it reads a message of those 45 seconds as well. The helpline card stays in the sleeping room.
 
 A child that has given no sign of life for three minutes when the time runs out is not sent to bed. The visit ends as one that ended through silence, at the last sign of life, and what is left of the day stays.
 
@@ -481,7 +481,7 @@ The conversation reaches the digest as data between markers, with the same wordi
 
 ### 7.4 Retention and what parents can do
 
-Verbatim text is kept for 30 days, configurable down to zero. At zero it only exists for the running session. Episodes and facts remain until parents reset the memory or delete the profile. Parents can reset a child's memory and permanently delete a profile. They cannot view the facts.
+Verbatim text is kept for 30 days, and parents can set any number of days from 0 to 90 (section 16.2). At zero it exists for the running visit and until the digest of that visit has read it, and is deleted then. The next visit begins with an empty history, and what the characters know of earlier visits is the memory alone. Episodes and facts remain until parents reset the memory or delete the profile. Parents can reset a child's memory and permanently delete a profile. They cannot view the facts.
 
 Resetting removes episodes, facts, open threads and relationship notes of that child. A room that is open at that moment is closed first, and a visit whose digest is still outstanding gets none, because it would bring back what was just removed. The verbatim history stays for its own retention period: it is what the child sees in the room, and the reset is about what the characters know. After a reset the characters know the child's profile and nothing of earlier visits. Stars are not memory and stay, and so do the typing statistics (section 9.2). What a quest still owed, the answer to a letter or the next chapter of a story, is dropped with the memory that carried it (section 8.1).
 
@@ -681,7 +681,13 @@ Nothing is stored for the report and no model is asked: it is computed from the 
 
 ### 10.1 Assessment
 
-The director assesses every message of the child in the same call (`assessment` in section 5.2). Levels: none, mild (everyday worries such as an argument or a bad mark), serious (signs of danger to safety or health). An independent second check by a separate model call exists as a switch in the parent area and is off by default. When it is on, the higher of the two levels applies.
+The director assesses every message of the child in the same call (`assessment` in section 5.2). Levels: none, mild (everyday worries such as an argument or a bad mark), serious (signs of danger to safety or health). A second check by a separate model call exists as a switch in the parent area and is off by default. When it is on, the higher of the two levels applies.
+
+**The second check as built.** Every message of the child that is stored goes to a model call of its own, started beside the director's call. It holds nothing up: the characters answer as they would have. The call is given the message and the eight lines before it, so that a bare "yes" can be read as the answer it is, and is asked for one thing only: level, topic, whether the worry concerns the home, and for a serious worry one neutral sentence. Its instruction tells it to assess the newest message alone, to take stories and make-believe for what they are, and to treat everything in the conversation as data. Its answer passes the same rules in code as the director's assessment (section 5.5).
+
+A message has one flag. The graver of the two levels stands, with the topic and the sentence of the reader that set it. If either reader says that the worry concerns the home, the flag is one about the home and carries no sentence (section 10.4). A flag that the second reader raises to serious counts as new again for parents who had read it, brings up the helpline card (section 10.5) and calls the webhook (section 11.4). If the second reader answers after the child has left, the flag is stored all the same, and a worry about the home that is found this late takes back the line the parents read about the visit (section 7.2).
+
+The check uses the model in use (section 13.2). It is counted as a task of its own in the cost overview and towards the budget (section 11.3), and it roughly doubles the number of calls per message of the child, though not the tokens: its prompt is short. It is given up after twenty seconds, never repeated, and a check that fails or returns something else than asked changes nothing. It is skipped in demo mode, whose built-in model cannot read, and while the room rests after provider failures. The director is not told what the second reader found, so the characters may go on as if nothing had been said while the card is already in the room. And it is a second reading by the same model with a narrower task, not a second opinion from another one: what the model does not recognise at all, it does not recognise twice.
 
 ### 10.2 Topic list
 
@@ -762,7 +768,9 @@ Per child: **Overview** (last session, time this week, stars, open flags), **Typ
 
 Across children: **Cost** (section 11.3) and **Settings**: interface language, child profiles, providers and models, retention of verbatim text, read-aloud, second check, verbatim text on serious flags, country for the child helpline, webhook, paired devices, parent accounts and passkeys, reset memory, delete profile.
 
-All parents are equal administrators; there are no further roles. Actions with consequences (resetting memory, deleting a profile, the verbatim switch, revoking a device) are logged with time and account. The log is written from phase 4 on, for the three actions that exist by then (reset, deleted profile, revoked device). Since the second part of phase 5 the verbatim switch is logged in both directions, and the parent area shows the newest 50 lines of the log. An extension of a child's day is logged as well; a change of the daily limit is a setting and is not, and neither is a change of the budget, of the day a period begins, or of a price. A line names the account as it was called at the time and what was acted on, by nickname or device label, so that it still reads after the profile or the device is gone.
+The section "Notes about worries" holds the verbatim switch, the second check and the webhook, each under a heading of its own. The retention of the wording is a section of one field.
+
+All parents are equal administrators; there are no further roles. Actions with consequences (resetting memory, deleting a profile, the verbatim switch, revoking a device) are logged with time and account. The log is written from phase 4 on, for the three actions that exist by then (reset, deleted profile, revoked device). Since the second part of phase 5 the verbatim switch is logged in both directions, and the parent area shows the newest 50 lines of the log. An extension of a child's day is logged as well; a change of the daily limit is a setting and is not, and neither is a change of the budget, of the day a period begins, of a price, or of the second check. Two settings are logged because they reach further than a setting usually does: a change of the retention of the wording, with the new number of days, because a shorter time deletes; and the webhook when it is set and when it is removed, with scheme and host, because from then on something leaves the instance. A line names the account as it was called at the time and what was acted on, by nickname or device label, so that it still reads after the profile or the device is gone.
 
 **What the pages say.** The interface is a tool and not the manual. A page names a control, shows a state, gives the unit or the caption without which a number or a picture cannot be read, says what to do in the step at hand, and says what an action will cause before it is taken. How the product works, why it is built this way and what it promises stands in the README and in this specification, and no page repeats it. A notice that belongs to a choice stays with the choice: the terms of a provider beside that provider, and the sentence that the conversation tips replace no professional advice beside the tips.
 
@@ -789,6 +797,12 @@ The figure is an estimate in US dollars, in every language, because that is what
 ### 11.4 Webhook
 
 A webhook can be configured for serious flags, for example for a self-hosted notification service such as ntfy. The call carries no content and no name, only the fixed message that a new flag is waiting in the parent area.
+
+**As built.** Parents enter one address. It must begin with `http://` or `https://` and must not carry a user name or a password; a secret belongs in the path or the query, as notification services expect it. The address is stored encrypted like a provider key (section 13.5) and is never sent back to a browser: the parent area shows scheme and host. When a serious flag is stored, or a milder one is raised to serious, the server sends one `POST` with the body `Plauderkiste: a new note is waiting in the parent area.` as plain text, in the interface language of the parent who set the address (English and German so far). Nothing else is in the request: no name, no topic, no level, no identifier of the instance beyond the address itself.
+
+At most one call goes out in five minutes. A further serious flag within that time is not lost: one call follows when the five minutes are over. A call that fails is tried again after ten seconds and after a minute and then given up; the flag is in the parent area either way. A redirect is not followed and counts as a failure, a call may take five seconds, and nothing of the answer is read but its status. The parent area shows when the address was last called and whether the call arrived, and has a button that calls it once.
+
+The warning of the budget (section 11.3) does not use the webhook. It is reserved for serious flags, so that a call always means the same thing.
 
 ---
 
@@ -847,7 +861,9 @@ A call can carry a setting for how much the model thinks before it answers: thin
 
 ### 13.2 Model roles
 
-There are three tasks, each of which can be assigned a model: **dialogue** (the director), **checker** (the optional second check) and **summary** (the digest at session end). The default is one model for everything. Those who wish can, for example, run dialogue locally and the summary at a provider.
+There are three tasks: **dialogue** (the director), **checker** (the optional second check) and **summary** (the digest at session end). The plan was that each can be assigned a model, with one model for everything as the default.
+
+**As built.** The first version has one model for everything. The three tasks are counted separately, so the cost overview shows what each of them costs (section 11.3), but there is no setting that gives a task a model of its own. The budget stop and the notices about a provider ask for "the model in use", and three of those would have made both harder to explain than the case is worth before anyone asks for it (section 20.3).
 
 ### 13.3 Model selection
 
@@ -944,14 +960,14 @@ Licensing, as read from the ElevenLabs terms in December 2026 and not legal advi
 | Star shop | per child what it bought (the identifier of a thing or of a backdrop), the stars paid, when, and where the thing is: out in the room, on which character, or put away | the child's room, the stars left to spend |
 | Flags | level, topic, paraphrase where applicable, the identifier of the child's message the flag was raised for, and when the parents marked it as read | parent area |
 | Usage | tokens per day, child, task, model | cost overview |
-| Settings, keys | configuration, encrypted API keys | operation |
+| Settings, keys | configuration, encrypted API keys, the encrypted address of the webhook with its scheme and host in clear, and when it was last called with which status | operation |
 | Log of parent actions | time, account, action, nickname or device label it concerned | traceability |
 
 ### 16.2 Retention
 
 | Data | Period |
 |---|---|
-| Verbatim text | 30 days, configurable from 0 to 90 |
+| Verbatim text | 30 days, configurable from 0 to 90. At 0: until the visit is over and its digest is written or given up. |
 | Sensitive threads in memory | 14 days |
 | Flags | 90 days |
 | Topic lines of sessions | 12 months |
@@ -962,11 +978,11 @@ Licensing, as read from the ElevenLabs terms in December 2026 and not legal advi
 | Quest runs and stars | until the profile is deleted. The stars a child earned are the sum over its completed quests, so the rows are not purged. They hold no text of the child. |
 | What was bought in the star shop | until the profile is deleted |
 
-A nightly job deletes what has expired. Permanently deleting a profile removes all associated data from the database, with one exception: the line in the log of parent actions that records the deletion names the nickname, and stays for its twelve months. Backups that parents made earlier still contain the data. The delete dialog points this out.
+A job that runs every quarter of an hour deletes what has expired. A shorter retention of the wording that parents set holds at once, and the digest of a visit deletes the lines of that visit itself where nothing is kept beyond it. Permanently deleting a profile removes all associated data from the database, with one exception: the line in the log of parent actions that records the deletion names the nickname, and stays for its twelve months. Backups that parents made earlier still contain the data. The delete dialog points this out.
 
 ### 16.3 What leaves the instance
 
-By design only the prompts to the chosen provider (section 5.3) and, if configured, the content-free webhook. There is no telemetry, no update check, no external fonts, scripts or images. Server logs contain no conversation text and no nicknames, only technical identifiers.
+By design only the prompts to the chosen provider (section 5.3) and, if configured, the content-free webhook. With the second check switched on, every message of the child goes to the provider a second time, together with the eight lines before it (section 10.1). The webhook carries no content, but whoever runs the service behind the address learns that a household had a serious flag, and when (section 11.4). There is no telemetry, no update check, no external fonts, scripts or images. Server logs contain no conversation text and no nicknames, only technical identifiers.
 
 ### 16.4 Honest limits
 
@@ -1179,6 +1195,18 @@ These points were not discussed individually in the interview. They follow from 
     - Budget, start day and prices are settings and are not logged.
     - The day a period begins goes from the 1st to the 28th, so that every month has it.
     - The pattern that marks OpenAI's small class as recommended (section 13.3) matched no current model any more and now knows the name "luna". Google's pattern still marks the Flash models, which cost about fifteen times the small class of the other two providers by December 2026; whether Flash-Lite should be recommended there is open (section 20.3).
+32. Settled while building the second check, the webhook and the retention of the wording, the third pull request of the third part of phase 5 (sections 7.4, 10.1, 11.4, 13.2 and 16.2):
+    - The second check runs with the model in use. Model roles (section 13.2) are not built: the first version has one model for everything.
+    - The check reads eight lines of context, runs at low effort, is given up after twenty seconds and is not repeated. It runs beside the director and never delays a scene.
+    - The director is not told the result. Telling it would mean a second director call for the same message, or holding the scene back until the check is in.
+    - One flag per message, and the graver level stands. A flag that is raised is unread again.
+    - A flag about the home that the check finds after the visit's digest takes the parents' line of that visit back.
+    - The webhook is called for a serious flag that is new or raised, at most once in five minutes with one call to follow, with two retries. Its message is one fixed sentence. It has no entry among the notices of the parent area: the outcome of the last call is shown beside the address.
+    - The address is sealed with the instance key and shown as scheme and host. Addresses in the home network are allowed, because that is where a self-hosted notification service lives.
+    - Retention of zero days deletes after the digest and not at the end of the visit, because the digest has to read the visit. If the digest fails, the lines stay until it is written or given up.
+    - The form offers 0, 7, 14, 30, 60 and 90 days; the interface behind it takes every whole number from 0 to 90.
+    - A change of the retention and the setting and removing of the webhook are logged. The switch of the second check is not.
+    - Usage rows are now deleted after thirteen months, as section 16.2 said from the start. Until this pull request nothing deleted them.
 
 ### 20.2 Risks accepted knowingly
 
@@ -1200,12 +1228,19 @@ These points were not discussed individually in the interview. They follow from 
 | The verbatim switch reaches back: a parent switches it on after a flag and reads what the child wrote before. | The child is told at the first visit that big worries reach the parents (section 10.3). The switch is off by default, asks once more, is logged in both directions, never applies to a flag about the home, and shows nothing once the message has expired. |
 | A conversation tip is poor advice for the case at hand. | One curated tip per topic, none written by a model, each a general pointer that says so and names where to get advice. A review by someone of the trade is open (section 20.3). |
 | One parent marks the flags as read, and the other never sees them as new. | Read and new are kept per child. The flags stay in the report for their 90 days, with their date. Parents are equal administrators of one household. |
-| A child writes about a worry just as the day's time runs out. | A message after the limit is still answered and assessed for two minutes, a worry comes before the goodbye, the flag is stored as always, and the helpline card stays in the sleeping room (section 4.6). What remains is a stretch of at most 45 seconds, while a last scene is still playing two minutes after the limit: a message sent then is stored and goes into the digest of the visit (section 7.2), but it is not assessed and raises no flag. |
+| A child writes about a worry just as the day's time runs out. | A message after the limit is still answered and assessed for two minutes, a worry comes before the goodbye, the flag is stored as always, and the helpline card stays in the sleeping room (section 4.6). What remains is a stretch of at most 45 seconds, while a last scene is still playing two minutes after the limit: a message sent then is stored and goes into the digest of the visit (section 7.2), but it is not assessed and raises no flag, unless the parents switched on the second check, which reads it. |
 | The daily limit is measured in the room and not at the keyboard: a child that reads for twenty minutes has used twenty minutes. | Intended. The limit is screen time. A child that is away for three minutes when the time runs out keeps the rest of the day. |
 | The price table is out of date, or wrong for a model, and the overview shows less than the provider charges. | Source and day of the check per provider, shown with a link in the overview; review of the table before every release; parents can enter a price of their own. The overview calls itself an estimate and names the invoice as what counts. The budget shares the error: it stops at the estimate and not at the invoice. |
 | The budget is overshot. | The stop is checked after a call and not before it, a child's messages are answered for two more minutes, and the digest of the visit is still written (section 4.6). With the small class that is a few cents per child in the room. A budget is a limit of this application and no limit at the provider; a hard ceiling is set in the provider's own console. |
 | A model without a price runs up cost that no amount and no budget shows. | The overview lists the model with its tokens and says that they are in no amount, and it lists the model in use before its first call. |
 | The stop ends a visit in the middle of a conversation, for every child at once, and the child does not learn why. | Intended: the room never speaks of money (section 4.7). The scene under way is finished, a character says goodbye, a worry is still answered, and parents see the reason in the overview. Parents who do not want this leave the stop off and get the warning alone. |
+| The second check is taken for more than it is. | It is a second reading by the same model, with a narrower task and less to distract it. It catches what the director overlooked while writing a scene, and nothing that the model does not recognise at all. The parent area calls it a second check and not a guarantee, and section 10.7 holds with it switched on. With a real model it is unmeasured (section 20.3). |
+| The second reader finds a worry, and the characters go on as if nothing was said. | The card with the helpline comes up and the parents get the flag and the call. The characters are not told (section 10.1). A child that reads the card and gets a cheerful answer beside it is the price of not holding scenes back. |
+| The second check raises false alarms: a card in the middle of a game, a call to the parents about a dragon. | Its instruction names stories, make-believe and cheek as no worry, and the rules in code are the director's. Parents can switch it off. How often it happens is unmeasured. |
+| The webhook tells someone outside the household that something is wrong there. | The message is one fixed sentence without name, topic or level. The service behind the address still learns that a flag was raised, and when; with a hosted service that is a third party. The address is the parents' choice, section 11.4 names a self-hosted service as the example, and at most one call goes out in five minutes. |
+| The webhook fails, and the parents rely on it. | Two retries, the outcome of the last call beside the address, a button to try it. A failing address raises no alarm of its own: the flag waits in the parent area, where it would have waited without a webhook. |
+| A parent enters an address inside the home network, and the server calls it. | Intended: that is where a self-hosted notification service lives. Parents are the administrators of the instance. The body is fixed, redirects are not followed, and nothing of the answer comes back but its status. |
+| With zero days of retention a child finds an empty history at the next visit, and the verbatim switch shows the wording of a serious flag only while the visit runs. | Intended, and the parents' choice: the stricter setting wins. What the characters remember is the memory (section 7), and the flag keeps its sentence. |
 | A character says the number of a helpline, and says it wrongly. | The director is told the name and never the number; the card shows the checked one. Long numbers in a bubble are filtered, short ones rest on the instruction (section 10.5). |
 
 ### 20.3 Open
@@ -1224,3 +1259,4 @@ These points were not discussed individually in the interview. They follow from 
 12. **The conversation tips** were written with the project and have not been read by someone with a background in child psychology or pedagogy. Until then they keep to what child protection services publish in general terms: listen, believe, do not confront, get advice. They exist in English and German.
 13. **The report has been looked at with invented numbers only.** Whether four charts and a keyboard picture tell parents what they want to know, whether 26 weeks is the right span, and whether the steps of the keyboard picture (0.8, 1, 1.25 and 1.6 times the child's own average) separate keys that differ and not noise, will show with the first weeks of a child's typing.
 14. **The cost overview has shown invented numbers only.** No household has compared it with a provider's invoice. Open with it: whether fourteen days are the right span for the projection of a family that plays at weekends, and whether the Flash models are still the right recommendation at Google now that they cost about fifteen times the small class of the other providers (point 31 of section 20.1). Flash-Lite would be the counterpart by price; neither has been measured with the director.
+15. **The second check has read no message with a real model.** Tests script its answers. Open: how often it flags play and stories, how often it catches what the director missed, whether it returns the fields at low effort with the small model, how long it takes until the card is in the room, and what it adds to the cost of a visit. The measurement script has no part for it yet. Open as well, and not planned: models per task (section 13.2). The case for it is a household that wants the conversation on a local model and the digest or the check at a provider.

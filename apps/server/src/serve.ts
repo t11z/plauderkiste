@@ -36,6 +36,7 @@ export async function serve(): Promise<void> {
   const purge = () => {
     store.purgeExpired(db, Date.now());
     rooms.purgeVerbatim(db, Date.now());
+    rooms.purgeUsage(db, Date.now());
     memories.purgeMemory(db, Date.now());
   };
   purge();
