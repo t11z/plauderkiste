@@ -1,6 +1,6 @@
-import { type LANGUAGES, QUEST_TYPES } from '@plauderkiste/shared';
+import { LANGUAGES, QUEST_TYPES } from '@plauderkiste/shared';
 import { describe, expect, it } from 'vitest';
-import { loadContent, offerBubbles, type Quest, questText } from '../src/content.ts';
+import { loadContent, offerBubbles, personaName, type Quest } from '../src/content.ts';
 import {
   countChars,
   type DrawContext,
@@ -57,7 +57,6 @@ const STARTERS = people('bolle', 'pixel', 'flora', 'knurr', 'mimi');
 
 function context(changes: Partial<DrawContext> = {}): DrawContext {
   return {
-    language: 'de',
     cast: STARTERS,
     typesOff: [],
     placeQuests: [],
@@ -101,23 +100,8 @@ describe('the catalogue', () => {
     expect(new Set(quests.map((entry) => entry.type))).toEqual(new Set(QUEST_TYPES));
   });
 
-  it('is written in English and German, and falls back to English only where the director carries the quest alone', () => {
-    for (const entry of quests) {
-      expect(entry.texts.en, entry.id).toBeDefined();
-      expect(entry.texts.de, entry.id).toBeDefined();
-    }
-    const offeredIn = (language: (typeof LANGUAGES)[number]) =>
-      quests.filter((entry) => questText(entry, language) !== null).map((entry) => entry.id);
-    expect(offeredIn('de')).toHaveLength(25);
-    // Words the child reads or types as they stand are not borrowed from another language.
-    expect(offeredIn('fr')).toHaveLength(25);
-    // Turkish is not written yet.
-    const borrowed = offeredIn('tr');
-    expect(borrowed).toHaveLength(18);
-    for (const id of ['magic-spell', 'tongue-twister', 'riddle-time', 'number-robot', 'rhyme-time', 'letter-hunt']) {
-      expect(borrowed, id).not.toContain(id);
-    }
-    expect(questText(quest('school-day'), 'tr')).toBe(quest('school-day').texts.en);
+  it('is written in every play language', () => {
+    for (const entry of quests) expect(Object.keys(entry.texts).sort(), entry.id).toEqual([...LANGUAGES].sort());
   });
 
   it('gives every quest with words to type several of them, each short enough for one bubble', () => {
@@ -164,13 +148,18 @@ describe('the catalogue', () => {
 
   it('words every offer so that it can be said in two bubbles a slow reader takes in', () => {
     for (const entry of quests) {
-      for (const [language, text] of Object.entries(entry.texts)) {
+      for (const language of LANGUAGES) {
+        const text = entry.texts[language];
+        // The longest name a character has in this language: "Capitaine Knurr", "Капитан Кнурр".
+        const longest = [...content.personas.values()]
+          .map((persona) => personaName(persona, language))
+          .reduce((a, b) => (b.length > a.length ? b : a));
         for (const offer of [text.offer, text.offerNext ?? text.offer]) {
           for (const variant of text.variants.length > 0 ? text.variants : ['']) {
             const said = offer
               .replaceAll('{variant}', variant)
-              .replaceAll('{host}', "Käpt'n Knurr")
-              .replaceAll('{traveller}', "Käpt'n Knurr");
+              .replaceAll('{host}', longest)
+              .replaceAll('{traveller}', longest);
             const bubbles = offerBubbles(said);
             expect(bubbles.length, `${entry.id} ${language}: ${said}`).toBeLessThanOrEqual(2);
             for (const bubble of bubbles) expect(bubble.length, bubble).toBeLessThanOrEqual(80);
@@ -218,6 +207,9 @@ describe('what the child typed', () => {
     expect(countChars('AaAaAa')).toBe(2);
     expect(countChars('ok!!!!!!')).toBe(4);
     expect(countChars('hahaha')).toBe(6);
+    // The Turkish capital İ is one letter, also when it is held down.
+    expect(countChars('İyi')).toBe(3);
+    expect(countChars('İİİİİİ')).toBe(2);
     expect(countChars('')).toBe(0);
   });
 });
@@ -332,6 +324,25 @@ describe('answers to questions', () => {
     expect(judgeAnswer(['7', 'sieben'], '17')).toBe(false);
     expect(judgeAnswer(['7', 'sieben'], '8')).toBe(false);
   });
+
+  it('take the Turkish i with and without its dot, small or capital, as one letter', () => {
+    expect(judgeAnswer(['yıldız'], 'YILDIZ')).toBe(true);
+    expect(judgeAnswer(['yıldız'], 'yildiz')).toBe(true);
+    expect(judgeAnswer(['incir'], 'İncir')).toBe(true);
+    expect(judgeAnswer(['altı'], 'ALTI')).toBe(true);
+    expect(judgeAnswer(['on iki'], 'ON İKİ')).toBe(true);
+    expect(judgeAnswer(['altı'], 'yedi')).toBe(false);
+    expect(judgeExact('Kırk küp, kırkının da kulpu kırık küp.', 'KIRK KÜP, KIRKININ DA KULPU KIRIK KÜP.')).toBe(
+      'close',
+    );
+  });
+
+  it('take Cyrillic words like any others', () => {
+    expect(judgeAnswer(['ёлка', 'елка'], 'Это Елка!')).toBe(true);
+    expect(judgeAnswer(['капуста'], 'КАПУСТА')).toBe(true);
+    expect(judgeAnswer(['капуста'], 'копуста')).toBe(true);
+    expect(judgeAnswer(['20', 'двадцать'], 'двенадцать')).toBe(false);
+  });
 });
 
 describe('which quests can be drawn', () => {
@@ -371,12 +382,6 @@ describe('which quests can be drawn', () => {
   it('sends no second letter while the first one waits for its answer', () => {
     expect(eligible(quest('message-in-a-bottle'), context())).toBe(true);
     expect(eligible(quest('message-in-a-bottle'), context({ due: new Set(['message-in-a-bottle']) }))).toBe(false);
-  });
-
-  it('offers nothing in a language whose words the child would have to read or type as they stand', () => {
-    expect(eligible(quest('magic-spell'), context({ language: 'tr' }))).toBe(false);
-    expect(eligible(quest('what-if'), context({ language: 'tr' }))).toBe(true);
-    expect(eligible(quest('magic-spell'), context({ language: 'fr' }))).toBe(true);
   });
 });
 
@@ -446,35 +451,42 @@ describe('the letter of a letter game', () => {
   const letters = ['A', 'B', 'C', 'D'];
 
   it('is any letter of the file for a child the measurement says nothing about', () => {
-    expect(pickLetter(letters, [], () => 0)).toBe('A');
-    expect(pickLetter(letters, [], () => 0.49)).toBe('B');
-    expect(pickLetter(letters, [], () => 0.51)).toBe('C');
-    expect(pickLetter(letters, [], () => 0.999)).toBe('D');
-    expect(pickLetter([], ['a'], () => 0)).toBeUndefined();
+    expect(pickLetter(letters, [], 'en', () => 0)).toBe('A');
+    expect(pickLetter(letters, [], 'en', () => 0.49)).toBe('B');
+    expect(pickLetter(letters, [], 'en', () => 0.51)).toBe('C');
+    expect(pickLetter(letters, [], 'en', () => 0.999)).toBe('D');
+    expect(pickLetter([], ['a'], 'en', () => 0)).toBeUndefined();
   });
 
   it('is a letter the child is slow on four times as likely as another', () => {
     expect(WEAK_LETTER_WEIGHT).toBe(4);
     // A and B weigh one each, C four, D one: C takes the stretch from two to six sevenths.
-    expect(pickLetter(letters, ['c'], () => 0)).toBe('A');
-    expect(pickLetter(letters, ['c'], () => 1.9 / 7)).toBe('B');
-    expect(pickLetter(letters, ['c'], () => 2.1 / 7)).toBe('C');
-    expect(pickLetter(letters, ['c'], () => 5.9 / 7)).toBe('C');
-    expect(pickLetter(letters, ['c'], () => 6.1 / 7)).toBe('D');
+    expect(pickLetter(letters, ['c'], 'en', () => 0)).toBe('A');
+    expect(pickLetter(letters, ['c'], 'en', () => 1.9 / 7)).toBe('B');
+    expect(pickLetter(letters, ['c'], 'en', () => 2.1 / 7)).toBe('C');
+    expect(pickLetter(letters, ['c'], 'en', () => 5.9 / 7)).toBe('C');
+    expect(pickLetter(letters, ['c'], 'en', () => 6.1 / 7)).toBe('D');
   });
 
   it('stays among the letters of the file, whatever the child is slow on', () => {
     for (const point of [0, 0.3, 0.6, 0.999])
-      expect(pickLetter(letters, ['x', 'q'], () => point)).toBe(pickLetter(letters, [], () => point));
+      expect(pickLetter(letters, ['x', 'q'], 'en', () => point)).toBe(pickLetter(letters, [], 'en', () => point));
+  });
+
+  it('counts a capital for its small letter as the play language pairs them', () => {
+    // Turkish: the small letter of İ is i, and the small letter of I is ı.
+    expect(pickLetter(['A', 'İ'], ['i'], 'tr', () => 0.3)).toBe('İ');
+    expect(pickLetter(['A', 'I'], ['i'], 'tr', () => 0.3)).toBe('A');
+    expect(pickLetter(['A', 'I'], ['ı'], 'tr', () => 0.3)).toBe('I');
+    expect(pickLetter(['А', 'Б'], ['б'], 'ru', () => 0.3)).toBe('Б');
   });
 
   it('goes into the letter hunt, and into no game whose variants are words', () => {
     const hunt = quest('letter-hunt');
-    const huntText = questText(hunt, 'de');
+    const huntText = hunt.texts.de;
     const rhyme = quest('rhyme-time');
-    const rhymeText = questText(rhyme, 'de');
-    if (!huntText || !rhymeText) throw new Error('The letter games have no German text.');
-    const setting = { cast: STARTERS, host: 'bolle', chapter: 1 };
+    const rhymeText = rhyme.texts.de;
+    const setting = { cast: STARTERS, host: 'bolle', chapter: 1, language: 'de' as const };
     expect(prepare(hunt, huntText, setting, () => 0.5).variant).toBe('M');
     // Eighteen letters, T the sixteenth: weighing four it takes the stretch that was W's.
     expect(prepare(hunt, huntText, { ...setting, weakLetters: ['t'] }, () => 0.9).variant).toBe('T');
@@ -502,12 +514,8 @@ describe('who leads a quest', () => {
 });
 
 describe('what a run is given on its way', () => {
-  const setting = { cast: STARTERS, host: 'bolle', chapter: 1 };
-  const german = (id: string) => {
-    const text = questText(quest(id), 'de');
-    if (!text) throw new Error(`No German text for "${id}".`);
-    return text;
-  };
+  const setting = { cast: STARTERS, host: 'bolle', chapter: 1, language: 'de' as const };
+  const german = (id: string) => quest(id).texts.de;
 
   it('draws the variant, the words or the questions', () => {
     expect(prepare(quest('what-if'), german('what-if'), setting, () => 0)).toEqual({

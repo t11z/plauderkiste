@@ -8,7 +8,6 @@
   "trains": ["number-row"],
   "contributions": 3,
   "expect": 6,
-  "native": true,
   "texts": {
     "en": {
       "name": "Number robot",
@@ -337,6 +336,116 @@
         {
           "q": "Quanti angoli hanno due quadrati?",
           "a": ["8", "otto"]
+        }
+      ]
+    },
+    "ru": {
+      "name": "Робот-счетовод",
+      "offer": "Сегодня я собираю числа. Можно задать тебе три задачки на счёт?",
+      "direction": "Три вопроса, ответ на каждый — число. {host} собирает числа, радуется, когда ребёнок набирает их цифровыми клавишами, и считает вслух вместе с ребёнком. Неправильное число — не провал: {host} пересчитывает ещё раз вместе с ребёнком.",
+      "rounds": [
+        {
+          "q": "Сколько лап у двух собак?",
+          "a": ["8", "восемь"]
+        },
+        {
+          "q": "Сколько колёс у машины и велосипеда вместе?",
+          "a": ["6", "шесть"]
+        },
+        {
+          "q": "Сколько пальцев на одной руке?",
+          "a": ["5", "пять"]
+        },
+        {
+          "q": "Сколько дней в неделе?",
+          "a": ["7", "семь"]
+        },
+        {
+          "q": "Сколько лап у двух птиц и одной кошки?",
+          "a": ["8", "восемь"]
+        },
+        {
+          "q": "Сколько ушей у трёх кроликов?",
+          "a": ["6", "шесть"]
+        },
+        {
+          "q": "Сколько колёс у четырёх велосипедов?",
+          "a": ["8", "восемь"]
+        },
+        {
+          "q": "Сколько глаз у двух сов?",
+          "a": ["4", "четыре"]
+        },
+        {
+          "q": "Сколько ног у паука?",
+          "a": ["8", "восемь"]
+        },
+        {
+          "q": "Сколько цветов у радуги?",
+          "a": ["7", "семь"]
+        },
+        {
+          "q": "Сколько пальцев на руках и ногах вместе?",
+          "a": ["20", "двадцать"]
+        },
+        {
+          "q": "Сколько углов у двух треугольников?",
+          "a": ["6", "шесть"]
+        }
+      ]
+    },
+    "tr": {
+      "name": "Sayı robotu",
+      "offer": "Bugün sayı topluyorum. Sana üç sayma sorusu sorabilir miyim?",
+      "direction": "Yanıtı bir sayı olan üç soru. {host} sayıları toplar, çocuk onları rakam tuşlarıyla yazınca sevinir ve yüksek sesle birlikte sayar. Yanlış bir sayı başarısızlık değildir: {host} çocukla birlikte bir kez daha sayar.",
+      "rounds": [
+        {
+          "q": "Üç köpeğin toplam kaç bacağı var?",
+          "a": ["12", "on iki", "oniki"]
+        },
+        {
+          "q": "Bir arabanın ve bir bisikletin toplam kaç tekerleği var?",
+          "a": ["6", "altı"]
+        },
+        {
+          "q": "Bir elde kaç parmak var?",
+          "a": ["5", "beş"]
+        },
+        {
+          "q": "Bir haftada kaç gün var?",
+          "a": ["7", "yedi"]
+        },
+        {
+          "q": "İki kuşun ve bir kedinin toplam kaç bacağı var?",
+          "a": ["8", "sekiz"]
+        },
+        {
+          "q": "Üç tavşanın toplam kaç kulağı var?",
+          "a": ["6", "altı"]
+        },
+        {
+          "q": "Dört bisikletin toplam kaç tekerleği var?",
+          "a": ["8", "sekiz"]
+        },
+        {
+          "q": "Üç baykuşun toplam kaç gözü var?",
+          "a": ["6", "altı"]
+        },
+        {
+          "q": "Bir örümceğin kaç bacağı var?",
+          "a": ["8", "sekiz"]
+        },
+        {
+          "q": "Bir yılda kaç ay var?",
+          "a": ["12", "on iki", "oniki"]
+        },
+        {
+          "q": "Dört tavuğun toplam kaç bacağı var?",
+          "a": ["8", "sekiz"]
+        },
+        {
+          "q": "İki karenin toplam kaç köşesi var?",
+          "a": ["8", "sekiz"]
         }
       ]
     }

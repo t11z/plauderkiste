@@ -86,6 +86,32 @@
         "Per un giorno hai una nave tutta tua.",
         "Per un giorno piove limonata."
       ]
+    },
+    "ru": {
+      "name": "А что, если",
+      "offer": "Представь себе вот что. {variant} Что ты сделаешь первым делом?",
+      "direction": "Игра «А что, если» вокруг такой мысли: {variant} Ребёнок говорит, что сделает первым делом, потом что случится дальше, потом чем закончится день. Персонажи подыгрывают своими маленькими идеями и никогда не говорят, что что-то невозможно.",
+      "variants": [
+        "Целый день тебя никто не видит.",
+        "Целый день ты ростом с дом.",
+        "Целый день ты умеешь летать.",
+        "Целый день все животные умеют говорить.",
+        "Целый день у тебя есть свой корабль.",
+        "Целый день с неба льётся лимонад."
+      ]
+    },
+    "tr": {
+      "name": "Ya öyle olsaydı",
+      "offer": "Bir hayal kur. {variant} İlk iş ne yapardın?",
+      "direction": "Şu fikir üzerine bir “ya öyle olsaydı” oyunu: {variant} Çocuk ilk iş ne yapacağını, sonra ne olacağını, sonra günün nasıl biteceğini söyler. Karakterler kendi küçük fikirleriyle katılır ve bir şeyin imkânsız olduğunu asla söylemez.",
+      "variants": [
+        "Bir günlüğüne görünmezsin.",
+        "Bir günlüğüne bir ev kadar uzunsun.",
+        "Bir günlüğüne uçabiliyorsun.",
+        "Bir günlüğüne bütün hayvanlar konuşabiliyor.",
+        "Bir günlüğüne bir gemin var.",
+        "Bir günlüğüne gökten limonata yağıyor."
+      ]
     }
   }
 }

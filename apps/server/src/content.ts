@@ -27,7 +27,7 @@ import { z } from 'zod';
 const line = z.string().trim().min(1).max(400);
 
 const personaTextSchema = z.object({
-  /** Name with a title where the language has one, for example "Cap'n Knurr". */
+  /** The name as the language writes it: with a title ("Cap'n Knurr"), or in letters of its own. */
   displayName: z.string().trim().min(1).max(40).optional(),
   role: z.string().trim().min(1).max(60),
   personality: line,
@@ -63,7 +63,7 @@ const personaSchema = z.object({
   voice: z.object({ pitch: z.number().min(60).max(2000), pace: z.number().min(0.5).max(2), timbre: z.enum(TIMBRES) }),
   /** The kinds of quests that suit the character. It offers those rather than others (Appendix B). */
   questTypes: z.array(z.enum(QUEST_TYPES)).max(6),
-  texts: z.partialRecord(z.enum(LANGUAGES), personaTextSchema),
+  texts: z.record(z.enum(LANGUAGES), personaTextSchema),
 });
 export type Persona = z.infer<typeof personaSchema>;
 
@@ -91,7 +91,7 @@ const backdropSchema = z.object({
   /** Quests that are drawn more often here (Appendix A). */
   quests: z.array(z.string()).max(8),
   /** What the child reads on the picture board. */
-  names: z.partialRecord(z.enum(LANGUAGES), z.string().trim().min(1).max(40)),
+  names: z.record(z.enum(LANGUAGES), z.string().trim().min(1).max(40)),
   /** Two or three sentences for the director, in English. */
   description: z.string().trim().min(20).max(400),
   occasions: z.array(occasionSchema).min(3).max(40),
@@ -148,8 +148,6 @@ const questSchema = z.object({
   contributions: z.int().min(1).max(5),
   /** Characters a child of the middle reading level types for it in all: where the yardstick of the stars starts. */
   expect: z.int().min(5).max(600),
-  /** Rhymes and letter games are written anew per language. Such a quest is not offered in a language it has no text for. */
-  native: z.boolean().default(false),
   when: z
     .object({
       /** 0 is Sunday. */
@@ -171,7 +169,7 @@ const questSchema = z.object({
     .optional(),
   /** Quests that reach beyond a day: a letter that is answered at the next visit, a story in chapters. */
   days: z.enum(['bottle', 'chapters']).optional(),
-  texts: z.partialRecord(z.enum(LANGUAGES), questTextSchema),
+  texts: z.record(z.enum(LANGUAGES), questTextSchema),
 });
 export type Quest = z.infer<typeof questSchema>;
 
@@ -185,7 +183,7 @@ const thingBase = z.object({
   /** Price in stars. Nothing in the shop is free: what costs nothing would not be a choice. */
   price: z.int().min(1).max(99),
   /** What the child reads under the picture. */
-  names: z.partialRecord(z.enum(LANGUAGES), z.string().trim().min(1).max(30)),
+  names: z.record(z.enum(LANGUAGES), z.string().trim().min(1).max(30)),
 });
 const thingSchema = z.discriminatedUnion('kind', [
   thingBase.extend({ kind: z.literal('decoration'), spot: z.enum(DECOR_SPOTS) }),
@@ -330,7 +328,6 @@ export function offerBubbles(offer: string): string[] {
 const LONG_NAME = "Käpt'n Knurr";
 
 function checkQuest(quest: Quest): void {
-  if (!quest.texts.en) throw new Error(`The quest "${quest.id}" has no English text.`);
   for (const [language, text] of Object.entries(quest.texts)) {
     const where = `The quest "${quest.id}" (${language})`;
     const uses = (mark: string) => text.offer.includes(mark) || text.direction.includes(mark);
@@ -376,7 +373,6 @@ function loadThings(file: string): Map<string, ShopThing> {
   const byId = new Map<string, ShopThing>();
   for (const thing of things) {
     if (byId.has(thing.id)) throw new Error(`${file} names "${thing.id}" twice.`);
-    if (!thing.names.en) throw new Error(`The thing "${thing.id}" in ${file} has no English name.`);
     byId.set(thing.id, thing);
   }
   return byId;
@@ -391,8 +387,6 @@ const startSchema = z.object({
 export function loadContent(dir: string): Content {
   const personas = loadAll(join(dir, 'personas'), personaSchema);
   for (const persona of personas.values()) {
-    // English is the fallback wherever a card has not been written for the play language yet.
-    if (!persona.texts.en) throw new Error(`The persona card "${persona.id}" has no English text.`);
     // That word says of a decoration that it is out in the room (specification section 8.4).
     if (persona.id === IN_THE_ROOM) throw new Error(`No persona card can be called "${IN_THE_ROOM}".`);
   }
@@ -404,7 +398,6 @@ export function loadContent(dir: string): Content {
   const backdrops = loadAll(join(dir, 'backdrops'), backdropSchema);
   const homes = new Map<string, string>();
   for (const backdrop of backdrops.values()) {
-    if (!backdrop.names.en) throw new Error(`The backdrop "${backdrop.id}" has no English name.`);
     const ids = backdrop.occasions.map((occasion) => occasion.id);
     if (new Set(ids).size !== ids.length) throw new Error(`The backdrop "${backdrop.id}" names an occasion twice.`);
     for (const id of backdrop.home) {
@@ -441,44 +434,22 @@ export function loadContent(dir: string): Content {
   };
 }
 
-/** The card text in the play language, or in English while the card has not been written for it. */
-export function personaText(persona: Persona, language: Language): { text: PersonaText; language: Language } {
-  const own = persona.texts[language];
-  if (own) return { text: own, language };
-  const english = persona.texts.en;
-  if (!english) throw new Error(`Persona "${persona.id}" has no English text.`);
-  return { text: english, language: 'en' };
-}
-
-/**
- * The text of a quest in the play language. A quest the director carries alone can borrow the
- * English text, because the director writes in the play language anyway. Words the child reads or
- * types as they stand cannot be borrowed: such a quest has no text in that language, and is not offered.
- */
-export function questText(quest: Quest, language: Language): QuestText | null {
-  const own = quest.texts[language];
-  if (own) return own;
-  if (quest.native || quest.mechanic !== 'free') return null;
-  return quest.texts.en ?? null;
-}
+/** What a character is called in the play language. */
+export const personaName = (persona: Persona, language: Language): string =>
+  persona.texts[language].displayName ?? persona.name;
 
 export function characterOf(persona: Persona, language: Language): Character {
-  const { text } = personaText(persona, language);
   return {
     id: persona.id,
-    name: text.displayName ?? persona.name,
-    role: text.role,
+    name: personaName(persona, language),
+    role: persona.texts[language].role,
     rig: persona.rig,
     voice: persona.voice,
   };
 }
 
-/** The name of a place in the play language, or in English while it has not been translated. */
-export function backdropName(backdrop: Backdrop, language: Language): string {
-  const name = backdrop.names[language] ?? backdrop.names.en;
-  if (!name) throw new Error(`The backdrop "${backdrop.id}" has no English name.`);
-  return name;
-}
+/** The name of a place in the play language. */
+export const backdropName = (backdrop: Backdrop, language: Language): string => backdrop.names[language];
 
 /** bought: the child opened the place with stars. A place that costs nothing is open to everyone. */
 export function placeOf(backdrop: Backdrop, language: Language, bought = false): Place {
@@ -491,11 +462,9 @@ export function placeOf(backdrop: Backdrop, language: Language, bought = false):
   };
 }
 
-/** A thing of the star shop with its name in the play language, or in English while it has not been translated. */
+/** A thing of the star shop with its name in the play language. */
 export function thingOf(thing: ShopThing, language: Language): Thing {
-  const name = thing.names[language] ?? thing.names.en;
-  if (!name) throw new Error(`The thing "${thing.id}" has no English name.`);
-  const base = { id: thing.id, name, price: thing.price };
+  const base = { id: thing.id, name: thing.names[language], price: thing.price };
   if (thing.kind === 'decoration') return { ...base, kind: thing.kind, spot: thing.spot };
   if (thing.kind === 'accessory') return { ...base, kind: thing.kind, slot: thing.slot };
   return { ...base, kind: thing.kind };

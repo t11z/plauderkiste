@@ -3,6 +3,7 @@ import {
   type ChildReport,
   type FlagReport,
   heatOf,
+  type Language,
   levelOf,
   type TrendWeek,
   type TypingLevel,
@@ -105,7 +106,7 @@ export function ChildReportView({ child, verbatimOn, onBack, onLocked, onChanged
             }
           />
           <ErrorNote error={error} />
-          <TypingSection name={name} typing={report.typing} />
+          <TypingSection name={name} typing={report.typing} typedIn={child.language} />
           <VisitsSection visits={report.visits} />
         </>
       )}
@@ -195,7 +196,7 @@ const MEASURES = [
 type Measure = (typeof MEASURES)[number]['id'];
 const RECENT_WEEKS = 4;
 
-function TypingSection({ name, typing }: { name: string; typing: TypingReport }) {
+function TypingSection({ name, typing, typedIn }: { name: string; typing: TypingReport; typedIn: Language }) {
   const { t, language } = useI18n();
   const [hover, setHover] = useState<number | null>(null);
   const { weeks, thisWeek } = typing;
@@ -315,7 +316,7 @@ function TypingSection({ name, typing }: { name: string; typing: TypingReport })
       ) : (
         <>
           <p>{t('keys.intro', { name, seconds: seconds(heat.averageMs) })}</p>
-          <KeyboardHeat keys={heat.keys} />
+          <KeyboardHeat keys={heat.keys} typedIn={typedIn} />
         </>
       )}
 

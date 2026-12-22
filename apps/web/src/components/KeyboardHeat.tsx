@@ -1,4 +1,4 @@
-import type { KeyHeat } from '@plauderkiste/shared';
+import type { KeyHeat, Language } from '@plauderkiste/shared';
 import { type KeyboardEvent, useState } from 'react';
 import { useI18n } from '../i18n.tsx';
 
@@ -69,20 +69,25 @@ const TILES: Tile[] = [
   { code: 'Space', x: SPACE.x, y: 4 * UNIT, width: SPACE.width },
 ];
 
-/** A small letter reads better as a capital on a key. Anything else stays as it was typed. */
-function capOf(char: string): string {
-  const upper = char.toLocaleUpperCase();
+/**
+ * A small letter reads better as a capital on a key. Anything else stays as it was typed. Which
+ * capital a letter has depends on the language the child types in: the Turkish i becomes İ, and I
+ * belongs to ı.
+ */
+function capOf(char: string, typedIn: Language): string {
+  const upper = char.toLocaleUpperCase(typedIn);
   return upper.length === 1 ? upper : char;
 }
 
-export function KeyboardHeat({ keys }: { keys: KeyHeat[] }) {
+/** typedIn: the child's play language. */
+export function KeyboardHeat({ keys, typedIn }: { keys: KeyHeat[]; typedIn: Language }) {
   const { t, language } = useI18n();
   const [active, setActive] = useState<string | null>(null);
   const byCode = new Map(keys.map((key) => [key.code, key]));
   const used = TILES.filter((tile) => byCode.has(tile.code));
   const seconds = (ms: number) =>
     new Intl.NumberFormat(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(ms / 1000);
-  const nameOf = (key: KeyHeat) => (key.code === 'Space' ? t('keys.space') : capOf(key.char));
+  const nameOf = (key: KeyHeat) => (key.code === 'Space' ? t('keys.space') : capOf(key.char, typedIn));
 
   const current = active ? byCode.get(active) : undefined;
   const readout = !current
@@ -129,7 +134,7 @@ export function KeyboardHeat({ keys }: { keys: KeyHeat[] }) {
               <rect x={tile.x + GAP / 2} y={tile.y + GAP / 2} width={tile.width - GAP} height={UNIT - GAP} rx={7} />
               {key && tile.code !== 'Space' && (
                 <text x={tile.x + tile.width / 2} y={tile.y + UNIT / 2 + 6} textAnchor="middle">
-                  {capOf(key.char)}
+                  {capOf(key.char, typedIn)}
                 </text>
               )}
             </g>

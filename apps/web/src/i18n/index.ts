@@ -5,11 +5,10 @@ import { es } from './es.ts';
 import { fr } from './fr.ts';
 import { it } from './it.ts';
 import { pt } from './pt.ts';
+import { ru } from './ru.ts';
+import { tr } from './tr.ts';
 
 export type { TextKey };
 
-/**
- * The interface texts, one file per language. A language that is not listed here can be played in,
- * but the interface does not speak it yet.
- */
-export const TEXTS = { en, de, fr, es, pt, it } as const satisfies Partial<Record<Language, Record<TextKey, string>>>;
+/** The interface texts, one file per play language. */
+export const TEXTS: Record<Language, Record<TextKey, string>> = { de, en, fr, es, pt, ru, tr, it };

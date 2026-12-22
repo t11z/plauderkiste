@@ -102,10 +102,10 @@ describe('a call of the webhook', () => {
     expect(webhook.state().last).toEqual({ at: clock.now, ok: true, status: 200 });
   });
 
-  it('speaks English where there is no sentence in the language yet', () => {
+  it('speaks the language it is set to', () => {
     expect(webhookMessage('de')).toBe(GERMAN);
     expect(webhookMessage('en')).toBe('Plauderkiste: a new note is waiting in the parent area.');
-    expect(webhookMessage('tr')).toBe(webhookMessage('en'));
+    expect(webhookMessage('tr')).toBe('Plauderkiste: ebeveyn alanında yeni bir not bekliyor.');
   });
 
   it('counts as failed when the address answers with a redirect or an error, or not at all', async () => {

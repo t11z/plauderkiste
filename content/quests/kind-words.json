@@ -38,6 +38,16 @@
       "name": "Parole gentili",
       "offer": "C’è una cosa che mi piacerebbe fare, ma non ho il coraggio. Posso raccontartela?",
       "direction": "{host} non ha il coraggio di fare una cosa piccola e innocua, come cantare davanti agli altri, saltare una pozzanghera o assaggiare qualcosa di nuovo. Il bambino o la bambina incoraggia {host} in tre contributi. A ognuno {host} trova un po’ più di coraggio, alla fine lo fa e ringrazia. La paura non riguarda mai qualcosa di davvero pericoloso."
+    },
+    "ru": {
+      "name": "Добрые слова",
+      "offer": "Мне кое-чего очень хочется, но я никак не решаюсь. Можно тебе рассказать?",
+      "direction": "{host} не решается на что-то маленькое и безобидное: спеть при всех, перепрыгнуть лужу или попробовать что-то новое. Ребёнок подбадривает в трёх репликах. После каждой из них {host} становится чуть смелее, в конце делает задуманное и благодарит ребёнка. Страх никогда не касается того, что опасно на самом деле."
+    },
+    "tr": {
+      "name": "Güzel sözler",
+      "offer": "Yapmak istediğim bir şey var ama bir türlü cesaret edemiyorum. Sana anlatabilir miyim?",
+      "direction": "{host} küçük ve zararsız bir şeye cesaret edemiyor: herkesin önünde şarkı söylemek, bir su birikintisinin üstünden atlamak ya da yeni bir şeyin tadına bakmak gibi. Çocuk üç katkıyla cesaret verir. {host} her birinde biraz daha cesaretlenir, sonunda o şeyi yapar ve çocuğa teşekkür eder. Korku asla gerçekten tehlikeli bir şeyle ilgili değildir."
     }
   }
 }

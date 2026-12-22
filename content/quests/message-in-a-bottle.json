@@ -42,6 +42,16 @@
       "name": "Messaggio in bottiglia",
       "offer": "{traveller} parte per un piccolo viaggio dopo oggi. Mettiamo una lettera in bottiglia per il tragitto?",
       "direction": "{traveller} parte per un breve viaggio dopo questa visita e leggerà una lettera lungo la strada. Il bambino o la bambina la scrive in tre parti: un saluto a {traveller}, quello che vuole raccontare o chiedere, e un congedo con il proprio nome. {host} aiuta e alla fine chiude la bottiglia, e non detta mai le parole. La lettera commuove {traveller}, che promette una risposta per la prossima visita."
+    },
+    "ru": {
+      "name": "Письмо в бутылке",
+      "offer": "{traveller} после сегодняшнего дня отправляется в небольшое путешествие. Положим в бутылку письмо в дорогу?",
+      "direction": "{traveller} после этого визита уезжает в короткое путешествие и прочитает письмо в пути. Ребёнок пишет его в трёх частях: приветствие для того, кто уезжает, то, что ребёнок хочет рассказать или спросить, и прощание со своим именем. {host} помогает и в конце запечатывает бутылку, но никогда не диктует слова. Письмо очень трогает того, кто уезжает, и {traveller} обещает ответить к следующему визиту."
+    },
+    "tr": {
+      "name": "Şişedeki mektup",
+      "offer": "{traveller} bugünden sonra küçük bir yolculuğa çıkıyor. Yol için şişeye bir mektup koyalım mı?",
+      "direction": "{traveller} bu ziyaretten sonra kısa bir yolculuğa çıkıyor ve yolda bir mektup okuyacak. Çocuk mektubu üç bölümde yazar: yolcuya bir selam, çocuğun anlatmak ya da sormak istediği şey ve kendi adıyla bir veda. {host} yardım eder ve sonunda şişeyi kapatır, ama sözcükleri asla yazdırmaz. {traveller} duygulanır ve bir sonraki ziyaret için yanıt sözü verir."
     }
   }
 }

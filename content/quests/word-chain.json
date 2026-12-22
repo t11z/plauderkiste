@@ -8,7 +8,6 @@
   "trains": ["target-keys"],
   "contributions": 4,
   "expect": 25,
-  "native": true,
   "texts": {
     "en": {
       "name": "Word chain",
@@ -39,6 +38,16 @@
       "name": "Catena di parole",
       "offer": "Facciamo una catena di parole! Io dico una parola, e la tua comincia con la mia ultima lettera. La mia: sole.",
       "direction": "Una catena di parole: ogni parola comincia con l’ultima lettera della parola precedente. Un personaggio dà la prima parola, il bambino o la bambina risponde, un personaggio continua, fino a quattro parole sue. Una parola che non va bene non vale. Il personaggio allora ripete la lettera, senza correggere."
+    },
+    "ru": {
+      "name": "Цепочка слов",
+      "offer": "Давай играть в цепочку слов! Я говорю слово, а твоё начинается на мою последнюю букву. Моё слово: кот.",
+      "direction": "Цепочка слов: каждое слово начинается на последнюю букву предыдущего. Персонаж называет первое слово, ребёнок отвечает, персонаж продолжает, и так четыре слова ребёнка. Если слово заканчивается на ь, ъ, ы или й, берётся буква перед ними. Слово, которое не подходит, не считается. Тогда персонаж ещё раз называет букву, не поправляя."
+    },
+    "tr": {
+      "name": "Kelime zinciri",
+      "offer": "Hadi bir kelime zinciri yapalım! Ben bir kelime söylüyorum, seninki benim son harfimle başlıyor. Benimki: güneş.",
+      "direction": "Bir kelime zinciri: her kelime bir öncekinin son harfiyle başlar. Bir karakter ilk kelimeyi verir, çocuk yanıtlar, bir karakter sürdürür ve bu, çocuğun dört kelimesi boyunca sürer. Kelime ğ ile bitiyorsa ondan önceki harf alınır. Uymayan kelime sayılmaz. O zaman karakter harfi düzeltme yapmadan bir kez daha söyler."
     }
   }
 }

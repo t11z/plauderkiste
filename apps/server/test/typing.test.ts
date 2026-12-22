@@ -234,12 +234,20 @@ describe('where a child could use practice', () => {
 
   it('names a letter that is taken back much more often than the others', () => {
     const keys = typed('abcdefgh'.repeat(10)).keys.map((key) => (key.char === 'c' ? { ...key, undone: 5 } : key));
-    expect(weakLetters(keys)).toEqual(['c']);
+    expect(weakLetters(keys, 'en')).toEqual(['c']);
   });
 
   it('names no letter that was hardly typed', () => {
     const keys = typed(`${'abcdefgh'.repeat(10)}q`).keys.map((key) => (key.char === 'q' ? { ...key, ms: 3000 } : key));
-    expect(weakLetters(keys)).toEqual([]);
+    expect(weakLetters(keys, 'en')).toEqual([]);
+  });
+
+  it('counts a capital for its small letter as the play language pairs them', () => {
+    // On a Turkish keyboard the capital of ı is I, and the capital of i is İ.
+    const slow = (code: string, char: string): KeySum => ({ code, char, count: 10, ms: 9000, timed: 10, undone: 0 });
+    const keys = [...typed('abcdefgh'.repeat(10)).keys, slow('KeyI', 'I'), slow('Quote', 'İ')];
+    expect(weakLetters(keys, 'tr').sort()).toEqual(['i', 'ı']);
+    expect(weakLetters([...typed('abcdefgh'.repeat(10)).keys, slow('KeyI', 'I')], 'en')).toEqual(['i']);
   });
 
   it('looks at the newest four weeks and lets go of what is older', () => {

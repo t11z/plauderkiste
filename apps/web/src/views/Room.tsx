@@ -3,7 +3,7 @@ import '../room/room.css';
 import type { Emoji, TypingSums } from '@plauderkiste/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../components/ui.tsx';
-import { isUiLanguage, translator, useI18n } from '../i18n.tsx';
+import { translator, useI18n } from '../i18n.tsx';
 import { PictureBoard } from '../room/Board.tsx';
 import { Composer } from '../room/Composer.tsx';
 import { HelpCard } from '../room/HelpCard.tsx';
@@ -171,10 +171,10 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
   );
 
   // The room speaks the child's language as far as the interface knows it already.
-  const roomLanguage = snapshot && isUiLanguage(snapshot.language) ? snapshot.language : deviceLanguage;
+  const roomLanguage = snapshot?.language ?? deviceLanguage;
   const t = translator(roomLanguage);
   // The characters speak the play language, so that is the language a bubble is read aloud in.
-  const reader = useReader(snapshot?.language ?? deviceLanguage, status === 'live' && snapshot?.readAloud === true);
+  const reader = useReader(roomLanguage, status === 'live' && snapshot?.readAloud === true);
   // The voice that reads has the room to itself: a babble that is still running stops.
   const reading = reader?.reading ?? null;
   useEffect(() => {

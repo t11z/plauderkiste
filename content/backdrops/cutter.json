@@ -12,7 +12,9 @@
     "fr": "Bateau de pêche au port",
     "es": "Barco pesquero en el puerto",
     "pt": "Barco de pesca no porto",
-    "it": "Peschereccio nel porto"
+    "it": "Peschereccio nel porto",
+    "ru": "Катер в гавани",
+    "tr": "Limandaki balıkçı teknesi"
   },
   "description": "The deck of Cap'n Knurr's small ship, moored at the quay of a little harbour: the wheel, nets and crates, a treasure chest, gulls on the rail, a lighthouse across the water. The ship stays at the quay.",
   "occasions": [

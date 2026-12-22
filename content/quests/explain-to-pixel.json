@@ -86,6 +86,32 @@
         "Come si incarta un regalo?",
         "Come si fa un pupazzo di neve?"
       ]
+    },
+    "ru": {
+      "name": "Объясни Пикселю",
+      "offer": "Я кое-чего не понимаю: {variant} Объяснишь мне по шагам?",
+      "direction": "{host} не понимает одну обычную вещь: {variant} Ребёнок объясняет её в три шага. {host} понимает каждый шаг буквально и спрашивает, что идёт сначала, что потом и что в конце. Время от времени {host} понимает что-то смешно и безобидно неправильно, а в конце благодарит ребёнка.",
+      "variants": [
+        "Как чистят зубы?",
+        "Как делают бутерброд?",
+        "Как завязывают шнурки?",
+        "Как ездят на велосипеде?",
+        "Как заворачивают подарок?",
+        "Как лепят снеговика?"
+      ]
+    },
+    "tr": {
+      "name": "Pixel’e anlat",
+      "offer": "Anlamadığım bir şey var: {variant} Bana adım adım anlatır mısın?",
+      "direction": "{host} gündelik bir şeyi anlamıyor: {variant} Çocuk bunu üç adımda anlatır. {host} her adımı kelimesi kelimesine anlar ve önce ne geldiğini, sonra ne geldiğini, en son ne geldiğini sorar. {host} arada bir komik ve zararsız bir biçimde yanlış anlar, sonunda da çocuğa teşekkür eder.",
+      "variants": [
+        "Dişler nasıl fırçalanır?",
+        "Sandviç nasıl yapılır?",
+        "Ayakkabı nasıl bağlanır?",
+        "Bisiklete nasıl binilir?",
+        "Hediye nasıl paketlenir?",
+        "Kardan adam nasıl yapılır?"
+      ]
     }
   }
 }

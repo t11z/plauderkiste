@@ -38,6 +38,16 @@
       "name": "Creatura fantastica",
       "offer": "Inventiamo un animale che nessuno ha mai visto! Come si chiama?",
       "direction": "Il bambino o la bambina inventa una creatura in quattro passi, uno per contributo: il nome, l’aspetto, che cosa mangia e il suo superpotere. I personaggi si stupiscono e chiedono la caratteristica successiva, una alla volta. Non ripetono niente parola per parola."
+    },
+    "ru": {
+      "name": "Невиданный зверь",
+      "offer": "Давай придумаем зверя, которого никто никогда не видел! Как его зовут?",
+      "direction": "Ребёнок придумывает существо в четыре шага, по одному на реплику: как его зовут, как оно выглядит, что оно ест и какая у него суперсила. Персонажи удивляются и спрашивают о следующей черте, по одной за раз. Они ничего не повторяют слово в слово."
+    },
+    "tr": {
+      "name": "Hayal hayvanı",
+      "offer": "Hadi kimsenin hiç görmediği bir hayvan uyduralım! Adı ne?",
+      "direction": "Çocuk dört adımda bir yaratık uydurur, her katkıda bir adım: adı, nasıl göründüğü, ne yediği ve süper gücü. Karakterler hayran kalır ve bir sonraki özelliği sorar, her seferinde bir tane. Hiçbir şeyi kelimesi kelimesine tekrar etmezler."
     }
   }
 }

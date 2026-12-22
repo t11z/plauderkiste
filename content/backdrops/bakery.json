@@ -12,7 +12,9 @@
     "fr": "Boulangerie",
     "es": "Panadería",
     "pt": "Padaria",
-    "it": "Panetteria"
+    "it": "Panetteria",
+    "ru": "Пекарня",
+    "tr": "Fırın"
   },
   "description": "Bolle's bakery: a big oven, sacks of flour, a long table, trays cooling by the shop window, shelves full of jars. It smells of fresh bread.",
   "occasions": [

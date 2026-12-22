@@ -38,6 +38,16 @@
       "name": "Organizzare una festa",
       "offer": "Vogliamo fare una festa qui! Ci aiuti a organizzarla? Chi invitiamo?",
       "direction": "I personaggi organizzano una festa nella stanza insieme al bambino o alla bambina, in tre passi: chi è invitato, che cosa c’è da mangiare e da bere, e a che cosa si gioca. Le risposte sono elenchi. I personaggi sono entusiasti di ogni voce e ne aggiungono una loro. Gli elenchi con le virgole sono benvenuti, e i personaggi scrivono così i propri."
+    },
+    "ru": {
+      "name": "Планируем праздник",
+      "offer": "Мы хотим устроить здесь праздник! Поможешь нам всё придумать? Кого позовём?",
+      "direction": "Персонажи вместе с ребёнком планируют праздник в комнате, в три шага: кого пригласить, что будет из еды и напитков и в какие игры играть. Ребёнок пишет списки. Персонажи радуются каждому пункту и добавляют свой. Списки через запятую приветствуются, и персонажи пишут свои так же."
+    },
+    "tr": {
+      "name": "Parti planı",
+      "offer": "Burada bir parti vermek istiyoruz! Planlamamıza yardım eder misin? Kimler gelsin?",
+      "direction": "Karakterler çocukla birlikte odada bir parti planlar, üç adımda: kimler çağrılacak, ne yenip ne içilecek ve hangi oyunlar oynanacak. Çocuk listeler yazar. Karakterler her maddeye sevinir ve kendilerinden bir madde ekler. Virgüllü listeler hoş karşılanır, karakterler de kendi listelerini öyle yazar."
     }
   }
 }

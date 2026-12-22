@@ -70,7 +70,7 @@ import {
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest, LogController } from 'fastify';
 import { ZodError } from 'zod';
 import type { Config } from './config.ts';
-import { type Content, characterOf, loadContent, personaText, placeOf } from './content.ts';
+import { type Content, characterOf, loadContent, placeOf } from './content.ts';
 import * as costs from './cost.ts';
 import { type Db, tx } from './db.ts';
 import { direct } from './engine/director.ts';
@@ -475,7 +475,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
       rooms: children.map((child) => childRoom(child.id)),
       characters: [...content.personas.values()].map((persona) => ({
         ...characterOf(persona, language),
-        intro: personaText(persona, language).text.intro,
+        intro: persona.texts[language].intro,
       })),
       places: [...content.backdrops.values()].map((backdrop) => placeOf(backdrop, language)),
       devices: store.listDevices(db, now(), device?.hash ?? null),

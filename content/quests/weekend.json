@@ -42,6 +42,16 @@
       "name": "Fine settimana",
       "offer": "Che cosa hai fatto nel fine settimana? Una gita, una visita, un gioco?",
       "direction": "I personaggi vogliono sapere del fine settimana: che cosa è successo, chi c’era e qual è stato il momento più divertente. Una domanda alla volta, e reagiscono a quello che viene raccontato. I nomi di battesimo di amici e familiari vanno bene. Nessuno chiede dove abita qualcuno."
+    },
+    "ru": {
+      "name": "Выходные",
+      "offer": "Что было на выходных? Поездка, гости, игра?",
+      "direction": "Персонажи хотят услышать о выходных ребёнка: что происходило, кто был рядом и какой момент был самым смешным. По одному вопросу за раз, и они откликаются на рассказанное. Имена друзей и родных называть можно. Никто не спрашивает, где кто-то живёт."
+    },
+    "tr": {
+      "name": "Hafta sonu",
+      "offer": "Hafta sonu ne yaptın? Bir gezi mi, bir ziyaret mi, bir oyun mu?",
+      "direction": "Karakterler çocuğun hafta sonunu dinlemek ister: neler oldu, kimler vardı ve en komik an hangisiydi. Her seferinde tek soru sorarlar ve anlatılana karşılık verirler. Arkadaşların ve aile üyelerinin adları söylenebilir. Kimse birinin nerede oturduğunu sormaz."
     }
   }
 }

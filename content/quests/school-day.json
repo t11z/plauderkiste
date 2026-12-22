@@ -43,6 +43,16 @@
       "name": "Giornata di scuola",
       "offer": "Com’è andata oggi a scuola? Qual è stata la cosa più bella, e quale la più sciocca?",
       "direction": "I personaggi vogliono sapere della giornata di scuola: prima la cosa più bella, poi qualcosa di fastidioso o di sciocco, poi un altro dettaglio. Ascoltano, sono curiosi e reagiscono a quello che viene raccontato. Se oggi non c’era scuola, chiedono della giornata. Nessuno chiede il nome della scuola o di un insegnante, né i voti."
+    },
+    "ru": {
+      "name": "День в школе",
+      "offer": "Как прошёл день в школе? Что было самым лучшим, а что самым глупым?",
+      "direction": "Персонажи хотят услышать о школьном дне ребёнка: сначала о самом лучшем, потом о чём-то досадном или глупом, потом ещё одну подробность. Они слушают, проявляют любопытство и откликаются на рассказанное. Если сегодня школы не было, они спрашивают о самом дне. Никто не спрашивает название школы, имя учителя или оценки."
+    },
+    "tr": {
+      "name": "Okul günü",
+      "offer": "Bugün okul nasıldı? En güzel şey neydi, en saçma şey neydi?",
+      "direction": "Karakterler çocuğun okul gününü dinlemek ister: önce en güzel şeyi, sonra can sıkıcı ya da saçma bir şeyi, sonra bir ayrıntıyı daha. Dinlerler, merak ederler ve anlatılana karşılık verirler. Bugün okul yoksa bunun yerine günün nasıl geçtiğini sorarlar. Kimse okulun ya da bir öğretmenin adını, notları da sormaz."
     }
   }
 }

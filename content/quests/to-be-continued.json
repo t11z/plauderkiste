@@ -45,6 +45,18 @@
       "offer": "Conosco una storia troppo lunga per un giorno solo. Ne scriviamo un capitolo oggi?",
       "offerNext": "La nostra storia non è ancora finita! Scriviamo oggi il prossimo capitolo?",
       "direction": "Una storia a capitoli, uno al giorno, scritta insieme. Il capitolo di oggi ha tre contributi del bambino o della bambina: come comincia o come va avanti, che cosa succede poi e una sorpresa. I personaggi intrecciano nella storia quello che scrive e chiudono il capitolo con una domanda aperta, con la promessa che la prossima volta si continua."
+    },
+    "ru": {
+      "name": "Продолжение следует",
+      "offer": "Я знаю историю, которая слишком длинна для одного дня. Напишем сегодня одну её главу?",
+      "offerNext": "Наша история ещё не закончена! Напишем сегодня следующую главу?",
+      "direction": "История по главам, по одной в день, написанная вместе. В сегодняшней главе три реплики ребёнка: как она начинается или продолжается, что происходит потом и какая-нибудь неожиданность. Персонажи вплетают то, что пишет ребёнок, и заканчивают главу открытым вопросом и обещанием, что в следующий раз будет продолжение."
+    },
+    "tr": {
+      "name": "Devamı gelecek",
+      "offer": "Tek bir güne sığmayacak kadar uzun bir hikâye biliyorum. Bugün bir bölümünü yazalım mı?",
+      "offerNext": "Hikâyemiz daha bitmedi! Bugün sıradaki bölümü yazalım mı?",
+      "direction": "Bölüm bölüm ilerleyen, her gün bir bölümü birlikte yazılan bir hikâye. Bugünün bölümünde çocuğun üç katkısı vardır: nasıl başladığı ya da sürdüğü, sonra ne olduğu ve bir sürpriz. Karakterler çocuğun yazdıklarını hikâyeye katar ve bölümü açık bir soruyla, bir dahaki sefere devam edeceği sözüyle bitirir."
     }
   }
 }

@@ -13,7 +13,7 @@ import {
   type Scene,
 } from '@plauderkiste/shared';
 import { z } from 'zod';
-import { type Backdrop, backdropName, loadContent, type Occasion, type Persona, personaText } from '../src/content.ts';
+import { type Backdrop, backdropName, loadContent, type Occasion, type Persona, personaName } from '../src/content.ts';
 import { type Db, migrate, openDb } from '../src/db.ts';
 import { DIRECTOR_REASONING, type DirectorResult, direct, isProviderFailure } from '../src/engine/director.ts';
 import { parentsNotice } from '../src/engine/notice.ts';
@@ -477,7 +477,7 @@ function phrasePattern(phrases: readonly string[]): RegExp | null {
 
 function masker(cast: readonly Persona[], child: Child, coverCatchphrases: boolean): (text: string) => string {
   const names = cast
-    .flatMap((persona) => [persona.name, personaText(persona, child.language).text.displayName ?? persona.name])
+    .flatMap((persona) => [persona.name, personaName(persona, child.language)])
     .sort((a, b) => b.length - a.length)
     .map(escaped);
   const namePattern = new RegExp(names.join('|'), 'giu');

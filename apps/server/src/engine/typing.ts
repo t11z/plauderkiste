@@ -43,7 +43,7 @@ const isCapital = (char: string) => /^\p{Lu}$/u.test(char);
 const isDigit = (char: string) => /^\p{Nd}$/u.test(char);
 const isPunctuation = (char: string) => /^\p{P}$/u.test(char);
 const isSpecial = (char: string, language: Language) =>
-  isLetter(char) && [...SPECIAL_LETTERS[language]].includes(char.toLowerCase());
+  isLetter(char) && [...SPECIAL_LETTERS[language]].includes(char.toLocaleLowerCase(language));
 
 /** The milestones a play language has. */
 export function milestonesOf(language: Language): Milestone[] {
@@ -151,12 +151,16 @@ function windowStart(now: number): string {
   return weekOf(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 7 * (WINDOW_WEEKS - 1)).getTime());
 }
 
-/** The letters a child is slower or less sure on than on its other letters, the weakest first. */
-export function weakLetters(keys: readonly KeySum[]): string[] {
+/**
+ * The letters a child is slower or less sure on than on its other letters, the weakest first. A
+ * capital counts for its small letter, and which one that is depends on the language: in Turkish
+ * the small letter of I is ı, and the small letter of İ is i.
+ */
+export function weakLetters(keys: readonly KeySum[], language: Language): string[] {
   const letters = new Map<string, { count: number; ms: number; timed: number; undone: number }>();
   for (const key of keys) {
     if (!isLetter(key.char)) continue;
-    const letter = key.char.toLowerCase();
+    const letter = key.char.toLocaleLowerCase(language);
     const sum = letters.get(letter) ?? { count: 0, ms: 0, timed: 0, undone: 0 };
     sum.count += key.count;
     sum.ms += key.ms;
@@ -220,5 +224,5 @@ export function weaknesses(
   if (!reached.has('digits') || share(isDigit, any) < 0.004) trains.add('number-row');
   if (strokes / messages < USUAL_MESSAGE[child.readingLevel]) trains.add('volume');
   // Some letter is always the slowest, so weak letters raise no quest. They decide which letter a letter game takes.
-  return { trains, letters: weakLetters(keys) };
+  return { trains, letters: weakLetters(keys, child.language) };
 }

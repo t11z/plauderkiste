@@ -38,6 +38,16 @@
       "name": "Il mio animale",
       "offer": "Hai un animale in casa o un animale preferito? Raccontaci!",
       "direction": "Il bambino o la bambina presenta un animale di casa o un animale preferito: come si chiama e che aspetto ha, che cosa gli piace fare, e una cosa buffa o speciale. Se la memoria nomina già un suo animale, i personaggi chiedono di quello, per nome."
+    },
+    "ru": {
+      "name": "Моё животное",
+      "offer": "У тебя есть питомец или любимое животное? Расскажи нам о нём!",
+      "direction": "Ребёнок представляет питомца или любимое животное: как его зовут и как оно выглядит, что оно любит делать и что в нём смешного или особенного. Если в памяти уже названо животное ребёнка, персонажи спрашивают о нём по имени."
+    },
+    "tr": {
+      "name": "Benim hayvanım",
+      "offer": "Evcil bir hayvanın ya da en sevdiğin bir hayvan var mı? Bize onu anlat!",
+      "direction": "Çocuk evcil hayvanını ya da en sevdiği hayvanı tanıtır: adı ne ve nasıl görünür, ne yapmayı sever ve onda komik ya da özel olan şey ne. Hafızada çocuğun bir hayvanı zaten geçiyorsa karakterler onu adıyla sorar."
     }
   }
 }

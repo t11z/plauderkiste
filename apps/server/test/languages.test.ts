@@ -2,16 +2,17 @@ import { fillText, LANGUAGES, type Language, PROOFREAD_LANGUAGES, READING, textN
 import { describe, expect, it } from 'vitest';
 import { TEXTS } from '../../web/src/i18n/index.ts';
 import { loadContent } from '../src/content.ts';
-import { SERVER_TEXT_LANGUAGES, serverTexts } from '../src/texts/index.ts';
+import { serverTexts } from '../src/texts/index.ts';
 import { CONTENT_DIR } from './helpers.ts';
 
 /**
- * Language completeness (specification section 18): what is written in a language is written in
- * it everywhere, with nothing missing and nothing that asks for other values than the English
- * text. A play language that is not written yet borrows English and is not checked here.
+ * Language completeness (specification section 18): every play language is written everywhere,
+ * with nothing missing and nothing that asks for other values than the English text. The types
+ * already refuse a language without interface or server texts, and the content schema refuses a
+ * card, a quest or a name without one. What is checked here is what types cannot see.
  */
-const interfaceTexts: Partial<Record<Language, Readonly<Record<string, string>>>> = TEXTS;
-const written = (Object.keys(interfaceTexts) as Language[]).sort();
+const interfaceTexts: Record<Language, Readonly<Record<string, string>>> = TEXTS;
+const written = [...LANGUAGES].sort();
 const content = loadContent(CONTENT_DIR);
 const english = TEXTS.en;
 
@@ -23,11 +24,11 @@ const FORM = /(=\d+|zero|one|two|few|many|other)\s*\{/g;
 const sample = (text: string, count: number) => Object.fromEntries(textNames(text).map((name) => [name, count]));
 
 describe('the languages the product is written in', () => {
-  it('are among the eight play languages, and every part of the product is written in the same ones', () => {
-    for (const language of written) expect(LANGUAGES, language).toContain(language);
-    expect(written).toEqual(expect.arrayContaining(['de', 'en']));
+  it('are the eight play languages, and every part of the product is written in each of them', () => {
+    expect(written).toHaveLength(8);
+    expect(Object.keys(TEXTS).sort()).toEqual(written);
     for (const language of PROOFREAD_LANGUAGES) expect(written).toContain(language);
-    expect([...SERVER_TEXT_LANGUAGES].sort()).toEqual(written);
+    for (const language of written) expect(serverTexts(language), language).toBeDefined();
     for (const persona of content.personas.values())
       expect(Object.keys(persona.texts).sort(), persona.id).toEqual(written);
     for (const quest of content.quests.values()) expect(Object.keys(quest.texts).sort(), quest.id).toEqual(written);
@@ -39,7 +40,7 @@ describe('the languages the product is written in', () => {
   it('have every interface text, and each asks for the same values as the English one', () => {
     const keys = Object.keys(english).sort();
     for (const language of written) {
-      const texts = interfaceTexts[language] ?? {};
+      const texts = interfaceTexts[language];
       expect(Object.keys(texts).sort(), language).toEqual(keys);
       for (const key of keys) {
         const text = texts[key] ?? '';
@@ -54,7 +55,7 @@ describe('the languages the product is written in', () => {
       const rules = new Intl.PluralRules(language);
       // A million has a form of its own in some languages. Nothing here counts that far.
       const needed = new Set(Array.from({ length: 201 }, (_, count) => rules.select(count)));
-      for (const [key, text] of Object.entries(interfaceTexts[language] ?? {})) {
+      for (const [key, text] of Object.entries(interfaceTexts[language])) {
         for (const [, forms = ''] of text.matchAll(PLURAL)) {
           const named = new Set([...forms.matchAll(FORM)].map((match) => match[1]));
           expect(named, `${language} ${key}`).toContain('other');
@@ -96,17 +97,18 @@ describe('the languages the product is written in', () => {
       for (const persona of content.personas.values()) {
         const own = persona.texts[language];
         const reference = persona.texts.en;
-        expect(own?.catchphrases.length, `${persona.id} ${language}`).toBe(reference?.catchphrases.length);
-        expect(own?.displayName === undefined, `${persona.id} ${language}`).toBe(reference?.displayName === undefined);
+        expect(own.catchphrases.length, `${persona.id} ${language}`).toBe(reference.catchphrases.length);
+        // A title is translated. A language in letters of its own may name every character in them.
+        if (reference.displayName !== undefined) expect(own.displayName, `${persona.id} ${language}`).toBeDefined();
       }
       for (const quest of content.quests.values()) {
         const own = quest.texts[language];
         const reference = quest.texts.en;
         const where = `${quest.id} ${language}`;
-        expect(own?.offerNext === undefined, where).toBe(reference?.offerNext === undefined);
-        expect((own?.variants.length ?? 0) > 0, where).toBe((reference?.variants.length ?? 0) > 0);
-        expect(textNames(own?.direction ?? ''), where).toEqual(textNames(reference?.direction ?? ''));
-        expect(textNames(own?.offer ?? ''), where).toEqual(textNames(reference?.offer ?? ''));
+        expect(own.offerNext === undefined, where).toBe(reference.offerNext === undefined);
+        expect(own.variants.length > 0, where).toBe(reference.variants.length > 0);
+        expect(textNames(own.direction), where).toEqual(textNames(reference.direction));
+        expect(textNames(own.offer), where).toEqual(textNames(reference.offer));
       }
     }
   });

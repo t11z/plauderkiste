@@ -38,6 +38,16 @@
       "name": "Storia a catena",
       "offer": "Raccontiamo una storia insieme? Comincio io, e tu scrivi la frase dopo.",
       "direction": "Una storia raccontata a turni: un personaggio comincia con una frase, il bambino o la bambina scrive la successiva, un personaggio ne aggiunge una, e così via fino a quattro frasi sue. I personaggi riprendono quello che ha scritto e non lo scavalcano mai. Ogni loro turno è una sola frase e finisce aperto, così la storia può andare avanti."
+    },
+    "ru": {
+      "name": "История по цепочке",
+      "offer": "Расскажем историю вместе? Я начну, а ты напишешь следующее предложение.",
+      "direction": "История по очереди: один персонаж начинает одним предложением, ребёнок пишет следующее, персонаж добавляет ещё одно, и так до четырёх предложений ребёнка. Персонажи подхватывают то, что написал ребёнок, и никогда этого не отменяют. Каждая их реплика — одно предложение с открытым концом, чтобы ребёнок мог продолжить."
+    },
+    "tr": {
+      "name": "Zincirleme hikâye",
+      "offer": "Birlikte bir hikâye anlatalım mı? Ben başlıyorum, sıradaki cümleyi sen yazıyorsun.",
+      "direction": "Sırayla anlatılan bir hikâye: bir karakter tek cümleyle başlar, çocuk sıradaki cümleyi yazar, bir karakter bir cümle ekler ve bu, çocuğun dört cümlesi boyunca sürer. Karakterler çocuğun yazdığını sürdürür ve onu asla geçersiz kılmaz. Her sıraları tek cümledir ve açık uçlu biter ki çocuk devam edebilsin."
     }
   }
 }

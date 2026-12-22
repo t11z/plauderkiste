@@ -8,7 +8,6 @@
   "trains": ["target-keys"],
   "contributions": 3,
   "expect": 25,
-  "native": true,
   "texts": {
     "en": {
       "name": "Letter hunt",
@@ -45,6 +44,18 @@
       "offer": "Chi trova un animale, un cibo e un nome che cominciano con {variant}?",
       "direction": "Una caccia alle parole che cominciano con la lettera {variant}: prima un animale, poi un cibo, poi un nome di persona, una per contributo. I personaggi sono contenti di ogni scoperta e ogni tanto ne aggiungono una loro. Una parola che comincia con un’altra lettera non vale. Il personaggio allora ripete la lettera.",
       "variants": ["A", "B", "C", "D", "F", "G", "I", "L", "M", "N", "O", "P", "R", "S", "T", "U", "V", "Z"]
+    },
+    "ru": {
+      "name": "Охота за буквами",
+      "offer": "Кто найдёт животное, еду и имя на букву {variant}?",
+      "direction": "Охота за словами на букву {variant}: сначала животное, потом еда, потом имя, по одному слову на реплику. Персонажи радуются каждой находке и время от времени добавляют свою. Слово на другую букву не считается. Тогда персонаж ещё раз называет букву.",
+      "variants": ["А", "Б", "В", "Г", "Д", "Ж", "З", "И", "К", "Л", "М", "О", "П", "Р", "С", "Т", "Ш", "Я"]
+    },
+    "tr": {
+      "name": "Harf avı",
+      "offer": "{variant} harfiyle başlayan bir hayvan, bir yiyecek ve bir isim kim bulur?",
+      "direction": "{variant} harfiyle başlayan sözcükler için bir av: önce bir hayvan, sonra bir yiyecek, sonra bir isim, her katkıda bir tane. Karakterler her buluşa sevinir ve arada bir kendi buldukları bir sözcüğü ekler. Başka harfle başlayan sözcük sayılmaz. O zaman karakter harfi bir kez daha söyler.",
+      "variants": ["A", "B", "C", "Ç", "D", "E", "F", "G", "H", "İ", "K", "L", "M", "P", "S", "Ş", "T", "Y"]
     }
   }
 }

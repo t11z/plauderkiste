@@ -1,5 +1,5 @@
 import type { Child, Scene } from '@plauderkiste/shared';
-import { type Content, type Persona, personaText, type Quest, questText } from '../content.ts';
+import { type Content, type Persona, personaName, type Quest } from '../content.ts';
 import type { Db } from '../db.ts';
 import * as memories from '../memory-store.ts';
 import * as store from '../quest-store.ts';
@@ -165,9 +165,7 @@ export class QuestDesk {
     const roomAdds = this.line(event) !== null;
     if (judges && this.judged) {
       const { run, quest, verdict } = this.judged;
-      const text = questText(quest, this.child.language);
-      if (!text) return null;
-      const { direction } = runTexts(text, run, name);
+      const { direction } = runTexts(quest.texts[this.child.language], run, name);
       const lead = { by: run.host, host: name(run.host), direction };
       return verdict.kind === 'words'
         ? { kind: 'words', ...lead, target: run.params.target ?? '', verdict, roomAdds: false }
@@ -176,9 +174,8 @@ export class QuestDesk {
     const run = this.run ?? (judges ? this.draw(cast, placeQuests) : null);
     if (!run) return null;
     const quest = this.deps.content.quests.get(run.quest);
-    const text = quest ? questText(quest, this.child.language) : null;
-    if (!quest || !text) return null;
-    const { offer, direction } = runTexts(text, run, name);
+    if (!quest) return null;
+    const { offer, direction } = runTexts(quest.texts[this.child.language], run, name);
     const lead = { by: run.host, host: name(run.host), direction };
     const adds = quest.mechanic === 'exact' ? 'words' : quest.mechanic === 'rounds' ? 'question' : null;
     switch (run.state) {
@@ -298,9 +295,7 @@ export class QuestDesk {
   /* -------------------------------------------------------------------- inside */
 
   private names(cast: readonly Persona[]): (id: string) => string {
-    const names = new Map(
-      cast.map((persona) => [persona.id, personaText(persona, this.child.language).text.displayName ?? persona.name]),
-    );
+    const names = new Map(cast.map((persona) => [persona.id, personaName(persona, this.child.language)]));
     return (id) => names.get(id) ?? id;
   }
 
@@ -315,7 +310,6 @@ export class QuestDesk {
     const quest = drawQuest(
       content.quests.values(),
       {
-        language: this.child.language,
         cast,
         typesOff: store.questTypesOff(db, this.child.id),
         placeQuests,
@@ -328,12 +322,13 @@ export class QuestDesk {
       },
       random,
     );
-    const text = quest ? questText(quest, this.child.language) : null;
     const host = quest ? hostFor(quest, cast, random) : null;
-    if (!quest || !text || host === null) return null;
+    if (!quest || host === null) return null;
+    const language = this.child.language;
+    const text = quest.texts[language];
     const earlier = due.find((run) => run.quest === quest.id);
     const chapter = (earlier?.params.chapter ?? 0) + 1;
-    const params = prepare(quest, text, { cast, host, chapter, weakLetters: weak.letters }, random);
+    const params = prepare(quest, text, { cast, host, chapter, language, weakLetters: weak.letters }, random);
     if (quest.days === 'bottle' && params.traveller === undefined) return null;
     this.run = store.createRun(db, {
       childId: this.child.id,
