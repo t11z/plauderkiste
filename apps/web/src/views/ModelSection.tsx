@@ -19,7 +19,7 @@ type Act = (change: () => Promise<unknown>) => Promise<void>;
 type RealProvider = Exclude<ProviderId, 'fake'>;
 const isReal = (status: ProviderStatus): status is ProviderStatus & { id: RealProvider } => status.id !== 'fake';
 
-const PROVIDER_NAMES: Record<ProviderId, TextKey> = {
+export const PROVIDER_NAMES: Record<ProviderId, TextKey> = {
   anthropic: 'model.provider.anthropic',
   openai: 'model.provider.openai',
   google: 'model.provider.google',

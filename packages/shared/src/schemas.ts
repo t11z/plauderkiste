@@ -8,7 +8,10 @@ import {
   FORMS_OF_ADDRESS,
   LABEL_MAX_LENGTH,
   LANGUAGES,
+  MAX_BUDGET,
   MAX_CHILDREN,
+  MAX_PRICE,
+  MAX_START_DAY,
   MESSAGE_MAX_LENGTH,
   NAME_MAX_LENGTH,
   PROVIDERS,
@@ -129,6 +132,20 @@ export const verbatimInput = z.object({ on: z.boolean() });
 export const questTypesInput = z.object({ off: z.array(z.enum(QUEST_TYPES)).max(QUEST_TYPES.length) });
 /** The daily limit of a child in minutes (section 4.6). null: the parents set none. */
 export const dayLimitInput = z.object({ minutes: z.number().int().min(1).max(240).nullable() });
+
+const price = z.number().min(0).max(MAX_PRICE);
+/** The monthly budget in US dollars (section 11.3). null: the parents set none. */
+export const budgetInput = z.object({
+  budget: z.object({ amount: z.number().min(0.01).max(MAX_BUDGET), stop: z.boolean() }).nullable(),
+});
+/** The day of the month on which a billing period begins. */
+export const startDayInput = z.object({ day: z.number().int().min(1).max(MAX_START_DAY) });
+/** A price of the parents' own for one model, in US dollars per million tokens. null: back to the shipped table. */
+export const priceInput = z.object({
+  provider: z.enum(PROVIDERS),
+  model: z.string().min(1).max(200),
+  price: z.object({ input: price, cachedInput: price, output: price }).nullable(),
+});
 
 export function sceneSchema(castIds: readonly string[]) {
   const [first, ...rest] = castIds;

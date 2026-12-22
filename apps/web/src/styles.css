@@ -786,14 +786,54 @@ legend {
   text-align: right;
 }
 
+.numbers td {
+  white-space: nowrap;
+}
+
 .numbers th:first-child {
   text-align: left;
+}
+
+.source {
+  display: block;
 }
 
 .numbers thead th {
   color: var(--ink-soft);
   font-size: 14px;
   font-weight: 400;
+}
+
+/* A table that is wider than a phone scrolls by itself instead of pushing the page wide. */
+.scroll {
+  overflow-x: auto;
+}
+
+.models th[scope="row"] {
+  white-space: nowrap;
+}
+
+.models th[scope="colgroup"] {
+  text-align: center;
+}
+
+.models .provider-name {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.models .button {
+  padding: 6px 14px;
+  font-size: 16px;
+}
+
+/* How much of the budget is used: one hue, and the words beside it say what it means. */
+.meter {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--blue);
 }
 
 .milestones {

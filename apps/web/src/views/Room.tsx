@@ -168,7 +168,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
           )}
           {status === 'night' && (
             <p className="room-chip" role="status">
-              {t('room.night')}
+              {t(snapshot.asleep === 'budget' ? 'room.pause' : 'room.night')}
             </p>
           )}
           {snapshot.helpline && <HelpCard card={snapshot.helpline} t={t} />}

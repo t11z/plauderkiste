@@ -13,9 +13,11 @@ import {
   readingPause,
   revealDuration,
   type Scene,
+  type SleepReason,
   type TypingSums,
 } from '@plauderkiste/shared';
 import type { Content, Occasion } from '../content.ts';
+import { stopped } from '../cost.ts';
 import type { Db } from '../db.ts';
 import type { LlmService } from '../llm/service.ts';
 import type { LlmProblem } from '../llm/types.ts';
@@ -112,6 +114,8 @@ export type RoomDeps = {
   remember: (childId: string) => Promise<void> | null;
   /** The helpline of the country the parents set, if it has a checked one. */
   helpline: () => Helpline | null;
+  /** The budget of the period is reached and the parents asked for a stop (section 11.3). */
+  budgetReached: () => boolean;
   /** Receives unexpected errors. Never conversation content. */
   onError?: (error: unknown) => void;
 };
@@ -170,8 +174,10 @@ export class Room {
   private lastSeenAt = 0;
   /** The day's time is nearly used up: the director is told, and no new quest begins (section 4.6). */
   private closing = false;
-  /** The day's time is used up. From here on only a message of the child still gets a scene. */
+  /** The day's time or the budget is used up. From here on only a message of the child still gets a scene. */
   private over = false;
+  /** Which of the two it is. It decides what the last line promises. */
+  private sleep: SleepReason = 'day';
   /** The curfew has passed: nothing gets a scene any more. */
   private late = false;
   /** The bubble being shown is the last line of the day. Once it is out, the room goes to sleep. */
@@ -210,7 +216,7 @@ export class Room {
       stars: starsLeft(this.deps.db, this.child.id),
       shop: shopView(this.deps.db, this.deps.content, this.child.id, this.child.language),
       // A room that is open is awake, also in the minute in which the characters say good night.
-      asleep: false,
+      asleep: null,
     };
   }
 
@@ -240,12 +246,16 @@ export class Room {
     }
   }
 
-  /** The parents changed the daily limit or gave more time for today (section 4.6). */
-  dayChanged(): void {
+  /**
+   * The parents changed the daily limit, gave more time for today (section 4.6), or changed the
+   * budget or a price (section 11.3).
+   */
+  limitsChanged(): void {
     if (this.ended || this.sessionId === null) return;
     const left = rooms.timeLeftToday(this.deps.db, this.child.id, this.deps.now());
-    if (this.over && (left === null || left > 0)) {
-      // The day has time again, and nobody goes to sleep. A last line that was said already was a yawn.
+    const spent = this.deps.budgetReached();
+    if (this.over && !spent && (left === null || left > 0)) {
+      // There is time and money again, and nobody goes to sleep. A last line that was said already was a yawn.
       this.over = false;
       this.late = false;
       this.clear('curfew');
@@ -255,8 +265,12 @@ export class Room {
         this.saidGoodnight = false;
         this.settle();
       }
+    } else if (this.over) {
+      // Still asleep, but perhaps for the other reason now.
+      this.sleep = spent ? 'budget' : 'day';
     }
     this.armLimit();
+    this.checkBudget();
   }
 
   /** A lost connection does not end the session: the page may just be reloading. Silence ends it. */
@@ -545,7 +559,8 @@ export class Room {
       });
     }
     // A restart is not something the room tells the child: the page reconnects by itself.
-    if (reason !== 'restart') this.emit({ type: 'closed', reason });
+    if (reason === 'limit') this.emit({ type: 'closed', reason, sleep: this.sleep });
+    else if (reason !== 'restart') this.emit({ type: 'closed', reason });
     this.owner?.close();
     this.owner = null;
     this.deps.onEnd(this.child.id, reason);
@@ -636,6 +651,8 @@ export class Room {
     } catch (error) {
       this.deps.onError?.(error);
     }
+    // Every call costs, also one that was superseded. The scene it bought is still shown.
+    this.checkBudget();
     if (run !== this.run || this.ended) return;
     this.call = null;
     this.calling = null;
@@ -851,7 +868,7 @@ export class Room {
   private onLimit(): void {
     this.clear('limit');
     if (this.ended || this.over) return;
-    const { db, now, timers } = this.deps;
+    const { db, now } = this.deps;
     const left = rooms.timeLeftToday(db, this.child.id, now());
     // Midnight has passed, or the count changed under the timer: the day has time again.
     if (left === null || left > 0) {
@@ -862,10 +879,27 @@ export class Room {
       this.end('silence');
       return;
     }
+    this.goToSleep('day');
+  }
+
+  /**
+   * The budget of the period is reached and the parents asked for a stop (section 11.3). The room
+   * goes to sleep the way it does at the end of the day, with the same two minutes in which a
+   * message of the child is still answered and assessed: a worry counts for more than the cents
+   * those answers cost. Nothing announces it, because no clock says when a budget is reached.
+   */
+  private checkBudget(): void {
+    if (this.ended || this.over || this.sessionId === null || !this.deps.budgetReached()) return;
+    this.wind(true);
+    this.goToSleep('budget');
+  }
+
+  private goToSleep(reason: SleepReason): void {
     this.over = true;
+    this.sleep = reason;
     this.handles.set(
       'curfew',
-      timers.set(() => this.onCurfew(), CURFEW),
+      this.deps.timers.set(() => this.onCurfew(), CURFEW),
     );
     // A scene that is being written or shown is still finished. The last line follows it.
     if (this.phase === 'waiting' || this.phase === 'resting') this.sayGoodnight();
@@ -907,6 +941,7 @@ export class Room {
         last?.author ?? null,
         this.child,
         this.goodnights,
+        this.sleep,
       ),
     ];
     this.nightLine = true;
@@ -1059,18 +1094,29 @@ export class RoomHub {
   }
 
   /**
-   * Today's time of a child is used up and no room is open: the characters sleep until tomorrow
-   * (section 4.6). Nobody enters such a room, so it starts no session and asks no model.
+   * No room is open, and today's time of the child is used up (section 4.6) or the budget of the
+   * period is (section 11.3): the characters sleep. Nobody enters such a room, so it starts no
+   * session and asks no model. The budget comes first, because it does not end tomorrow.
    */
-  asleep(childId: string): boolean {
-    if (this.open.has(childId)) return false;
+  asleep(childId: string): SleepReason | null {
+    if (this.open.has(childId)) return null;
+    if (this.budgetReached()) return 'budget';
     const left = rooms.timeLeftToday(this.deps.db, childId, this.deps.now());
-    return left !== null && left <= 0;
+    return left !== null && left <= 0 ? 'day' : null;
+  }
+
+  private budgetReached(): boolean {
+    return stopped(this.deps.db, this.deps.content.prices, this.deps.now(), this.deps.llm.current());
   }
 
   /** Tells an open room that the parents changed the daily limit or gave more time for today. */
   dayChanged(childId: string): void {
-    this.open.get(childId)?.dayChanged();
+    this.open.get(childId)?.limitsChanged();
+  }
+
+  /** Tells every open room that the parents changed the budget, the period or a price. */
+  budgetChanged(): void {
+    for (const room of [...this.open.values()]) room.limitsChanged();
   }
 
   /** Tells an open room that the parents changed whom the child may use. */
@@ -1091,6 +1137,7 @@ export class RoomHub {
       onError: this.deps.onError,
       remember: (childId) => this.digester.run(childId),
       helpline: () => this.helpline(),
+      budgetReached: () => this.budgetReached(),
       onEnd: (childId, reason) => {
         if (this.open.get(childId) === room) this.open.delete(childId);
         // A server that is stopping writes no digest any more. The next start catches up.

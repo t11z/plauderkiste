@@ -28,6 +28,7 @@ import { Button, ConfirmRemove, ErrorNote, Field, Sheet, useTask } from '../comp
 import { PLAY_LANGUAGE_NAMES, useI18n } from '../i18n.tsx';
 import { Sprite } from '../room/Stage.tsx';
 import { ChildReportView, duration } from './ChildReport.tsx';
+import { CostSection } from './CostSection.tsx';
 import { ModelSection } from './ModelSection.tsx';
 
 const isUnauthorized = (error: unknown) => error instanceof Failure && error.status === 401;
@@ -123,6 +124,7 @@ export function ParentArea({ onLeave, onDeviceChange, onRecover }: Props) {
       <HelplineSection overview={overview} act={act} />
       <DevicesSection overview={overview} act={act} onDeviceChange={onDeviceChange} onLeave={onLeave} />
       <ModelSection overview={overview} act={act} />
+      <CostSection overview={overview} act={act} />
       <ParentsSection overview={overview} act={act} />
       <LogSection overview={overview} />
     </Sheet>

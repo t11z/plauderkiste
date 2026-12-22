@@ -6,6 +6,7 @@ import {
   type Child,
   type ChildReport,
   type ChildRoom,
+  type CostOverview,
   DAY_EXTENSION,
   type Flow,
   type Invitation,
@@ -22,6 +23,7 @@ import {
   type RoomSnapshot,
 } from '@plauderkiste/shared';
 import {
+  budgetInput,
   childInput,
   dayLimitInput,
   exclusionsInput,
@@ -34,6 +36,7 @@ import {
   overviewQuery,
   pairingInput,
   pairingRedeemInput,
+  priceInput,
   providerKeyInput,
   questTypesInput,
   roomBoardInput,
@@ -47,6 +50,7 @@ import {
   roomUseInput,
   roomVisibilityInput,
   setupOptionsInput,
+  startDayInput,
   verbatimInput,
 } from '@plauderkiste/shared/schemas';
 import {
@@ -62,6 +66,7 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest, 
 import { ZodError } from 'zod';
 import type { Config } from './config.ts';
 import { type Content, characterOf, loadContent, personaText, placeOf } from './content.ts';
+import * as costs from './cost.ts';
 import { type Db, tx } from './db.ts';
 import { direct } from './engine/director.ts';
 import { type Room, RoomHub, realTimers, type Subscriber, type Timers } from './engine/room.ts';
@@ -441,6 +446,9 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     };
   }
 
+  /** The cost overview as it stands, with the model in use listed even before its first call. */
+  const costNow = (): CostOverview => costs.costOverview(db, content.prices, now(), llm.current());
+
   /** language: the language the parent reads in. Names and introductions of characters and places come in it. */
   app.get('/api/parent/overview', async (request): Promise<ParentOverview> => {
     const session = requireParent(request);
@@ -471,6 +479,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
       summaries: children.map((child) => childSummary(db, child.id, now())),
       verbatimOnSerious: rooms.verbatimOnSerious(db),
       actions: memories.listParentActions(db, ACTIONS_IN_OVERVIEW),
+      cost: costNow(),
     };
   });
 
@@ -521,6 +530,41 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     }
     rooms.setHelplineCountry(db, country);
     return { ok: true };
+  });
+
+  /**
+   * Sets the budget of a period in US dollars, with or without the stop, or lifts it with null
+   * (section 11.3). Open rooms count anew at once: a budget that is reached sends the characters
+   * to sleep, and one that has room again lets them stay up.
+   */
+  app.put('/api/parent/cost/budget', async (request): Promise<CostOverview> => {
+    requireParent(request);
+    costs.setBudget(db, budgetInput.parse(request.body).budget);
+    hub.budgetChanged();
+    return costNow();
+  });
+
+  /** Sets the day of the month on which a period begins. What was used does not change, only where it counts. */
+  app.put('/api/parent/cost/start-day', async (request): Promise<CostOverview> => {
+    requireParent(request);
+    costs.setStartDay(db, startDayInput.parse(request.body).day);
+    hub.budgetChanged();
+    return costNow();
+  });
+
+  /**
+   * Sets a price of the parents' own for one model, or goes back to the shipped table with null.
+   * A local model and the demo cost nothing and take no price.
+   */
+  app.put('/api/parent/cost/prices', async (request): Promise<CostOverview> => {
+    requireParent(request);
+    const { provider, model, price } = priceInput.parse(request.body);
+    if (content.prices[provider].free) {
+      throw new HttpError(409, 'free_model', 'Models of this provider cost nothing.');
+    }
+    costs.setOwnPrice(db, provider, model, price);
+    hub.budgetChanged();
+    return costNow();
   });
 
   app.delete<{ Params: { kind: string } }>('/api/parent/notices/:kind', async (request) => {
@@ -777,6 +821,8 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
       throw new HttpError(409, 'provider_not_ready', 'This provider is not set up yet.');
     }
     llm.select(choice);
+    // A budget stop holds only while the model in use costs something.
+    hub.budgetChanged();
     const result = await direct(llm, {
       cast: resolveCast(content, null, []).flatMap((id) => content.personas.get(id) ?? []),
       backdrop: resolveBackdrop(content, null),
@@ -798,6 +844,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
   app.delete('/api/parent/llm/selection', async (request): Promise<LlmSettings> => {
     requireParent(request);
     llm.select(null);
+    hub.budgetChanged();
     return llm.settings();
   });
 

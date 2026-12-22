@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import type { TypingSums } from '@plauderkiste/shared';
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -852,4 +854,123 @@ test('the day in the room ends when its time is used up, and the parents can giv
   await form.getByLabel('Daily limit').selectOption({ label: '30 min' });
   await button(form, 'Save').click();
   await expect(kim).toContainText(/Today: [1-9]\d* of 45 min/);
+});
+
+/**
+ * A provider that charges needs a key, and this story has none. So it writes into the database
+ * what a household with such a provider has there: the model it chose, and thirty million tokens
+ * that model read for Kim today. Without a key the server sends that provider nothing.
+ */
+function useAModelThatCharges(): void {
+  const db = new DatabaseSync(join(process.env.E2E_DATA_DIR ?? '', 'plauderkiste.sqlite'));
+  try {
+    const kim = db.prepare("SELECT id FROM children WHERE nickname = 'Kim'").get() as { id: string };
+    const now = new Date();
+    const pad = (value: number) => String(value).padStart(2, '0');
+    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    db.prepare(
+      `INSERT INTO usage (day, child_id, task, provider, model, calls, estimated_calls, input_tokens, cached_input_tokens, output_tokens)
+       VALUES (?, ?, 'dialogue', 'anthropic', 'claude-haiku-5-5', 40, 0, 30000000, 0, 0)`,
+    ).run(today, kim.id);
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('llm.selection', ?)").run(
+      JSON.stringify({ provider: 'anthropic', model: 'claude-haiku-5-5' }),
+    );
+  } finally {
+    db.close();
+  }
+}
+
+test('the parents see what the period costs, and a budget lets the characters rest', async () => {
+  await parent.reload();
+  await confirmWithPasskey(parent);
+  const cost = parent.getByRole('region', { name: 'Cost' });
+  const tiles = cost.locator('.tiles > div');
+  const row = (name: string) => cost.getByRole('row').filter({ hasText: name });
+  const notice = cost.getByRole('status');
+  const budget = cost.locator('form').filter({ hasText: 'Budget per period' });
+  const price = cost.locator('form').filter({ hasText: 'Price for claude-haiku-5-5' });
+
+  // So far the story ran on the demo and on a model server at home. Neither charges, and neither has a price to enter.
+  await expect(tiles.first()).toContainText('$0.00');
+  await expect(row('qwen3:8b')).toContainText('free');
+  await expect(row('qwen3:8b').getByRole('button')).toHaveCount(0);
+  await expect(notice).toHaveCount(0);
+
+  useAModelThatCharges();
+  await parent.reload();
+  await confirmWithPasskey(parent);
+  // Thirty million tokens at ten cents a million, all of them for Kim's conversations.
+  await expect(tiles.first()).toContainText('$3.00');
+  await expect(row('Kim')).toContainText('$3.00');
+  await expect(row('Conversation')).toContainText('$3.00');
+  await expect(row('claude-haiku-5-5')).toContainText('$3.00');
+  await expect(cost.getByRole('link', { name: /^Prices of Anthropic \(Claude\), checked on / })).toBeVisible();
+
+  // The parents know a price better than the shipped table does, and take the shipped one back.
+  await button(cost, 'Change price of claude-haiku-5-5').click();
+  await price.getByLabel('Input', { exact: true }).fill('0.2');
+  await button(price, 'Save').click();
+  await expect(row('claude-haiku-5-5')).toContainText('own price');
+  await expect(tiles.first()).toContainText('$6.00');
+  await button(cost, 'Change price of claude-haiku-5-5').click();
+  await button(price, 'Use the shipped price').click();
+  await expect(row('claude-haiku-5-5')).not.toContainText('own price');
+  await expect(tiles.first()).toContainText('$3.00');
+
+  // A budget that only warns: at eighty percent, and again when it is reached.
+  await button(cost, 'Set budget').click();
+  await budget.getByLabel('Amount in US dollars').fill('3.5');
+  await button(budget, 'Save').click();
+  await expect(tiles.nth(2)).toContainText('86% of $3.50');
+  await expect(notice).toHaveText('86% of the budget is used up.');
+  await button(cost, 'Change budget').click();
+  await budget.getByLabel('Amount in US dollars').fill('2');
+  await button(budget, 'Save').click();
+  await expect(notice).toHaveText('The budget is reached.');
+
+  // With the stop, the characters rest until the next period.
+  await button(cost, 'Change budget').click();
+  await budget.getByRole('checkbox').check();
+  await button(budget, 'Save').click();
+  await expect(notice).toHaveText(/^The budget is reached\. The characters rest until \w+ \d+, \d{4}\.$/);
+  await expect(tiles.nth(1)).toContainText('$3.00');
+
+  const room = await parent.context().newPage();
+  try {
+    await room.goto('/');
+    await button(room, 'Kim').click();
+    // The room looks as it does at the end of a day, and the page says nothing of money. It only does not promise tomorrow.
+    await expect(room.getByText('Shh! Everyone is asleep. See you next time!')).toBeVisible();
+    await expect(room.locator('.stage.night')).toBeVisible();
+    await expect(room.locator('.cast .char:not([data-mood="asleep"])')).toHaveCount(0);
+    await expect(messageBox(room)).toBeDisabled();
+    await expect(bubbles(room)).toHaveCount(0);
+    await expect(room.locator('.room-chip')).not.toContainText(/budget|cost|money|dollar|parent/i);
+
+    // Demo mode costs nothing, so there the stop holds nobody back: the room wakes by itself.
+    await parent
+      .getByRole('region', { name: 'Language model' })
+      .getByRole('button', { name: 'Back to demo mode' })
+      .click();
+    await expect(notice).toHaveText('The budget is reached.');
+    await room.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(room.locator('.stage.night')).toHaveCount(0, SCENE);
+    await expect(bubbles(room).first()).toBeVisible(SCENE);
+    await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+    await button(room, 'Go out').click();
+    await expect(heading(room, 'Who is chatting today?')).toBeVisible();
+  } finally {
+    await room.close();
+  }
+
+  await button(cost, 'Change budget').click();
+  await button(budget, 'Remove budget').click();
+  await expect(notice).toHaveCount(0);
+  await expect(tiles).toHaveCount(2);
+
+  // A period can begin on the day the provider writes its invoice.
+  await cost.getByLabel('Day of the month on which a period begins').selectOption('15');
+  await expect(tiles.first()).toContainText(/Since \w+ 15, \d{4}/);
+  await cost.getByLabel('Day of the month on which a period begins').selectOption('1');
+  await expect(tiles.first()).toContainText(/Since \w+ 1, \d{4}/);
 });

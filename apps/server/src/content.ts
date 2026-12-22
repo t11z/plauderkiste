@@ -223,6 +223,30 @@ const modelRulesSchema = z.object({
 export type ModelRules = z.infer<typeof modelRulesSchema>;
 const modelDataSchema = z.record(z.enum(PROVIDERS), modelRulesSchema);
 
+const amount = z.number().min(0);
+const priceListSchema = z.object({
+  /** The provider's own page with its prices, and the day the list was last checked against it. */
+  source: z.url().nullable(),
+  checked: z.iso.date().nullable(),
+  /** A provider that runs on the household's own machine, or the demo: its models cost nothing. */
+  free: z.boolean(),
+  /**
+   * US dollars per million tokens. The first entry whose pattern matches the model's identifier
+   * counts. Patterns are anchored at both ends, so that a model nobody has priced yet stays
+   * unknown instead of inheriting the price of a model with a similar name.
+   */
+  prices: z.array(
+    z.object({
+      match: z.string().refine(isPattern, 'invalid regular expression'),
+      input: amount,
+      cachedInput: amount,
+      output: amount,
+    }),
+  ),
+});
+export type PriceList = z.infer<typeof priceListSchema>;
+const priceDataSchema = z.record(z.enum(PROVIDERS), priceListSchema);
+
 function isPattern(source: string): boolean {
   try {
     new RegExp(source);
@@ -247,6 +271,8 @@ export type Content = {
   /** Helplines for children by country code, sorted by it. */
   helplines: ReadonlyMap<string, HelplineEntry>;
   models: Record<(typeof PROVIDERS)[number], ModelRules>;
+  /** The price table of this release (section 11.3). */
+  prices: Record<(typeof PROVIDERS)[number], PriceList>;
 };
 
 function readJson(file: string): unknown {
@@ -410,6 +436,7 @@ export function loadContent(dir: string): Content {
     things: loadThings(join(dir, 'shop.json')),
     helplines: loadHelplines(join(dir, 'helplines')),
     models: parse(modelDataSchema, join(dir, 'models.json')),
+    prices: parse(priceDataSchema, join(dir, 'prices.json')),
   };
 }
 
