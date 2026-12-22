@@ -3510,6 +3510,8 @@
   }
 }
 .room.mini {
+  /* The box room takes its wall from here. The board can be opened in a place that has another one. */
+  --wall: #aeb8f2;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;

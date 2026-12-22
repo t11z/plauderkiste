@@ -1,0 +1,679 @@
+/*
+ * The user guide. Its look is the product's: styles.css and room.css are loaded as they are, and this
+ * file only adds what a page to read needs that a room does not have.
+ */
+html {
+  scroll-padding: 24px 0 calc(var(--bar) + 24px);
+}
+
+/* Going from chapter to chapter is a soft change of scenery where the browser knows how. */
+@view-transition {
+  navigation: auto;
+}
+
+:root {
+  /* The height of the box to write in, which stays at the lower edge of the window. */
+  --bar: 96px;
+}
+
+/* The whole page is the room: wall, light and sky follow the place and the time of day. */
+.guide.room-view {
+  height: auto;
+  min-height: 100dvh;
+  display: block;
+  padding-bottom: var(--bar);
+  overflow: visible;
+  background: color-mix(in srgb, var(--ambient) calc(var(--ambient-o) * 100%), var(--wall));
+  transition: background-color 1s;
+}
+
+/* ------------------------------------------------- the room above a chapter */
+.guide .stage-frame {
+  --wide: min(100vw - 32px, 880px, 58vh * 16 / 9);
+  width: max(var(--wide), 300px);
+  height: calc(max(var(--wide), 300px) * 9 / 16);
+  margin: 0 auto;
+  translate: 0 20px;
+  border: 4px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: 0 10px 0 rgb(30 36 82 / 14%);
+  overflow: clip;
+  box-sizing: content-box;
+}
+/* The room is smaller here than in the product, and its words shrink with it. */
+.guide .bubble,
+.guide .bubble.long,
+.guide .child-bubble {
+  font-size: max(17px, 2.02cqw);
+}
+.guide .bubble {
+  border-radius: max(16px, 2.5cqw);
+}
+.guide .bubble-name {
+  font-size: max(14px, 1.5cqw);
+}
+
+/* On a touch screen the emojis would always be there. They are on show in the room itself. */
+@media (hover: none) {
+  .guide .bubble-reacts {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------ the first page */
+/* The room fills the window like the product does. The next sheet peeks out below it. */
+.guide.is-home .stage-frame {
+  position: relative;
+  width: 100%;
+  /* no higher than the room needs in a tall window, and in a low one still wide enough for the sign */
+  height: min(100dvh - var(--bar) - 96px, 56.25vw + 32px);
+  min-height: min(56.25vw, 480px);
+  translate: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Two boards on ropes, cut from the same wood as the signpost. */
+.sign {
+  /* the width of the room inside its frame */
+  --room: min(100cqw, 100cqh * 16 / 9);
+  position: absolute;
+  z-index: 1;
+  left: calc(50% + var(--room) * 0.035);
+  bottom: calc(var(--room) * 0.352);
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--room) * 0.008);
+  translate: -50% 0;
+  color: var(--ink);
+  font-size: calc(var(--room) * 0.0525);
+  line-height: 1;
+  pointer-events: none;
+}
+.sign-name,
+.sign-what {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+}
+.sign-name {
+  padding: 0.3em 0.55em 0.36em;
+  background: #ffd24a;
+  border-radius: 0.24em;
+  box-shadow: inset 0 -0.12em 0 #f2b92e;
+  rotate: -1.2deg;
+}
+.sign-what {
+  padding: 0.42em 0.9em 0.48em;
+  background: #fff8ec;
+  border-radius: 0.4em;
+  box-shadow: inset 0 -0.18em 0 #e9dec9;
+  font-size: 0.5em;
+  font-weight: 700;
+  rotate: 1deg;
+}
+/* the ropes: up to the garland, and from board to board */
+.sign-name::before,
+.sign-what::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 14%;
+  right: 14%;
+  bottom: calc(100% - 3px);
+  height: calc(var(--room) * 0.115);
+  border: solid #8a5633;
+  border-width: 0 calc(var(--room) * 0.0035);
+}
+.sign-what::before {
+  height: calc(var(--room) * 0.014);
+}
+
+/* ------------------------------------------------------------------- sheets */
+.pages {
+  width: min(100% - 32px, 880px);
+  margin: 48px auto 0;
+  display: grid;
+  /* without the 0 a long command would push the page out of a narrow window */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+.guide.is-home .pages {
+  margin-top: 0;
+}
+.page,
+.contents {
+  padding: clamp(20px, 4vw, 44px);
+  background: var(--card);
+  border: 4px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: 0 10px 0 rgb(30 36 82 / 14%);
+}
+.page {
+  font-size: 19px;
+}
+.page > * + *,
+.page section > * + *,
+.page header > * + * {
+  margin-top: 18px;
+}
+.page p,
+.page li,
+.page blockquote {
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+.page h1 {
+  font-size: clamp(34px, 6vw, 52px);
+}
+.page h2 {
+  font-size: clamp(24px, 3.4vw, 30px);
+}
+.page section {
+  margin-top: 40px;
+  padding-top: 36px;
+  border-top: 2px solid var(--line);
+  scroll-margin-top: 0;
+}
+.page .lead {
+  font-size: 22px;
+  line-height: 1.45;
+}
+.page a:not(.button, .anchor) {
+  color: var(--blue-deep);
+  text-underline-offset: 3px;
+}
+.page a:not(.button, .anchor):hover {
+  text-decoration-thickness: 2px;
+}
+.page .button {
+  display: inline-block;
+  text-decoration: none;
+}
+.page a.button:not(.button-primary) {
+  color: var(--ink);
+}
+.anchor {
+  color: inherit;
+  text-decoration: none;
+}
+.anchor:hover::after {
+  content: " #";
+  color: var(--wall-line);
+}
+.page ol,
+.page ul {
+  margin-block-end: 0;
+  padding-left: 1.4em;
+}
+.page li + li {
+  margin-top: 10px;
+}
+.page li::marker {
+  color: var(--blue-deep);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.page blockquote {
+  margin-inline: 0;
+  padding: 14px 20px;
+  border: 3px solid #94561f;
+  border-radius: 22px;
+  font-size: 22px;
+}
+.page code {
+  padding: 2px 6px;
+  background: var(--paper);
+  border-radius: 8px;
+  font:
+    0.86em / 1.5 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.page .commands {
+  margin-bottom: 0;
+  padding: 18px 20px;
+  background: var(--ink);
+  border-radius: 18px;
+  color: #ffffff;
+  overflow-x: auto;
+}
+.page .commands code {
+  padding: 0;
+  background: none;
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: normal;
+}
+/* A word from the interface, quoted the way it looks there. */
+.ui {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.aside {
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+/* The way to a section, for those who do not want to read the rest. */
+.page ul.overview {
+  columns: 2 260px;
+  column-gap: 24px;
+  padding: 16px 20px;
+  background: var(--paper);
+  border-radius: 18px;
+  list-style: none;
+}
+.overview li + li {
+  margin-top: 0;
+}
+.overview a {
+  display: block;
+  padding: 5px 0;
+}
+
+.facts {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.facts th,
+.facts td {
+  padding: 10px 18px 10px 0;
+  border-bottom: 2px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.facts th[scope="row"] {
+  width: 32%;
+  font-weight: 700;
+}
+.facts thead th {
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 400;
+}
+.facts td:last-child,
+.facts th:last-child {
+  padding-right: 0;
+}
+
+.number {
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------------- pictures */
+.shot {
+  margin-inline: 0;
+  margin-bottom: 0;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+}
+.shot.narrow img {
+  width: min(100%, 520px);
+}
+
+/* --------------------------------------------- people, places and the games */
+.page .people,
+.page .scenery {
+  padding: 0;
+  display: grid;
+  list-style: none;
+}
+.page .people {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 22px 28px;
+}
+.page .people li {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 16px;
+  align-items: start;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.face {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--paper);
+  border-radius: 50%;
+}
+.page .scenery {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 26px 22px;
+}
+.page .scenery li {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.scenery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 10px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+}
+.kind h3 {
+  color: var(--blue-deep);
+}
+.page .kind + .kind {
+  margin-top: 28px;
+}
+.games {
+  margin: 6px 0 0;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.games > div {
+  padding: 9px 0;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 2px 18px;
+  border-bottom: 2px solid var(--line);
+}
+.games dt {
+  font-weight: 700;
+}
+.games dd {
+  margin: 0;
+}
+
+/* --------------------------------------------------- the board with chapters */
+.contents {
+  background: #fff8ec;
+  color: var(--ink);
+}
+.contents .board-places {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.contents .board-place {
+  text-decoration: none;
+}
+.contents .board-place[aria-current] {
+  border-color: var(--sun-deep);
+  background: #fff3c4;
+}
+.board .contents {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.board .contents h2 {
+  margin-right: 60px;
+}
+.to-start a {
+  color: var(--blue-deep);
+  text-underline-offset: 3px;
+}
+.onward {
+  justify-self: center;
+  max-width: 100%;
+  height: auto;
+  min-height: 68px;
+  padding: 12px 34px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.page-foot {
+  width: min(100% - 32px, 880px);
+  margin: 40px auto 28px;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 26px;
+  background: rgb(255 255 255 / 85%);
+  border-radius: 999px;
+  font-size: 16px;
+}
+.page-foot a {
+  padding: 6px 0;
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+/* --------------------------------------------------- the box for a question */
+.ask {
+  position: fixed;
+  z-index: 10;
+  inset: auto 0 0;
+}
+.ask .composer input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 60px;
+  padding: 0 18px;
+  background: #f8f9ff;
+  border: 3px solid var(--line);
+  border-radius: 18px;
+  caret-color: var(--berry);
+  font: 400 clamp(19px, 2.1vw, 26px) / 1.25 var(--font-body);
+}
+.ask .composer input::placeholder {
+  color: #6b74ad;
+}
+.ask .composer input:focus {
+  outline: none;
+  border-color: var(--c-child);
+  box-shadow: 0 0 0 4px rgb(79 95 204 / 18%);
+}
+.ask a.btn-icon {
+  color: var(--ink);
+  text-decoration: none;
+}
+.ask-reply {
+  width: min(100% - 24px, 880px);
+  margin: 0 auto 12px;
+}
+.ask-card {
+  position: relative;
+  padding: 16px 68px 16px 18px;
+  background: #fff8ec;
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 8px 0 rgb(30 36 82 / 25%);
+}
+.ask-card .board-close {
+  width: 44px;
+  height: 44px;
+}
+.ask-line {
+  margin-bottom: 12px;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 14px;
+  align-items: center;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.ask-line:last-child {
+  margin-bottom: 0;
+}
+.ask-line b {
+  color: var(--speaker);
+  font-family: var(--font-display);
+}
+.ask-card ul {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  list-style: none;
+}
+.ask-card li a {
+  height: 100%;
+  padding: 9px 16px 11px;
+  display: grid;
+  align-content: start;
+  gap: 1px;
+  background: #ffffff;
+  border: 3px solid var(--line);
+  border-bottom-width: 5px;
+  border-radius: 16px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.ask-card li a:hover,
+.ask-card li:first-child a {
+  border-color: var(--sun-deep);
+}
+.ask-card li b {
+  font: 700 18px / 1.25 var(--font-display);
+}
+.ask-card li span {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --bar: 76px;
+  }
+  .guide .stage-frame {
+    width: 100%;
+    height: calc(56.25vw + 4px);
+    translate: none;
+    border-width: 0 0 4px;
+    border-radius: 0;
+    box-shadow: none;
+    box-sizing: border-box;
+  }
+  /* The room is small here, so the boards hang on the wall above it. */
+  .guide.is-home .stage-frame {
+    height: calc(56.25vw + 172px);
+    min-height: 0;
+  }
+  .sign {
+    bottom: calc(56.25cqw + 26px);
+    left: 50%;
+    font-size: 12cqw;
+    gap: 6px;
+    translate: -50% 0;
+  }
+  .sign-name::before {
+    height: 200px;
+  }
+  .sign-what::before {
+    height: 9px;
+  }
+  .guide .bubble,
+  .guide .bubble.long,
+  .guide .child-bubble {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .guide .bubble {
+    padding: 12px 12px 8px;
+  }
+  .guide .bubble-slot {
+    top: 14px;
+  }
+  .pages,
+  .guide.is-home .pages {
+    width: calc(100% - 20px);
+    margin-top: 16px;
+    gap: 22px;
+  }
+  .page,
+  .contents {
+    padding: 22px 16px 24px;
+    border-radius: 24px;
+  }
+  .page {
+    font-size: 18px;
+  }
+  .page .lead {
+    font-size: 20px;
+  }
+  .page .people li {
+    grid-template-columns: 72px 1fr;
+  }
+  .games > div {
+    grid-template-columns: 1fr;
+  }
+  .page-foot {
+    border-radius: 24px;
+  }
+  /* One row: the way back, the box, and the signpost. */
+  .ask .composer {
+    flex-wrap: nowrap;
+  }
+  .ask .composer-box {
+    order: 0;
+    flex: 1;
+  }
+  .ask .composer input {
+    height: 52px;
+    padding: 0 10px;
+    font-size: 17px;
+  }
+  .ask .btn-send,
+  .ask .btn-icon {
+    flex: none;
+    width: 50px;
+    padding: 0;
+  }
+  .ask .btn-sound {
+    display: none;
+  }
+  .ask-card {
+    padding: 14px 14px 14px;
+  }
+  .ask-card .board-close {
+    top: -18px;
+    right: 6px;
+  }
+  .ask-card ul {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+}
+
+/* On paper: the text, without room and box. */
+@media print {
+  .guide.room-view {
+    padding: 0;
+    background: none;
+  }
+  .stage-frame,
+  .contents,
+  .onward,
+  .ask,
+  .page-foot {
+    display: none;
+  }
+  .page {
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

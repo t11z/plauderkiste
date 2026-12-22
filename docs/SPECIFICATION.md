@@ -155,7 +155,8 @@ apps/web        Interface (child view, parent area)
 apps/server     Server, conversation engine, LLM interface, migrations, CLI
 packages/shared Shared types and schemas (scene, events)
 content/        Characters, backdrops, quests, helplines, conversation tips, price table, translations
-docs/           Specification, appendices, operations manual
+docs/           Specification, appendices, operations manual, pictures
+site/           User guide for families, published as a website. Uses the stage and the styles of apps/web
 ```
 
 The repository language is English: code, identifiers, comments, documentation, commit messages and pull requests. Languages of the product itself are covered in section 14.
