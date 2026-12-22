@@ -34,15 +34,24 @@ const build = (event: SceneEvent, history: RoomMessage[] = [], profile: Child = 
   buildPrompt({ cast, backdrop: boxRoom, child: profile, now: NOON, history, event });
 
 describe('the persona cards', () => {
-  it('exist for the five characters of the starter cast, in English and German', () => {
+  it('exist for every character that ships, in English and German, and five of them start', () => {
     expect(content.starterCast).toEqual(['bolle', 'pixel', 'flora', 'knurr', 'mimi']);
-    for (const persona of cast) {
-      expect(Object.keys(persona.texts).sort()).toEqual(['de', 'en']);
+    expect(content.personas.size).toBeGreaterThanOrEqual(10);
+    for (const persona of content.personas.values()) {
+      expect(Object.keys(persona.texts).sort(), persona.id).toEqual(['de', 'en']);
+    }
+  });
+
+  it('refer to a character without a gender by its name, never by a pronoun', () => {
+    for (const persona of content.personas.values()) {
+      if (persona.gender !== 'n') continue;
+      const { personality, manner, quirk, intro } = persona.texts.en ?? {};
+      expect(`${personality} ${manner} ${quirk} ${intro}`, persona.id).not.toMatch(/\b(he|she|his|her|him|hers)\b/i);
     }
   });
 
   it('hold prepared lines that fit into the shortest speech bubble', () => {
-    for (const persona of cast) {
+    for (const persona of content.personas.values()) {
       for (const text of Object.values(persona.texts)) {
         for (const fallback of text.fallbacks) expect(fallback.length, fallback).toBeLessThanOrEqual(80);
       }

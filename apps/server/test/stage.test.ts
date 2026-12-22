@@ -17,7 +17,7 @@ import {
 } from '../src/engine/stage.ts';
 import * as rooms from '../src/room-store.ts';
 import * as store from '../src/store.ts';
-import { CONTENT_DIR, kim } from './helpers.ts';
+import { CONTENT_DIR, kim, shipped } from './helpers.ts';
 
 const content = loadContent(CONTENT_DIR);
 const place = (id: string): Backdrop => {
@@ -74,6 +74,13 @@ describe('the backdrops', () => {
     expect(new Set(homes).size).toBe(homes.length);
     // All twenty characters of Appendix B, whether they have shipped or not.
     expect(homes).toHaveLength(20);
+    // Whoever ships has a home.
+    for (const id of shipped()) expect(homes, id).toContain(id);
+  });
+
+  it('are hosted in the two last places since Luna and Gigi ship', () => {
+    expect(hostOf(place('observatory'), shipped())).toBe('luna');
+    expect(hostOf(place('garden'), shipped())).toBe('gigi');
   });
 
   it('name only quests that exist, each place its own', () => {
@@ -130,6 +137,36 @@ describe('the backdrops', () => {
   });
 });
 
+describe('the characters', () => {
+  it('are numbered as in Appendix B, without a gap, and come in that order', () => {
+    const numbers = [...content.personas.values()].map((persona) => persona.number);
+    expect(numbers).toEqual(numbers.map((_, index) => index + 1));
+    expect(shipped().slice(0, 10)).toEqual([
+      'bolle',
+      'pixel',
+      'flora',
+      'knurr',
+      'mimi',
+      'luna',
+      'zipp',
+      'okto',
+      'gigi',
+      'hugo',
+    ]);
+  });
+
+  it('have a drawing each, and the child view knows it', () => {
+    // A character without a drawing stands in the room as nothing at all.
+    const web = resolve(import.meta.dirname, '../../web/src/room');
+    const registry = readFileSync(resolve(web, 'rigs.ts'), 'utf8');
+    for (const persona of content.personas.values()) {
+      expect(existsSync(resolve(web, 'art', `${persona.rig}.svg`)), persona.id).toBe(true);
+      expect(registry, persona.id).toContain(`./art/${persona.rig}.svg?raw`);
+      expect(registry, persona.id).toMatch(new RegExp(`^  ${persona.rig}: \\{$`, 'm'));
+    }
+  });
+});
+
 describe('the cast of a room', () => {
   it('is the starter cast until the child has chosen', () => {
     expect(resolveCast(content, null, [])).toEqual(['bolle', 'pixel', 'flora', 'knurr', 'mimi']);
@@ -178,14 +215,13 @@ describe('the cast of a room', () => {
   it('lets parents exclude characters as long as three stay allowed', () => {
     expect(exclusionsAllowed(content, [])).toBe(true);
     expect(exclusionsAllowed(content, ['pixel', 'mimi'])).toBe(true);
-    expect(exclusionsAllowed(content, ['pixel', 'mimi', 'bolle'])).toBe(false);
+    expect(exclusionsAllowed(content, shipped().slice(3))).toBe(true);
+    expect(exclusionsAllowed(content, shipped().slice(2))).toBe(false);
     expect(exclusionsAllowed(content, ['ghost'])).toBe(false);
     expect(exclusionsAllowed(content, ['pixel', 'pixel'])).toBe(false);
-    expect(allowedCharacters(content, ['pixel', 'mimi']).map((persona) => persona.id)).toEqual([
-      'bolle',
-      'flora',
-      'knurr',
-    ]);
+    expect(allowedCharacters(content, ['pixel', 'mimi']).map((persona) => persona.id)).toEqual(
+      shipped('pixel', 'mimi'),
+    );
   });
 });
 
@@ -318,8 +354,8 @@ describe('what is stored per child', () => {
     expect(view.place).toEqual({ id: 'bakery', name: 'Backstube', art: 'bakery', price: 0, open: true });
     expect(view.cast.map((character) => character.id)).toEqual(['bolle', 'mimi', 'pixel']);
     // The history may still hold lines of an excluded character, so its name and picture stay known.
-    expect(view.characters.map((character) => character.id)).toEqual(['bolle', 'pixel', 'flora', 'knurr', 'mimi']);
-    expect(view.board?.characters.map((character) => character.id)).toEqual(['bolle', 'pixel', 'flora', 'mimi']);
+    expect(view.characters.map((character) => character.id)).toEqual(shipped());
+    expect(view.board?.characters.map((character) => character.id)).toEqual(shipped('knurr'));
     expect(view.board?.places.map((entry) => entry.name)).toEqual([
       'Kistenzimmer',
       'Backstube',
