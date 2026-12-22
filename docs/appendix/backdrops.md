@@ -15,7 +15,7 @@ The backdrops were designed in German, the first test language. The German name 
 
 ## The eight backdrops
 
-The first four ship with phase 3 and are free. The other four ship with the further characters in phase 6 and cost stars (specification, section 8.4).
+The first four ship with phase 3 and are free. The other four ship in phase 6 and cost stars: the child opens them on the picture board (specification, sections 4.8 and 8.4). Most of their hosts are among the fifteen further characters, which follow later in the same phase.
 
 | No. | Identifier | Name (German) | The place | At home, in this order | Price |
 |---|---|---|---|---|---|
@@ -23,16 +23,16 @@ The first four ship with phase 3 and are free. The other four ship with the furt
 | 2 | `bakery` | Bakery (Backstube) | Bolle's bakery in the morning: a big oven, sacks of flour, a long table, trays cooling by the shop window, shelves full of jars. | Bolle, Hugo | free |
 | 3 | `tree-house` | Tree house (Baumhaus) | A wooden platform high in an old tree, Flora's research station: a rope ladder, a spyglass, jars with finds, a map pinned to the trunk, a bird's nest on the next branch. | Flora, Zipp, Suri | free |
 | 4 | `cutter` | Cutter in the harbour (Kutter im Hafen) | The deck of Cap'n Knurr's small ship at the quay: the wheel, nets and crates, a treasure chest, gulls on the rail, a lighthouse across the water. | Cap'n Knurr, Okto, Lotte | free |
-| 5 | `workshop` | Workshop (Werkstatt) | A tidy workshop: a workbench, tools on the wall, drawers full of screws, a small stove, a machine that is half built. | Pixel, Bodo, Funki | 40 stars |
-| 6 | `reading-corner` | Reading corner (Leseecke) | A nook between tall bookshelves: cushions, a reading lamp, a teapot, a ladder on wheels. | Mimi, Theo, Kiki | 40 stars |
-| 7 | `observatory` | Observatory (Sternwarte) | A round room under a dome: a big telescope, star charts, a model of the planets. It follows the clock: the dome opens after dusk. | Luna, Sputnik | 40 stars |
-| 8 | `garden` | Garden (Garten) | A garden with beds, a greenhouse, a pond, an apple tree and a letterbox on the fence. | Gigi, Nimbi, Piko, Quibbel | 40 stars |
+| 5 | `workshop` | Workshop (Werkstatt) | A tidy workshop: a workbench with a vice under the window, tools on the wall, a cabinet of small drawers full of screws, a small stove with a kettle, and in the middle a half-built machine with gears, a lever and a funnel. | Pixel, Bodo, Funki | 40 stars |
+| 6 | `reading-corner` | Reading corner (Leseecke) | A nook between tall bookshelves: a window seat with cushions, a reading lamp, a teapot on a small table, a ladder on wheels. Books stand, lean and lie everywhere. | Mimi, Theo, Kiki | 40 stars |
+| 7 | `observatory` | Observatory (Sternwarte) | A round room under a dome: a big telescope, star charts on the wall, a model of the planets, a desk with the logbook. It follows the clock: the dome is closed by day and stands open after dusk. | Luna, Sputnik | 40 stars |
+| 8 | `garden` | Garden (Garten) | A garden behind a wooden fence: beds with young plants, a small greenhouse, a pond with water lilies, an apple tree and a letterbox at the gate. | Gigi, Nimbi, Piko, Quibbel | 40 stars |
 
-Every character is at home somewhere: two in the bakery, three each in the tree house, on the cutter, in the workshop and in the reading corner, two in the observatory, four in the garden. The starter cast has three hosts among the free places (Bolle, Flora, Cap'n Knurr). Pixel and Mimi are at home in places that come later.
+Every character is at home somewhere: two in the bakery, three each in the tree house, on the cutter, in the workshop and in the reading corner, two in the observatory, four in the garden. The starter cast has three hosts among the free places (Bolle, Flora, Cap'n Knurr). Pixel and Mimi are at home in places that cost stars. As long as the further characters have not shipped, they host there alone, and in the observatory and the garden anyone greets.
 
 ## What each place brings
 
-The occasions below are samples. Each backdrop ships with about 20, so that a child who comes every day does not meet the same one twice in a week. "Fits" lists the quests of Appendix A that are drawn more often in the place.
+The occasions below are samples. Each backdrop ships with 20 to 26, so that a child who comes every day does not meet the same one twice in a week. "Fits" lists the quests of Appendix A that are drawn more often in the place.
 
 ### 1 Box room
 
@@ -68,6 +68,7 @@ Building, repairing, inventing, how things work, tools, plans.
 
 - Sample occasions: "The half-built machine has a lever that nobody has pulled yet. What might it do?" "One screw is left over, and the thing works all the same." "Something squeaks, and the characters look for it."
 - Fits: `explain-to-pixel`, `number-robot`, `fantasy-creature` (as an invention), `game-rules`, `packing-my-suitcase` (the toolbox).
+- In the drawing: the gears of the machine turn slowly, one tool is missing from its outline on the wall, and the plan beside the machine has a torn corner.
 
 ### 6 Reading corner
 
@@ -75,6 +76,7 @@ Stories, books, words, quiet things, feelings.
 
 - Sample occasions: "A book has fallen from the shelf and lies open at a picture." "The teapot is warm. Everyone says what the best spot for reading looks like." "A bookmark is in the wrong book."
 - Fits: `chain-story`, `to-be-continued`, `dream-catcher`, `word-chain`, `tongue-twister`, `kind-words`.
+- In the drawing: an arched window over the window seat with small lights along the arch for the evening, a book lying open at a picture, steam over the teapot.
 
 ### 7 Observatory
 
@@ -82,6 +84,7 @@ Sky, stars, moon and planets, space travel, big questions. By day the dome is cl
 
 - Sample occasions, by day: "The dome is closed. The characters polish the telescope and say what they hope to see tonight." After dusk: "The first star is out. A character wonders who else is looking at it right now." "The moon looks different from yesterday."
 - Fits: `what-if`, `dream-catcher`, `three-good-things`, `fantasy-creature`, `number-robot`.
+- In the drawing: the dome has two shutters. By day they are closed and a thin beam of sunlight falls through the gap; after dusk they slide apart, and the first star is out. The drawing uses the hours of the occasions (see `when` below). The model of the planets has one empty arm, and the star chart has a patch where nothing is drawn.
 
 ### 8 Garden
 
@@ -89,6 +92,7 @@ Growing things, seasons, small animals, the post, rhymes and spells that go slig
 
 - Sample occasions: "Something has sprouted overnight where nobody planted anything." "A letter without a name lies in the letterbox." "There are rings on the pond, and nobody saw what made them."
 - Fits: `rhyme-time`, `magic-spell`, `message-in-a-bottle`, `my-animal`, `letter-hunt`.
+- In the drawing: one apple hangs higher than all the others, the labels in the bed are still empty, a letter looks out of the letterbox, and there are rings on the pond. After dusk the string of lights is on and fireflies drift over the beds. No animal is drawn: several of the further characters are animals.
 
 ## When an occasion is used
 

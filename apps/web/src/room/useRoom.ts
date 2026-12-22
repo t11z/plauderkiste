@@ -478,11 +478,14 @@ export function useRoom(childId: string, { onGone, onCue, onSound }: Options) {
     [childId, connection],
   );
 
-  /** The child spends stars on a thing of the star shop. The room answers with a "shop" event. */
+  /**
+   * The child spends stars on a thing of the star shop or opens a place with them. The room answers
+   * with a "shop" event, and for a place with a "stage" event before it.
+   */
   const buy = useCallback(
-    async (thing: string) => {
+    async (kind: 'thing' | 'place', id: string) => {
       if (!connection) throw new Failure('network');
-      await roomApi(childId, connection).buy('thing', thing);
+      await roomApi(childId, connection).buy(kind, id);
     },
     [childId, connection],
   );

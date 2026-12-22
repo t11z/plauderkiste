@@ -1,0 +1,116 @@
+{
+  "id": "reading-corner",
+  "number": 6,
+  "home": ["mimi", "theo", "kiki"],
+  "price": 40,
+  "art": "reading-corner",
+  "sky": "window",
+  "quests": ["chain-story", "to-be-continued", "dream-catcher", "word-chain", "tongue-twister", "kind-words"],
+  "names": {
+    "en": "Reading corner",
+    "de": "Leseecke"
+  },
+  "description": "A nook between tall bookshelves: a window seat with cushions, a reading lamp, a teapot on a small table, a ladder on wheels. Books stand, lean and lie everywhere. It is quiet and warm.",
+  "occasions": [
+    {
+      "id": "fallen-book",
+      "text": "A book has fallen from the shelf and lies open at a picture. The characters say what they see in it."
+    },
+    {
+      "id": "teapot",
+      "text": "The teapot is warm. Everyone says what the best spot for reading looks like."
+    },
+    {
+      "id": "bookmark",
+      "text": "A bookmark is in the wrong book. The characters wonder who was reading two books at once."
+    },
+    {
+      "id": "ladder",
+      "text": "The ladder on wheels has rolled to a shelf nobody has looked at for a long time. A character climbs up."
+    },
+    {
+      "id": "empty-book",
+      "text": "One book on the shelf has only empty pages. The characters think about what should be written in it."
+    },
+    {
+      "id": "tiny-book",
+      "text": "Between two thick books stands one that is as small as a thumb. The characters wonder who it is for."
+    },
+    {
+      "id": "no-title",
+      "text": "A book has lost its cover, so nobody knows what it is called. The characters make up a title."
+    },
+    {
+      "id": "cushion-tower",
+      "text": "Somebody has built a tower of all the cushions. A character wants to know how high it can go."
+    },
+    {
+      "id": "smell",
+      "text": "A character opens an old book and says what it smells of. The others sniff too."
+    },
+    {
+      "id": "new-word",
+      "text": "A character has found a word in a book that it has never heard. It likes the sound of it."
+    },
+    {
+      "id": "last-page",
+      "text": "A character always reads the last page first. The others think that is the wrong way round."
+    },
+    {
+      "id": "whisper",
+      "text": "Everyone has been whispering for a while, and nobody remembers why."
+    },
+    {
+      "id": "pressed-flower",
+      "text": "A pressed flower falls out of a book. The characters wonder who put it there and when."
+    },
+    {
+      "id": "sorting",
+      "text": "The books are to be sorted, and each character suggests a different order: by colour, by size, by mood."
+    },
+    {
+      "id": "atlas",
+      "text": "An atlas lies open at a place none of the characters knows. They imagine what it is like there."
+    },
+    {
+      "id": "pictures-only",
+      "text": "A character found a book with pictures only and tells the others what happens in it."
+    },
+    {
+      "id": "tea-guest",
+      "text": "Each character says which figure from a story it would like to have tea with."
+    },
+    {
+      "id": "silent-reader",
+      "text": "A character reads to itself so quietly that only its lips move. The others try to guess the story."
+    },
+    {
+      "id": "missing-end",
+      "text": "A story in one of the books stops in the middle, because the last pages are missing. How might it end?"
+    },
+    {
+      "id": "readers-list",
+      "text": "In the back of a book is a list of everyone who read it before. The last line is still empty."
+    },
+    {
+      "id": "warm-spot",
+      "when": "day",
+      "text": "Sunlight falls on the window seat. A character has found the warmest spot and will not give it up."
+    },
+    {
+      "id": "top-shelf",
+      "when": "day",
+      "text": "A character blows the dust off the top shelf in the daylight, and now everyone has to sneeze."
+    },
+    {
+      "id": "evening-stories",
+      "when": "after-dusk",
+      "text": "The reading lamp is on, and outside it is dark. The characters say which stories are best in the evening."
+    },
+    {
+      "id": "moonlight",
+      "when": "after-dusk",
+      "text": "The moon shines on the window seat. A character says it is bright enough to read by, and tries."
+    }
+  ]
+}

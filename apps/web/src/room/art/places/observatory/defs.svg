@@ -1,0 +1,6 @@
+<clipPath id="obHatchClip"><path d="M640,216 L693,0 H907 L960,216 Z"/></clipPath>
+  <clipPath id="obWindowClip"><circle cx="215" cy="335" r="76"/></clipPath>
+  <clipPath id="obPhaseClip"><rect x="384" y="240" width="212" height="48" rx="6"/></clipPath>
+  <linearGradient id="obBeam" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFF6D6" stop-opacity=".95"/><stop offset="1" stop-color="#FFF6D6" stop-opacity=".2"/>
+  </linearGradient>

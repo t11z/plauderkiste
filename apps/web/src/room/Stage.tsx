@@ -13,6 +13,11 @@ export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';
 
 export const timeOfDay = (hour: number): TimeOfDay =>
   hour >= 6 && hour < 10 ? 'morning' : hour >= 10 && hour < 17 ? 'day' : hour >= 17 && hour < 21 ? 'evening' : 'night';
+/**
+ * After dusk, by the same hours the server uses for the occasions of a place (Appendix E): the dome
+ * of the observatory opens when the characters may speak of the stars, and not an hour before.
+ */
+export const afterDusk = (hour: number): boolean => hour >= 18 || hour < 6;
 
 /** Custom properties for the stylesheet. React sets them through the style object, which the content security policy allows. */
 const vars = (values: Record<`--${string}`, string>) => values as CSSProperties;

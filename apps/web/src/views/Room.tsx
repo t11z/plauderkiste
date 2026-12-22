@@ -11,7 +11,7 @@ import { History } from '../room/History.tsx';
 import { hasPlaceArt } from '../room/places.ts';
 import { useReader } from '../room/readAloud.ts';
 import { StarShop } from '../room/Shop.tsx';
-import { type Figures, pulse, Stage, timeOfDay } from '../room/Stage.tsx';
+import { afterDusk, type Figures, pulse, Stage, timeOfDay } from '../room/Stage.tsx';
 import { StarBurst } from '../room/Stars.tsx';
 import { type Cue, RoomSound, soundWanted } from '../room/sound.ts';
 import { type Gesture, useRoom } from '../room/useRoom.ts';
@@ -67,11 +67,13 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
   const [shopOpen, setShopOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [focusSignal, setFocusSignal] = useState(0);
-  const [tod, setTod] = useState(() => timeOfDay(new Date().getHours()));
+  const [hour, setHour] = useState(() => new Date().getHours());
+  const tod = timeOfDay(hour);
+  const dusk = afterDusk(hour) ? '' : undefined;
 
   // The window in the room shows the time of day outside.
   useEffect(() => {
-    const timer = window.setInterval(() => setTod(timeOfDay(new Date().getHours())), 5 * 60_000);
+    const timer = window.setInterval(() => setHour(new Date().getHours()), 5 * 60_000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -154,7 +156,15 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
 
   const onBuy = useCallback(
     async (thing: string) => {
-      await buy(thing);
+      await buy('thing', thing);
+      soundRef.current?.cue({ kind: 'bought' });
+    },
+    [buy],
+  );
+
+  const onOpenPlace = useCallback(
+    async (backdrop: string) => {
+      await buy('place', backdrop);
       soundRef.current?.cue({ kind: 'bought' });
     },
     [buy],
@@ -173,7 +183,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
 
   if (!snapshot) {
     return (
-      <main className="room-view" data-tod={tod} aria-busy="true">
+      <main className="room-view" data-tod={tod} data-dusk={dusk} aria-busy="true">
         <div className="stage-frame">
           <div className="stage" />
         </div>
@@ -187,7 +197,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
   const placeLook = hasPlaceArt(snapshot.place.art) ? snapshot.place.art : 'box-room';
 
   return (
-    <main className="room-view" data-tod={tod} data-place={placeLook} lang={roomLanguage}>
+    <main className="room-view" data-tod={tod} data-dusk={dusk} data-place={placeLook} lang={roomLanguage}>
       <div className="stage-frame">
         <Stage
           state={state}
@@ -250,7 +260,9 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
           board={snapshot.board}
           place={snapshot.place}
           cast={snapshot.cast}
+          stars={snapshot.stars}
           onConfirm={onMove}
+          onOpen={onOpenPlace}
           onClose={closeBoard}
           t={t}
         />

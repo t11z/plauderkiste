@@ -1,0 +1,134 @@
+{
+  "id": "observatory",
+  "number": 7,
+  "home": ["luna", "sputnik"],
+  "price": 40,
+  "art": "observatory",
+  "sky": "hatch",
+  "quests": ["what-if", "dream-catcher", "three-good-things", "fantasy-creature", "number-robot"],
+  "names": {
+    "en": "Observatory",
+    "de": "Sternwarte"
+  },
+  "description": "A round room under a dome: a big telescope, star charts on the wall, a model of the planets, a desk with the logbook. By day the dome is closed and the characters prepare for the night. After dusk it stands open to the sky.",
+  "occasions": [
+    {
+      "id": "planet-model",
+      "text": "A character gives the model of the planets a push, and one small ball turns the wrong way round."
+    },
+    {
+      "id": "logbook",
+      "text": "The logbook has an entry in handwriting nobody recognises. It says only: \"Seen it again.\""
+    },
+    {
+      "id": "blank-patch",
+      "text": "On the star chart is a patch where nothing is drawn. The characters decide what might be there."
+    },
+    {
+      "id": "new-planet",
+      "text": "The model of the planets has room for one more. Each character describes the planet it would add."
+    },
+    {
+      "id": "space-post",
+      "text": "A character wants to send a postcard into space and wonders what to write on it."
+    },
+    {
+      "id": "moon-trip",
+      "text": "A character is packing for a trip to the moon. The others say what must not be forgotten."
+    },
+    {
+      "id": "moon-jump",
+      "text": "A character jumps and comes down at once. It asks what it would be like to jump on the moon."
+    },
+    {
+      "id": "farthest",
+      "text": "A character asks what the farthest thing is that anyone has ever seen."
+    },
+    {
+      "id": "crank",
+      "text": "The crank that turns the dome squeaks a little tune. A character tries to hum along."
+    },
+    {
+      "id": "globe",
+      "text": "A small globe stands on the desk. A character spins it, stops it with a finger and asks who lives there."
+    },
+    {
+      "id": "star-number",
+      "text": "A star on the chart has only a number. The characters think it deserves a name."
+    },
+    {
+      "id": "steps",
+      "text": "A character counts the steps up to the telescope and gets a different number each time."
+    },
+    {
+      "id": "polish",
+      "when": "day",
+      "text": "The dome is closed. The characters polish the telescope and say what they hope to see tonight."
+    },
+    {
+      "id": "lens-cap",
+      "when": "day",
+      "text": "Someone looked through the telescope with the cap still on and reports having seen a very dark planet."
+    },
+    {
+      "id": "sunbeam",
+      "when": "day",
+      "text": "A thin beam of sunlight falls through the gap in the closed dome and wanders slowly across the floor."
+    },
+    {
+      "id": "yawn",
+      "when": "day",
+      "text": "Stargazers are tired by day. A character yawns, and soon everyone is yawning."
+    },
+    {
+      "id": "day-moon",
+      "when": "day",
+      "text": "A character claims the moon can sometimes be seen by day. The others are not sure."
+    },
+    {
+      "id": "day-stars",
+      "when": "day",
+      "text": "A character asks where the stars are during the day. Everyone has a different idea."
+    },
+    {
+      "id": "first-star",
+      "when": "after-dusk",
+      "text": "The first star is out. A character wonders who else is looking at it right now."
+    },
+    {
+      "id": "moon-shape",
+      "when": "after-dusk",
+      "text": "The moon looks different from yesterday. The characters say what it reminds them of tonight."
+    },
+    {
+      "id": "shooting-star",
+      "when": "after-dusk",
+      "text": "A shooting star crosses the open dome. Each character says whether it would tell its wish or keep it."
+    },
+    {
+      "id": "own-constellation",
+      "when": "after-dusk",
+      "text": "The characters join stars into a picture nobody has drawn before and give it a name."
+    },
+    {
+      "id": "blinking-light",
+      "when": "after-dusk",
+      "text": "One light in the sky blinks and moves slowly. The characters guess: a plane, a satellite, or someone waving."
+    },
+    {
+      "id": "counting",
+      "when": "after-dusk",
+      "text": "A character starts counting the stars and has to begin again each time somebody speaks."
+    },
+    {
+      "id": "quiet-dome",
+      "when": "after-dusk",
+      "text": "With the dome open it is very quiet. A character says what it can hear when everyone is still."
+    },
+    {
+      "id": "one-look",
+      "when": "after-dusk",
+      "text": "Everyone gets one look through the telescope. A character describes what it sees without saying what it is."
+    }
+  ]
+}

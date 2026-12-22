@@ -122,7 +122,10 @@ describe('room access', () => {
 
     rooms.markIntroduced(h.db, child.id, h.clock.now);
     const later = (await h.request('GET', `/api/room/${child.id}`, { cookie: device })).json();
-    expect(later.board).toMatchObject({ fresh: true, places: [{ id: 'box-room' }, {}, {}, {}] });
+    expect(later.board).toMatchObject({
+      fresh: true,
+      places: [{ id: 'box-room' }, {}, {}, {}, { open: false, price: 40 }, {}, {}, { id: 'garden' }],
+    });
     // Nothing of what the director reads about a place reaches the browser.
     expect(JSON.stringify(later)).not.toContain('occasion');
     expect(JSON.stringify(later)).not.toContain('oven');
@@ -553,6 +556,10 @@ describe('characters the parents exclude', () => {
       'Backstube',
       'Baumhaus',
       'Kutter im Hafen',
+      'Werkstatt',
+      'Leseecke',
+      'Sternwarte',
+      'Garten',
     ]);
     expect(overview.characters[0]).toEqual({
       id: 'bolle',

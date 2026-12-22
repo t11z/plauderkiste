@@ -298,12 +298,7 @@ describe('what the child bought', () => {
 });
 
 describe('a place that costs stars', () => {
-  const bakery = content.backdrops.get('bakery');
-  if (!bakery) throw new Error('The bakery is missing.');
-  const priced: Content = {
-    ...content,
-    backdrops: new Map([...content.backdrops, ['garden', { ...bakery, id: 'garden', number: 8, price: 40 }]]),
-  };
+  const priced = content;
   const board = () => stageView(priced, loadStage(db, priced, childId), 'de', true).board;
   const garden = () => board()?.places.find((place) => place.id === 'garden');
 

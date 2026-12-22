@@ -5,8 +5,19 @@ import boxRoomBack from './art/places/box-room/back.svg?raw';
 import boxRoomFront from './art/places/box-room/front.svg?raw';
 import cutterBack from './art/places/cutter/back.svg?raw';
 import cutterFront from './art/places/cutter/front.svg?raw';
+import gardenBack from './art/places/garden/back.svg?raw';
+import gardenFront from './art/places/garden/front.svg?raw';
+import observatoryBack from './art/places/observatory/back.svg?raw';
+import observatoryDefs from './art/places/observatory/defs.svg?raw';
+import observatoryFront from './art/places/observatory/front.svg?raw';
+import readingCornerBack from './art/places/reading-corner/back.svg?raw';
+import readingCornerDefs from './art/places/reading-corner/defs.svg?raw';
+import readingCornerFront from './art/places/reading-corner/front.svg?raw';
 import treeHouseBack from './art/places/tree-house/back.svg?raw';
 import treeHouseFront from './art/places/tree-house/front.svg?raw';
+import workshopBack from './art/places/workshop/back.svg?raw';
+import workshopDefs from './art/places/workshop/defs.svg?raw';
+import workshopFront from './art/places/workshop/front.svg?raw';
 
 /**
  * The drawings of the places a room can play in (specification section 15.3). All are built alike:
@@ -27,6 +38,10 @@ const PLACES: Record<string, PlaceArt> = {
   bakery: { back: bakeryBack, front: bakeryFront, defs: bakeryDefs },
   'tree-house': { back: treeHouseBack, front: treeHouseFront, defs: '' },
   cutter: { back: cutterBack, front: cutterFront, defs: '' },
+  workshop: { back: workshopBack, front: workshopFront, defs: workshopDefs },
+  'reading-corner': { back: readingCornerBack, front: readingCornerFront, defs: readingCornerDefs },
+  observatory: { back: observatoryBack, front: observatoryFront, defs: observatoryDefs },
+  garden: { back: gardenBack, front: gardenFront, defs: '' },
 };
 
 export const hasPlaceArt = (art: string): boolean => art in PLACES;

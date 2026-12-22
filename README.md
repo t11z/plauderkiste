@@ -11,7 +11,7 @@ Implementation proceeds in six phases ([specification, section 19](docs/SPECIFIC
 1. **Skeleton with sign-in.** An instance can be set up, parents sign in with passkeys, create child profiles and pair devices.
 2. **Room with director.** A child opens the room and talks with five characters: speech bubbles that fill word by word, reactions, a history, addressing one character. Parents connect a language model in the parent area; without one the room runs in a demo mode with prepared answers.
 
-3. **Backdrops and cast.** From the second visit on a signpost stands in the room. It opens a picture board on which the child picks one of four places (box room, bakery, tree house, cutter in the harbour) and seats three to seven characters. The characters take up the place when they greet and in quiet moments, and follow the child as soon as the child writes about something else. Parents can exclude characters per child.
+3. **Backdrops and cast.** From the second visit on a signpost stands in the room. It opens a picture board on which the child picks a place and seats three to seven characters. Four places are free: box room, bakery, tree house, cutter in the harbour. The characters take up the place when they greet and in quiet moments, and follow the child as soon as the child writes about something else. Parents can exclude characters per child.
 
 4. **Memory, protection, quests and stars.** When a visit ends, one model call writes down what the characters should still know: a short summary, lasting facts about the child, what is still open. The next greeting takes it up. Parents can reset a child's memory. When the director assesses a message as a serious worry, the room shows a calm card that points to trusted grown-ups and, where parents have set their country, to a checked child helpline (16 countries so far). Without a model the room remembers only where the child was last.
 
@@ -23,7 +23,9 @@ Implementation proceeds in six phases ([specification, section 19](docs/SPECIFIC
 
 Phase 6 has begun with the sound. The room has tones for sending, bubbles, reactions and stars, every character babbles in a voice of its own while its bubble fills, and three characters have recorded sounds for greeting, laughing, amazement, thinking, cheering and comforting. A button in the room switches the sound of the device off. Where the device has a voice of its own for the play language, a bubble can be read aloud; parents can take that button away.
 
-The remaining languages, characters and backdrops follow in the same phase. The quests and the star shop have been played with the demo mode only, not yet with a language model.
+Four more places can be opened on the picture board for 40 stars each: a workshop with a half-built machine, a reading corner, an observatory whose dome opens after dusk, and a garden.
+
+The remaining languages and characters follow in the same phase. The quests and the star shop have been played with the demo mode only, not yet with a language model.
 
 - [Specification](docs/SPECIFICATION.md)
 - [Appendix A: Quest catalogue](docs/appendix/quests.md)
