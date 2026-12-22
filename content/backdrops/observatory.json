@@ -9,7 +9,10 @@
   "names": {
     "en": "Observatory",
     "de": "Sternwarte",
-    "fr": "Observatoire"
+    "fr": "Observatoire",
+    "es": "Observatorio",
+    "pt": "Observatório",
+    "it": "Osservatorio"
   },
   "description": "A round room under a dome: a big telescope, star charts on the wall, a model of the planets, a desk with the logbook. By day the dome is closed and the characters prepare for the night. After dusk it stands open to the sky.",
   "occasions": [

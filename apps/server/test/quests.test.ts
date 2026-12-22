@@ -268,6 +268,11 @@ describe('words to type', () => {
     expect(judgeExact(french, 'Un, deux, trois: coffre, ouvre-toi!')).toBe('exact');
     expect(judgeExact(french, 'Un, deux, trois : coffre, ouvre-toi !')).toBe('exact');
     expect(judgeExact(french, 'Un, deux, trois coffre, ouvre-toi')).toBe('close');
+    // The mark Spanish opens an exclamation with may be typed or left out: not every keyboard has it.
+    const spanish = 'Uno, dos, tres: ¡cofre, ábrete otra vez!';
+    expect(judgeExact(spanish, 'Uno, dos, tres: cofre, ábrete otra vez!')).toBe('exact');
+    expect(judgeExact(spanish, 'Uno, dos, tres: ¡cofre, ábrete otra vez!')).toBe('exact');
+    expect(judgeExact(spanish, 'Uno, dos, tres: cofre, abrete otra vez')).toBe('close');
   });
 
   it('are close with other capitals or punctuation, or with a slip or two', () => {

@@ -48,6 +48,45 @@
         "Panier, piano, panier, piano.",
         "Fruits frais, fruits frits, fruits cuits, fruits crus."
       ]
+    },
+    "es": {
+      "name": "Trabalenguas",
+      "offer": "¡Me sé un trabalenguas que hace tropezar los dedos! ¿Puedes escribirlo sin equivocarte?",
+      "direction": "Un trabalenguas para escribir exactamente. Los personajes intentan decirlo y se enredan de una forma graciosa. Nadie tiene prisa, y un tropiezo es algo de lo que se ríen todos juntos.",
+      "targets": [
+        "Tres tristes tigres tragaban trigo en un trigal.",
+        "Pablito clavó un clavito. ¿Qué clavito clavó Pablito?",
+        "Erre con erre, guitarra. Erre con erre, barril.",
+        "Pepe Pecas pica papas con un pico.",
+        "Como poco coco como, poco coco compro.",
+        "Cuando cuentes cuentos, cuenta cuántos cuentos cuentas."
+      ]
+    },
+    "pt": {
+      "name": "Trava-língua",
+      "offer": "Eu sei um trava-língua que faz os dedos tropeçarem! Você consegue digitar sem errar?",
+      "direction": "Um trava-língua para digitar exatamente. Os personagens tentam dizer e se enrolam de um jeito engraçado. Ninguém tem pressa, e um tropeço é motivo para rir junto.",
+      "targets": [
+        "O rato roeu a roupa do rei de Roma.",
+        "Três pratos de trigo para três tigres tristes.",
+        "A aranha arranha a rã. A rã arranha a aranha.",
+        "O sabiá não sabia que o sábio sabia assobiar.",
+        "Um tigre, dois tigres, três tigres.",
+        "Casa suja, chão sujo."
+      ]
+    },
+    "it": {
+      "name": "Scioglilingua",
+      "offer": "Conosco uno scioglilingua che fa inciampare le dita! Riesci a scriverlo senza sbagliare?",
+      "direction": "Uno scioglilingua da scrivere esattamente. I personaggi provano a dirlo e si ingarbugliano in modo buffo. Nessuno ha fretta, e di uno sbaglio si ride insieme.",
+      "targets": [
+        "Trentatré trentini entrarono a Trento, tutti e trentatré trotterellando.",
+        "Sopra la panca la capra campa, sotto la panca la capra crepa.",
+        "Apelle, figlio di Apollo, fece una palla di pelle di pollo.",
+        "Tre tigri contro tre tigri.",
+        "Sul tagliere l’aglio taglia, non tagliare la tovaglia.",
+        "Sereno è, sereno sarà. Se non sarà sereno, si rasserenerà."
+      ]
     }
   }
 }

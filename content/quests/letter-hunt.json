@@ -27,6 +27,24 @@
       "offer": "Qui trouve un animal, un aliment et un prénom qui commencent par {variant}\u00a0?",
       "direction": "Une chasse aux mots qui commencent par la lettre {variant}\u00a0: d’abord un animal, puis un aliment, puis un prénom, un par contribution. Les personnages se réjouissent de chaque trouvaille et en ajoutent une à eux de temps en temps. Un mot qui commence par une autre lettre ne compte pas. Le personnage redit alors la lettre.",
       "variants": ["A", "B", "C", "D", "E", "F", "G", "H", "J", "L", "M", "N", "O", "P", "R", "S", "T", "V"]
+    },
+    "es": {
+      "name": "Caza de letras",
+      "offer": "¿Quién encuentra un animal, una comida y un nombre que empiecen con {variant}?",
+      "direction": "Una caza de palabras que empiezan con la letra {variant}: primero un animal, luego una comida, luego un nombre de persona, una por aporte. Los personajes se alegran con cada hallazgo y de vez en cuando agregan uno propio. Una palabra que empieza con otra letra no cuenta. El personaje entonces dice la letra una vez más.",
+      "variants": ["A", "B", "C", "D", "E", "F", "G", "H", "J", "L", "M", "N", "O", "P", "R", "S", "T", "V"]
+    },
+    "pt": {
+      "name": "Caça às letras",
+      "offer": "Quem encontra um bicho, uma comida e um nome que começam com {variant}?",
+      "direction": "Uma caça a palavras que começam com a letra {variant}: primeiro um bicho, depois uma comida, depois um nome de pessoa, uma por contribuição. Os personagens ficam contentes com cada achado e de vez em quando acrescentam um deles. Uma palavra que começa com outra letra não vale. O personagem então diz a letra mais uma vez.",
+      "variants": ["A", "B", "C", "D", "E", "F", "G", "I", "J", "L", "M", "O", "P", "R", "S", "T", "U", "V"]
+    },
+    "it": {
+      "name": "Caccia alle lettere",
+      "offer": "Chi trova un animale, un cibo e un nome che cominciano con {variant}?",
+      "direction": "Una caccia alle parole che cominciano con la lettera {variant}: prima un animale, poi un cibo, poi un nome di persona, una per contributo. I personaggi sono contenti di ogni scoperta e ogni tanto ne aggiungono una loro. Una parola che comincia con un’altra lettera non vale. Il personaggio allora ripete la lettera.",
+      "variants": ["A", "B", "C", "D", "F", "G", "I", "L", "M", "N", "O", "P", "R", "S", "T", "U", "V", "Z"]
     }
   }
 }

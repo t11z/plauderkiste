@@ -23,6 +23,21 @@
       "name": "Créature imaginaire",
       "offer": "Inventons un animal que personne n’a jamais vu\u00a0! Comment s’appelle-t-il\u00a0?",
       "direction": "L’enfant invente une créature en quatre étapes, une par contribution\u00a0: son nom, à quoi elle ressemble, ce qu’elle mange, et son super-pouvoir. Les personnages s’émerveillent et demandent le trait suivant, un seul à la fois. Ils ne répètent rien mot pour mot."
+    },
+    "es": {
+      "name": "Criatura fantástica",
+      "offer": "¡Inventemos un animal que nadie haya visto nunca! ¿Cómo se llama?",
+      "direction": "El niño o la niña inventa una criatura en cuatro pasos, uno por aporte: su nombre, cómo se ve, qué come y su superpoder. Los personajes se asombran y preguntan por el siguiente rasgo, uno a la vez. No repiten nada palabra por palabra."
+    },
+    "pt": {
+      "name": "Criatura fantástica",
+      "offer": "Vamos inventar um bicho que ninguém nunca viu! Como ele se chama?",
+      "direction": "A criança inventa uma criatura em quatro passos, um por contribuição: o nome, a aparência, o que ela come e o superpoder. Os personagens ficam admirados e perguntam pela próxima característica, uma de cada vez. Não repetem nada palavra por palavra."
+    },
+    "it": {
+      "name": "Creatura fantastica",
+      "offer": "Inventiamo un animale che nessuno ha mai visto! Come si chiama?",
+      "direction": "Il bambino o la bambina inventa una creatura in quattro passi, uno per contributo: il nome, l’aspetto, che cosa mangia e il suo superpotere. I personaggi si stupiscono e chiedono la caratteristica successiva, una alla volta. Non ripetono niente parola per parola."
     }
   }
 }

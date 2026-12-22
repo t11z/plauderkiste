@@ -47,6 +47,45 @@
         "Le bain est-il mieux que la douche\u00a0?",
         "Le petit déjeuner est-il le meilleur repas\u00a0?"
       ]
+    },
+    "es": {
+      "name": "¿Quién tiene razón?",
+      "offer": "¡No nos ponemos de acuerdo! {variant} Decide tú: ¿quién tiene razón?",
+      "direction": "Dos personajes de la sala discuten de forma amistosa: {variant} Cada uno defiende un lado. El niño o la niña decide quién tiene razón y dice por qué, luego responde a una objeción del otro lado, luego propone cómo pueden quedar contentos los dos. La discusión sigue siendo divertida y nunca se vuelve hiriente, y ambos aceptan el veredicto.",
+      "variants": [
+        "¿Los panqueques combinan con pescado?",
+        "¿Es mejor levantarse temprano o acostarse tarde?",
+        "¿Qué es mejor: el verano o el invierno?",
+        "¿Los calcetines tienen que ser iguales?",
+        "¿Es mejor un baño de tina o una ducha?",
+        "¿El desayuno es la mejor comida del día?"
+      ]
+    },
+    "pt": {
+      "name": "Quem tem razão?",
+      "offer": "A gente não consegue se entender! {variant} Você decide: quem tem razão?",
+      "direction": "Dois personagens da sala discutem de um jeito amigável: {variant} Cada um defende um lado. A criança decide quem tem razão e diz por quê, depois responde a uma objeção do outro lado, depois sugere como os dois podem ficar contentes. A discussão continua divertida e nunca fica maldosa, e os dois aceitam a decisão.",
+      "variants": [
+        "Panqueca combina com peixe?",
+        "É melhor acordar cedo ou dormir tarde?",
+        "O que é melhor: verão ou inverno?",
+        "As meias precisam ser iguais?",
+        "Banho de banheira é melhor que chuveiro?",
+        "O café da manhã é a melhor refeição do dia?"
+      ]
+    },
+    "it": {
+      "name": "Chi ha ragione?",
+      "offer": "Non riusciamo a metterci d’accordo! {variant} Decidi tu: chi ha ragione?",
+      "direction": "Due personaggi della stanza discutono in modo amichevole: {variant} Ognuno sostiene una parte. Il bambino o la bambina decide chi ha ragione e dice perché, poi risponde a un’obiezione dell’altra parte, poi propone come possono essere contenti tutti e due. La discussione resta divertente e non diventa mai cattiva, ed entrambi accettano il verdetto.",
+      "variants": [
+        "Le frittelle stanno bene con il pesce?",
+        "È meglio alzarsi presto o andare a letto tardi?",
+        "Che cosa è meglio: l’estate o l’inverno?",
+        "I calzini devono essere uguali?",
+        "Il bagno è meglio della doccia?",
+        "La colazione è il pasto migliore della giornata?"
+      ]
     }
   }
 }

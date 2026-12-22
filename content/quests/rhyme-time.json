@@ -27,6 +27,24 @@
       "offer": "Qu’est-ce qui rime avec {variant}\u00a0? Viens, on en fait un petit poème\u00a0!",
       "direction": "Un jeu de rimes autour du mot {variant}\u00a0: d’abord l’enfant trouve un mot qui rime, puis un autre, puis il écrit une courte ligne qui se termine par l’une des rimes. Les personnages ajoutent une ligne à eux, pour que deux ou trois lignes d’un petit poème se rassemblent. Un mot qui ne rime pas tout à fait est le bienvenu aussi.",
       "variants": ["chat", "souris", "bateau", "lune", "maison", "étoile"]
+    },
+    "es": {
+      "name": "Hora de rimar",
+      "offer": "¿Qué rima con {variant}? ¡Hagamos un poemita con eso!",
+      "direction": "Un juego de rimas en torno a la palabra {variant}: primero el niño o la niña encuentra una palabra que rime, luego otra, luego escribe un verso corto que termine en una de las rimas. Los personajes agregan un verso propio, para que se junten dos o tres versos de un pequeño poema. Una palabra que no rima del todo también es bienvenida.",
+      "variants": ["gato", "ratón", "luna", "sol", "flor", "estrella"]
+    },
+    "pt": {
+      "name": "Hora da rima",
+      "offer": "O que rima com {variant}? Vamos fazer um poeminha com isso!",
+      "direction": "Um jogo de rimas em torno da palavra {variant}: primeiro a criança acha uma palavra que rima, depois mais uma, depois escreve um verso curto que termina com uma das rimas. Os personagens acrescentam um verso deles, para que se juntem dois ou três versos de um pequeno poema. Uma palavra que não rima direitinho também é bem-vinda.",
+      "variants": ["gato", "lua", "flor", "balão", "janela", "bola"]
+    },
+    "it": {
+      "name": "L’ora delle rime",
+      "offer": "Che cosa fa rima con {variant}? Dai, ne facciamo una piccola poesia!",
+      "direction": "Un gioco di rime intorno alla parola {variant}: prima il bambino o la bambina trova una parola che fa rima, poi un’altra, poi scrive un verso breve che finisce con una delle rime. I personaggi aggiungono un loro verso, così si mettono insieme due o tre versi di una piccola poesia. Anche una parola che non fa proprio rima è benvenuta.",
+      "variants": ["gatto", "luna", "fiore", "stella", "mare", "topolino"]
     }
   }
 }

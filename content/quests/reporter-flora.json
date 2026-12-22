@@ -26,6 +26,21 @@
       "name": "Flora reporter",
       "offer": "Aujourd’hui, j’écris pour le journal de la forêt. Je peux t’interviewer sur une chose que tu fais très bien\u00a0?",
       "direction": "{host} est reporter et interviewe l’enfant sur un passe-temps ou sur quelque chose que l’enfant connaît bien. Si la mémoire en nomme un, {host} pose des questions sur celui-là. Sinon, {host} demande d’abord ce que l’enfant aime faire. Trois questions, une à la fois\u00a0: comment ça marche, ce qui est difficile, et un conseil pour les débutants. {host} note les mots spéciaux que l’enfant emploie et les trouve impressionnants."
+    },
+    "es": {
+      "name": "Reportera Flora",
+      "offer": "Hoy escribo para el periódico del bosque. ¿Te puedo entrevistar sobre algo que haces muy bien?",
+      "direction": "{host} es reportera y entrevista al niño o a la niña sobre un pasatiempo o algo que conoce bien. Si la memoria nombra uno, {host} pregunta por ese. Si no, {host} pregunta primero qué le gusta hacer. Tres preguntas, una a la vez: cómo funciona, qué es lo difícil y un consejo para principiantes. {host} anota las palabras especiales que oye y queda impresionada."
+    },
+    "pt": {
+      "name": "Repórter Flora",
+      "offer": "Hoje estou escrevendo para o jornal da floresta. Posso entrevistar você sobre algo que você faz muito bem?",
+      "direction": "{host} é repórter e entrevista a criança sobre um passatempo ou algo que a criança conhece bem. Se a memória cita um, {host} pergunta por esse. Se não, {host} pergunta primeiro o que a criança gosta de fazer. Três perguntas, uma de cada vez: como funciona, o que é difícil e uma dica para quem está começando. {host} anota as palavras especiais que a criança usa e fica impressionada com elas."
+    },
+    "it": {
+      "name": "Flora giornalista",
+      "offer": "Oggi scrivo per il giornale del bosco. Posso intervistarti su una cosa che sai fare benissimo?",
+      "direction": "{host} è giornalista e intervista il bambino o la bambina su un passatempo o su qualcosa che conosce bene. Se la memoria ne nomina uno, {host} chiede di quello. Altrimenti {host} chiede prima quale attività preferisce. Tre domande, una alla volta: come funziona, che cosa è difficile e un consiglio per chi comincia. {host} si segna le parole speciali che sente e ne resta colpita."
     }
   }
 }

@@ -48,6 +48,45 @@
         "Lune en haut et mer en bas\u00a0: coffre, montre-moi ça\u00a0!",
         "Grince, craque, saute et danse\u00a0: coffre, donne-moi ma chance\u00a0!"
       ]
+    },
+    "es": {
+      "name": "Hechizo mágico",
+      "offer": "¡Encontré un viejo cofre del tesoro! Solo se abre si alguien escribe el hechizo mágico sin errores. ¿Lo intentas?",
+      "direction": "Un cofre del tesoro se abre solo cuando el hechizo mágico se escribe exactamente, con cada letra, cada coma y los signos de exclamación. {host} le pone emoción. Lo que hay en el cofre es algo pequeño y gracioso que va bien con {host}. Nunca es dinero ni nada que se pueda comprar.",
+      "targets": [
+        "¡Abracadabra, cofre, ábrete ya!",
+        "Uno, dos, tres: ¡cofre, ábrete otra vez!",
+        "¡Pin, pon, tapa y candado, ábrete, cofre encantado!",
+        "Tic, tac, clic, clac: ¡ábrete, candado, ya!",
+        "Estrellas arriba y abajo el mar: ¡cofre, déjame mirar!",
+        "¡Cruje, rechina, salta y gira: cofre, ábrete y mira!"
+      ]
+    },
+    "pt": {
+      "name": "Feitiço mágico",
+      "offer": "Achei um velho baú do tesouro! Ele só abre se alguém digitar o feitiço mágico certinho. Quer tentar?",
+      "direction": "Um baú do tesouro só abre quando o feitiço mágico é digitado exatamente, com cada letra, cada vírgula e o ponto de exclamação. {host} faz suspense. O que está no baú é uma coisa pequena e engraçada que combina com {host}. Nunca é dinheiro nem nada que se possa comprar.",
+      "targets": [
+        "Abracadabra, baú, abra já!",
+        "Um, dois, três: baú, abra de uma vez!",
+        "Pirlimpimpim, tampa e cadeado, abra para mim!",
+        "Tique, taque, clique, claque: abra, cadeado, sem um baque!",
+        "Estrelas no céu e ondas no mar: baú, deixe eu olhar!",
+        "Range, estala, pula e dança: baú, abra com confiança!"
+      ]
+    },
+    "it": {
+      "name": "Formula magica",
+      "offer": "Ho trovato un vecchio forziere! Si apre solo se qualcuno scrive la formula magica senza errori. Ci provi?",
+      "direction": "Un forziere si apre solo quando la formula magica viene scritta esattamente, con ogni lettera, ogni virgola e il punto esclamativo. {host} crea suspense. Nel forziere c’è qualcosa di piccolo e buffo che sta bene con {host}. Non sono mai soldi né qualcosa che si possa comprare.",
+      "targets": [
+        "Abracadabra, forziere, apriti!",
+        "Uno, due, tre: forziere, apriti per me!",
+        "Ambarabà ciccì coccò, il forziere aprirò!",
+        "Tic, tac, clic, clac: lucchetto, apriti, zac!",
+        "Stelle in cielo e onde in mare: forziere, fammi guardare!",
+        "Scricchiola, cigola, salta e gira: forziere, apriti e respira!"
+      ]
     }
   }
 }

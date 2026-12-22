@@ -23,6 +23,21 @@
       "name": "Trouver un nom",
       "offer": "J’ai quelque chose de tout nouveau, et ça n’a pas encore de nom. Tu m’aides à en trouver un\u00a0?",
       "direction": "{host} a quelque chose de nouveau qui va bien avec {host} et qui a encore besoin d’un nom\u00a0: pour un boulanger un gâteau, pour un marin un bateau, pour un robot une machine. L’enfant propose des noms, trois en tout. Les personnages aiment chaque proposition et demandent ce qu’un nom veut dire ou à quoi il ressemblerait sur une pancarte. À la fin, {host} choisit l’un des noms de l’enfant. Les noms commencent par une majuscule, et les personnages les écrivent ainsi."
+    },
+    "es": {
+      "name": "Buscar un nombre",
+      "offer": "Tengo algo nuevecito y todavía no tiene nombre. ¿Me ayudas a encontrar uno?",
+      "direction": "{host} tiene algo nuevo que va bien con {host} y que todavía necesita un nombre: para un panadero un pastel, para un marinero un barco, para un robot una máquina. El niño o la niña propone nombres, tres en total. A los personajes les gusta cada propuesta y preguntan qué significa un nombre o cómo se vería en un letrero. Al final {host} elige uno de los nombres propuestos. Los nombres empiezan con mayúscula, y los personajes los escriben así."
+    },
+    "pt": {
+      "name": "Escolher um nome",
+      "offer": "Tenho uma coisa novinha em folha, e ela ainda não tem nome. Você me ajuda a achar um?",
+      "direction": "{host} tem uma coisa nova que combina com {host} e que ainda precisa de um nome: para um padeiro um bolo, para um marinheiro um barco, para um robô uma máquina. A criança sugere nomes, três ao todo. Os personagens gostam de cada sugestão e perguntam o que um nome quer dizer ou como ficaria numa placa. No fim {host} escolhe um dos nomes da criança. Nomes começam com letra maiúscula, e os personagens escrevem assim."
+    },
+    "it": {
+      "name": "Trovare un nome",
+      "offer": "Ho una cosa nuova di zecca, e non ha ancora un nome. Mi aiuti a trovarne uno?",
+      "direction": "{host} ha qualcosa di nuovo che sta bene con {host} e che ha ancora bisogno di un nome: per un fornaio una torta, per un marinaio una barca, per un robot una macchina. Il bambino o la bambina propone dei nomi, tre in tutto. Ai personaggi piace ogni proposta e chiedono che cosa significa un nome o come starebbe su un cartello. Alla fine {host} sceglie uno dei nomi proposti. I nomi cominciano con la maiuscola, e i personaggi li scrivono così."
     }
   }
 }

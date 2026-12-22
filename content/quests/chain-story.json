@@ -23,6 +23,21 @@
       "name": "Histoire à la chaîne",
       "offer": "On raconte une histoire ensemble\u00a0? Je commence, et tu écris la phrase suivante.",
       "direction": "Une histoire racontée à tour de rôle\u00a0: un personnage commence par une phrase, l’enfant écrit la suivante, un personnage en ajoute une, et ainsi de suite jusqu’à quatre phrases de l’enfant. Les personnages reprennent ce que l’enfant a écrit et ne le contredisent jamais. Chacun de leurs tours tient en une phrase et se termine de façon ouverte, pour que l’enfant puisse continuer."
+    },
+    "es": {
+      "name": "Cuento en cadena",
+      "offer": "¿Contamos un cuento entre todos? Yo empiezo y tú escribes la siguiente frase.",
+      "direction": "Un cuento contado por turnos: un personaje empieza con una frase, el niño o la niña escribe la siguiente, un personaje agrega otra, y así hasta que haya escrito cuatro frases. Los personajes retoman lo que escribió y nunca lo contradicen. Cada turno de ellos es una sola frase y termina abierto, para que el cuento pueda seguir."
+    },
+    "pt": {
+      "name": "História em corrente",
+      "offer": "Vamos contar uma história juntos? Eu começo, e você escreve a próxima frase.",
+      "direction": "Uma história contada em turnos: um personagem começa com uma frase, a criança escreve a seguinte, um personagem acrescenta outra, e assim por diante, até quatro frases da criança. Os personagens retomam o que a criança escreveu e nunca passam por cima. Cada turno deles é uma só frase e termina em aberto, para que a criança possa continuar."
+    },
+    "it": {
+      "name": "Storia a catena",
+      "offer": "Raccontiamo una storia insieme? Comincio io, e tu scrivi la frase dopo.",
+      "direction": "Una storia raccontata a turni: un personaggio comincia con una frase, il bambino o la bambina scrive la successiva, un personaggio ne aggiunge una, e così via fino a quattro frasi sue. I personaggi riprendono quello che ha scritto e non lo scavalcano mai. Ogni loro turno è una sola frase e finisce aperto, così la storia può andare avanti."
     }
   }
 }

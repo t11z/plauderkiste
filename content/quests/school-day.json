@@ -28,6 +28,21 @@
       "name": "Journée d’école",
       "offer": "Comment était l’école aujourd’hui\u00a0? Quel était le meilleur moment, et le plus bête\u00a0?",
       "direction": "Les personnages veulent entendre parler de la journée d’école de l’enfant\u00a0: d’abord le meilleur moment, puis quelque chose d’agaçant ou de bête, puis un détail de plus. Ils écoutent, sont curieux et réagissent à ce qui a été raconté. S’il n’y avait pas école aujourd’hui, ils posent plutôt des questions sur la journée. Personne ne demande le nom de l’école ou d’un enseignant, ni les notes."
+    },
+    "es": {
+      "name": "Día de escuela",
+      "offer": "¿Cómo te fue hoy en la escuela? ¿Qué fue lo mejor y qué fue lo más tonto?",
+      "direction": "Los personajes quieren saber del día de escuela: primero lo mejor, luego algo que fue molesto o tonto, luego un detalle más. Escuchan, sienten curiosidad y reaccionan a lo que se contó. Si hoy no hubo escuela, preguntan por el día. Nadie pregunta por el nombre de la escuela o de una maestra o un maestro, ni por las calificaciones."
+    },
+    "pt": {
+      "name": "Dia de escola",
+      "offer": "Como foi a escola hoje? O que foi o mais legal e o que foi o mais bobo?",
+      "direction": "Os personagens querem saber como foi o dia de escola da criança: primeiro o mais legal, depois uma coisa chata ou boba, depois mais um detalhe. Eles escutam, ficam curiosos e reagem ao que foi contado. Se hoje não teve aula, perguntam pelo dia. Ninguém pergunta o nome da escola nem de professoras ou professores, nem as notas."
+    },
+    "it": {
+      "name": "Giornata di scuola",
+      "offer": "Com’è andata oggi a scuola? Qual è stata la cosa più bella, e quale la più sciocca?",
+      "direction": "I personaggi vogliono sapere della giornata di scuola: prima la cosa più bella, poi qualcosa di fastidioso o di sciocco, poi un altro dettaglio. Ascoltano, sono curiosi e reagiscono a quello che viene raccontato. Se oggi non c’era scuola, chiedono della giornata. Nessuno chiede il nome della scuola o di un insegnante, né i voti."
     }
   }
 }

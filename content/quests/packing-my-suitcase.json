@@ -23,6 +23,21 @@
       "name": "Je fais ma valise",
       "offer": "Je fais ma valise et j’emporte une brosse à dents. À toi\u00a0: redis ma chose et ajoute la tienne\u00a0!",
       "direction": "Le jeu de la liste qui grandit\u00a0: chaque tour répète toute la liste et ajoute une chose. Un personnage commence avec une chose. L’enfant écrit la liste plus une nouvelle chose, un personnage répète le tout et en ajoute une autre, et ainsi de suite pendant trois tours de l’enfant. Si l’enfant oublie quelque chose, le personnage le remet discrètement, sans en faire une histoire."
+    },
+    "es": {
+      "name": "Hago mi maleta",
+      "offer": "Hago mi maleta y llevo un cepillo de dientes. Ahora tú: ¡di lo mío y agrega algo tuyo!",
+      "direction": "El juego de la lista que crece: cada turno repite toda la lista y agrega una cosa. Un personaje empieza con una cosa. El niño o la niña escribe la lista más una cosa nueva, un personaje repite todo y agrega otra, y así durante tres turnos suyos. Si se le olvida algo, el personaje lo vuelve a meter sin darle importancia."
+    },
+    "pt": {
+      "name": "Arrumando a mala",
+      "offer": "Vou arrumar a mala e levar uma escova de dentes. Agora você: diga a minha coisa e junte uma sua!",
+      "direction": "O jogo da lista que cresce: cada vez se repete a lista inteira e se acrescenta uma coisa. Um personagem começa com uma coisa. A criança escreve a lista e mais uma coisa nova, um personagem repete tudo e acrescenta outra, e assim por três vezes da criança. Se a criança esquecer alguma coisa, o personagem a coloca de volta sem fazer caso disso."
+    },
+    "it": {
+      "name": "Faccio la valigia",
+      "offer": "Faccio la valigia e ci metto uno spazzolino. Ora tocca a te: di’ la mia cosa e aggiungine una tua!",
+      "direction": "Il gioco della lista che cresce: ogni turno ripete tutta la lista e aggiunge una cosa. Un personaggio comincia con una cosa. Il bambino o la bambina scrive la lista più una cosa nuova, un personaggio ripete tutto e ne aggiunge un’altra, e così via per tre turni suoi. Se dimentica qualcosa, il personaggio la rimette dentro senza farlo notare."
     }
   }
 }

@@ -174,6 +174,171 @@
           "a": ["rhume", "froid"]
         }
       ]
+    },
+    "es": {
+      "name": "Adivinanzas",
+      "offer": "Me sé unas adivinanzas que nadie aquí pudo resolver. ¿Quieres intentarlo?",
+      "direction": "Tres adivinanzas seguidas. {host} está feliz con sus adivinanzas y se emociona cuando el niño o la niña resuelve una. Un intento equivocado es un buen intento: {host} da una pequeña pista y, después del segundo intento, simplemente dice la respuesta y sigue.",
+      "rounds": [
+        {
+          "q": "¿Qué tiene agujas pero no pincha?",
+          "a": ["reloj"]
+        },
+        {
+          "q": "¿Qué hay que romper antes de poder usarlo?",
+          "a": ["huevo", "huevos"]
+        },
+        {
+          "q": "¿Qué se moja más mientras más seca?",
+          "a": ["toalla"]
+        },
+        {
+          "q": "¿Qué tiene muchos dientes pero no muerde?",
+          "a": ["peine", "sierra", "ajo", "cierre"]
+        },
+        {
+          "q": "¿Qué se abre cuando cae la lluvia?",
+          "a": ["paraguas", "sombrilla"]
+        },
+        {
+          "q": "¿Qué tiene un ojo pero no puede ver?",
+          "a": ["aguja"]
+        },
+        {
+          "q": "¿Qué está lleno de agujeros y aun así guarda agua?",
+          "a": ["esponja"]
+        },
+        {
+          "q": "¿Qué tiene cuello pero no tiene cabeza?",
+          "a": ["botella", "camisa"]
+        },
+        {
+          "q": "¿Qué tiene patas pero no puede caminar?",
+          "a": ["mesa", "silla", "cama"]
+        },
+        {
+          "q": "¿Qué sube y baja sin moverse de su lugar?",
+          "a": ["escalera", "escaleras"]
+        },
+        {
+          "q": "¿Qué tiene hojas pero no es un árbol?",
+          "a": ["libro", "cuaderno"]
+        },
+        {
+          "q": "Blanca por dentro, verde por fuera. Si quieres que te lo diga, espera.",
+          "a": ["pera"]
+        }
+      ]
+    },
+    "pt": {
+      "name": "O que é, o que é?",
+      "offer": "Eu sei umas charadas que ninguém aqui conseguiu resolver. Quer tentar?",
+      "direction": "Três charadas seguidas. {host} adora suas charadas e vibra quando a criança resolve uma. Um palpite errado é um bom palpite: {host} dá uma pequena dica e, depois do segundo palpite, simplesmente diz a resposta e segue em frente.",
+      "rounds": [
+        {
+          "q": "O que é que anda o dia todo sem sair do lugar?",
+          "a": ["relógio"]
+        },
+        {
+          "q": "O que precisa ser quebrado antes de ser usado?",
+          "a": ["ovo", "ovos"]
+        },
+        {
+          "q": "O que é que quanto mais seca, mais molhada fica?",
+          "a": ["toalha"]
+        },
+        {
+          "q": "O que é que tem muitos dentes mas não morde?",
+          "a": ["pente", "serra", "alho", "zíper", "ziper"]
+        },
+        {
+          "q": "O que é que se abre quando o céu começa a chorar?",
+          "a": ["guarda-chuva", "sombrinha"]
+        },
+        {
+          "q": "O que é que tem coroa mas não é rei?",
+          "a": ["abacaxi"]
+        },
+        {
+          "q": "O que é que é cheio de furos e mesmo assim segura água?",
+          "a": ["esponja"]
+        },
+        {
+          "q": "O que é que tem pescoço mas não tem cabeça?",
+          "a": ["garrafa"]
+        },
+        {
+          "q": "O que é que tem pés mas não anda?",
+          "a": ["mesa", "cadeira", "cama"]
+        },
+        {
+          "q": "O que é que tem asa mas não voa?",
+          "a": ["xícara", "xicara", "caneca", "bule", "panela"]
+        },
+        {
+          "q": "O que é que tem folhas mas não é árvore?",
+          "a": ["livro", "caderno"]
+        },
+        {
+          "q": "O que é que cai em pé e corre deitado?",
+          "a": ["chuva"]
+        }
+      ]
+    },
+    "it": {
+      "name": "Indovinelli",
+      "offer": "Conosco degli indovinelli che qui nessuno ha saputo risolvere. Vuoi provare?",
+      "direction": "Tre indovinelli di fila. {host} adora i suoi indovinelli ed esulta quando il bambino o la bambina ne risolve uno. Un tentativo sbagliato è un buon tentativo: {host} dà un piccolo indizio e, dopo il secondo tentativo, dice semplicemente la risposta e va avanti.",
+      "rounds": [
+        {
+          "q": "Che cosa cammina tutto il giorno senza muoversi?",
+          "a": ["orologio", "sveglia"]
+        },
+        {
+          "q": "Che cosa bisogna rompere prima di usarlo?",
+          "a": ["uovo", "uova"]
+        },
+        {
+          "q": "Più è caldo, più è fresco. Che cos’è?",
+          "a": ["pane"]
+        },
+        {
+          "q": "Che cosa ha tanti denti ma non morde?",
+          "a": ["pettine", "sega", "cerniera", "zip"]
+        },
+        {
+          "q": "Che cosa si apre quando cade la pioggia?",
+          "a": ["ombrello"]
+        },
+        {
+          "q": "Che cosa ha un cappello e un piede solo?",
+          "a": ["fungo"]
+        },
+        {
+          "q": "Che cosa è pieno di buchi ma trattiene l’acqua?",
+          "a": ["spugna"]
+        },
+        {
+          "q": "Che cosa ha il collo ma non ha la testa?",
+          "a": ["bottiglia"]
+        },
+        {
+          "q": "Che cosa ha le gambe ma non cammina?",
+          "a": ["tavolo", "sedia", "letto"]
+        },
+        {
+          "q": "Che cosa sale e scende ma resta sempre ferma?",
+          "a": ["scala"]
+        },
+        {
+          "q": "Che cosa ha un letto ma non dorme mai?",
+          "a": ["fiume"]
+        },
+        {
+          "q": "Che cosa si prende ma non si lancia mai?",
+          "a": ["raffreddore"]
+        }
+      ]
     }
   }
 }

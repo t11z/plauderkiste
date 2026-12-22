@@ -27,6 +27,21 @@
       "name": "Week-end",
       "offer": "Qu’as-tu fait ce week-end\u00a0? Une sortie, une visite, un jeu\u00a0?",
       "direction": "Les personnages veulent entendre parler du week-end de l’enfant\u00a0: ce qui s’est passé, qui était là, et quel a été le moment le plus drôle. Une question à la fois, et ils réagissent à ce qui a été raconté. Les prénoms des amis et de la famille ne posent pas de problème. Personne ne demande où quelqu’un habite."
+    },
+    "es": {
+      "name": "Fin de semana",
+      "offer": "¿Qué hiciste el fin de semana? ¿Un paseo, una visita, un juego?",
+      "direction": "Los personajes quieren saber del fin de semana: qué pasó, quién estuvo y cuál fue el momento más divertido. Una pregunta a la vez, y reaccionan a lo que se contó. Los nombres de pila de amigos y familiares están bien. Nadie pregunta dónde vive alguien."
+    },
+    "pt": {
+      "name": "Fim de semana",
+      "offer": "O que você fez no fim de semana? Um passeio, uma visita, uma brincadeira?",
+      "direction": "Os personagens querem saber do fim de semana da criança: o que aconteceu, quem estava lá e qual foi o momento mais engraçado. Uma pergunta de cada vez, e eles reagem ao que foi contado. Primeiros nomes de amigos e da família podem aparecer. Ninguém pergunta onde alguém mora."
+    },
+    "it": {
+      "name": "Fine settimana",
+      "offer": "Che cosa hai fatto nel fine settimana? Una gita, una visita, un gioco?",
+      "direction": "I personaggi vogliono sapere del fine settimana: che cosa è successo, chi c’era e qual è stato il momento più divertente. Una domanda alla volta, e reagiscono a quello che viene raccontato. I nomi di battesimo di amici e familiari vanno bene. Nessuno chiede dove abita qualcuno."
     }
   }
 }

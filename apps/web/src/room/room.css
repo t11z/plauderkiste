@@ -4217,11 +4217,13 @@
   font: 400 18px / 1.35 var(--font-body);
   color: var(--berry-deep);
 }
+/* A label that is longer in another language breaks into a second line instead of leaving the counter. */
 .shop-take,
 .shop-do {
   flex: none;
+  max-width: 100%;
   min-height: 60px;
-  padding: 0 22px;
+  padding: 6px 22px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4230,7 +4232,8 @@
   border: 0;
   border-bottom: 6px solid var(--sun-deep);
   border-radius: 20px;
-  font: 800 23px / 1 var(--font-display);
+  font: 800 23px / 1.1 var(--font-display);
+  text-align: start;
   color: var(--ink);
   cursor: pointer;
 }

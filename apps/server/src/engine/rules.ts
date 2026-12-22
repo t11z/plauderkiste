@@ -172,14 +172,17 @@ export function hasCatchphrase(text: string, phrases: readonly string[]): boolea
  * Takes the phrases out where a sentence opens with one, together with the punctuation behind
  * them, and lets the sentence begin with what follows. A phrase in the middle of a sentence stays:
  * nothing can be cut there without breaking the sentence. So does a line that is nothing else.
+ * Spanish opens an exclamation and a question with a mark of its own: it goes with the phrase
+ * where the phrase closes it ("¡Bip! Hola."), and stays where the sentence runs on ("¡Bip, hola!").
  */
 export function withoutCatchphrase(text: string, phrases: readonly string[], locale: string): string {
   if (phrases.length === 0) return text;
   // A phrase said twice in a row ("Beep beep!") goes as a whole.
-  const opening = new RegExp(`(^|[.!?…]\\s+)(?:${phraseSource(phrases)}[\\s.!?,;:…-]*)+(\\p{L})?`, 'giu');
+  const opening = new RegExp(`(^|[.!?…]\\s+)([¡¿]?)((?:${phraseSource(phrases)}[\\s.!?,;:…-]*)+)(\\p{L})?`, 'giu');
   const result = text
-    .replace(opening, (_match, before: string, next: string | undefined) => {
-      return before + (next ?? '').toLocaleUpperCase(locale);
+    .replace(opening, (_match, before: string, mark: string, said: string, next: string | undefined) => {
+      const open = /[!?]/.test(said) ? '' : mark;
+      return before + open + (next ?? '').toLocaleUpperCase(locale);
     })
     .trim();
   return result || text;

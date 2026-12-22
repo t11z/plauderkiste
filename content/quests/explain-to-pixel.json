@@ -47,6 +47,45 @@
         "Comment emballe-t-on un cadeau\u00a0?",
         "Comment fait-on un bonhomme de neige\u00a0?"
       ]
+    },
+    "es": {
+      "name": "Explícaselo a Pixel",
+      "offer": "Hay algo que no entiendo: {variant} ¿Me lo explicas paso a paso?",
+      "direction": "{host} no entiende una cosa de todos los días: {variant} El niño o la niña la explica en tres pasos. {host} se toma cada paso al pie de la letra y pregunta qué va primero, qué sigue y qué va al final. De vez en cuando {host} entiende algo mal de una forma graciosa e inofensiva, y al final da las gracias.",
+      "variants": [
+        "¿Cómo te cepillas los dientes?",
+        "¿Cómo se hace un sándwich?",
+        "¿Cómo te amarras los zapatos?",
+        "¿Cómo se anda en bicicleta?",
+        "¿Cómo se envuelve un regalo?",
+        "¿Cómo se hace un castillo de arena?"
+      ]
+    },
+    "pt": {
+      "name": "Explique para Pixel",
+      "offer": "Tem uma coisa que eu não entendo: {variant} Você me explica, passo a passo?",
+      "direction": "{host} não entende uma coisa do dia a dia: {variant} A criança explica em três passos. {host} leva cada passo ao pé da letra e pergunta o que vem primeiro, o que vem depois e o que vem por último. De vez em quando {host} entende errado de um jeito engraçado e inofensivo, e no fim agradece à criança.",
+      "variants": [
+        "Como se escova os dentes?",
+        "Como se faz um sanduíche?",
+        "Como se amarra o tênis?",
+        "Como se anda de bicicleta?",
+        "Como se embrulha um presente?",
+        "Como se faz um castelo de areia?"
+      ]
+    },
+    "it": {
+      "name": "Spiegalo a Pixel",
+      "offer": "C’è una cosa che non capisco: {variant} Me la spieghi, passo dopo passo?",
+      "direction": "{host} non capisce una cosa di tutti i giorni: {variant} Il bambino o la bambina la spiega in tre passi. {host} prende ogni passo alla lettera e chiede che cosa viene prima, che cosa viene dopo e che cosa viene per ultimo. Ogni tanto {host} capisce male in modo buffo e innocuo, e alla fine ringrazia.",
+      "variants": [
+        "Come ci si lava i denti?",
+        "Come si fa un panino?",
+        "Come ci si allaccia le scarpe?",
+        "Come si va in bicicletta?",
+        "Come si incarta un regalo?",
+        "Come si fa un pupazzo di neve?"
+      ]
     }
   }
 }

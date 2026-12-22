@@ -9,7 +9,10 @@
   "names": {
     "en": "Bakery",
     "de": "Backstube",
-    "fr": "Boulangerie"
+    "fr": "Boulangerie",
+    "es": "Panadería",
+    "pt": "Padaria",
+    "it": "Panetteria"
   },
   "description": "Bolle's bakery: a big oven, sacks of flour, a long table, trays cooling by the shop window, shelves full of jars. It smells of fresh bread.",
   "occasions": [

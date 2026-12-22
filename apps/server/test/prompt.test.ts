@@ -217,11 +217,12 @@ describe('the prompt', () => {
   });
 
   it('rations no catchphrases while the cards are not written in the play language', () => {
-    const portuguese = { ...child, language: 'pt' as const };
-    const { prompt, rested, system } = build({ type: 'child-wrote', to: null }, [line('mimi', 'Um gato!')], portuguese);
+    const turkish = { ...child, language: 'tr' as const };
+    const { prompt, rested, system } = build({ type: 'child-wrote', to: null }, [line('mimi', 'Bir kedi!')], turkish);
     expect(prompt).not.toContain('# Catchphrases in this scene');
     expect(rested.size).toBe(0);
-    expect(catchphrasesOf(cast, 'pt').get('mimi')).toEqual([]);
+    expect(catchphrasesOf(cast, 'tr').get('mimi')).toEqual([]);
+    expect(catchphrasesOf(cast, 'pt').get('mimi')).toEqual(['Ahn']);
     expect(catchphrasesOf(cast, 'en').get('mimi')).toEqual(['Um']);
     expect(system).toContain('Without such a section, at most one bubble of a scene has a catchphrase.');
   });

@@ -27,6 +27,24 @@
       "offer": "Je connais une histoire bien trop longue pour un seul jour. On en écrit un chapitre aujourd’hui\u00a0?",
       "offerNext": "Notre histoire n’est pas encore finie\u00a0! On écrit le chapitre suivant aujourd’hui\u00a0?",
       "direction": "Une histoire en chapitres, un par jour, écrite ensemble. Le chapitre d’aujourd’hui a trois contributions de l’enfant\u00a0: comment il commence ou continue, ce qui se passe ensuite, et une surprise. Les personnages tissent dans l’histoire ce que l’enfant écrit et terminent le chapitre sur une question ouverte, en promettant que cela continue la prochaine fois."
+    },
+    "es": {
+      "name": "Continuará",
+      "offer": "Me sé una historia demasiado larga para un solo día. ¿Escribimos hoy un capítulo?",
+      "offerNext": "¡Nuestra historia todavía no termina! ¿Escribimos hoy el siguiente capítulo?",
+      "direction": "Una historia por capítulos, uno por día, escrita entre todos. El capítulo de hoy tiene tres aportes del niño o la niña: cómo empieza o cómo sigue, qué pasa después y una sorpresa. Los personajes van tejiendo en la historia lo que escribe y cierran el capítulo con una pregunta abierta, con la promesa de que la próxima vez continúa."
+    },
+    "pt": {
+      "name": "Continua",
+      "offer": "Eu sei uma história comprida demais para um dia só. Vamos escrever um capítulo hoje?",
+      "offerNext": "Nossa história ainda não acabou! Vamos escrever o próximo capítulo hoje?",
+      "direction": "Uma história em capítulos, um por dia, escrita em conjunto. O capítulo de hoje tem três contribuições da criança: como começa ou continua, o que acontece depois e uma surpresa. Os personagens vão tecendo na história o que a criança escreve e terminam o capítulo com uma pergunta em aberto, com a promessa de que continua na próxima vez."
+    },
+    "it": {
+      "name": "Continua",
+      "offer": "Conosco una storia troppo lunga per un giorno solo. Ne scriviamo un capitolo oggi?",
+      "offerNext": "La nostra storia non è ancora finita! Scriviamo oggi il prossimo capitolo?",
+      "direction": "Una storia a capitoli, uno al giorno, scritta insieme. Il capitolo di oggi ha tre contributi del bambino o della bambina: come comincia o come va avanti, che cosa succede poi e una sorpresa. I personaggi intrecciano nella storia quello che scrive e chiudono il capitolo con una domanda aperta, con la promessa che la prossima volta si continua."
     }
   }
 }
