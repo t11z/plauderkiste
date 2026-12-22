@@ -924,7 +924,7 @@ Shared rig conventions (naming of parts, pivot points, colour variables) keep th
 
 - **A habit each.** A character that is doing nothing else shows its habit every 18 to 42 seconds. Luna looks up at the sky, Zipp jogs on the spot, Okto beats the drum, Gigi waters, Hugo ticks an entry off his list.
 - **Things that stand.** A character may bring something that stands on the floor and stays there when the character hops: the telescope beside Luna, the drum under Okto, the chest of drawers under Hugo.
-- **Centred on the spot.** Luna's telescope and Zipp's tail reach far to one side. These two drawings stand a little off their spot, so that the whole figure is centred there and keeps its distance to the neighbours and to the signpost.
+- **Centred on the spot.** Luna's telescope and Zipp's tail reach far to one side. These two drawings stand a little off their spot, so that the whole figure is centred there and keeps its distance to the neighbours. The row itself keeps more distance to the right edge of the room than to the left, because the signpost stands there.
 - **Glasses.** Luna wears her own. Glasses from the star shop take their place: two pairs on one beak read as a mistake.
 
 **Style sample before series production:** before all 20 characters are made, there is a style sample with three characters in the room, including animation, speech bubbles and voices. The rest follow only after sign-off by the project owner. The style sample yields a short style guide (palette, stroke weights, typeface).

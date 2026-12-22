@@ -154,10 +154,12 @@ export type Spot = { x: number; y: number; scale: number };
  */
 export function castSpots(count: number): Spot[] {
   const scale = Math.min(0.86, 3.3 / Math.max(count, 1));
-  const margin = 110;
-  const lane = (ROOM.width - 2 * margin) / Math.max(count, 1);
+  // The signpost stands at the right edge, so the row keeps more distance there.
+  const left = 110;
+  const right = 140;
+  const lane = (ROOM.width - left - right) / Math.max(count, 1);
   return Array.from({ length: count }, (_, index) => ({
-    x: Math.round(margin + lane * (index + 0.5)),
+    x: Math.round(left + lane * (index + 0.5)),
     y: index % 2 === 0 ? 792 : 818,
     scale,
   }));
