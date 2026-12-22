@@ -2997,7 +2997,7 @@
   transform: none;
 }
 @media (hover: none) {
-  .bubble.is-latest .bubble-reacts {
+  .bubble-slot.is-latest .bubble-reacts {
     opacity: 1;
     pointer-events: auto;
     transform: none;
