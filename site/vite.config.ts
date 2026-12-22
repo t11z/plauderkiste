@@ -21,19 +21,14 @@ function pagesWhileWriting(): Plugin {
             response.end(await readFile(here(`../docs/${path}`)));
             return;
           }
-          const isPage = path === '' || /^[a-z-]+\/$/.test(path);
-          if (!isPage && path !== 'search.json') return next();
-          const { pages, searchIndex } = await server.ssrLoadModule('/src/render.tsx');
-          if (path === 'search.json') {
-            response.setHeader('Content-Type', 'application/json');
-            response.end(JSON.stringify(searchIndex()));
-            return;
-          }
+          const isPage = path === '' || /^([a-z-]+\/)+$/.test(path);
+          if (!isPage && !path.endsWith('search.json')) return next();
+          const { pages } = await server.ssrLoadModule('/src/render.tsx');
           const assets = { head: '', body: `<script type="module" src="${base}src/client.tsx"></script>` };
-          const page = pages(assets).get(`${path}index.html`);
-          if (!page) return next();
-          response.setHeader('Content-Type', 'text/html; charset=utf-8');
-          response.end(await server.transformIndexHtml(request.url ?? '/', page));
+          const text = pages(() => assets).get(isPage ? `${path}index.html` : path);
+          if (!text) return next();
+          response.setHeader('Content-Type', isPage ? 'text/html; charset=utf-8' : 'application/json');
+          response.end(isPage ? await server.transformIndexHtml(request.url ?? '/', text) : text);
         } catch (error) {
           next(error);
         }

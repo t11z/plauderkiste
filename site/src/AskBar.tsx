@@ -1,12 +1,11 @@
 import type { Character } from '@plauderkiste/shared';
 import { type CSSProperties, type FormEvent, useState } from 'react';
 import { rigOf } from '../../apps/web/src/room/rigs.ts';
-import type { Entry, Line } from './guide.ts';
-import { BASE, href } from './links.tsx';
+import type { Entry, Line, PageData } from './guide.ts';
+import { href } from './links.ts';
 
 type AskBarProps = {
-  /** On the first page there is no way back to it. */
-  home: boolean;
+  page: PageData;
   onAsk: (question: string) => void;
   onKey: (hasText: boolean) => void;
   onContents: () => void;
@@ -21,7 +20,7 @@ type AskBarProps = {
 
 /** The box to write in, where the room has it. In the guide it takes questions. */
 export function AskBar({
-  home,
+  page,
   onAsk,
   onKey,
   onContents,
@@ -32,6 +31,7 @@ export function AskBar({
   spoken,
   onDismiss,
 }: AskBarProps) {
+  const { language, texts } = page;
   const [text, setText] = useState('');
 
   const submit = (event: FormEvent) => {
@@ -49,7 +49,7 @@ export function AskBar({
       <div className="ask-reply" aria-live="polite">
         {shown && (
           <div className="ask-card">
-            <button type="button" className="board-close" aria-label="Close" onClick={onDismiss}>
+            <button type="button" className="board-close" aria-label={texts.close} onClick={onDismiss}>
               ×
             </button>
             {speaker && (
@@ -69,7 +69,7 @@ export function AskBar({
               <ul>
                 {reply.found.map(({ slug, id, title, chapter }) => (
                   <li key={`${slug}#${id}`}>
-                    <a href={href(slug, id)} onClick={onDismiss}>
+                    <a href={href(language, slug, id)} onClick={onDismiss}>
                       <b>{title}</b>
                       <span>{chapter}</span>
                     </a>
@@ -81,26 +81,27 @@ export function AskBar({
         )}
       </div>
       <form className="composer" autoComplete="off" onSubmit={submit}>
-        {!home && (
-          <a className="btn-icon" href={BASE} aria-label="First page">
+        {/* On the first page there is no way back to it. */}
+        {page.slug !== '' && (
+          <a className="btn-icon" href={href(language, '')} aria-label={texts.firstPage}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" fill="none" stroke="#1E2452" strokeWidth="2" />
               <path d="M3.5 21h17" stroke="#1E2452" strokeWidth="2" strokeLinecap="round" />
               <circle cx="14.5" cy="12.5" r="1.4" fill="#1E2452" />
             </svg>
-            <span>First page</span>
+            <span>{texts.firstPage}</span>
           </a>
         )}
         <div className="composer-box">
           <label className="visually-hidden" htmlFor="ask">
-            Your question
+            {texts.question}
           </label>
           <input
             id="ask"
             type="text"
             value={text}
             maxLength={200}
-            placeholder="Ask us something …"
+            placeholder={texts.placeholder}
             autoComplete="off"
             enterKeyHint="send"
             onChange={(event) => {
@@ -109,7 +110,7 @@ export function AskBar({
             }}
           />
         </div>
-        <button type="submit" className="btn-send" aria-label="Ask">
+        <button type="submit" className="btn-send" aria-label={texts.ask}>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path
               d="M3.5 11.2 19.8 4.2c.7-.3 1.4.4 1.1 1.1L13.9 21.6c-.3.8-1.4.7-1.6-.1l-1.7-6.1-6.1-1.7c-.8-.2-.9-1.3-.1-1.6z"
@@ -118,7 +119,13 @@ export function AskBar({
             <path d="M10.8 15.2l4.4-4.4" stroke="#FFD24A" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
         </button>
-        <button type="button" className="btn-icon" aria-haspopup="dialog" aria-label="Chapters" onClick={onContents}>
+        <button
+          type="button"
+          className="btn-icon"
+          aria-haspopup="dialog"
+          aria-label={texts.chapters}
+          onClick={onContents}
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 2.5v19" stroke="#1E2452" strokeWidth="2.2" strokeLinecap="round" />
             <path
@@ -129,12 +136,12 @@ export function AskBar({
               strokeLinejoin="round"
             />
           </svg>
-          <span>Chapters</span>
+          <span>{texts.chapters}</span>
         </button>
         <button
           type="button"
           className="btn-icon btn-sound"
-          aria-label="Sound"
+          aria-label={texts.sound}
           aria-pressed={sound}
           onClick={onToggleSound}
         >
