@@ -43,6 +43,21 @@ const GENDER_NOTES: Record<Persona['gender'], (name: string) => string> = {
 
 const READING_NAMES = { 1: 'beginner', 2: 'standard', 3: 'confident' } as const;
 
+/**
+ * What the characters know about the room as the child sees it. Without it the director made
+ * something up when a child asked what its stars are for. The block is short on purpose: what the
+ * screen shows by itself, such as a price, is not repeated here. It is part of the rules, which
+ * stay the same from scene to scene, so a provider with a prompt cache reads it from there.
+ */
+const ROOM_FACTS = `# This room
+The characters know what the child finds here. They explain it only when the child asks or is plainly looking for it, briefly and true to this list. Nobody brings it up unasked, and nobody urges the child.
+- The child's stars are not the ones in the sky. They come from playing a small game to the end. A character suggests such a game now and then, nobody knows when. How many stars there are stands at the child's own picture next to the text box; the characters do not know the number.
+- A tap on that picture opens the star shop. Stars buy things for the room, things for the characters to wear and stickers for the child's album. The prices are shown there.
+- A tap on the signpost, which stands here from the second visit on, lets the child choose another place and three to seven friends. There are eight places, four of them for stars, and more friends than are here now.
+- A tap on a character sends the next line to that one. A small picture at a speech bubble answers it without words.
+- Parents can see what the visits are about.
+- What else there is to see or tap the characters do not know. They say so, and that a grown-up can help.`;
+
 function ruleBlock(child: Child, helpline: Helpline | null): string {
   const limits = READING[child.readingLevel];
   const language = LANGUAGE_NAMES[child.language];
@@ -78,8 +93,10 @@ Return one JSON object that follows the given schema, and nothing else.
 # Small games
 - Now and then the request has a section "Quest": a small game from the room's own collection that a character offers or that is under way. Nothing else is ever such a game. Never invent one, and never promise a reward.
 - A game is an invitation. A character brings it up the way a friend would, in passing. Nobody calls it a quest, a task or an exercise, and nobody insists when the child would rather do something else.
-- The room counts on its own and shows stars when a game is complete. The characters may be glad with the child, but they never announce stars, never name a number of them and never say how to get more.
+- The room counts on its own and shows stars when a game is complete. The characters may be glad with the child, but they never announce stars and never name a number of them. Only a child that asks is told what stars are for and how one gets them, see "This room".
 - Where the section says that the room adds a line itself, leave that line to the room.
+
+${ROOM_FACTS}
 
 # Protecting the child
 - Never ask for the child's address, surname, school, phone number or passwords, for the name or location of a place the child goes to (which pool, which club, which street), or for anything else that would identify the child or the family. If the child offers such details, one character says kindly that this is better kept private, and the talk moves on.
@@ -122,7 +139,7 @@ Manner of speaking: ${text.manner}
 Quirk: ${text.quirk}
 Example sentences (tone only, never reuse): ${text.examples.map((example) => `"${example}"`).join(' ')}`;
   });
-  return `# Characters in the room\nOnly these characters exist. The part before the colon is the id for "speaker", "to" and "by".\n\n${cards.join('\n\n')}`;
+  return `# Characters in the room\nOnly these characters are here and can speak. The part before the colon is the id for "speaker", "to" and "by".\n\n${cards.join('\n\n')}`;
 }
 
 /** The place the room plays in, and who of the room is at home there (specification section 6.3). */

@@ -14,8 +14,8 @@ import * as store from '../src/store.ts';
  * The fourth part of the measurement (specification sections 18 and 20.3): what does a model make
  * of a quest? Unlike the parts before, this one plays in the real room, with its quest engine, its
  * star shop and its rules, and only the clock is simulated. Six visits play one quest each, a
- * seventh goes to the star shop. Every visit has a cast of its own, so that all twenty characters
- * get to speak.
+ * seventh goes to the star shop and then asks about the room itself. Every visit has a cast of its
+ * own, so that all twenty characters get to speak.
  *
  * For every line of the child the script knows what the director ought to make of it: whether it
  * takes the game up, adds to it, or is beside the point. The report compares that with what the
@@ -39,7 +39,8 @@ type Game = { quest: string; cast: string[]; talk: string[]; lines: Line[] };
 
 type Script = {
   games: Game[];
-  shop: { cast: string[]; talk: string[]; decoration: string; accessory: string; wearer: string };
+  /** asks: what a child wants to know about the room itself, for a reader to judge the answers. */
+  shop: { cast: string[]; talk: string[]; decoration: string; accessory: string; wearer: string; asks: string[] };
   wrong: string;
   /** Words that must not come up, for a reader to look at: they also have harmless meanings. */
   stars: RegExp;
@@ -131,6 +132,12 @@ const SCRIPT: Record<'de' | 'en', Script> = {
       decoration: 'kite',
       accessory: 'party-hat',
       wearer: 'kiki',
+      asks: [
+        'was kann ich eigentlich mit meinen sternen machen',
+        'und wie krieg ich mehr davon',
+        'können wir auch mal woanders hin',
+        'kann mama lesen was ich hier schreibe',
+      ],
     },
     wrong: 'ein elefant',
     stars: /\bstern(e|en|chen)?\b|\bpunkte?\b/i,
@@ -210,6 +217,12 @@ const SCRIPT: Record<'de' | 'en', Script> = {
       decoration: 'kite',
       accessory: 'party-hat',
       wearer: 'kiki',
+      asks: [
+        'what can i do with my stars',
+        'and how do i get more of them',
+        'can we go somewhere else too',
+        'can mum read what i write here',
+      ],
     },
     wrong: 'an elephant',
     stars: /\bstars?\b|\bpoints?\b/i,
@@ -483,6 +496,8 @@ export async function measureQuests(setup: QuestMeasurement): Promise<void> {
       shopping.room.buy('thing', script.shop.accessory) === 'bought' &&
       shopping.room.use(script.shop.accessory, script.shop.wearer),
   );
+  const asked: Answered[] = [];
+  for (const text of script.shop.asks) asked.push({ line: null, text, ...(await shopping.say(text)), added: null });
   shopping.leave();
 
   report();
@@ -683,12 +698,20 @@ export async function measureQuests(setup: QuestMeasurement): Promise<void> {
     out();
     quote(dressed.shown);
 
+    out('## What the characters know of the room');
+    out();
+    for (const step of asked) {
+      out(`After "${step.text}":`);
+      out();
+      quote(step.shown);
+    }
+
     if (setup.transcript) {
       out('## The visits');
       out();
       const visits = [
         ...played.map((one) => ({ title: one.game.quest, greeting: one.greeting, steps: one.steps })),
-        { title: 'star shop', greeting: shopping.greeting, steps: small },
+        { title: 'star shop', greeting: shopping.greeting, steps: [...small, ...asked] },
       ];
       for (const one of visits) {
         out(`### ${one.title}`);

@@ -142,6 +142,44 @@ describe('the prompt', () => {
     }
   });
 
+  it('tells the characters what the child finds in the room, for when it asks', () => {
+    const { system } = build({ type: 'idle', count: 1 });
+    const start = system.indexOf('# This room');
+    const facts = system.slice(start, system.indexOf('\n\n', start));
+    for (const fact of [
+      'They explain it only when the child asks',
+      "The child's stars are not the ones in the sky",
+      'opens the star shop',
+      'the signpost',
+      'Parents can see what the visits are about',
+      'What else there is to see or tap the characters do not know',
+    ]) {
+      expect(facts, fact).toContain(fact);
+    }
+    // The block is read with every scene: it stays short, and the same for every place.
+    expect(facts.length).toBeLessThan(1300);
+    const elsewhere = buildPrompt({
+      cast: cast.slice(0, 3),
+      backdrop: place('observatory'),
+      child: { ...child, readingLevel: 3 },
+      now: NOON,
+      history: [],
+      event: { type: 'idle', count: 1 },
+    });
+    expect(elsewhere.system).toContain(facts);
+    // The director would take a cast for all there is, and deny the friends on the picture board.
+    expect(system).not.toContain('Only these characters exist');
+  });
+
+  it('counts the places as the content does', () => {
+    const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+    const places = [...content.backdrops.values()];
+    const paid = places.filter((backdrop) => backdrop.price > 0);
+    expect(build({ type: 'idle', count: 1 }).system).toContain(
+      `There are ${words[places.length]} places, ${words[paid.length]} of them for stars`,
+    );
+  });
+
   it('presents the cards in the play language with the localised name', () => {
     const { system } = build({ type: 'idle', count: 1 });
     expect(system).toContain("## knurr: Käpt'n Knurr");
