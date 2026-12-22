@@ -1,5 +1,5 @@
 import { type Child, type Helpline, type Language, READING, type RoomMessage, TOPICS } from '@plauderkiste/shared';
-import { type Backdrop, backdropName, type Occasion, type Persona, personaText } from '../content.ts';
+import { type Backdrop, backdropName, type Occasion, type Persona, personaName } from '../content.ts';
 import type { Memory } from '../memory-store.ts';
 import { asData, LANGUAGE_NAMES } from './language.ts';
 import { memoryBlock } from './memory.ts';
@@ -105,26 +105,16 @@ Return one JSON object that follows the given schema, and nothing else.
   }`;
 }
 
-/**
- * The words each character's card names as catchphrases in the play language. A card that is not
- * written in that language yet names none here: the character then says something of its own in
- * the play language, and the English words would hit ordinary ones ("Um" opens a sentence in
- * Portuguese).
- */
+/** The words each character's card names as catchphrases in the play language. */
 export function catchphrasesOf(cast: readonly Persona[], language: Language): Map<string, readonly string[]> {
-  return new Map(
-    cast.map((persona) => {
-      const card = personaText(persona, language);
-      return [persona.id, card.language === language ? card.text.catchphrases : []];
-    }),
-  );
+  return new Map(cast.map((persona) => [persona.id, persona.texts[language].catchphrases]));
 }
 
 /** Also read by the blind test of the measurement script, so its judge sees what the director saw. */
 export function personaBlock(cast: readonly Persona[], language: Language): string {
   const cards = cast.map((persona) => {
-    const { text } = personaText(persona, language);
-    const name = text.displayName ?? persona.name;
+    const text = persona.texts[language];
+    const name = personaName(persona, language);
     return `## ${persona.id}: ${name}
 ${text.role}; ${GENDER_NOTES[persona.gender](name)}
 Personality: ${text.personality}
@@ -132,11 +122,7 @@ Manner of speaking: ${text.manner}
 Quirk: ${text.quirk}
 Example sentences (tone only, never reuse): ${text.examples.map((example) => `"${example}"`).join(' ')}`;
   });
-  const foreign = cast.some((persona) => personaText(persona, language).language !== language);
-  const note = foreign
-    ? `\nSome cards are written in English. The characters speak ${LANGUAGE_NAMES[language]} all the same, with quirks that work in that language.`
-    : '';
-  return `# Characters in the room\nOnly these characters exist. The part before the colon is the id for "speaker", "to" and "by".${note}\n\n${cards.join('\n\n')}`;
+  return `# Characters in the room\nOnly these characters exist. The part before the colon is the id for "speaker", "to" and "by".\n\n${cards.join('\n\n')}`;
 }
 
 /** The place the room plays in, and who of the room is at home there (specification section 6.3). */
@@ -146,7 +132,7 @@ export function backdropBlock(backdrop: Backdrop, cast: readonly Persona[], lang
   const name = local === english ? english : `${english} (the child knows the place as "${local}")`;
   const atHome = cast
     .filter((persona) => backdrop.home.includes(persona.id))
-    .map((persona) => personaText(persona, language).text.displayName ?? persona.name);
+    .map((persona) => personaName(persona, language));
   const home =
     backdrop.home.length === 0
       ? 'Nobody in particular is at home here: the room belongs to everyone.'
@@ -383,8 +369,7 @@ export function buildPrompt(input: PromptInput): {
   quiet: string | null;
 } {
   const { cast, child, event, backdrop } = input;
-  const shown = (persona: Persona) => personaText(persona, child.language).text.displayName ?? persona.name;
-  const names = new Map(cast.map((persona) => [persona.id, shown(persona)]));
+  const names = new Map(cast.map((persona) => [persona.id, personaName(persona, child.language)]));
   const childName = asData(child.nickname);
   /** Lines of a character that has left the room stay in the history. The director must not let it speak. */
   const nameInHistory = (id: string) => {
@@ -392,7 +377,7 @@ export function buildPrompt(input: PromptInput): {
     const present = names.get(id);
     if (present !== undefined) return present;
     const gone = input.personas?.get(id);
-    return `${gone ? shown(gone) : id} (not in the room now)`;
+    return `${gone ? personaName(gone, child.language) : id} (not in the room now)`;
   };
   const hostId = hostOf(
     backdrop,

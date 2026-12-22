@@ -38,6 +38,16 @@
       "name": "Faccio la valigia",
       "offer": "Faccio la valigia e ci metto uno spazzolino. Ora tocca a te: di’ la mia cosa e aggiungine una tua!",
       "direction": "Il gioco della lista che cresce: ogni turno ripete tutta la lista e aggiunge una cosa. Un personaggio comincia con una cosa. Il bambino o la bambina scrive la lista più una cosa nuova, un personaggio ripete tutto e ne aggiunge un’altra, e così via per tre turni suoi. Se dimentica qualcosa, il personaggio la rimette dentro senza farlo notare."
+    },
+    "ru": {
+      "name": "Я собираю чемодан",
+      "offer": "Я собираю чемодан и беру с собой зубную щётку. Теперь ты: назови мою вещь и добавь свою!",
+      "direction": "Игра с растущим списком: каждый ход повторяет весь список и добавляет одну вещь. Персонаж начинает с одной вещи. Ребёнок пишет список и новую вещь, персонаж всё повторяет и добавляет ещё одну, и так три хода ребёнка. Если ребёнок что-то пропустил, персонаж незаметно возвращает это в список и не заостряет на этом внимания."
+    },
+    "tr": {
+      "name": "Bavulumu hazırlıyorum",
+      "offer": "Bavulumu hazırlıyorum ve yanıma bir diş fırçası alıyorum. Şimdi sen: benimkini söyle ve bir şey ekle!",
+      "direction": "Büyüyen liste oyunu: her sırada bütün liste tekrarlanır ve bir şey eklenir. Bir karakter tek bir şeyle başlar. Çocuk listeyi ve yeni bir şeyi yazar, bir karakter hepsini tekrarlayıp bir şey daha ekler ve bu, çocuğun üç sırası boyunca sürer. Çocuk bir şeyi atlarsa karakter onu üstünde durmadan listeye geri koyar."
     }
   }
 }

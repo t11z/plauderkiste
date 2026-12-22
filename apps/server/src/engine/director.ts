@@ -1,6 +1,6 @@
 import type { Child, Helpline, RoomMessage, Scene } from '@plauderkiste/shared';
 import { sceneSchema } from '@plauderkiste/shared/schemas';
-import { type Backdrop, type Occasion, type Persona, personaText } from '../content.ts';
+import type { Backdrop, Occasion, Persona } from '../content.ts';
 import type { LlmService } from '../llm/service.ts';
 import type { LlmProblem, LlmTask, Reasoning } from '../llm/types.ts';
 import type { Memory } from '../memory-store.ts';
@@ -105,7 +105,7 @@ function pick<T>(list: readonly T[], random: () => number): T {
 export function fallbackScene(input: Pick<DirectorInput, 'cast' | 'child' | 'event' | 'random'>): Scene {
   const addressed = input.event.type === 'child-wrote' ? input.event.to : null;
   const speaker = input.cast.find((persona) => persona.id === addressed) ?? pick(input.cast, input.random);
-  const { text } = personaText(speaker, input.child.language);
+  const text = speaker.texts[input.child.language];
   return {
     bubbles: [{ speaker: speaker.id, text: pick(text.fallbacks, input.random), to: 'child' }],
     reactions: [],

@@ -41,6 +41,16 @@
       "name": "Flora giornalista",
       "offer": "Oggi scrivo per il giornale del bosco. Posso intervistarti su una cosa che sai fare benissimo?",
       "direction": "{host} è giornalista e intervista il bambino o la bambina su un passatempo o su qualcosa che conosce bene. Se la memoria ne nomina uno, {host} chiede di quello. Altrimenti {host} chiede prima quale attività preferisce. Tre domande, una alla volta: come funziona, che cosa è difficile e un consiglio per chi comincia. {host} si segna le parole speciali che sente e ne resta colpita."
+    },
+    "ru": {
+      "name": "Репортёр Флора",
+      "offer": "Сегодня я пишу для лесной газеты. Можно взять у тебя интервью о том, что у тебя отлично получается?",
+      "direction": "{host} — репортёр и берёт у ребёнка интервью об увлечении или о том, в чём ребёнок хорошо разбирается. Если в памяти названо увлечение, {host} спрашивает о нём. Иначе {host} сначала спрашивает, чем ребёнок любит заниматься. Три вопроса, по одному за раз: как это устроено, что в этом трудного и какой совет дать новичкам. {host} записывает особые слова, которыми пользуется ребёнок, и восхищается ими."
+    },
+    "tr": {
+      "name": "Muhabir Flora",
+      "offer": "Bugün orman gazetesi için yazıyorum. Çok iyi yaptığın bir şey hakkında seninle röportaj yapabilir miyim?",
+      "direction": "{host} muhabirdir ve çocukla bir hobisi ya da iyi bildiği bir şey hakkında röportaj yapar. Hafızada bir hobi geçiyorsa {host} onu sorar. Geçmiyorsa {host} önce çocuğun ne yapmayı sevdiğini sorar. Üç soru, her seferinde bir tane: nasıl yapılır, zor olan yanı ne ve yeni başlayanlara bir ipucu. {host} çocuğun kullandığı özel sözcükleri not eder ve onlardan etkilenir."
     }
   }
 }

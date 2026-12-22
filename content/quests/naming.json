@@ -38,6 +38,16 @@
       "name": "Trovare un nome",
       "offer": "Ho una cosa nuova di zecca, e non ha ancora un nome. Mi aiuti a trovarne uno?",
       "direction": "{host} ha qualcosa di nuovo che sta bene con {host} e che ha ancora bisogno di un nome: per un fornaio una torta, per un marinaio una barca, per un robot una macchina. Il bambino o la bambina propone dei nomi, tre in tutto. Ai personaggi piace ogni proposta e chiedono che cosa significa un nome o come starebbe su un cartello. Alla fine {host} sceglie uno dei nomi proposti. I nomi cominciano con la maiuscola, e i personaggi li scrivono così."
+    },
+    "ru": {
+      "name": "Придумай имя",
+      "offer": "У меня есть кое-что совсем новое, и у него ещё нет имени. Поможешь мне его придумать?",
+      "direction": "{host} показывает что-то новое, что подходит к характеру персонажа и чему ещё нужно имя: у пекаря это торт, у моряка лодка, у робота машина. Ребёнок предлагает имена, всего три. Персонажам нравится каждое предложение, и они спрашивают, что имя значит или как оно смотрелось бы на вывеске. В конце {host} выбирает одно из имён ребёнка. Имена пишутся с большой буквы, и персонажи пишут их так."
+    },
+    "tr": {
+      "name": "İsim bulma",
+      "offer": "Yepyeni bir şeyim var ve henüz bir adı yok. Bir ad bulmama yardım eder misin?",
+      "direction": "{host} yeni bir şey edinmiştir; bu şey o karaktere yakışır ve henüz adı yoktur: bir fırıncı için bir pasta, bir denizci için bir tekne, bir robot için bir makine. Çocuk isimler önerir, toplam üç tane. Karakterler her öneriyi beğenir ve bir ismin ne anlama geldiğini ya da bir tabelada nasıl duracağını sorar. Sonunda {host} çocuğun isimlerinden birini seçer. İsimler büyük harfle başlar, karakterler de onları öyle yazar."
     }
   }
 }

@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { DECOR_SPOTS, WEAR_SLOTS } from '@plauderkiste/shared';
+import { DECOR_SPOTS, LANGUAGES, WEAR_SLOTS } from '@plauderkiste/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { type Content, loadContent, thingOf } from '../src/content.ts';
 import { type Db, migrate, openDb } from '../src/db.ts';
@@ -118,7 +118,7 @@ describe('the catalogue of the star shop', () => {
       kind: 'decoration',
       spot: 'hang',
     });
-    expect(thingOf(lantern, 'tr').name).toBe('Paper lantern');
+    expect(thingOf(lantern, 'tr').name).toBe('Kâğıt fener');
     const crown = content.things.get('crown');
     expect(crown && thingOf(crown, 'en')).toEqual({
       id: 'crown',
@@ -139,18 +139,19 @@ describe('the catalogue of the star shop', () => {
     });
     afterEach(() => rmSync(dir, { recursive: true, force: true }));
     const write = (things: unknown[]) => writeFileSync(join(dir, 'shop.json'), JSON.stringify({ things }));
-    const sticker = { id: 'pretzel', kind: 'sticker', price: 1, names: { en: 'Pretzel' } };
+    const names = Object.fromEntries(LANGUAGES.map((language) => [language, 'Pretzel']));
+    const sticker = { id: 'pretzel', kind: 'sticker', price: 1, names };
 
     it('is complete without a shop: stars are then collected and buy nothing', () => {
       rmSync(join(dir, 'shop.json'));
       expect(loadContent(dir).things.size).toBe(0);
     });
 
-    it('refuses a thing that is named twice, has no English name, costs nothing or has no spot', () => {
+    it('refuses a thing that is named twice, lacks a name in a play language, costs nothing or has no spot', () => {
       write([sticker, sticker]);
       expect(() => loadContent(dir)).toThrow('names "pretzel" twice');
-      write([{ ...sticker, names: { de: 'Brezel' } }]);
-      expect(() => loadContent(dir)).toThrow('has no English name');
+      write([{ ...sticker, names: { ...names, tr: undefined } }]);
+      expect(() => loadContent(dir)).toThrow('names.tr');
       write([{ ...sticker, price: 0 }]);
       expect(() => loadContent(dir)).toThrow('is not valid');
       write([{ ...sticker, kind: 'decoration' }]);

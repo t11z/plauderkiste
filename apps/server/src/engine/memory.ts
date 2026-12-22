@@ -1,6 +1,6 @@
 import { type Child, type Language, type RoomMessage, TOPICS, type TopicId } from '@plauderkiste/shared';
 import { z } from 'zod';
-import { type Backdrop, backdropName, type Persona, personaText } from '../content.ts';
+import { type Backdrop, backdropName, type Persona, personaName } from '../content.ts';
 import { type CleanDigest, MAX_FACTS, MAX_THREADS, type Memory } from '../memory-store.ts';
 import { asData, LANGUAGE_NAMES } from './language.ts';
 import { cutAtSentence, hasContactDetail, plainText } from './rules.ts';
@@ -114,13 +114,12 @@ export function buildDigestPrompt(input: DigestInput): {
   hint: DigestHint;
 } {
   const { child, cast, backdrop, memory, messages } = input;
-  const shown = (persona: Persona) => personaText(persona, child.language).text.displayName ?? persona.name;
-  const names = new Map(cast.map((persona) => [persona.id, shown(persona)]));
+  const names = new Map(cast.map((persona) => [persona.id, personaName(persona, child.language)]));
   const childName = asData(child.nickname);
   const nameOf = (id: string) => {
     if (id === 'child') return childName;
     const gone = input.personas?.get(id);
-    return names.get(id) ?? (gone ? shown(gone) : id);
+    return names.get(id) ?? (gone ? personaName(gone, child.language) : id);
   };
   const labels = new Map(memory.facts.map((fact, index) => [`f${index + 1}`, fact.id]));
   const facts = memory.facts.map((fact, index) => `f${index + 1}: ${asData(fact.text)}`);
@@ -309,7 +308,7 @@ export function memoryBlock(
   }
   const notes = context.cast.flatMap((persona) => {
     const note = memory.notes.get(persona.id);
-    const name = personaText(persona, context.language).text.displayName ?? persona.name;
+    const name = personaName(persona, context.language);
     return note ? [`- ${name}: ${asData(note)}`] : [];
   });
   if (notes.length) parts.push(`Between single characters and the child:\n${notes.join('\n')}`);

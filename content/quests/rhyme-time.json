@@ -8,7 +8,6 @@
   "trains": ["target-keys"],
   "contributions": 3,
   "expect": 60,
-  "native": true,
   "texts": {
     "en": {
       "name": "Rhyme time",
@@ -45,6 +44,18 @@
       "offer": "Che cosa fa rima con {variant}? Dai, ne facciamo una piccola poesia!",
       "direction": "Un gioco di rime intorno alla parola {variant}: prima il bambino o la bambina trova una parola che fa rima, poi un’altra, poi scrive un verso breve che finisce con una delle rime. I personaggi aggiungono un loro verso, così si mettono insieme due o tre versi di una piccola poesia. Anche una parola che non fa proprio rima è benvenuta.",
       "variants": ["gatto", "luna", "fiore", "stella", "mare", "topolino"]
+    },
+    "ru": {
+      "name": "Время рифм",
+      "offer": "Что рифмуется со словом «{variant}»? Давай сложим из этого стишок!",
+      "direction": "Игра в рифмы вокруг слова «{variant}»: сначала ребёнок находит слово в рифму, потом ещё одно, потом пишет короткую строчку, которая заканчивается на одну из рифм. Персонажи добавляют свою строчку, так что складываются две или три строчки маленького стихотворения. Слово, которое рифмуется не совсем, тоже годится.",
+      "variants": ["кот", "мышка", "луна", "дом", "река", "звезда"]
+    },
+    "tr": {
+      "name": "Kafiye zamanı",
+      "offer": "“{variant}” ile ne kafiyeli? Hadi bundan küçük bir şiir yapalım!",
+      "direction": "“{variant}” sözcüğü çevresinde bir kafiye oyunu: çocuk önce kafiyeli bir sözcük bulur, sonra bir tane daha, sonra kafiyelerden biriyle biten kısa bir dize yazar. Karakterler kendilerinden bir dize ekler, böylece küçük bir şiirin iki üç dizesi bir araya gelir. Tam kafiye olmayan bir sözcük de hoş karşılanır.",
+      "variants": ["kedi", "ay", "yıldız", "kuş", "çiçek", "deniz"]
     }
   }
 }

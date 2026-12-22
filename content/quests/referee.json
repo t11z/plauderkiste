@@ -86,6 +86,32 @@
         "Il bagno è meglio della doccia?",
         "La colazione è il pasto migliore della giornata?"
       ]
+    },
+    "ru": {
+      "name": "Кто прав?",
+      "offer": "Мы никак не договоримся! {variant} Рассуди нас: кто прав?",
+      "direction": "Два персонажа комнаты дружески спорят: {variant} Каждый отстаивает одну сторону. Ребёнок решает, кто прав, и говорит почему, потом отвечает на одно возражение другой стороны, потом предлагает, как сделать, чтобы довольны были оба. Спор остаётся весёлым и никогда не становится злым, и оба принимают решение.",
+      "variants": [
+        "Можно ли есть суп с вареньем?",
+        "Что лучше: рано вставать или поздно ложиться?",
+        "Что лучше: лето или зима?",
+        "Должны ли носки быть одинаковыми?",
+        "Что лучше: ванна или душ?",
+        "Завтрак вкуснее обеда и ужина?"
+      ]
+    },
+    "tr": {
+      "name": "Kim haklı?",
+      "offer": "Bir türlü anlaşamıyoruz! {variant} Sen karar ver: kim haklı?",
+      "direction": "Odadaki iki karakter dostça tartışır: {variant} Her biri bir tarafı tutar. Çocuk kimin haklı olduğuna karar verir ve nedenini söyler, sonra öbür tarafın bir itirazını yanıtlar, sonra ikisinin de nasıl mutlu olabileceğini önerir. Tartışma eğlenceli kalır ve asla kırıcı olmaz; ikisi de kararı kabul eder.",
+      "variants": [
+        "Krep balıkla yenir mi?",
+        "Erken kalkmak mı daha iyi, geç yatmak mı?",
+        "Hangisi daha güzel: yaz mı, kış mı?",
+        "Çorapların ikisi de aynı mı olmalı?",
+        "Banyo mu daha iyi, duş mu?",
+        "Kahvaltı günün en güzel öğünü mü?"
+      ]
     }
   }
 }

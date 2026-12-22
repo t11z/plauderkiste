@@ -38,6 +38,16 @@
       "name": "Regole del gioco",
       "offer": "Qual è il tuo gioco preferito? Mi piacerebbe imparare come funziona.",
       "direction": "Il bambino o la bambina spiega il suo gioco preferito, all’aperto, da tavolo o su uno schermo: come si chiama e che cosa serve, come si gioca, e come si vince o quando finisce. I personaggi vorrebbero giocarci subito e chiedono una regola alla volta."
+    },
+    "ru": {
+      "name": "Правила игры",
+      "offer": "Какая у тебя любимая игра? Мне хочется узнать, как в неё играют.",
+      "direction": "Ребёнок объясняет свою любимую игру, во дворе, настольную или на экране: как она называется и что для неё нужно, как в неё играют и как выиграть или когда она заканчивается. Персонажам хочется сразу в неё сыграть, и они спрашивают об одном правиле за раз."
+    },
+    "tr": {
+      "name": "Oyunun kuralları",
+      "offer": "En sevdiğin oyun hangisi? Nasıl oynandığını öğrenmek isterim.",
+      "direction": "Çocuk en sevdiği oyunu anlatır; dışarıda, masa başında ya da ekranda oynanan bir oyun olabilir: adı ne ve ne gerekir, nasıl oynanır, nasıl kazanılır ya da ne zaman biter. Karakterler oyunu hemen oynamak ister ve her seferinde tek bir kuralı sorar."
     }
   }
 }

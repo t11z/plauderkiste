@@ -83,10 +83,7 @@ function flagReports(db: Db, childId: string, verbatim: boolean): FlagReport[] {
 /** language: the language the parent reads in. The names of the small games come in it. */
 export function childReport(db: Db, content: Content, child: Child, language: Language, now: number): ChildReport {
   const finished = questRuns.completedBySession(db, child.id);
-  const nameOf = (id: string) => {
-    const texts = content.quests.get(id)?.texts;
-    return texts?.[language]?.name ?? texts?.en?.name ?? id;
-  };
+  const nameOf = (id: string) => content.quests.get(id)?.texts[language].name ?? id;
   return {
     summary: childSummary(db, child.id, now),
     typing: typingReport(db, child, now),

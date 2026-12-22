@@ -8,7 +8,6 @@
   "trains": ["punctuation", "accuracy"],
   "contributions": 1,
   "expect": 40,
-  "native": true,
   "texts": {
     "en": {
       "name": "Magic spell",
@@ -86,6 +85,32 @@
         "Tic, tac, clic, clac: lucchetto, apriti, zac!",
         "Stelle in cielo e onde in mare: forziere, fammi guardare!",
         "Scricchiola, cigola, salta e gira: forziere, apriti e respira!"
+      ]
+    },
+    "ru": {
+      "name": "Заклинание",
+      "offer": "Мне попался старый сундук с сокровищами! Он открывается, только если набрать заклинание без единой ошибки. Попробуешь?",
+      "direction": "Сундук открывается, только когда заклинание набрано точно: каждая буква, каждая запятая и восклицательный знак. {host} держит всех в напряжении. В сундуке лежит что-то маленькое и смешное, под стать тому, кто нашёл сундук. Это никогда не деньги и не то, что можно купить.",
+      "targets": [
+        "Абра, кадабра, откройся!",
+        "Раз, два, три, четыре, пять: сундук, пора тебя открывать!",
+        "Крибле, крабле, бумс: сундук, откройся!",
+        "Тик, так, тук, тук: отопрись, большой сундук!",
+        "Ветер в поле, в море волна: сундук, откройся до самого дна!",
+        "Скрипни, крышка, не ленись: по секрету отворись!"
+      ]
+    },
+    "tr": {
+      "name": "Büyülü söz",
+      "offer": "Eski bir hazine sandığı buldum! Yalnızca biri büyülü sözü tam doğru yazarsa açılıyor. Dener misin?",
+      "direction": "Bir hazine sandığı yalnızca büyülü söz tam olarak yazıldığında açılır: her harf, her virgül ve ünlem işaretiyle. {host} işi heyecanlı kılar. Sandığın içinde sandığı bulan karaktere yakışan küçük ve komik bir şey vardır. Bu asla para ya da satın alınabilecek bir şey değildir.",
+      "targets": [
+        "Abra, kadabra, açıl!",
+        "Bir, iki, üç: sandık, açılmak değil güç!",
+        "Hokus, pokus, kilit, kapak: içinde ne var, bir bak!",
+        "Tik, tak, tık, tak: küçük kilit, kapağı bırak!",
+        "Gökte yıldız, denizde balık: sandık, göster ne sakladın artık!",
+        "Salla, sars, gıcırdat: sandık, bana sırrını anlat!"
       ]
     }
   }

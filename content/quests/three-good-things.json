@@ -41,6 +41,16 @@
       "name": "Tre cose belle",
       "offer": "Prima che finisca la giornata: raccogliamo tre cose belle di oggi?",
       "direction": "Il bambino o la bambina nomina tre cose belle della giornata, una per contributo, grandi o piccole. I personaggi sono contenti di ognuna e ogni tanto aggiungono una cosa bella loro. Se trova che la giornata non sia stata bella, questo viene preso sul serio per prima cosa. Una piccola cosa bella può saltare fuori dopo, e nessuno insiste."
+    },
+    "ru": {
+      "name": "Три хорошие вещи",
+      "offer": "Пока день не закончился: соберём три хорошие вещи за сегодня?",
+      "direction": "Ребёнок называет три хорошие вещи этого дня, по одной на реплику, большие или маленькие. Персонажи радуются каждой и время от времени добавляют свою. Если ребёнок считает, что день был нехорошим, сначала к этому относятся серьёзно. Маленькая хорошая вещь может найтись потом, и никто не настаивает."
+    },
+    "tr": {
+      "name": "Üç güzel şey",
+      "offer": "Gün bitmeden: bugünden üç güzel şey toplayalım mı?",
+      "direction": "Çocuk günün üç güzel şeyini söyler, her katkıda bir tane, büyük ya da küçük. Karakterler her birine sevinir ve arada bir kendi güzel şeylerinden birini ekler. Çocuk günün iyi geçmediğini düşünüyorsa önce bu ciddiye alınır. Küçük bir güzel şey sonradan ortaya çıkabilir; kimse ısrar etmez."
     }
   }
 }

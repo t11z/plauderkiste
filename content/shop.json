@@ -5,7 +5,16 @@
       "kind": "decoration",
       "spot": "sky",
       "price": 6,
-      "names": { "en": "Kite", "de": "Drachen", "fr": "Cerf-volant", "es": "Cometa", "pt": "Pipa", "it": "Aquilone" }
+      "names": {
+        "en": "Kite",
+        "de": "Drachen",
+        "fr": "Cerf-volant",
+        "es": "Cometa",
+        "pt": "Pipa",
+        "it": "Aquilone",
+        "ru": "Воздушный змей",
+        "tr": "Uçurtma"
+      }
     },
     {
       "id": "hot-air-balloon",
@@ -18,7 +27,9 @@
         "fr": "Montgolfière",
         "es": "Globo aerostático",
         "pt": "Balão de ar quente",
-        "it": "Mongolfiera"
+        "it": "Mongolfiera",
+        "ru": "Воздушный шар",
+        "tr": "Sıcak hava balonu"
       }
     },
     {
@@ -32,7 +43,9 @@
         "fr": "Arc-en-ciel",
         "es": "Arcoíris",
         "pt": "Arco-íris",
-        "it": "Arcobaleno"
+        "it": "Arcobaleno",
+        "ru": "Радуга",
+        "tr": "Gökkuşağı"
       }
     },
     {
@@ -46,7 +59,9 @@
         "fr": "Lampion",
         "es": "Farolillo",
         "pt": "Lanterna de papel",
-        "it": "Lanterna di carta"
+        "it": "Lanterna di carta",
+        "ru": "Бумажный фонарик",
+        "tr": "Kâğıt fener"
       }
     },
     {
@@ -60,7 +75,9 @@
         "fr": "Fleurs suspendues",
         "es": "Flores colgantes",
         "pt": "Flores suspensas",
-        "it": "Fiori sospesi"
+        "it": "Fiori sospesi",
+        "ru": "Подвесные цветы",
+        "tr": "Asma çiçekler"
       }
     },
     {
@@ -74,7 +91,9 @@
         "fr": "Mobile d’étoiles",
         "es": "Móvil de estrellas",
         "pt": "Móbile de estrelas",
-        "it": "Giostrina di stelle"
+        "it": "Giostrina di stelle",
+        "ru": "Мобиль со звёздами",
+        "tr": "Yıldız dönencesi"
       }
     },
     {
@@ -88,7 +107,9 @@
         "fr": "Boule à facettes",
         "es": "Bola de discoteca",
         "pt": "Globo de espelhos",
-        "it": "Palla da discoteca"
+        "it": "Palla da discoteca",
+        "ru": "Диско-шар",
+        "tr": "Disko topu"
       }
     },
     {
@@ -102,7 +123,9 @@
         "fr": "Coccinelle",
         "es": "Mariquita",
         "pt": "Joaninha",
-        "it": "Coccinella"
+        "it": "Coccinella",
+        "ru": "Божья коровка",
+        "tr": "Uğur böceği"
       }
     },
     {
@@ -116,7 +139,9 @@
         "fr": "Papillon",
         "es": "Mariposa",
         "pt": "Borboleta",
-        "it": "Farfalla"
+        "it": "Farfalla",
+        "ru": "Бабочка",
+        "tr": "Kelebek"
       }
     },
     {
@@ -130,7 +155,9 @@
         "fr": "Escargot",
         "es": "Caracol",
         "pt": "Caracol",
-        "it": "Chiocciola"
+        "it": "Chiocciola",
+        "ru": "Улитка",
+        "tr": "Salyangoz"
       }
     },
 
@@ -145,7 +172,9 @@
         "fr": "Chapeau de fête",
         "es": "Gorro de fiesta",
         "pt": "Chapéu de festa",
-        "it": "Cappellino da festa"
+        "it": "Cappellino da festa",
+        "ru": "Праздничный колпак",
+        "tr": "Parti şapkası"
       }
     },
     {
@@ -159,7 +188,9 @@
         "fr": "Casquette à hélice",
         "es": "Gorra con hélice",
         "pt": "Boné de hélice",
-        "it": "Cappellino con elica"
+        "it": "Cappellino con elica",
+        "ru": "Кепка с пропеллером",
+        "tr": "Pervaneli şapka"
       }
     },
     {
@@ -167,7 +198,16 @@
       "kind": "accessory",
       "slot": "top",
       "price": 8,
-      "names": { "en": "Crown", "de": "Krone", "fr": "Couronne", "es": "Corona", "pt": "Coroa", "it": "Corona" }
+      "names": {
+        "en": "Crown",
+        "de": "Krone",
+        "fr": "Couronne",
+        "es": "Corona",
+        "pt": "Coroa",
+        "it": "Corona",
+        "ru": "Корона",
+        "tr": "Taç"
+      }
     },
     {
       "id": "star-glasses",
@@ -180,7 +220,9 @@
         "fr": "Lunettes étoiles",
         "es": "Gafas de estrella",
         "pt": "Óculos de estrela",
-        "it": "Occhiali a stella"
+        "it": "Occhiali a stella",
+        "ru": "Очки-звёздочки",
+        "tr": "Yıldız gözlük"
       }
     },
     {
@@ -194,7 +236,9 @@
         "fr": "Lunettes cœurs",
         "es": "Gafas de corazón",
         "pt": "Óculos de coração",
-        "it": "Occhiali a cuore"
+        "it": "Occhiali a cuore",
+        "ru": "Очки-сердечки",
+        "tr": "Kalp gözlük"
       }
     },
     {
@@ -208,7 +252,9 @@
         "fr": "Nœud papillon",
         "es": "Pajarita",
         "pt": "Gravata-borboleta",
-        "it": "Farfallino"
+        "it": "Farfallino",
+        "ru": "Галстук-бабочка",
+        "tr": "Papyon"
       }
     },
     {
@@ -222,7 +268,9 @@
         "fr": "Clochette",
         "es": "Campanita",
         "pt": "Sininho",
-        "it": "Campanellino"
+        "it": "Campanellino",
+        "ru": "Колокольчик",
+        "tr": "Çıngırak"
       }
     },
     {
@@ -236,7 +284,9 @@
         "fr": "Collier de fleurs",
         "es": "Collar de flores",
         "pt": "Colar de flores",
-        "it": "Collana di fiori"
+        "it": "Collana di fiori",
+        "ru": "Цветочная гирлянда",
+        "tr": "Çiçek kolye"
       }
     },
 
@@ -244,19 +294,46 @@
       "id": "pretzel",
       "kind": "sticker",
       "price": 1,
-      "names": { "en": "Pretzel", "de": "Brezel", "fr": "Bretzel", "es": "Pretzel", "pt": "Pretzel", "it": "Brezel" }
+      "names": {
+        "en": "Pretzel",
+        "de": "Brezel",
+        "fr": "Bretzel",
+        "es": "Pretzel",
+        "pt": "Pretzel",
+        "it": "Brezel",
+        "ru": "Крендель",
+        "tr": "Pretzel"
+      }
     },
     {
       "id": "apple",
       "kind": "sticker",
       "price": 1,
-      "names": { "en": "Apple", "de": "Apfel", "fr": "Pomme", "es": "Manzana", "pt": "Maçã", "it": "Mela" }
+      "names": {
+        "en": "Apple",
+        "de": "Apfel",
+        "fr": "Pomme",
+        "es": "Manzana",
+        "pt": "Maçã",
+        "it": "Mela",
+        "ru": "Яблоко",
+        "tr": "Elma"
+      }
     },
     {
       "id": "acorn",
       "kind": "sticker",
       "price": 1,
-      "names": { "en": "Acorn", "de": "Eichel", "fr": "Gland", "es": "Bellota", "pt": "Bolota", "it": "Ghianda" }
+      "names": {
+        "en": "Acorn",
+        "de": "Eichel",
+        "fr": "Gland",
+        "es": "Bellota",
+        "pt": "Bolota",
+        "it": "Ghianda",
+        "ru": "Жёлудь",
+        "tr": "Meşe palamudu"
+      }
     },
     {
       "id": "paw",
@@ -268,14 +345,25 @@
         "fr": "Empreinte de patte",
         "es": "Huella de pata",
         "pt": "Marca de pata",
-        "it": "Impronta di zampa"
+        "it": "Impronta di zampa",
+        "ru": "След лапки",
+        "tr": "Pati izi"
       }
     },
     {
       "id": "sun",
       "kind": "sticker",
       "price": 1,
-      "names": { "en": "Sun", "de": "Sonne", "fr": "Soleil", "es": "Sol", "pt": "Sol", "it": "Sole" }
+      "names": {
+        "en": "Sun",
+        "de": "Sonne",
+        "fr": "Soleil",
+        "es": "Sol",
+        "pt": "Sol",
+        "it": "Sole",
+        "ru": "Солнце",
+        "tr": "Güneş"
+      }
     },
     {
       "id": "teacup",
@@ -287,7 +375,9 @@
         "fr": "Tasse de thé",
         "es": "Taza de té",
         "pt": "Xícara de chá",
-        "it": "Tazza da tè"
+        "it": "Tazza da tè",
+        "ru": "Чайная чашка",
+        "tr": "Çay fincanı"
       }
     },
     {
@@ -300,14 +390,25 @@
         "fr": "Petit gâteau",
         "es": "Pastelito",
         "pt": "Bolinho",
-        "it": "Tortina"
+        "it": "Tortina",
+        "ru": "Пирожное",
+        "tr": "Minik kek"
       }
     },
     {
       "id": "anchor",
       "kind": "sticker",
       "price": 2,
-      "names": { "en": "Anchor", "de": "Anker", "fr": "Ancre", "es": "Ancla", "pt": "Âncora", "it": "Ancora" }
+      "names": {
+        "en": "Anchor",
+        "de": "Anker",
+        "fr": "Ancre",
+        "es": "Ancla",
+        "pt": "Âncora",
+        "it": "Ancora",
+        "ru": "Якорь",
+        "tr": "Çapa"
+      }
     },
     {
       "id": "magnifier",
@@ -319,7 +420,9 @@
         "fr": "Loupe",
         "es": "Lupa",
         "pt": "Lupa",
-        "it": "Lente d’ingrandimento"
+        "it": "Lente d’ingrandimento",
+        "ru": "Лупа",
+        "tr": "Büyüteç"
       }
     },
     {
@@ -332,20 +435,40 @@
         "fr": "Voilier",
         "es": "Velero",
         "pt": "Veleiro",
-        "it": "Barca a vela"
+        "it": "Barca a vela",
+        "ru": "Парусник",
+        "tr": "Yelkenli"
       }
     },
     {
       "id": "lighthouse",
       "kind": "sticker",
       "price": 3,
-      "names": { "en": "Lighthouse", "de": "Leuchtturm", "fr": "Phare", "es": "Faro", "pt": "Farol", "it": "Faro" }
+      "names": {
+        "en": "Lighthouse",
+        "de": "Leuchtturm",
+        "fr": "Phare",
+        "es": "Faro",
+        "pt": "Farol",
+        "it": "Faro",
+        "ru": "Маяк",
+        "tr": "Deniz feneri"
+      }
     },
     {
       "id": "rocket",
       "kind": "sticker",
       "price": 3,
-      "names": { "en": "Rocket", "de": "Rakete", "fr": "Fusée", "es": "Cohete", "pt": "Foguete", "it": "Razzo" }
+      "names": {
+        "en": "Rocket",
+        "de": "Rakete",
+        "fr": "Fusée",
+        "es": "Cohete",
+        "pt": "Foguete",
+        "it": "Razzo",
+        "ru": "Ракета",
+        "tr": "Roket"
+      }
     }
   ]
 }

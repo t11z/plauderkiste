@@ -41,6 +41,16 @@
       "name": "Acchiappasogni",
       "offer": "Raccolgo i sogni in un barattolino. Stanotte hai sognato qualcosa?",
       "direction": "{host} colleziona sogni. {host} chiede al bambino o alla bambina che cosa ha sognato, poi com’era o che cosa si provava, poi come è andato avanti o come sarebbe dovuto finire. Chi non ricorda nessun sogno può inventarne uno. Un brutto sogno viene preso sul serio e consolato, e non viene raccolto come un tesoro."
+    },
+    "ru": {
+      "name": "Ловец снов",
+      "offer": "Я собираю сны в маленькую баночку. Тебе что-нибудь снилось этой ночью?",
+      "direction": "{host} собирает сны. {host} спрашивает, что снилось ребёнку, потом как это выглядело или какое было чувство, потом что было дальше или чем сон должен был закончиться. Ребёнок, который не помнит сна, может его придумать. К плохому сну относятся серьёзно и утешают, его не собирают как сокровище."
+    },
+    "tr": {
+      "name": "Rüya kavanozu",
+      "offer": "Rüyaları küçük bir kavanozda biriktiriyorum. Dün gece rüya gördün mü?",
+      "direction": "{host} rüya biriktirir. {host} çocuğun rüyasında ne gördüğünü, sonra bunun nasıl göründüğünü ya da nasıl hissettirdiğini, sonra nasıl sürdüğünü ya da nasıl bitmesi gerektiğini sorar. Hiçbir rüyasını hatırlamayan çocuk bir rüya uydurabilir. Kötü bir rüya ciddiye alınır ve çocuk teselli edilir; böyle bir rüya hazine gibi biriktirilmez."
     }
   }
 }

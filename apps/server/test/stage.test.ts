@@ -381,9 +381,8 @@ describe('what is stored per child', () => {
       place: { name: 'Boulangerie' },
       board: null,
     });
-    // A language the place has no name in reads the English one.
     expect(stageView(content, loadStage(db, content, child.id), 'tr', false)).toMatchObject({
-      place: { name: 'Bakery' },
+      place: { name: 'Fırın' },
       board: null,
     });
   });

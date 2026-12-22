@@ -8,7 +8,6 @@
   "trains": ["accuracy"],
   "contributions": 1,
   "expect": 40,
-  "native": true,
   "texts": {
     "en": {
       "name": "Tongue twister",
@@ -86,6 +85,32 @@
         "Tre tigri contro tre tigri.",
         "Sul tagliere l’aglio taglia, non tagliare la tovaglia.",
         "Sereno è, sereno sarà. Se non sarà sereno, si rasserenerà."
+      ]
+    },
+    "ru": {
+      "name": "Скороговорка",
+      "offer": "Я знаю скороговорку, на которой спотыкаются пальцы! Сможешь набрать её без единой ошибки?",
+      "direction": "Скороговорка, которую нужно набрать точно. Персонажи пробуют сами её произнести и смешно запутываются. Никто не торопится, а над ошибкой смеются вместе.",
+      "targets": [
+        "Шла Саша по шоссе и сосала сушку.",
+        "Карл у Клары украл кораллы, а Клара у Карла украла кларнет.",
+        "На дворе трава, на траве дрова.",
+        "От топота копыт пыль по полю летит.",
+        "Шесть мышат в камышах шуршат.",
+        "Три сороки тараторки тараторили на горке."
+      ]
+    },
+    "tr": {
+      "name": "Tekerleme",
+      "offer": "Parmakları tökezleten bir tekerleme biliyorum! Hiç hata yapmadan yazabilir misin?",
+      "direction": "Tam olarak yazılacak bir tekerleme. Karakterler onu kendileri söylemeyi dener ve komik bir biçimde dilleri dolaşır. Kimsenin acelesi yoktur; bir hataya da birlikte gülünür.",
+      "targets": [
+        "Şu köşe yaz köşesi, şu köşe kış köşesi, ortada su şişesi.",
+        "Kartal kalkar dal sarkar, dal sarkar kartal kalkar.",
+        "Üç tunç tas has hoşaf.",
+        "Kırk küp, kırkının da kulpu kırık küp.",
+        "Al şu takatukaları takatukacıya takatukalatmaya götür.",
+        "Çatalca’da topal çoban çatal sapan yapar satar."
       ]
     }
   }

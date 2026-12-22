@@ -8,7 +8,6 @@
   "trains": ["accuracy"],
   "contributions": 3,
   "expect": 25,
-  "native": true,
   "texts": {
     "en": {
       "name": "Riddle time",
@@ -337,6 +336,116 @@
         {
           "q": "Che cosa si prende ma non si lancia mai?",
           "a": ["raffreddore"]
+        }
+      ]
+    },
+    "ru": {
+      "name": "Время загадок",
+      "offer": "Я знаю пару загадок, которые здесь никто не смог отгадать. Хочешь попробовать?",
+      "direction": "Три загадки подряд. {host} гордится ими и приходит в восторг, когда ребёнок отгадывает. Неверная догадка — хорошая догадка: {host} даёт маленькую подсказку, а после второй попытки просто называет ответ и идёт дальше.",
+      "rounds": [
+        {
+          "q": "Сто одёжек, и все без застёжек. Что это?",
+          "a": ["капуста", "кочан"]
+        },
+        {
+          "q": "Зимой и летом одним цветом. Что это?",
+          "a": ["ёлка", "елка", "ель", "ёлочка", "сосна"]
+        },
+        {
+          "q": "Не лает, не кусает, а в дом не пускает. Что это?",
+          "a": ["замок"]
+        },
+        {
+          "q": "Висит груша, нельзя скушать. Что это?",
+          "a": ["лампочка", "лампа"]
+        },
+        {
+          "q": "Два конца, два кольца, посередине гвоздик. Что это?",
+          "a": ["ножницы"]
+        },
+        {
+          "q": "Без рук, без ног, а ворота открывает. Что это?",
+          "a": ["ветер"]
+        },
+        {
+          "q": "Зимой белый, летом серый. Кто это?",
+          "a": ["заяц", "зайчик", "зайка"]
+        },
+        {
+          "q": "Сидит дед, во сто шуб одет. Кто его раздевает, тот слёзы проливает.",
+          "a": ["лук", "луковица"]
+        },
+        {
+          "q": "Течёт, течёт, не вытечет. Бежит, бежит, не выбежит. Что это?",
+          "a": ["река", "речка", "ручей"]
+        },
+        {
+          "q": "Не птица, а с крыльями. Над цветами летает. Кто это?",
+          "a": ["бабочка"]
+        },
+        {
+          "q": "Под соснами, под ёлками лежит мешок с иголками. Кто это?",
+          "a": ["ёж", "еж", "ёжик", "ежик"]
+        },
+        {
+          "q": "Идут, идут, а с места не сойдут. Что это?",
+          "a": ["часы", "часики"]
+        }
+      ]
+    },
+    "tr": {
+      "name": "Bilmece zamanı",
+      "offer": "Burada kimsenin çözemediği birkaç bilmece biliyorum. Denemek ister misin?",
+      "direction": "Art arda üç bilmece. {host} bilmeceleriyle gurur duyar ve çocuk birini çözünce çok sevinir. Yanlış bir tahmin iyi bir tahmindir: {host} küçük bir ipucu verir, ikinci tahminden sonra da yanıtı söyleyip devam eder.",
+      "rounds": [
+        {
+          "q": "Dışı var, içi yok; tekme yer, suçu yok. Bu nedir?",
+          "a": ["top", "topu"]
+        },
+        {
+          "q": "Çarşıdan aldım bir tane, eve geldim bin tane. Bu nedir?",
+          "a": ["nar"]
+        },
+        {
+          "q": "Bir küçücük fıçıcık, içi dolu turşucuk. Bu nedir?",
+          "a": ["limon"]
+        },
+        {
+          "q": "Gökte açık pencere, kalaylı bir tencere. Bu nedir?",
+          "a": ["ay", "dolunay"]
+        },
+        {
+          "q": "Yer altında turuncu minare. Bu nedir?",
+          "a": ["havuç"]
+        },
+        {
+          "q": "Kanadı var, kuş değil; boynuzu var, koç değil. Bu nedir?",
+          "a": ["kelebek"]
+        },
+        {
+          "q": "Dişleri var ama ısıramaz. Bu nedir?",
+          "a": ["tarak", "testere", "fermuar"]
+        },
+        {
+          "q": "Yağmur yağınca açılır, güneş çıkınca kapanır. Bu nedir?",
+          "a": ["şemsiye"]
+        },
+        {
+          "q": "Akşam baktım çok idi, sabah baktım yok idi. Bu nedir?",
+          "a": ["yıldız", "yıldızlar"]
+        },
+        {
+          "q": "Kuyruğu var, at değil; kanadı var, kuş değil. Bu nedir?",
+          "a": ["balık"]
+        },
+        {
+          "q": "Bilmece bildirmece, dil üstünde kaydırmaca. Bu nedir?",
+          "a": ["dondurma"]
+        },
+        {
+          "q": "Dört ayağı var ama yürüyemez. Bu nedir?",
+          "a": ["masa", "sandalye", "tabure"]
         }
       ]
     }

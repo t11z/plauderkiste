@@ -1,6 +1,6 @@
-import { type Child, LANGUAGES, type RoomMessage } from '@plauderkiste/shared';
+import type { Child, RoomMessage } from '@plauderkiste/shared';
 import { describe, expect, it } from 'vitest';
-import { type Backdrop, loadContent, personaText } from '../src/content.ts';
+import { type Backdrop, loadContent } from '../src/content.ts';
 import { asData, buildPrompt, catchphrasesOf } from '../src/engine/prompt.ts';
 import type { QuestCue } from '../src/engine/quests.ts';
 import { QUIET_LINES_PER_CHARACTER } from '../src/engine/rules.ts';
@@ -67,16 +67,8 @@ describe('the persona cards', () => {
         }
       }
     }
-    const withPhrase = cast.filter((persona) => personaText(persona, 'de').text.catchphrases.length > 0);
+    const withPhrase = cast.filter((persona) => persona.texts.de.catchphrases.length > 0);
     expect(withPhrase.map((persona) => persona.id)).toEqual(['pixel', 'flora', 'knurr', 'mimi']);
-  });
-
-  it('fall back to English while a card has not been written for the play language', () => {
-    const bolle = cast[0];
-    if (!bolle) throw new Error('no cast');
-    for (const language of LANGUAGES) {
-      expect(personaText(bolle, language).language).toBe(language in bolle.texts ? language : 'en');
-    }
   });
 });
 
@@ -156,14 +148,15 @@ describe('the prompt', () => {
     expect(system).toContain(
       'the others say "Pixel" where they would say he or she. Pixel says "I" like everyone else',
     );
-    expect(system).not.toContain('Some cards are written in English');
     const french = build({ type: 'idle', count: 1 }, [], { ...child, language: 'fr' }).system;
     expect(french).toContain('## knurr: Capitaine Knurr');
-    expect(french).not.toContain('Some cards are written in English');
-    // Turkish is not written yet.
     const turkish = build({ type: 'idle', count: 1 }, [], { ...child, language: 'tr' }).system;
-    expect(turkish).toContain("## knurr: Cap'n Knurr");
-    expect(turkish).toContain('Some cards are written in English. The characters speak Turkish all the same');
+    expect(turkish).toContain('## knurr: Kaptan Knurr');
+    expect(turkish).toContain('## bolle: Bolle');
+    // Russian names every character in its own letters. The id stays as it is.
+    const russian = build({ type: 'idle', count: 1 }, [], { ...child, language: 'ru' }).system;
+    expect(russian).toContain('## knurr: Капитан Кнурр');
+    expect(russian).toContain('## bolle: Болле');
   });
 
   it('marks the conversation as data and keeps the child from imitating the frame', () => {
@@ -216,15 +209,15 @@ describe('the prompt', () => {
     expect([...later.rested].sort()).toEqual(['flora', 'mimi']);
   });
 
-  it('rations no catchphrases while the cards are not written in the play language', () => {
+  it('rations the catchphrases of the card in the play language', () => {
     const turkish = { ...child, language: 'tr' as const };
-    const { prompt, rested, system } = build({ type: 'child-wrote', to: null }, [line('mimi', 'Bir kedi!')], turkish);
-    expect(prompt).not.toContain('# Catchphrases in this scene');
-    expect(rested.size).toBe(0);
-    expect(catchphrasesOf(cast, 'tr').get('mimi')).toEqual([]);
+    const { prompt } = build({ type: 'child-wrote', to: null }, [line('mimi', 'Hımm… bir kedi!')], turkish);
+    expect(prompt).toContain('# Catchphrases in this scene');
+    expect(prompt).toContain('Mimi (no "Hımm")');
+    expect(catchphrasesOf(cast, 'tr').get('mimi')).toEqual(['Hımm']);
+    expect(catchphrasesOf(cast, 'ru').get('mimi')).toEqual(['Эм']);
     expect(catchphrasesOf(cast, 'pt').get('mimi')).toEqual(['Ahn']);
     expect(catchphrasesOf(cast, 'en').get('mimi')).toEqual(['Um']);
-    expect(system).toContain('Without such a section, at most one bubble of a scene has a catchphrase.');
   });
 
   it('reads catchphrases from every line it is handed, also from those the director is not shown', () => {

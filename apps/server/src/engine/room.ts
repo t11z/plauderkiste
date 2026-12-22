@@ -493,7 +493,7 @@ export class Room {
       this.emitStage();
     } else {
       const thing = content.things.get(id);
-      if (thing?.kind === 'decoration') this.shopNews = { thing: thing.names.en ?? thing.id, wearer: null };
+      if (thing?.kind === 'decoration') this.shopNews = { thing: thing.names.en, wearer: null };
     }
     this.emitShop();
     return result;
@@ -508,8 +508,7 @@ export class Room {
     const thing = content.things.get(thingId);
     const inRoom = by !== null && (by === IN_THE_ROOM || this.stage.cast.some((persona) => persona.id === by));
     // Only what is new and can be seen is worth a remark. Putting something away is not.
-    this.shopNews =
-      thing && inRoom ? { thing: thing.names.en ?? thing.id, wearer: by === IN_THE_ROOM ? null : by } : null;
+    this.shopNews = thing && inRoom ? { thing: thing.names.en, wearer: by === IN_THE_ROOM ? null : by } : null;
     this.emitShop();
     return true;
   }

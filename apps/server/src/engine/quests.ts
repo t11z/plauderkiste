@@ -1,5 +1,5 @@
 import type { Language, QuestState, QuestType, ReadingLevel } from '@plauderkiste/shared';
-import { type Persona, type Quest, type QuestText, questText } from '../content.ts';
+import type { Persona, Quest, QuestText } from '../content.ts';
 
 /**
  * Quests and stars (specification section 8): which quest the server draws and when, how a run
@@ -87,6 +87,12 @@ export type QuestRun = {
   endedAt: number | null;
 };
 
+/**
+ * A text in small letters. The Turkish capital I with a dot becomes an i followed by a dot of its
+ * own when it is made small. The dot is dropped here, so that the letter stays one letter.
+ */
+const small = (text: string) => text.toLowerCase().replace(/i\u0307/g, 'i');
+
 /* ------------------------------------------------------------------ counting */
 
 /**
@@ -98,7 +104,7 @@ export function countChars(text: string): number {
   let count = 0;
   let previous = '';
   let run = 0;
-  for (const char of tidy.toLowerCase()) {
+  for (const char of small(tidy)) {
     run = char === previous ? run + 1 : 1;
     previous = char;
     if (run <= 2) count += 1;
@@ -158,10 +164,13 @@ function tidy(text: string): string {
 
 /** Letters and digits only, in small letters: what is left when capitals and punctuation do not matter. */
 function bare(text: string): string {
-  return tidy(text)
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
+  return (
+    small(tidy(text))
+      // Turkish has an i without a dot, and its capital is the plain I. Which of the four a child typed is no slip.
+      .replace(/ı/g, 'i')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim()
+  );
 }
 
 export function editDistance(a: string, b: string): number {
@@ -233,7 +242,6 @@ export function judgeAnswer(answers: readonly string[], text: string): boolean {
 /* -------------------------------------------------------------------- drawing */
 
 export type DrawContext = {
-  language: Language;
   cast: readonly Persona[];
   /** The kinds of quests the parents switched off. */
   typesOff: readonly QuestType[];
@@ -267,7 +275,6 @@ function inTime(quest: Quest, now: number): boolean {
 
 export function eligible(quest: Quest, context: DrawContext): boolean {
   if (context.typesOff.includes(quest.type)) return false;
-  if (questText(quest, context.language) === null) return false;
   const present = new Set(context.cast.map((persona) => persona.id));
   if (quest.host.length > 0 && !quest.host.some((id) => present.has(id))) return false;
   if (quest.needs?.cast !== undefined && context.cast.length < quest.needs.cast) return false;
@@ -330,9 +337,12 @@ function pick<T>(list: readonly T[], random: () => number): T | undefined {
 export function pickLetter(
   variants: readonly string[],
   weak: readonly string[],
+  language: Language,
   random: () => number,
 ): string | undefined {
-  const weights = variants.map((variant) => (weak.includes(variant.toLowerCase()) ? WEAK_LETTER_WEIGHT : 1));
+  const weights = variants.map((variant) =>
+    weak.includes(variant.toLocaleLowerCase(language)) ? WEAK_LETTER_WEIGHT : 1,
+  );
   let point = random() * weights.reduce((sum, value) => sum + value, 0);
   for (const [index, variant] of variants.entries()) {
     point -= weights[index] ?? 0;
@@ -358,14 +368,20 @@ export function hostFor(quest: Quest, cast: readonly Persona[], random: () => nu
 export function prepare(
   quest: Quest,
   text: QuestText,
-  setting: { cast: readonly Persona[]; host: string; chapter: number; weakLetters?: readonly string[] },
+  setting: {
+    cast: readonly Persona[];
+    host: string;
+    chapter: number;
+    language: Language;
+    weakLetters?: readonly string[];
+  },
   random: () => number,
 ): RunParams {
   const params: RunParams = {};
   if (text.variants.length > 0) {
     const letters = quest.trains.includes('target-keys') && text.variants.every((variant) => [...variant].length === 1);
     params.variant = letters
-      ? pickLetter(text.variants, setting.weakLetters ?? [], random)
+      ? pickLetter(text.variants, setting.weakLetters ?? [], setting.language, random)
       : pick(text.variants, random);
   }
   if (quest.mechanic === 'exact') params.target = pick(text.targets, random);
