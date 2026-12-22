@@ -637,7 +637,8 @@ describe('the helpline card', () => {
       country: 'GB',
       name: 'Childline',
       number: '0800 1111',
-      verified: '2026-12-15',
+      // The numbers are checked again before every release, so the day itself is not fixed here.
+      verified: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     });
 
     expect((await setCountry(parent, null)).statusCode).toBe(200);
