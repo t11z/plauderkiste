@@ -80,7 +80,7 @@ const backdropSchema = z.object({
   id: contentId,
   /** The number in Appendix E. It orders the picture board. */
   number: z.int().min(1).max(99),
-  /** Who is at home here. The first of them that is in the room is the host. Names characters that ship later, too. */
+  /** Who is at home here. The first of them that is in the room is the host. An id without a persona card is tolerated. */
   home: z.array(contentId).max(6),
   /** Price in stars. 0 for a place that is free. */
   price: z.int().min(0).max(999),

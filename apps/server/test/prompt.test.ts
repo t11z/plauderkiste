@@ -36,7 +36,7 @@ const build = (event: SceneEvent, history: RoomMessage[] = [], profile: Child = 
 describe('the persona cards', () => {
   it('exist for every character that ships, in English and German, and five of them start', () => {
     expect(content.starterCast).toEqual(['bolle', 'pixel', 'flora', 'knurr', 'mimi']);
-    expect(content.personas.size).toBeGreaterThanOrEqual(15);
+    expect(content.personas.size).toBe(20);
     for (const persona of content.personas.values()) {
       expect(Object.keys(persona.texts).sort(), persona.id).toEqual(['de', 'en']);
     }

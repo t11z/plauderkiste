@@ -2,7 +2,7 @@
 
 Part of the [specification](../SPECIFICATION.md), sections 6 and 15.2. The application ships with 20 characters. The child puts three to seven of them into the room, and parents can exclude characters (specification, section 6.1). The first five are the starter cast of a new child profile. Where each character is at home is listed in Appendix E.
 
-Personality, quirk and quest preference are agreed. Numbers 1 to 15 ship, and for them the column "Signature look" says what is drawn. For numbers 16 to 20, which follow in phase 6, it is a proposal. Gender means the grammatical gender of the character: f female, m male, n neutral. Neutral characters are referred to by name, without pronouns.
+Personality, quirk and quest preference are agreed. All twenty ship, and the column "Signature look" says what is drawn. Gender means the grammatical gender of the character: f female, m male, n neutral. Neutral characters are referred to by name, without pronouns.
 
 Names stay the same in all eight languages. Titles, quirks and example sentences are written per language: the seafarer is "Käpt'n Knurr" in German and "Cap'n Knurr" in English, and Pixel's "Piep!" becomes "Beep!".
 
@@ -30,11 +30,11 @@ Names stay the same in all eight languages. Titles, quirks and example sentences
 | 13 | Nimbi | sheep, poet | f | dreamy | keeps slipping into rhyme | rhyme time | wool like a cloud, flower wreath, quill, a sheet with a poem tucked into the wool |
 | 14 | Funki | little dragon | n | boisterous, still practising being brave | sneezes sparks when things get exciting | giving courage | wings that are too small, plaster on the snout, one fang, pale ridged belly; sparks and a puff of smoke with a sneeze |
 | 15 | Theo | tortoise, storyteller | m | ancient and slow | begins with "A hundred years ago" | chain story, to be continued | half-moon reading glasses, white brows and a small beard, patched shell with moss and a daisy, thick book under the arm |
-| 16 | Kiki | parrot, language fan | f | chatty | collects words from all over the world | tongue twister, word chain | colourful plumage, neckerchief, small dictionary |
-| 17 | Sputnik | dog, astronaut | m | adventurous | speaks in radio messages | space, what-if | space suit, open helmet, antenna on the backpack |
-| 18 | Lotte | penguin, joker | f | cheerful and loud | laughs loudest at her own corny jokes | jokes and riddles | bow tie, joke flower on the lapel, waddling walk |
-| 19 | Piko | hedgehog, postman | m | tidy and reliable | delivers the post and is very particular about it | message in a bottle | postman's cap, shoulder bag full of letters, a stamp stuck on one spine |
-| 20 | Quibbel | frog, wizard's apprentice | n | eager and clumsy | the spells go endearingly wrong | magic spell | a wizard's hat far too big, bent wand, little stars |
+| 16 | Kiki | parrot, word collector | f | chatty | collects words from all over the world | tongue twister, word chain | scarlet plumage with yellow and blue bands on the wings, a crest of three feathers, dotted neckerchief, small dictionary under one wing |
+| 17 | Sputnik | dog, astronaut | m | adventurous | speaks in radio messages | space, what-if | white space suit, helmet with the visor pushed up, aerial on the backpack, a star patch on the sleeve, a patch round one eye |
+| 18 | Lotte | penguin, joker | f | cheerful and loud | laughs loudest at her own corny jokes | jokes and riddles | yellow feathers over the eyes, big dotted bow tie, a joke flower on the chest that squirts water |
+| 19 | Piko | hedgehog, postman | m | tidy and reliable | delivers the post and is very particular about it | message in a bottle | postman's cap with an envelope for a badge, shoulder bag full of letters, a letter in the hand, a stamp stuck on one spine, stands on a parcel |
+| 20 | Quibbel | frog, wizard's apprentice | n | eager and clumsy | the spells go endearingly wrong | magic spell | a patched wizard's hat far too big with a bent tip, short cape with stars, a wand with a knot in it, eyes on top of the head |
 
 ## Balance
 
@@ -70,6 +70,11 @@ Each character has a voice profile for the babble voice produced in the browser:
 | Nimbi | 392 Hz | 0.88 | soft |
 | Funki | 247 Hz | 1.15 | gruff |
 | Theo | 131 Hz | 0.7 | round |
+| Kiki | 554 Hz | 1.25 | reedy |
+| Sputnik | 294 Hz | 1.05 | bright |
+| Lotte | 196 Hz | 1.2 | round |
+| Piko | 277 Hz | 0.95 | warm |
+| Quibbel | 311 Hz | 1.2 | gruff |
 
 The five characters of the starter cast additionally get six recorded sounds each: greeting, laughing, amazement, thinking, cheering, comforting (specification, section 15.4). Bolle, Pixel and Flora have theirs. The voices of Cap'n Knurr and Mimi are not chosen yet.
 

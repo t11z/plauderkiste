@@ -25,7 +25,7 @@ Phase 6 has begun with the sound. The room has tones for sending, bubbles, react
 
 Four more places can be opened on the picture board for 40 stars each: a workshop with a half-built machine, a reading corner, an observatory whose dome opens after dusk, and a garden.
 
-Ten more characters can be seated: Luna the owl, Zipp the squirrel, Okto the octopus, Gigi the giraffe, Hugo the hamster, Suri the meerkat, Bodo the beaver, Nimbi the sheep, Funki the little dragon and Theo the tortoise. Five further characters and six further languages follow in the same phase. The quests and the star shop have been played with the demo mode only, not yet with a language model.
+Fifteen more characters can be seated, so that all twenty are there: Luna the owl, Zipp the squirrel, Okto the octopus, Gigi the giraffe, Hugo the hamster, Suri the meerkat, Bodo the beaver, Nimbi the sheep, Funki the little dragon, Theo the tortoise, Kiki the parrot, Sputnik the dog in a space suit, Lotte the penguin, Piko the hedgehog and Quibbel the frog. Six further languages follow in the same phase. The quests and the star shop have been played with the demo mode only, not yet with a language model.
 
 - [Specification](docs/SPECIFICATION.md)
 - [Appendix A: Quest catalogue](docs/appendix/quests.md)

@@ -5,12 +5,17 @@ import flora from './art/flora.svg?raw';
 import funki from './art/funki.svg?raw';
 import gigi from './art/gigi.svg?raw';
 import hugo from './art/hugo.svg?raw';
+import kiki from './art/kiki.svg?raw';
 import knurr from './art/knurr.svg?raw';
+import lotte from './art/lotte.svg?raw';
 import luna from './art/luna.svg?raw';
 import mimi from './art/mimi.svg?raw';
 import nimbi from './art/nimbi.svg?raw';
 import okto from './art/okto.svg?raw';
+import piko from './art/piko.svg?raw';
 import pixel from './art/pixel.svg?raw';
+import quibbel from './art/quibbel.svg?raw';
+import sputnik from './art/sputnik.svg?raw';
 import suri from './art/suri.svg?raw';
 import theo from './art/theo.svg?raw';
 import zipp from './art/zipp.svg?raw';
@@ -189,9 +194,59 @@ const RIGS: Record<string, Rig> = {
     reach: 135,
     habit: { name: 'doze', ms: 2600 },
   },
+  kiki: {
+    markup: kiki,
+    color: '#D43A1C',
+    top: 494,
+    crowned: 540,
+    face: 330,
+    portrait: '-130 -486 260 260',
+    reach: 130,
+    habit: { name: 'ruffle', ms: 1600 },
+  },
+  sputnik: {
+    markup: sputnik,
+    color: '#2E3A59',
+    top: 464,
+    crowned: 506,
+    face: 330,
+    portrait: '-135 -474 270 270',
+    reach: 140,
+    habit: { name: 'radio', ms: 1800 },
+  },
+  lotte: {
+    markup: lotte,
+    color: '#D81B60',
+    top: 420,
+    crowned: 502,
+    face: 330,
+    portrait: '-128 -456 256 256',
+    reach: 135,
+    habit: { name: 'squirt', ms: 1700 },
+  },
+  piko: {
+    markup: piko,
+    color: '#2456C8',
+    top: 458,
+    crowned: 540,
+    face: 330,
+    portrait: '-130 -468 260 260',
+    reach: 150,
+    habit: { name: 'post', ms: 1700 },
+  },
+  quibbel: {
+    markup: quibbel,
+    color: '#5B45E0',
+    top: 448,
+    crowned: 526,
+    face: 290,
+    portrait: '-135 -452 270 270',
+    reach: 156,
+    habit: { name: 'spell', ms: 2000 },
+  },
 };
 
-/** Until every character has a drawing of its own, an unknown one borrows Pixel's. */
+/** Every character that ships has a drawing of its own; an id the view does not know borrows Pixel's. */
 export const rigOf = (id: string): Rig => RIGS[id] ?? (RIGS.pixel as Rig);
 export const hasRig = (id: string): boolean => id in RIGS;
 

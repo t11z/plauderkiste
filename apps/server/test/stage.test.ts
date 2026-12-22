@@ -72,10 +72,9 @@ describe('the backdrops', () => {
     expect(place('reading-corner').home[0]).toBe('mimi');
     const homes = [...content.backdrops.values()].flatMap((backdrop) => backdrop.home);
     expect(new Set(homes).size).toBe(homes.length);
-    // All twenty characters of Appendix B, whether they have shipped or not.
+    // All twenty characters of Appendix B have a home, each exactly one.
     expect(homes).toHaveLength(20);
-    // Whoever ships has a home.
-    for (const id of shipped()) expect(homes, id).toContain(id);
+    expect([...homes].sort()).toEqual(shipped().sort());
   });
 
   it('are hosted in the two last places since Luna and Gigi ship', () => {
@@ -141,7 +140,7 @@ describe('the characters', () => {
   it('are numbered as in Appendix B, without a gap, and come in that order', () => {
     const numbers = [...content.personas.values()].map((persona) => persona.number);
     expect(numbers).toEqual(numbers.map((_, index) => index + 1));
-    expect(shipped().slice(0, 15)).toEqual([
+    expect(shipped()).toEqual([
       'bolle',
       'pixel',
       'flora',
@@ -157,6 +156,11 @@ describe('the characters', () => {
       'nimbi',
       'funki',
       'theo',
+      'kiki',
+      'sputnik',
+      'lotte',
+      'piko',
+      'quibbel',
     ]);
   });
 

@@ -1,0 +1,139 @@
+<!-- Lotte: penguin and joker. The flower on her chest squirts water. Local origin = between her feet on the floor. -->
+  <ellipse class="floor-shadow" cx="0" cy="-2" rx="140" ry="15"/>
+  <g class="rig-hop">
+    <!-- a short tail behind her (viewer's left) -->
+    <g class="tail">
+      <path d="M-70,-62 L-124,-18 L-66,-26 Z" fill="#232730"/>
+    </g>
+
+    <!-- feet -->
+    <g class="legs">
+      <path d="M-66,-4 C-66,-22 -52,-30 -36,-30 C-20,-30 -8,-22 -8,-4 C-18,-10 -22,-10 -28,-3 C-34,-10 -40,-10 -46,-3 C-52,-10 -58,-10 -66,-4 Z" fill="#F59A23"/>
+      <path d="M8,-4 C8,-22 20,-30 36,-30 C52,-30 66,-22 66,-4 C58,-10 52,-10 46,-3 C40,-10 34,-10 28,-3 C22,-10 18,-10 8,-4 Z" fill="#E0851A"/>
+      <path d="M-46,-12 l0,-10 M-28,-12 l0,-10 M28,-12 l0,-10 M46,-12 l0,-10" fill="none" stroke="#C26F12" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <g class="rig-body">
+      <path d="M0,-262 C58,-262 100,-214 100,-136 C100,-64 62,-18 0,-18 C-62,-18 -100,-64 -100,-136 C-100,-214 -58,-262 0,-262 Z" fill="#2F3440"/>
+      <path d="M0,-262 C58,-262 100,-214 100,-136 C100,-64 62,-18 0,-18 C44,-44 70,-86 70,-140 C70,-200 44,-246 0,-262 Z" fill="#232730" opacity=".7"/>
+      <!-- white belly -->
+      <path d="M0,-232 C44,-232 72,-190 72,-128 C72,-70 44,-30 0,-30 C-44,-30 -72,-70 -72,-128 C-72,-190 -44,-232 0,-232 Z" fill="#FFFDF8"/>
+      <path d="M0,-232 C44,-232 72,-190 72,-128 C72,-70 44,-30 0,-30 C30,-54 46,-88 46,-130 C46,-178 28,-216 0,-232 Z" fill="#E9E4EC" opacity=".8"/>
+      <g fill="none" stroke="#D5CEDB" stroke-width="3.400" stroke-linecap="round">
+        <path d="M-22,-110 q7,8 14,0"/><path d="M2,-110 q7,8 14,0"/><path d="M-34,-84 q7,8 14,0"/><path d="M-10,-84 q7,8 14,0"/><path d="M14,-84 q7,8 14,0"/><path d="M-22,-58 q7,8 14,0"/><path d="M2,-58 q7,8 14,0"/>
+      </g>
+      <!-- the joke flower: it squirts -->
+      <g transform="translate(-4 26)">
+      <g class="flower">
+        <path d="M-44,-156 q-6,14 -2,30" fill="none" stroke="#3E9B4F" stroke-width="5" stroke-linecap="round"/>
+        <path d="M-46,-136 q-12,-2 -16,8 q12,4 16,-8 Z" fill="#4FB360"/>
+        <g fill="#FFD24A">
+          <circle cx="-44" cy="-190" r="12"/><circle cx="-27" cy="-178" r="12"/><circle cx="-33" cy="-158" r="12"/><circle cx="-55" cy="-158" r="12"/><circle cx="-61" cy="-178" r="12"/>
+        </g>
+        <circle cx="-44" cy="-172" r="12" fill="#3FA9E0"/>
+        <circle cx="-44" cy="-172" r="5" fill="#2577A8"/>
+        <circle cx="-48" cy="-176" r="3" fill="#FFFFFF" opacity=".7"/>
+      </g>
+      </g>
+    </g>
+
+    <!-- flipper (viewer's right) -->
+    <g class="arm arm-r">
+      <path d="M84,-226 C118,-204 134,-152 124,-98 C120,-84 110,-80 102,-88 C100,-124 92,-160 76,-190 Z" fill="#232730"/>
+      <path d="M96,-180 C108,-152 112,-122 108,-96" fill="none" stroke="#454B5A" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- waving flipper (viewer's left) -->
+    <g class="arm arm-l">
+      <path d="M-84,-226 C-118,-204 -134,-152 -124,-98 C-120,-84 -110,-80 -102,-88 C-100,-124 -92,-160 -76,-190 Z" fill="#2F3440"/>
+      <path d="M-96,-180 C-108,-152 -112,-122 -108,-96" fill="none" stroke="#454B5A" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- head -->
+    <g class="rig-head">
+      <ellipse cx="0" cy="-330" rx="98" ry="88" fill="#2F3440"/>
+      <path d="M0,-418 C54,-418 98,-380 98,-330 C98,-282 56,-244 0,-242 C42,-256 70,-290 70,-332 C70,-374 42,-408 0,-418 Z" fill="#232730" opacity=".75"/>
+      <!-- the cheeky yellow feathers over her eyes -->
+      <g class="ear ear-l">
+        <path d="M-22,-384 C-48,-398 -82,-398 -116,-380 C-96,-380 -84,-376 -76,-370 C-92,-366 -104,-358 -112,-346 C-88,-358 -60,-366 -26,-370 Z" fill="#FFD24A"/>
+      </g>
+      <g class="ear ear-r">
+        <path d="M22,-384 C48,-398 82,-398 116,-380 C96,-380 84,-376 76,-370 C92,-366 104,-358 112,-346 C88,-358 60,-366 26,-370 Z" fill="#F2B92E"/>
+      </g>
+      <!-- white cheeks -->
+      <path d="M0,-312 C-16,-326 -52,-326 -70,-304 C-84,-284 -76,-258 -52,-250 C-34,-244 -14,-246 0,-250 C14,-246 34,-244 52,-250 C76,-258 84,-284 70,-304 C52,-326 16,-326 0,-312 Z" fill="#FFFDF8"/>
+      <path d="M0,-250 C14,-246 34,-244 52,-250 C76,-258 84,-284 70,-304 C72,-284 66,-266 48,-258 C32,-252 16,-250 0,-250 Z" fill="#E9E4EC" opacity=".8"/>
+      <ellipse class="blush" cx="-56" cy="-282" rx="13" ry="8" fill="#F4A6A0" opacity=".8"/>
+      <ellipse class="blush" cx="56" cy="-282" rx="13" ry="8" fill="#F4A6A0" opacity=".8"/>
+
+      <!-- mouth shapes: the lower beak -->
+      <g class="mouth" stroke-linecap="round" stroke-linejoin="round">
+        <path class="mo mo-smile" d="M-22,-290 Q0,-270 22,-290 Q12,-276 0,-274 Q-12,-276 -22,-290 Z" fill="#C26F12"/>
+        <g class="mo mo-grin">
+          <path d="M-26,-294 Q0,-284 26,-294 Q22,-254 0,-250 Q-22,-254 -26,-294 Z" fill="#C26F12"/>
+          <path d="M-19,-288 Q0,-280 19,-288 Q16,-260 0,-257 Q-16,-260 -19,-288 Z" fill="#7A2E2A"/>
+          <path d="M-10,-266 Q0,-274 10,-266 Q7,-259 0,-258 Q-7,-259 -10,-266 Z" fill="#F28080"/>
+        </g>
+        <g class="mo mo-o">
+          <path d="M-16,-292 Q0,-286 16,-292 Q14,-262 0,-258 Q-14,-262 -16,-292 Z" fill="#C26F12"/>
+          <ellipse cx="0" cy="-274" rx="8" ry="9" fill="#7A2E2A"/>
+        </g>
+        <path class="mo mo-hm" d="M-18,-288 Q4,-272 24,-286 Q14,-274 2,-273 Q-10,-275 -18,-288 Z" fill="#C26F12"/>
+        <path class="mo mo-soft" d="M-18,-290 Q0,-274 18,-290 Q10,-278 0,-277 Q-10,-278 -18,-290 Z" fill="#C26F12"/>
+        <g class="mo mo-a">
+          <path d="M-20,-292 Q0,-284 20,-292 Q17,-264 0,-260 Q-17,-264 -20,-292 Z" fill="#C26F12"/>
+          <path d="M-13,-286 Q0,-280 13,-286 Q11,-268 0,-265 Q-11,-268 -13,-286 Z" fill="#7A2E2A"/>
+        </g>
+        <g class="mo mo-b">
+          <path d="M-24,-294 Q0,-284 24,-294 Q20,-256 0,-252 Q-20,-256 -24,-294 Z" fill="#C26F12"/>
+          <path d="M-17,-288 Q0,-280 17,-288 Q14,-262 0,-259 Q-14,-262 -17,-288 Z" fill="#7A2E2A"/>
+          <path d="M-9,-267 Q0,-274 9,-267 Q6,-261 0,-260 Q-6,-261 -9,-267 Z" fill="#F28080"/>
+        </g>
+      </g>
+      <!-- upper beak -->
+      <g class="nose">
+        <path d="M-28,-302 Q0,-326 28,-302 Q16,-286 0,-284 Q-16,-286 -28,-302 Z" fill="#F59A23"/>
+        <path d="M0,-318 Q18,-314 28,-302 Q16,-286 0,-284 Q10,-294 10,-304 Q8,-312 0,-318 Z" fill="#E0851A"/>
+        <ellipse cx="-9" cy="-306" rx="6" ry="2.800" fill="#FFFFFF" opacity=".6"/>
+      </g>
+
+      <!-- eyes -->
+      <g class="eye eye-l">
+        <ellipse cx="-38" cy="-346" rx="21" ry="23" fill="#FFFFFF"/>
+        <g class="pupil"><circle cx="-38" cy="-344" r="13" fill="#2B2147"/><circle cx="-43" cy="-351" r="5" fill="#FFFFFF"/><circle cx="-33" cy="-338" r="2.200" fill="#FFFFFF" opacity=".7"/></g>
+        <path class="m m-happy" d="M-60,-338 Q-38,-360 -16,-338 C-16,-328 -26,-322 -38,-322 C-50,-322 -60,-328 -60,-338 Z" fill="#2F3440"/>
+        <g class="lid"><ellipse cx="-38" cy="-346" rx="23.500" ry="25.500" fill="#454B5A"/><path d="M-54,-336 Q-38,-324 -22,-336" fill="none" stroke="#14171D" stroke-width="4" stroke-linecap="round"/></g>
+      </g>
+      <g class="eye eye-r">
+        <ellipse cx="38" cy="-346" rx="21" ry="23" fill="#FFFFFF"/>
+        <g class="pupil"><circle cx="38" cy="-344" r="13" fill="#2B2147"/><circle cx="33" cy="-351" r="5" fill="#FFFFFF"/><circle cx="43" cy="-338" r="2.200" fill="#FFFFFF" opacity=".7"/></g>
+        <path class="m m-happy" d="M16,-338 Q38,-360 60,-338 C60,-328 50,-322 38,-322 C26,-322 16,-328 16,-338 Z" fill="#2F3440"/>
+        <g class="lid"><ellipse cx="38" cy="-346" rx="23.500" ry="25.500" fill="#454B5A"/><path d="M22,-336 Q38,-324 54,-336" fill="none" stroke="#14171D" stroke-width="4" stroke-linecap="round"/></g>
+      </g>
+      <path class="brow brow-l" d="M-60,-378 Q-40,-386 -20,-378" fill="none" stroke="#14171D" stroke-width="5.500" stroke-linecap="round"/>
+      <path class="brow brow-r" d="M60,-378 Q40,-386 20,-378" fill="none" stroke="#14171D" stroke-width="5.500" stroke-linecap="round"/>
+      <!-- where the child can put glasses -->
+      <g class="wear-at" data-at="eyes" transform="translate(0 -346) scale(.84)"></g>
+      <!-- where the child can put something on the head -->
+      <g class="wear-at" data-at="top" transform="translate(0 -402) scale(.76)"></g>
+    </g>
+
+    <!-- her bow tie, far too big -->
+    <g class="bow">
+      <path d="M-8,-232 C-30,-262 -58,-266 -70,-256 C-76,-240 -76,-220 -70,-204 C-58,-194 -30,-200 -8,-226 Z" fill="#D81B60"/>
+      <path d="M8,-232 C30,-262 58,-266 70,-256 C76,-240 76,-220 70,-204 C58,-194 30,-200 8,-226 Z" fill="#B8154F"/>
+      <g fill="#FFFFFF"><circle cx="-48" cy="-244" r="4"/><circle cx="-56" cy="-222" r="4"/><circle cx="-32" cy="-226" r="4"/><circle cx="48" cy="-244" r="4"/><circle cx="56" cy="-222" r="4"/><circle cx="32" cy="-226" r="4"/></g>
+      <rect x="-13" y="-244" width="26" height="30" rx="9" fill="#F0387A"/>
+      <path d="M-6,-238 q6,4 12,0" fill="none" stroke="#FFFFFF" stroke-width="2.600" stroke-linecap="round" opacity=".6"/>
+    </g>
+    <!-- drops of water, when the flower goes off: in front of everything -->
+    <g transform="translate(-4 26)">
+    <g fill="#6CC6F2">
+      <g transform="translate(-44 -174) scale(1.6)"><path class="drop drop-1" d="M0,-9 C6,-2 6,6 0,8 C-6,6 -6,-2 0,-9 Z"/></g>
+      <g transform="translate(-44 -174) scale(1.6)"><path class="drop drop-2" d="M0,-8 C5,-2 5,5 0,7 C-5,5 -5,-2 0,-8 Z"/></g>
+      <g transform="translate(-44 -174) scale(1.6)"><path class="drop drop-3" d="M0,-7 C4,-2 4,4 0,6 C-4,4 -4,-2 0,-7 Z"/></g>
+    </g>
+    </g>
+    <!-- where the child can put something round the neck: just under the bow tie -->
+    <g class="wear-at" data-at="neck" transform="translate(0 -190) scale(.72)"></g>
+  </g>
