@@ -72,7 +72,7 @@ npm run dev:web       # interface on http://localhost:5173
 | `npm test`          | Unit and integration tests of the server                                   |
 | `npm run build`     | Builds all packages                                                        |
 | `npm run e2e`       | Browser tests against the build, with a virtual passkey (Playwright)       |
-| `npm run measure`   | Plays a scripted conversation against a model and reports response times, voice consistency, how the characters deal with the place and, with `-- --part memory`, what they remember over three visits (`-- --help` lists the options) |
+| `npm run measure`   | Plays a scripted conversation against a model and reports response times, voice consistency, how the characters deal with the place and, each as a part of its own, what they remember over three visits (`-- --part memory`), how they play quests (`-- --part quests`) and what the second check finds (`-- --part check`); `-- --help` lists the options |
 
 Runs against a real model cost money and need a key, so they do not happen in the checks of a pull request. The workflow "Measure with a real model" (`.github/workflows/measure.yml`) is started by hand under Actions. It takes an Anthropic key from the repository secret `MEASURE_ANTHROPIC_API_KEY`, plays a list of runs one after the other and prints each report to the job log between a `=====BEGIN <name>=====` and a `=====END <name> exit <code>=====` line. Its one input is that list: `name|flags` pairs separated by `;`, where the flags are those of `npm run measure`. The log of a public repository is public. The conversations in it are played by a scripted child.
 

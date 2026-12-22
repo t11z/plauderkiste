@@ -779,7 +779,8 @@ describe('helplines', () => {
       name: 'Nummer gegen Kummer',
       number: '116 111',
       source: expect.stringMatching(/^https:\/\/www\.nummergegenkummer\.de\//),
-      verified: '2026-12-15',
+      // The numbers are checked again before every release, so the day itself is not fixed here.
+      verified: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     });
     for (const entry of content.helplines.values()) {
       expect(entry.source).toMatch(/^https:\/\//);
