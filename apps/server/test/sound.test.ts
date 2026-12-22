@@ -267,11 +267,10 @@ describe('the shipped voices', () => {
     }
   });
 
-  it('have all six recorded sounds for a character, or none', () => {
+  it('have all six recorded sounds for every character', () => {
     const recorded = readdirSync(audio, { withFileTypes: true }).filter((entry) => entry.isDirectory());
-    expect(recorded.length).toBeGreaterThan(0);
+    expect(recorded.map(({ name }) => name).sort()).toEqual([...content.personas.keys()].sort());
     for (const { name } of recorded) {
-      expect(content.personas.has(name), name).toBe(true);
       for (const emote of EMOTES) expect(existsSync(join(audio, name, `${emote}.mp3`)), `${name}/${emote}`).toBe(true);
       expect(readdirSync(join(audio, name))).toHaveLength(EMOTES.length);
     }

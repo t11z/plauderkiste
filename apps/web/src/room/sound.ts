@@ -10,8 +10,8 @@ import {
 
 /**
  * Everything the room sounds like (specification section 15.4). Interface sounds and babble
- * voices are made here from code. The voice emotes are the only audio files: six per character,
- * for the characters that have a recorded voice. Nothing is loaded from elsewhere.
+ * voices are made here from code. The voice emotes are the only audio files, six per character; a
+ * character without them babbles instead. Nothing is loaded from elsewhere.
  */
 
 /** What happened in the room that can be heard. The room says what happened, this module decides what it sounds like. */
