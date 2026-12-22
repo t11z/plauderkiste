@@ -136,11 +136,11 @@ export class Room {
   /** Stars of a quest that was just completed. They are shown once the scene that celebrates it is through. */
   private stars: number | null = null;
   /**
-   * The scene being shown does something that counts only once the child has seen it: it offers a
-   * quest or answers a letter. This is how many bubbles are still to come once that bubble is shown.
+   * The scene being shown answers a letter, which counts only once the child has seen it. This is
+   * how many bubbles are still to come once that bubble is shown.
    */
   private markLeft: number | null = null;
-  /** The last bubble of the scene being shown is a line the room added for a quest. */
+  /** The scene being shown ends with what the room added for a quest. */
   private lineQueued = false;
   /** The first visit has no signpost and so no picture board (section 4.8). Fixed for the life of the room. */
   private readonly signpost: boolean;
@@ -760,21 +760,20 @@ export class Room {
           ),
         ]
       : [...scene.bubbles];
-    // The words to type and the questions of a quest are the room's own line, after what the model wrote.
-    // It is one of the bubbles a scene may have for this child, so the model's part is one shorter.
+    // The offer, the words to type and the questions of a quest are the room's own line, after what the
+    // model wrote. It is one of the bubbles a scene may have for this child, so the model's part is one shorter.
     const line = this.quests.line(event);
     if (line !== null) {
       this.queue.splice(Math.max(READING[this.child.readingLevel].maxBubbles - 1, 1));
-      this.queue.push({ speaker: line.speaker, text: line.text, to: null });
+      this.queue.push(...line.texts.map((text) => ({ speaker: line.speaker, text, to: null })));
       this.lineQueued = true;
     }
-    // What the scene does itself about a quest counts once the character that does it has had its
-    // say, or once everything the model wrote has been shown if that character stayed silent.
+    // A letter is answered once the character that got it has had its say, or once everything has
+    // been shown if that character stayed silent.
     const by = fromModel ? this.quests.shows() : null;
     if (by !== null) {
-      const written = this.queue.length - (line === null ? 0 : 1);
-      const last = this.queue.slice(0, written).findLastIndex((bubble) => bubble.speaker === by);
-      this.markLeft = this.queue.length - 1 - (last < 0 ? written - 1 : last);
+      const last = this.queue.findLastIndex((bubble) => bubble.speaker === by);
+      this.markLeft = last < 0 ? 0 : this.queue.length - 1 - last;
     }
     this.step(this.run);
   }

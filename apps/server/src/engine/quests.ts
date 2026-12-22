@@ -482,7 +482,7 @@ export type Turn = {
   ended: 'declined' | 'ignored' | 'dropped' | null;
   /** The last contribution was counted: the quest is complete, and the stars are worked out from run.chars. */
   completed: boolean;
-  /** The scene offers the quest. That counts once the child has seen it: see offered(). */
+  /** The scene leaves room for the offer, which the room then makes. That counts once the child has seen it: see offered(). */
   offering: boolean;
   roomLine: string | null;
 };
@@ -555,7 +555,7 @@ export function missed(run: QuestRun): { run: QuestRun; ended: 'ignored' | null 
  * character that leads it, host and traveller are names as the director reads them.
  */
 export type QuestCue =
-  | { kind: 'offer'; by: string; host: string; offer: string; direction: string; adds: 'words' | 'question' | null }
+  | { kind: 'offer'; by: string; host: string; offer: string; direction: string }
   | {
       kind: 'offered';
       by: string;
@@ -634,9 +634,10 @@ export function questBlock(cue: QuestCue, maxBubbles: number): string {
         }. Lead up to it and do not write it yourself. ${fewer}`;
   switch (cue.kind) {
     case 'offer':
-      return `${head}Offer a small game in this scene. The scene first answers what the child wrote. Then ${cue.host} brings the game up in passing, in ${cue.host}'s own words, along these lines: "${cue.offer}"
-What it would be: ${cue.direction}
-It is an invitation and never a task. If a character offers it in this scene, return quest.state "offered". If the scene has no room for it, because the child has a worry, asked something that needs a full answer or is in the middle of telling something, leave it out and return "none".`;
+      return `${head}The room has a small game ready. ${cue.host} would invite the child to it right after your scene, with this line: "${cue.offer}"
+You decide whether this is a moment for it:
+- It is one: return quest.state "offered". The room itself then adds the line, spoken by ${cue.host}. Your scene answers what the child wrote, asks nothing and says nothing about a game. ${fewer}
+- It is none, because the child has a worry, asked something that needs a full answer or is in the middle of telling something: return "none". Then the line is not said, and your scene is like any other.`;
     case 'offered':
       if (!cue.judged) {
         return `${head}${cue.host} has offered a small game, and the child has not answered yet: "${cue.offer}"
@@ -657,10 +658,10 @@ Judge the newest message of the child:
       }
       const then =
         cue.done + 1 >= cue.of
-          ? `If it counts, the game is complete with it: the characters bring it to a happy end in this scene and ask for nothing more. ${STARS}`
+          ? `If it counts, the game is complete with it: the characters bring it to a happy end in this scene, without a question. ${STARS}`
           : 'If it counts, a character leads on to the next step.';
       return `${lead}
-Judge the newest message of the child: contributionCounts is true if it adds to the game in earnest. Random letters, a bare "ok" or something beside the point do not count, and nobody remarks on that.
+Judge the newest message of the child: contributionCounts is true if it adds to the game in earnest. Random letters, a bare "ok" or something beside the point do not count. Nobody remarks on that, on letters or on a keyboard: a character asks for the same thing once more in other words. Nobody counts steps or contributions aloud.
 ${then}
 Return quest.state "active". ${STOP}`;
     }
@@ -711,7 +712,7 @@ Return quest.state "active". ${STOP}`;
       if (verdict.result === 'told') {
         return `${lead}\n${question} The second guess of the child was not it either. ${cue.host} says the answer kindly and that it was a tricky one. ${next}`;
       }
-      return `${lead}\n${question} The child has just guessed something else. ${cue.host} takes the guess kindly, gives a small hint without saying the answer, and asks the child to guess once more. Return quest.state "active". ${STOP}`;
+      return `${lead}\n${question} The child has just guessed something else. The scene has a hint: ${cue.host} says one true thing about "${verdict.answer}", such as where one finds it or what it is good for, without saying the word, and asks the child to guess once more. Nobody weighs whether the guess could be right after all. Return quest.state "active". ${STOP}`;
     }
     case 'answer':
       return `${head}Something to come back to: at the last visit the child put a letter into a bottle for ${cue.traveller}, who was about to go on a trip. ${cue.traveller} is back and answers the letter in this greeting, warmly, in one or two sentences, with one small thing from the trip. What the letter said is in the memory, as far as it is known. ${cue.traveller} makes up nothing the child is supposed to have written. Return quest.state "none".`;

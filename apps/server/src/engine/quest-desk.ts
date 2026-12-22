@@ -1,5 +1,5 @@
 import type { Child, Scene } from '@plauderkiste/shared';
-import { type Content, type Persona, personaName, type Quest } from '../content.ts';
+import { type Content, offerBubbles, type Persona, personaName, type Quest } from '../content.ts';
 import type { Db } from '../db.ts';
 import * as memories from '../memory-store.ts';
 import * as store from '../quest-store.ts';
@@ -28,6 +28,7 @@ import {
   targetAccuracy,
   type Verdict,
 } from './quests.ts';
+import { longestLine } from './rules.ts';
 import type { SceneEvent } from './types.ts';
 import { recordTarget, weaknesses } from './typing.ts';
 
@@ -38,8 +39,9 @@ import { recordTarget, weaknesses } from './typing.ts';
  * and in the rules of quests.ts, never by the model.
  *
  * A child that starts typing holds the rest of a scene back, and sending drops it (section 5.4). So
- * whatever a scene does itself counts only once the child has seen it: an offer, the answer to a
- * letter, the words to type, a question. The room reports that with shown() and lineShown().
+ * an offer, the words to type, a question and the answer to a letter count only once the child has
+ * seen them. The room reports that with lineShown(), and with shown() for the letter, which is the
+ * only one of them that the model writes.
  */
 
 export type QuestDeskDeps = {
@@ -74,8 +76,12 @@ export class QuestDesk {
   private owed: { speaker: string; text: string; gate: boolean } | null = null;
   /** The letter in a bottle whose answer the scene that is being written gives. */
   private answering: QuestRun | null = null;
-  /** What the scene that was just written does itself. It counts once the child has seen it. */
-  private pending: { kind: 'offer' } | { kind: 'answer'; letter: QuestRun } | null = null;
+  /** The answer the scene that was just written gives to a letter. It counts once the child has seen it. */
+  private answered: QuestRun | null = null;
+  /** The offer of the drawn quest, in the words of the catalogue, while a scene is written that may leave room for it. */
+  private invitation: string | null = null;
+  /** The director found room for the offer: the room makes it right after the scene. */
+  private inviting = false;
 
   constructor(child: Child, deps: QuestDeskDeps) {
     this.child = child;
@@ -108,8 +114,7 @@ export class QuestDesk {
     store.dropOpenRuns(this.deps.db, this.child.id, this.deps.now());
     this.run = null;
     this.judged = null;
-    this.owed = null;
-    this.pending = null;
+    this.forget();
   }
 
   /** The child sent a message. Where the code can judge it, it does so at once. */
@@ -151,8 +156,10 @@ export class QuestDesk {
    */
   cue(event: SceneEvent, cast: readonly Persona[], placeQuests: readonly string[]): QuestCue | null {
     // A new scene is being written: what the one before would have done and did not show is undone.
-    this.pending = null;
+    this.answered = null;
     this.answering = null;
+    this.invitation = null;
+    this.inviting = false;
     const name = this.names(cast);
     if (event.type === 'session-start' && event.firstVisit) return null;
     // A scene about something new from the star shop is about that and nothing else.
@@ -187,7 +194,8 @@ export class QuestDesk {
           this.close(run, 'dropped');
           return null;
         }
-        return { kind: 'offer', ...lead, offer, adds };
+        this.invitation = offer;
+        return { kind: 'offer', ...lead, offer };
       case 'offered':
         return { kind: 'offered', ...lead, offer, adds, judged: judges };
       case 'active':
@@ -207,7 +215,7 @@ export class QuestDesk {
   /** A scene the model wrote is about to be shown. Moves the run on by what the director returned. */
   after(event: SceneEvent, scene: Scene): void {
     if (this.answering) {
-      this.pending = { kind: 'answer', letter: this.answering };
+      this.answered = this.answering;
       this.answering = null;
     }
     if (event.type !== 'child-wrote') return;
@@ -235,41 +243,45 @@ export class QuestDesk {
       return;
     }
     if (turn.roomLine !== null) this.owed = { speaker: run.host, text: turn.roomLine, gate: true };
-    if (turn.offering) this.pending = { kind: 'offer' };
+    this.inviting = turn.offering && this.invitation !== null;
     if (turn.completed) this.complete(turn.run, quest, this.amountStars(turn.run, quest));
     else this.keep(turn.run);
   }
 
-  /**
-   * Whose last bubble in the scene that was just written carries what the scene does itself: the
-   * offer of a quest, or the answer to a letter. null if the scene does nothing of the kind.
-   */
+  /** Whose last bubble in the scene that was just written answers a letter. null if none does. */
   shows(): string | null {
-    if (this.pending === null) return null;
-    return this.pending.kind === 'offer' ? (this.run?.host ?? null) : (this.pending.letter.params.traveller ?? null);
+    return this.answered?.params.traveller ?? null;
   }
 
-  /** The child has seen what shows() stood for. Only now is the quest offered, or the letter answered. */
+  /** The child has seen what shows() stood for. Only now is the letter answered. */
   shown(): void {
-    const pending = this.pending;
-    this.pending = null;
-    if (pending?.kind === 'answer') store.settleDue(this.deps.db, pending.letter.id);
-    if (pending?.kind === 'offer' && this.run?.state === 'drawn') this.keep(offered(this.run));
+    if (this.answered) store.settleDue(this.deps.db, this.answered.id);
+    this.answered = null;
   }
 
   /**
-   * The line the room adds after a scene, spoken by the character that leads the quest: the words
-   * to type or the next question, exactly as the catalogue has them. They are never left to the
-   * model, which might change a letter. An arrival is about the place and does not carry it, and
-   * neither does a scene about something new from the star shop.
+   * What the room says itself after a scene, through the character that leads the quest: the offer,
+   * the words to type or the next question, exactly as the catalogue has them. The words are not left
+   * to the model because it might change a letter, and the offer because it reported offers that no
+   * character had made. An arrival is about the place and carries nothing of this, and neither does
+   * a scene about something new from the star shop.
    */
-  line(event: SceneEvent): { speaker: string; text: string } | null {
+  line(event: SceneEvent): { speaker: string; texts: string[] } | null {
+    if (this.inviting && this.run && this.invitation !== null) {
+      const offer = this.invitation;
+      // A long offer takes two bubbles where one would be more than a beginner can take in.
+      const texts = offer.length <= longestLine(this.child.readingLevel) ? [offer] : offerBubbles(offer);
+      return { speaker: this.run.host, texts };
+    }
     if (this.owed === null) return null;
     if (event.type === 'session-start' || event.type === 'arrived' || event.type === 'decorated') return null;
-    return { speaker: this.owed.speaker, text: this.owed.text };
+    return { speaker: this.owed.speaker, texts: [this.owed.text] };
   }
 
+  /** The child has seen what line() returned. Only now is the quest offered. */
   lineShown(): void {
+    if (this.inviting && this.run?.state === 'drawn') this.keep(offered(this.run));
+    this.inviting = false;
     this.owed = null;
   }
 
@@ -366,6 +378,14 @@ export class QuestDesk {
     return starsForAmount(run.chars, quest.expect, ownLevel(ratios, this.child.readingLevel));
   }
 
+  /** What was still to be said about the run that is over is not said any more. */
+  private forget(): void {
+    this.owed = null;
+    this.invitation = null;
+    this.inviting = false;
+    this.answered = null;
+  }
+
   private keep(run: QuestRun): void {
     store.saveRun(this.deps.db, run);
     this.run = run;
@@ -374,8 +394,7 @@ export class QuestDesk {
   private close(run: QuestRun, how: 'declined' | 'ignored' | 'dropped'): void {
     store.saveRun(this.deps.db, { ...run, state: how, endedAt: this.deps.now() });
     this.run = null;
-    this.owed = null;
-    this.pending = null;
+    this.forget();
     this.untilNext = QUEST_GAP;
   }
 

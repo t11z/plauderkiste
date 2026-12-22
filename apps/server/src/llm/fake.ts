@@ -1,5 +1,4 @@
 import type { Scene } from '@plauderkiste/shared';
-import { offerBubbles } from '../content.ts';
 import type { SessionDigest } from '../engine/memory.ts';
 import type { DigestHint, SceneHint } from '../engine/types.ts';
 import { type Lines, serverTexts } from '../texts/index.ts';
@@ -38,8 +37,8 @@ function fakeQuest(
   const judged = hint.event.type === 'child-wrote';
   switch (cue.kind) {
     case 'offer':
-      // Word for word from the catalogue, in bubbles that are short enough for every reading level.
-      return { line: say(...offerBubbles(cue.offer)), quest: { state: 'offered', contributionCounts: false } };
+      // The room says the offer itself, after the scene.
+      return { line: null, quest: { state: 'offered', contributionCounts: false } };
     case 'offered':
       if (!cue.judged) return { line: null, quest: { state: 'offered', contributionCounts: false } };
       return { line: say(texts.quest.taken), quest: { state: 'active', contributionCounts: cue.adds === null } };
@@ -141,11 +140,9 @@ export function fakeScene(hint: SceneHint): Scene {
   });
   const quest = fakeQuest(hint, texts);
   if (quest.line !== null) {
-    // What is said about the quest is the last word of the scene. An offer and the answer to a letter follow an
-    // answer to the child, if they leave room for one: two bubbles are all a scene has at the slowest reading level.
+    // What is said about the quest is the last word of the scene. The answer to a letter follows a greeting.
     const said = quest.line.texts.map((text) => ({ speaker: quest.line?.by ?? '', text, to: 'child' as const }));
-    const leads = hint.quest?.kind === 'offer' || hint.quest?.kind === 'answer';
-    bubbles.splice(0, bubbles.length, ...(leads && said.length === 1 ? bubbles.slice(0, 1) : []), ...said);
+    bubbles.splice(0, bubbles.length, ...(hint.quest?.kind === 'answer' ? bubbles.slice(0, 1) : []), ...said);
   }
   return {
     bubbles,

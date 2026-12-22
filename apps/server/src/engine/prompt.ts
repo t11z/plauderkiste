@@ -144,7 +144,7 @@ export function backdropBlock(backdrop: Backdrop, cast: readonly Persona[], lang
 
 function childBlock(child: Child): string {
   return `# The child
-Nickname: ${asData(child.nickname)}
+Nickname: ${asData(child.nickname)}. The characters know it, and nobody asks what the child is called.
 Reading level: ${child.readingLevel} of 3 (${READING_NAMES[child.readingLevel]})
 Play language: ${LANGUAGE_NAMES[child.language]}`;
 }
