@@ -1420,6 +1420,35 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+/* Reads the line aloud. It sits on the edge like the name, at the other end. */
+.bubble-read {
+  position: absolute;
+  top: calc(-0.6em - 0.55cqw);
+  right: 1.3cqw;
+  width: max(40px, 3.2cqw);
+  height: max(40px, 3.2cqw);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: var(--speaker);
+  border: max(3px, 0.28cqw) solid var(--speaker);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.12s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.bubble-read svg {
+  width: 62%;
+  height: 62%;
+}
+.bubble-read:hover,
+.bubble-read:focus-visible {
+  transform: scale(1.12);
+}
+.bubble-read[aria-pressed="true"] {
+  background: var(--speaker);
+  color: #ffffff;
+}
 /* The words of a line appear one after the other; each one's delay is set from the reading speed. */
 .bubble-text .w {
   display: inline-block;
@@ -2963,6 +2992,9 @@
 .btn-icon[aria-expanded="true"] {
   background: #eef0ff;
   border-color: var(--c-child);
+}
+.btn-sound[aria-pressed="false"] {
+  background: #f1f0ec;
 }
 
 /* ------------------------------------- small stages: one caption, no tails */

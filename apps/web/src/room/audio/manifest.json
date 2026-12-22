@@ -1,0 +1,119 @@
+{
+  "description": "Voice emotes of the starter characters: six short, language-independent sounds per character.",
+  "generator": {
+    "service": "ElevenLabs text to speech",
+    "model_id": "eleven_v4",
+    "generated": "2026-12-14",
+    "voices": "Designed with ElevenLabs voice design and saved in the account's voice library."
+  },
+  "post_processing": "Leading and trailing silence trimmed, level adjusted per sound (mean about -19.5 dBFS, thinking -22.5, comforting -25.5), re-encoded as MP3 128 kbit/s mono 44.1 kHz without tags. Voice level of the robot is matched on the voice parts only.",
+  "characters": {
+    "bolle": {
+      "voice_name": "Plauderkiste Bolle",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[warmly] Hohooo! Heeey, hey!",
+          "seconds": 2.77
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[laughs] Ho ho ho ho! [chuckles] Ha ha haaa!",
+          "seconds": 5.09
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[gasps] [surprised] Ooooh! Wooow!",
+          "seconds": 2.66
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[curious] [slowly] Hmmmm... mmh... hm?",
+          "seconds": 3.16
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[excited] Hohooo! Hurraaa! Yippiiie!",
+          "seconds": 3.47
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[softly] [warmly] Ooooh... mmh, mmh, mmh.",
+          "seconds": 2.43
+        }
+      }
+    },
+    "pixel": {
+      "voice_name": "Plauderkiste Pixel",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[happy] Bip-bip! Heeey, hey!",
+          "seconds": 1.85
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[giggles] Hihihihi! Bip! Hihihi!",
+          "seconds": 3.05
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[gasps] [surprised] Ooooh! Bip-bip-bip!",
+          "seconds": 2.02
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[curious] Hmmm... bip... bip... hm?",
+          "seconds": 2.25
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[excited] Yippiiie! Bip-bip-biiip!",
+          "seconds": 2.03
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[softly] Ooooh... bip... mmh, mmh.",
+          "seconds": 2.26
+        }
+      },
+      "edit": "The spoken 'bip' syllables were cut out at pauses and replaced by synthesised beeps: soft square wave (harmonics 1, 3, 5, 7), base pitch 720 Hz like the character's babble voice, about 3.5 dB below the voice level. The takes in _raw still contain the spoken version."
+    },
+    "flora": {
+      "voice_name": "Plauderkiste Flora",
+      "sounds": {
+        "greet": {
+          "label": "greeting",
+          "prompt": "[happy] Huhuuu! Heeey, hey!",
+          "seconds": 2.56
+        },
+        "laugh": {
+          "label": "laughing",
+          "prompt": "[giggles] Hihihi! [laughs] Hahahaha!",
+          "seconds": 4.1
+        },
+        "wonder": {
+          "label": "amazement",
+          "prompt": "[gasps] [surprised] Ooooh! Aha!",
+          "seconds": 2.61
+        },
+        "think": {
+          "label": "thinking",
+          "prompt": "[curious] Hmmm... hm, hm... aha?",
+          "seconds": 3.0
+        },
+        "cheer": {
+          "label": "cheering",
+          "prompt": "[excited] Yippiiie! Yuhuuu!",
+          "seconds": 2.51
+        },
+        "comfort": {
+          "label": "comforting",
+          "prompt": "[softly] [warmly] Ooooh... mmh, mmh.",
+          "seconds": 2.14
+        }
+      }
+    }
+  },
+  "selection": "Takes selected by ear by the project owner on 2026-12-14."
+}

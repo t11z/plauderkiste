@@ -147,6 +147,7 @@ export const api = {
   setRetention: (days: number) => call('PUT', '/api/parent/retention', { days }),
   /** Whether a second model call reads every message of a child for a worry. */
   setSecondCheck: (on: boolean) => call('PUT', '/api/parent/second-check', { on }),
+  setReadAloud: (on: boolean) => call('PUT', '/api/parent/read-aloud', { on }),
   /** The address that is called when a serious note is stored, and the language of the sentence it gets. */
   setWebhook: (url: string, language: Language) => call<WebhookState>('PUT', '/api/parent/webhook', { url, language }),
   removeWebhook: () => call<WebhookState>('DELETE', '/api/parent/webhook'),

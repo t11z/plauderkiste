@@ -1,8 +1,9 @@
-import { type Character, type Emoji, type ReadingLevel, type Shop, splitWords, wordTimes } from '@plauderkiste/shared';
+import { type Character, type Emoji, type ReadingLevel, type Shop, wordStarts } from '@plauderkiste/shared';
 import { type CSSProperties, Fragment, type ReactNode, type SVGProps, useEffect, useMemo, useRef } from 'react';
 import type { Translate } from '../i18n.tsx';
 import { hasPlaceArt, PLACE_DEFS, placeArt, SIGNPOST } from './places.ts';
 import { childReaction, ReactBar } from './reactions.tsx';
+import type { Reader } from './readAloud.ts';
 import { type BubbleBox, bubbleBox, castSpots, hasRig, type Rig, ROOM, rigOf, SHARED_DEFS } from './rigs.ts';
 import { decorated, dressed, type Fitting } from './things.ts';
 import type { Mood, RoomState, StageBubble } from './useRoom.ts';
@@ -150,27 +151,29 @@ type BubbleProps = {
   bubble: StageBubble;
   box: BubbleBox;
   rig: Rig;
-  name: string;
+  character: Character;
   level: ReadingLevel;
   latest: boolean;
+  /** Null where nothing can be read aloud. */
+  reader: Reader | null;
   onReact: (emoji: Emoji | null) => void;
   t: Translate;
 };
 
-function Bubble({ bubble, box, rig, name, level, latest, onReact, t }: BubbleProps) {
+function Bubble({ bubble, box, rig, character, level, latest, reader, onReact, t }: BubbleProps) {
   const { message, revealMs } = bubble;
   // Every word gets its moment: the server says how long the whole line takes, the reading level how the time is shared.
-  const words = useMemo(() => {
-    const times = wordTimes(message.text, level);
-    const stretch = revealMs / (times.reduce((sum, time) => sum + time, 0) || 1);
-    let at = 0;
-    return splitWords(message.text).map((word, index) => {
-      const start = Math.round(at);
-      at += (times[index] ?? 0) * stretch;
-      return { word, start, key: `${index}` };
-    });
-  }, [message.text, level, revealMs]);
+  const words = useMemo(
+    () =>
+      wordStarts(message.text, level, revealMs).map(({ word, start }, index) => ({
+        word,
+        start: Math.round(start),
+        key: `${index}`,
+      })),
+    [message.text, level, revealMs],
+  );
   const mine = childReaction(message);
+  const reading = reader?.reading === message.id;
 
   return (
     <div
@@ -181,7 +184,33 @@ function Bubble({ bubble, box, rig, name, level, latest, onReact, t }: BubblePro
         className={`bubble${message.text.length > 110 ? ' long' : ''}`}
         style={vars({ '--speaker': rig.color, '--tail': `${box.tail}%` })}
       >
-        <span className="bubble-name">{name}</span>
+        <span className="bubble-name">{character.name}</span>
+        {reader && (
+          <button
+            type="button"
+            className="bubble-read"
+            aria-label={t(reading ? 'room.readStop' : 'room.readAloud')}
+            aria-pressed={reading}
+            onClick={() => reader.toggle(message.id, message.text, character.voice)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              {reading ? (
+                <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
+              ) : (
+                <>
+                  <path d="M4 9.5h3.2L12 5.6v12.8L7.200 14.5H4z" fill="currentColor" />
+                  <path
+                    d="M15.200 9.200a4 4 0 0 1 0 5.600M17.800 6.600a7.600 7.600 0 0 1 0 10.800"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.900"
+                    strokeLinecap="round"
+                  />
+                </>
+              )}
+            </svg>
+          </button>
+        )}
         <p className="bubble-text">
           {words.map(({ word, start, key }) => (
             <Fragment key={key}>
@@ -213,6 +242,8 @@ type StageProps = {
   onReact: (messageId: string, emoji: Emoji | null) => void;
   /** The child tapped the signpost. */
   onSignpost: () => void;
+  /** Reads a bubble aloud. Null where that cannot be done. */
+  reader: Reader | null;
   t: Translate;
   /** Whatever lies over the room: notes, notices, the history. */
   children?: ReactNode;
@@ -317,7 +348,18 @@ function speakingMood(text: string): Mood {
   return 'neutral';
 }
 
-export function Stage({ state, picked, typing, figures, onPick, onReact, onSignpost, t, children }: StageProps) {
+export function Stage({
+  state,
+  picked,
+  typing,
+  figures,
+  onPick,
+  onReact,
+  onSignpost,
+  reader,
+  t,
+  children,
+}: StageProps) {
   const { snapshot, bubbles, childBubble, speaking, pondering, phase, flashes, arrivals } = state;
   // Today's time is used up: everyone sleeps, and nothing in the room can be pressed (section 4.6).
   const night = state.status === 'night';
@@ -485,9 +527,10 @@ export function Stage({ state, picked, typing, figures, onPick, onReact, onSignp
             bubble={bubble}
             box={bubbleBox(spot, rig, wornBy(shop, character.id)?.at === 'top')}
             rig={rig}
-            name={character.name}
+            character={character}
             level={level}
             latest={position === bubbles.length - 1}
+            reader={reader}
             onReact={(emoji) => onReact(bubble.message.id, emoji)}
             t={t}
           />

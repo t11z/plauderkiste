@@ -120,6 +120,7 @@ export function ParentArea({ onLeave, onDeviceChange, onRecover }: Props) {
         <Button onClick={onLeave}>{t('parent.leave')}</Button>
       </div>
       <ChildrenSection overview={overview} act={act} onReport={setReportFor} />
+      <ReadAloudSection overview={overview} act={act} />
       <WorriesSection overview={overview} act={act} />
       <HelplineSection overview={overview} act={act} />
       <RetentionSection overview={overview} act={act} />
@@ -912,6 +913,48 @@ function RetentionSection({ overview, act }: { overview: ParentOverview; act: Ac
           </select>
         )}
       </Field>
+      <ErrorNote error={error} />
+    </section>
+  );
+}
+
+/** The button on a speech bubble that reads it aloud, for every room (specification section 15.4). */
+function ReadAloudSection({ overview, act }: { overview: ParentOverview; act: Act }) {
+  const { t } = useI18n();
+  const { busy, error, run } = useTask();
+  const hintId = useId();
+  // The box shows the press at once and not only when the server has answered.
+  const [on, setOn] = useState(overview.readAloud);
+  useEffect(() => setOn(overview.readAloud), [overview.readAloud]);
+  const change = (next: boolean) => {
+    setOn(next);
+    void run(async () => {
+      try {
+        await act(() => api.setReadAloud(next));
+      } catch (failure) {
+        setOn(!next);
+        throw failure;
+      }
+    });
+  };
+  return (
+    <section aria-labelledby="read-aloud-title">
+      <h2 id="read-aloud-title">{t('readAloud.title')}</h2>
+      <div className="choice">
+        <label>
+          <input
+            type="checkbox"
+            checked={on}
+            disabled={busy}
+            aria-describedby={hintId}
+            onChange={(event) => change(event.target.checked)}
+          />
+          {t('readAloud.switch')}
+        </label>
+      </div>
+      <p id={hintId} className="hint">
+        {t('readAloud.hint')}
+      </p>
       <ErrorNote error={error} />
     </section>
   );

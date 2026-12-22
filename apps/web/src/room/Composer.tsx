@@ -33,6 +33,9 @@ type ComposerProps = {
   onKey: (hasText: boolean) => void;
   onClearTo: () => void;
   onToggleHistory: () => void;
+  /** Whether this device plays the sounds of the room. */
+  sound: boolean;
+  onToggleSound: () => void;
   onLeave: () => void;
   t: Translate;
 };
@@ -50,6 +53,8 @@ export function Composer({
   onKey,
   onClearTo,
   onToggleHistory,
+  sound,
+  onToggleSound,
   onLeave,
   t,
 }: ComposerProps) {
@@ -238,6 +243,28 @@ export function Composer({
           <path d="M9 9h6M9 13h6" stroke="#1E2452" strokeWidth="2" strokeLinecap="round" />
         </svg>
         <span>{t('room.history')}</span>
+      </button>
+      <button
+        type="button"
+        className="btn-icon btn-sound"
+        aria-label={t('room.sound')}
+        aria-pressed={sound}
+        onClick={onToggleSound}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 9.5h3.2L12 5.600v12.800L7.200 14.500H4z" fill="#1E2452" />
+          {sound ? (
+            <path
+              d="M15.200 9.200a4 4 0 0 1 0 5.600M17.800 6.600a7.600 7.600 0 0 1 0 10.800"
+              fill="none"
+              stroke="#1E2452"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          ) : (
+            <path d="M15.500 9.500l5 5M20.500 9.500l-5 5" stroke="#1E2452" strokeWidth="2" strokeLinecap="round" />
+          )}
+        </svg>
       </button>
     </form>
   );

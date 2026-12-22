@@ -51,7 +51,17 @@ They apply in addition to each persona card and are part of the director's rule 
 
 ## Voice and sounds
 
-Each character has a voice profile for the babble voice produced in the browser (pitch, pace, timbre). The five characters of the starter cast additionally get six recorded sounds each: greeting, laughing, amazement, thinking, cheering, comforting (specification, section 15.4).
+Each character has a voice profile for the babble voice produced in the browser: the pitch in hertz, the pace as a factor of ordinary speech, and one of seven timbres (warm, bright, gruff, soft, reedy, round, beep). The read-aloud voice of the device is bent towards the same pitch and pace. Two characters with the same timbre are at least two semitones apart.
+
+| Character | Pitch | Pace | Timbre |
+|---|---|---|---|
+| Bolle | 138 Hz | 0.85 | warm |
+| Pixel | 720 Hz | 1.1 | beep |
+| Flora | 350 Hz | 1.15 | bright |
+| Cap'n Knurr | 185 Hz | 0.95 | gruff |
+| Mimi | 520 Hz | 0.8 | soft |
+
+The five characters of the starter cast additionally get six recorded sounds each: greeting, laughing, amazement, thinking, cheering, comforting (specification, section 15.4). Bolle, Pixel and Flora have theirs. The voices of Cap'n Knurr and Mimi are not chosen yet.
 
 ### Pixel's beep
 
@@ -80,8 +90,8 @@ Decided by the project owner on 2026-12-14: Pixel does not speak its beep. Where
 | cheering | voice, beeps | 1, 5/4, 3/2, then a long 2 |
 | comforting | voice, beep, voice | 1 gliding down to 3/4, with the soft fade in |
 
-**In the babble voice:** one beep per syllable, 45 to 90 ms long, its pitch taken from the tone set and chosen from the letters of the syllable. A question may end on a rising glide from 3/2 to 2, a statement on the base pitch or below. The level stays at or below the beeps of the emotes.
+**In the babble voice:** one beep per syllable, 45 to 90 ms long, its pitch taken from the tone set and chosen from the letters of the word and the place of the syllable in it. A question may end on a rising glide from 3/2 to 2, a statement on the base pitch or below. The level stays at or below the beeps of the emotes.
 
 **In text:** Pixel's written quirk ("Beep!", written per language) stays text in the speech bubble. Only the sound is a beep.
 
-The reference implementation for the browser is added to the repository together with the audio files.
+Which beep comes when is planned in `packages/shared/src/sound.ts`, how it sounds is in `apps/web/src/room/sound.ts`, and the audio files are under `apps/web/src/room/audio/`.

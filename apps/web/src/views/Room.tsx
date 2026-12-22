@@ -9,9 +9,11 @@ import { Composer } from '../room/Composer.tsx';
 import { HelpCard } from '../room/HelpCard.tsx';
 import { History } from '../room/History.tsx';
 import { hasPlaceArt } from '../room/places.ts';
+import { useReader } from '../room/readAloud.ts';
 import { StarShop } from '../room/Shop.tsx';
 import { type Figures, pulse, Stage, timeOfDay } from '../room/Stage.tsx';
 import { StarBurst } from '../room/Stars.tsx';
+import { type Cue, RoomSound, soundWanted } from '../room/sound.ts';
 import { type Gesture, useRoom } from '../room/useRoom.ts';
 
 /** How long a gesture's class stays on a character. */
@@ -27,9 +29,35 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
     (id: string, gesture: Gesture) => pulse(figures, id, gesture, GESTURES[gesture]),
     [figures],
   );
+  // The sound of this room lives as long as the room is on the page.
+  const soundRef = useRef<RoomSound | null>(null);
+  const [soundOn, setSoundOn] = useState(soundWanted);
+  const onSound = useCallback((cue: Cue) => soundRef.current?.cue(cue), []);
+  useEffect(() => {
+    const engine = new RoomSound();
+    soundRef.current = engine;
+    // A browser plays nothing before the page was touched. The tap that led into the room counts, so
+    // the greeting can be heard. After a reload there was none: then the first key or tap wakes the sound.
+    const wake = () => engine.unlock();
+    wake();
+    window.addEventListener('pointerdown', wake);
+    window.addEventListener('keydown', wake);
+    return () => {
+      window.removeEventListener('pointerdown', wake);
+      window.removeEventListener('keydown', wake);
+      engine.close();
+      if (soundRef.current === engine) soundRef.current = null;
+    };
+  }, []);
+  const toggleSound = useCallback(() => {
+    soundRef.current?.setEnabled(!soundOn);
+    setSoundOn(!soundOn);
+  }, [soundOn]);
+
   const { state, say, typing, react, board, move, shop, buy, use, leave, reopen } = useRoom(childId, {
     onGone: onLeave,
     onCue,
+    onSound,
   });
   const { snapshot, status } = state;
 
@@ -124,9 +152,24 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
 
   const onReact = useCallback((messageId: string, emoji: Emoji | null) => react(messageId, emoji), [react]);
 
+  const onBuy = useCallback(
+    async (thing: string) => {
+      await buy(thing);
+      soundRef.current?.cue({ kind: 'bought' });
+    },
+    [buy],
+  );
+
   // The room speaks the child's language as far as the interface knows it already.
   const roomLanguage = snapshot && isUiLanguage(snapshot.language) ? snapshot.language : deviceLanguage;
   const t = translator(roomLanguage);
+  // The characters speak the play language, so that is the language a bubble is read aloud in.
+  const reader = useReader(snapshot?.language ?? deviceLanguage, status === 'live' && snapshot?.readAloud === true);
+  // The voice that reads has the room to itself: a babble that is still running stops.
+  const reading = reader?.reading ?? null;
+  useEffect(() => {
+    if (reading) soundRef.current?.cue({ kind: 'hush' });
+  }, [reading]);
 
   if (!snapshot) {
     return (
@@ -154,6 +197,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
           onPick={onPick}
           onReact={onReact}
           onSignpost={openBoard}
+          reader={reader}
           t={t}
         >
           {live && state.phase === 'resting' && (
@@ -217,7 +261,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
           stars={snapshot.stars}
           cast={snapshot.cast}
           characters={snapshot.characters}
-          onBuy={buy}
+          onBuy={onBuy}
           onUse={use}
           onClose={closeShop}
           t={t}
@@ -241,6 +285,8 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
         onKey={onKey}
         onClearTo={() => setPicked(null)}
         onToggleHistory={() => setHistoryOpen((open) => !open)}
+        sound={soundOn}
+        onToggleSound={toggleSound}
         onLeave={() => void leave()}
         t={t}
       />

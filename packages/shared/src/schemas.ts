@@ -125,6 +125,8 @@ export const overviewQuery = z.object({ language: z.enum(LANGUAGES).optional() }
 export const verbatimInput = z.object({ on: z.boolean() });
 export const retentionInput = z.object({ days: z.number().int().min(0).max(VERBATIM_DAYS_MAX) });
 export const secondCheckInput = z.object({ on: z.boolean() });
+/** Whether speech bubbles carry the button that reads them aloud (section 15.4). */
+export const readAloudInput = z.object({ on: z.boolean() });
 /** language: the language the parent reads in. The fixed message of the call is sent in it. */
 export const webhookInput = z.object({ url: z.string().trim().min(1).max(2000), language: z.enum(LANGUAGES) });
 

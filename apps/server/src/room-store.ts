@@ -83,6 +83,15 @@ export function setSecondCheck(db: Db, on: boolean): void {
   else deleteSetting(db, SECOND_CHECK);
 }
 
+const READ_ALOUD = 'room.read_aloud';
+/** Whether speech bubbles carry the button that reads them aloud (section 15.4). On unless parents switch it off. */
+export const readAloud = (db: Db): boolean => getSetting<boolean>(db, READ_ALOUD) !== false;
+
+export function setReadAloud(db: Db, on: boolean): void {
+  if (on) deleteSetting(db, READ_ALOUD);
+  else setSetting(db, READ_ALOUD, false);
+}
+
 const VERBATIM_DAYS = 'verbatim.days';
 /** How many days what was said in the room is kept word for word (section 16.2). */
 export const verbatimDays = (db: Db): number => getSetting<number>(db, VERBATIM_DAYS) ?? VERBATIM_DAYS_DEFAULT;

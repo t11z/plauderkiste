@@ -1123,3 +1123,116 @@ test('a second reader finds a worry, the parents get a call, and the wording goe
     notifier.server.close();
   }
 });
+
+/** What the page of the room started to play and was asked to say. */
+type Heard = { tones: number; spoken: { text: string; lang: string }[] };
+
+/**
+ * Runs in the room's page before anything else. Nobody listens to a browser without a screen, and
+ * it has no voice of its own. So the page counts the tones it starts, and gets one voice of the
+ * device for English that writes down what it is asked to say.
+ */
+function listenIn(): void {
+  const heard: Heard = { tones: 0, spoken: [] };
+  (window as unknown as { heard: Heard }).heard = heard;
+  const { createOscillator } = AudioContext.prototype;
+  AudioContext.prototype.createOscillator = function (this: AudioContext) {
+    heard.tones += 1;
+    return createOscillator.call(this);
+  };
+  let speaking = false;
+  const speech = {
+    get speaking() {
+      return speaking;
+    },
+    getVoices: () => [{ lang: 'en-US', localService: true, default: true, name: 'Device', voiceURI: 'device' }],
+    speak(utterance: { text: string; lang: string }) {
+      heard.spoken.push({ text: utterance.text, lang: utterance.lang });
+      speaking = true;
+    },
+    cancel() {
+      speaking = false;
+    },
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  Object.defineProperty(window, 'speechSynthesis', { value: speech, configurable: true });
+  (window as unknown as { SpeechSynthesisUtterance: unknown }).SpeechSynthesisUtterance = class {
+    text: string;
+    lang = '';
+    constructor(text: string) {
+      this.text = text;
+    }
+  };
+}
+
+test('the room has sound and reads a bubble aloud, and the child and the parents can switch that off', async () => {
+  await parent.goto('/parents');
+  await confirmWithPasskey(parent);
+  const reads = parent
+    .getByRole('region', { name: 'Read-aloud' })
+    .getByLabel('Speech bubbles have a button that reads them aloud');
+  await expect(reads).toBeChecked();
+  /** The parents' switch, and the answer of the server to it. */
+  const setReading = async (on: boolean) => {
+    const saved = parent.waitForResponse((response) => response.url().endsWith('/api/parent/read-aloud'));
+    await reads.setChecked(on);
+    expect((await saved).status()).toBe(200);
+  };
+
+  const room = await parent.context().newPage();
+  await room.addInitScript(listenIn);
+  const heard = () => room.evaluate(() => (window as unknown as { heard: Heard }).heard);
+  /** The child writes a line, and the characters play their scene to the end. */
+  const say = async (text: string) => {
+    await messageBox(room).click();
+    await room.keyboard.type(text);
+    await room.keyboard.press('Enter');
+    await expect(ownLine(room)).toHaveText(text);
+    await expect(room.locator('.child-bubble.leave')).toHaveCount(1, SCENE);
+    await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+  };
+  try {
+    await room.goto('/');
+    await button(room, 'Kim').click();
+    await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+
+    // The sound is on until the child switches it off. Sending a line and the answers to it come
+    // with tones that the page makes itself.
+    await expect(button(room, 'Sound')).toHaveAttribute('aria-pressed', 'true');
+    await say('Can you hear me');
+    await expect.poll(async () => (await heard()).tones).toBeGreaterThan(0);
+
+    // The device has a voice for the language of the room, so a bubble has a button that reads it
+    // aloud: the voice is handed the words of that bubble, and the same button stops it.
+    const line = room.locator('.bubble-slot.is-latest .bubble');
+    await line.getByRole('button', { name: 'Read aloud' }).click();
+    await expect(line.getByRole('button', { name: 'Stop reading' })).toHaveAttribute('aria-pressed', 'true');
+    const [spoken] = (await heard()).spoken;
+    expect(spoken?.lang).toBe('en-US');
+    await expect(line.locator('.bubble-text')).toHaveText(spoken?.text ?? '');
+    await line.getByRole('button', { name: 'Stop reading' }).click();
+    await expect(line.getByRole('button', { name: 'Read aloud' })).toHaveAttribute('aria-pressed', 'false');
+
+    // The child switches the sound off, and the parents take the button away. The device remembers
+    // the one, the household the other: after a reload nothing sounds and no bubble has the button.
+    await button(room, 'Sound').click();
+    await expect(button(room, 'Sound')).toHaveAttribute('aria-pressed', 'false');
+    await setReading(false);
+    await room.reload();
+    await expect(button(room, 'Sound')).toHaveAttribute('aria-pressed', 'false');
+    await say('And now');
+    await expect(bubbles(room).first()).toBeVisible();
+    await expect(button(room, 'Read aloud')).toHaveCount(0);
+    expect((await heard()).tones).toBe(0);
+
+    // Everything back as it was.
+    await button(room, 'Sound').click();
+    await expect(button(room, 'Sound')).toHaveAttribute('aria-pressed', 'true');
+    await button(room, 'Go out').click();
+    await expect(heading(room, 'Who is chatting today?')).toBeVisible();
+    await setReading(true);
+  } finally {
+    await room.close();
+  }
+});

@@ -1,7 +1,17 @@
-import type { Emoji, RoomEvent, RoomMessage, RoomPhase, RoomSnapshot, TypingSums } from '@plauderkiste/shared';
+import type {
+  Character,
+  Emoji,
+  ReadingLevel,
+  RoomEvent,
+  RoomMessage,
+  RoomPhase,
+  RoomSnapshot,
+  TypingSums,
+} from '@plauderkiste/shared';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { api, Failure, roomApi, roomEventsPath } from '../api.ts';
 import { boxesCollide, bubbleBox, castSpots, rigOf } from './rigs.ts';
+import type { Cue } from './sound.ts';
 
 export type Mood = 'neutral' | 'happy' | 'amazed' | 'thinking' | 'caring' | 'asleep';
 export type Gesture = 'wave' | 'hop' | 'nod' | 'giggle' | 'cheer';
@@ -231,20 +241,22 @@ type Options = {
   onGone: () => void;
   /** A character should move: it waves, hops or nods. */
   onCue: (id: string, gesture: Gesture) => void;
+  /** Something happened that can be heard. */
+  onSound: (cue: Cue) => void;
 };
 
 /**
  * One device's view of a room. Opening the live channel enters the room; from then on the server
  * says what happens, one event at a time, and this hook turns the events into what is on stage.
  */
-export function useRoom(childId: string, { onGone, onCue }: Options) {
+export function useRoom(childId: string, { onGone, onCue, onSound }: Options) {
   const [state, dispatch] = useReducer(reduce, INITIAL);
   /** Counts the times the channel was opened on purpose: taking the room back, waking everyone up. */
   const [attempt, setAttempt] = useState(0);
   const current = useRef(state);
   current.current = state;
-  const handlers = useRef({ onGone, onCue });
-  handlers.current = { onGone, onCue };
+  const handlers = useRef({ onGone, onCue, onSound });
+  handlers.current = { onGone, onCue, onSound };
   const typed = useRef({ hasText: false, at: 0 });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt is the request to open the channel again
@@ -271,12 +283,24 @@ export function useRoom(childId: string, { onGone, onCue }: Options) {
     };
     /** Who has spoken since this device entered: everyone waves with their first line. */
     const greeted = new Set<string>();
+    /**
+     * Who is in the room, for what can be heard. Kept here and not read from the state, because
+     * two events can arrive before the page has drawn the first.
+     */
+    let heard: { cast: Character[]; others: Character[]; level: ReadingLevel } | null = null;
+    const who = (id: string) =>
+      heard?.cast.find((character) => character.id === id) ??
+      heard?.others.find((character) => character.id === id) ??
+      null;
 
     const source = new EventSource(roomEventsPath(childId));
     source.onmessage = (incoming) => {
       const event = JSON.parse(incoming.data as string) as RoomEvent;
       // Without this the browser would reconnect by itself, take the room back or start a new session.
-      if (event.type === 'taken-over' || event.type === 'closed' || event.type === 'night') source.close();
+      if (event.type === 'taken-over' || event.type === 'closed' || event.type === 'night') {
+        source.close();
+        handlers.current.onSound({ kind: 'hush' });
+      }
       if (event.type === 'closed' && event.reason === 'left') {
         leave();
         return;
@@ -284,17 +308,33 @@ export function useRoom(childId: string, { onGone, onCue }: Options) {
       if (event.type === 'ready') {
         greeted.clear();
         typed.current = { hasText: false, at: 0 };
+        const { cast, characters, child } = event.snapshot;
+        heard = { cast, others: characters, level: child.readingLevel };
       }
-      if (event.type === 'phase' && event.phase === 'thinking') later(() => dispatch({ type: 'ponder' }), PONDER_AFTER);
+      if (event.type === 'stage' && heard) heard = { ...heard, cast: event.cast };
+      if (event.type === 'phase') {
+        if (event.phase === 'thinking') {
+          later(() => dispatch({ type: 'ponder' }), PONDER_AFTER);
+          handlers.current.onSound({ kind: 'thinking', cast: heard?.cast ?? [] });
+        } else handlers.current.onSound({ kind: 'answered' });
+      }
+      if (event.type === 'message' && event.message.author === 'child') handlers.current.onSound({ kind: 'sent' });
       if (event.type === 'message' && event.message.author !== 'child') {
-        const { id, author } = event.message;
+        const { id, author, text } = event.message;
         later(() => dispatch({ type: 'spoken', id }), event.revealMs);
-        if (!greeted.has(author)) {
+        const first = !greeted.has(author);
+        if (first) {
           greeted.add(author);
           handlers.current.onCue(author, 'wave');
         }
+        const character = who(author);
+        if (character && heard) {
+          const { revealMs } = event;
+          handlers.current.onSound({ kind: 'line', character, text, level: heard.level, revealMs, first });
+        }
       }
       if (event.type === 'stars') {
+        handlers.current.onSound({ kind: 'stars', earned: event.earned, cast: heard?.cast ?? [] });
         // Everyone in the room is glad about it.
         for (const { id } of current.current.snapshot?.cast ?? []) {
           dispatch({ type: 'flash', id, mood: 'happy' });
@@ -310,6 +350,11 @@ export function useRoom(childId: string, { onGone, onCue }: Options) {
         const target = current.current.messages.find((message) => message.id === event.messageId);
         const moved = event.by === 'child' ? target?.author : event.by;
         if (moved && moved !== 'child') flash(moved, event.emoji);
+        handlers.current.onSound({
+          kind: 'reaction',
+          emoji: event.emoji,
+          moved: moved && moved !== 'child' ? who(moved) : null,
+        });
       }
       dispatch({ type: 'event', event });
     };
