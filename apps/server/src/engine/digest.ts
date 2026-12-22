@@ -3,6 +3,7 @@ import type { Db } from '../db.ts';
 import type { LlmService } from '../llm/service.ts';
 import * as memories from '../memory-store.ts';
 import * as quests from '../quest-store.ts';
+import * as rooms from '../room-store.ts';
 import * as store from '../store.ts';
 import { buildDigestPrompt, cleanDigest, digestSchema, type FollowUp, type SessionDigest } from './memory.ts';
 import { loadStage } from './stage.ts';
@@ -85,6 +86,8 @@ export class Digester {
         this.deps.onError?.(error);
       }
     }
+    // Where parents keep no wording beyond a visit, it goes now that the digest has read it (section 16.2).
+    rooms.purgeVerbatim(this.deps.db, this.deps.now());
   }
 
   private async digest(session: memories.EndedSession): Promise<void> {

@@ -93,6 +93,25 @@ export type ParentOverview = {
   actions: ParentActionEntry[];
   /** What the running period has cost and will probably cost (section 11.3). */
   cost: CostOverview;
+  /** How many days what was said in the room is kept word for word (section 16.2). */
+  verbatimDays: number;
+  /** Whether a second model call assesses every message of a child (section 10.1). */
+  secondCheck: boolean;
+  webhook: WebhookState;
+};
+
+/** How long the wording is kept unless the parents say otherwise, and the longest they can say. */
+export const VERBATIM_DAYS_DEFAULT = 30;
+export const VERBATIM_DAYS_MAX = 90;
+
+/**
+ * The parents' webhook for serious notes (section 11.4). The address can hold a secret, such as
+ * the name of a topic, so only its scheme and host come back to the browser.
+ */
+export type WebhookState = {
+  target: string | null;
+  /** How the newest call went. status: what the server answered, null if it could not be reached. */
+  last: { at: number; ok: boolean; status: number | null } | null;
 };
 
 export type Flow<TOptions = unknown> = { flowId: string; options: TOptions };

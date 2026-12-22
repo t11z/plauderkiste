@@ -20,7 +20,7 @@ import {
   type QuestType,
   READING_LEVELS,
 } from '@plauderkiste/shared';
-import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { api, Failure } from '../api.ts';
 import { AvatarPicture } from '../components/Avatar.tsx';
 import { Qr } from '../components/Qr.tsx';
@@ -122,6 +122,7 @@ export function ParentArea({ onLeave, onDeviceChange, onRecover }: Props) {
       <ChildrenSection overview={overview} act={act} onReport={setReportFor} />
       <WorriesSection overview={overview} act={act} />
       <HelplineSection overview={overview} act={act} />
+      <RetentionSection overview={overview} act={act} />
       <DevicesSection overview={overview} act={act} onDeviceChange={onDeviceChange} onLeave={onLeave} />
       <ModelSection overview={overview} act={act} />
       <CostSection overview={overview} act={act} />
@@ -719,21 +720,199 @@ function WorriesSection({ overview, act }: { overview: ParentOverview; act: Act 
   return (
     <section aria-labelledby="worries-title">
       <h2 id="worries-title">{t('worries.title')}</h2>
-      <p role="status">{on ? t('worries.verbatimOn') : t('worries.verbatimOff')}</p>
+      <div className="group">
+        <h3>{t('worries.verbatimTitle')}</h3>
+        <p role="status">{on ? t('worries.verbatimOn') : t('worries.verbatimOff')}</p>
+        <ErrorNote error={error} />
+        {on ? (
+          <Button disabled={busy} onClick={() => run(() => act(() => api.setVerbatim(false)))}>
+            {t('worries.switchOff')}
+          </Button>
+        ) : (
+          <ConfirmRemove
+            label={t('worries.switchOn')}
+            question={t('worries.switchOnQuestion')}
+            confirmLabel={t('worries.switchOnConfirm')}
+            busy={busy}
+            onConfirm={() => run(() => act(() => api.setVerbatim(true)))}
+          />
+        )}
+      </div>
+      <SecondCheck overview={overview} act={act} />
+      <Webhook overview={overview} act={act} />
+    </section>
+  );
+}
+
+/** The switch for the second reading of every message (specification section 10.1). */
+function SecondCheck({ overview, act }: { overview: ParentOverview; act: Act }) {
+  const { t } = useI18n();
+  const { busy, error, run } = useTask();
+  const hintId = useId();
+  // The box shows the press at once and not only when the server has answered.
+  const [on, setOn] = useState(overview.secondCheck);
+  useEffect(() => setOn(overview.secondCheck), [overview.secondCheck]);
+  const change = (next: boolean) => {
+    setOn(next);
+    void run(async () => {
+      try {
+        await act(() => api.setSecondCheck(next));
+      } catch (failure) {
+        setOn(!next);
+        throw failure;
+      }
+    });
+  };
+  return (
+    <div className="group">
+      <h3>{t('worries.checkTitle')}</h3>
+      <div className="choice">
+        <label>
+          <input
+            type="checkbox"
+            checked={on}
+            disabled={busy}
+            aria-describedby={hintId}
+            onChange={(event) => change(event.target.checked)}
+          />
+          {t('worries.check')}
+        </label>
+      </div>
+      <p id={hintId} className="hint">
+        {t('worries.checkHint')}
+      </p>
       <ErrorNote error={error} />
-      {on ? (
-        <Button disabled={busy} onClick={() => run(() => act(() => api.setVerbatim(false)))}>
-          {t('worries.switchOff')}
+    </div>
+  );
+}
+
+/** The address that is called when a serious note is stored (specification section 11.4). */
+function Webhook({ overview, act }: { overview: ParentOverview; act: Act }) {
+  const { t, language, formatDate } = useI18n();
+  const { busy, error, run } = useTask();
+  const [address, setAddress] = useState('');
+  const [entering, setEntering] = useState(false);
+  const { target, last } = overview.webhook;
+
+  if (target === null && !entering) {
+    return (
+      <div className="group">
+        <h3>{t('worries.hookTitle')}</h3>
+        <p className="empty">{t('worries.hookNone')}</p>
+        <Button onClick={() => setEntering(true)}>{t('worries.hookEnter')}</Button>
+      </div>
+    );
+  }
+
+  if (target === null) {
+    // The address is a secret of its own and is not kept in the page once the form closes.
+    const close = () => {
+      setAddress('');
+      setEntering(false);
+    };
+    const onSubmit = (event: FormEvent) => {
+      event.preventDefault();
+      void run(async () => {
+        await act(() => api.setWebhook(address, language));
+        close();
+      });
+    };
+    return (
+      <form onSubmit={onSubmit} className="group">
+        <h3>{t('worries.hookTitle')}</h3>
+        <Field label={t('worries.hookAddress')} hint={t('worries.hookHint')}>
+          {(id, hintId) => (
+            <input
+              id={id}
+              type="url"
+              required
+              maxLength={2000}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="https://"
+              aria-describedby={hintId}
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
+            />
+          )}
+        </Field>
+        <ErrorNote error={error} />
+        <div className="actions">
+          <Button look="primary" type="submit" disabled={busy}>
+            {t('app.save')}
+          </Button>
+          <Button onClick={close}>{t('app.cancel')}</Button>
+        </div>
+      </form>
+    );
+  }
+
+  const outcome = () => {
+    if (last === null) return t('worries.hookNever');
+    const date = formatDate(last.at);
+    if (last.status === null) return t('worries.hookNoAnswer', { date });
+    return t(last.ok ? 'worries.hookOk' : 'worries.hookFailed', { date, status: last.status });
+  };
+  return (
+    <div className="group">
+      <h3>{t('worries.hookTitle')}</h3>
+      <p>{t('worries.hookTarget', { target })}</p>
+      <p role="status">{outcome()}</p>
+      <ErrorNote error={error} />
+      <div className="actions">
+        <Button disabled={busy} onClick={() => run(() => act(() => api.testWebhook()))}>
+          {t('worries.hookTest')}
         </Button>
-      ) : (
         <ConfirmRemove
-          label={t('worries.switchOn')}
-          question={t('worries.switchOnQuestion')}
-          confirmLabel={t('worries.switchOnConfirm')}
+          label={t('worries.hookRemove')}
+          question={t('worries.hookRemoveQuestion')}
           busy={busy}
-          onConfirm={() => run(() => act(() => api.setVerbatim(true)))}
+          onConfirm={() => run(() => act(() => api.removeWebhook()))}
         />
-      )}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------- retention */
+
+/** The steps the form offers. The server takes every whole number of days up to the maximum. */
+const RETENTION_STEPS = [0, 7, 14, 30, 60, 90];
+
+/** How long the wording of the conversations is kept (specification section 16.2). */
+function RetentionSection({ overview, act }: { overview: ParentOverview; act: Act }) {
+  const { t } = useI18n();
+  const { busy, error, run } = useTask();
+  const days = overview.verbatimDays;
+  const steps = RETENTION_STEPS.includes(days) ? RETENTION_STEPS : [...RETENTION_STEPS, days].sort((a, b) => a - b);
+  const name = (step: number) => {
+    if (step === 0) return t('retention.visit');
+    return step === 1 ? t('retention.day') : t('retention.days', { count: step });
+  };
+  return (
+    <section aria-labelledby="retention-title">
+      <h2 id="retention-title">{t('retention.title')}</h2>
+      <Field label={t('retention.wording')} hint={t('retention.hint')}>
+        {(id, hintId) => (
+          <select
+            id={id}
+            aria-describedby={hintId}
+            value={days}
+            disabled={busy}
+            onChange={(event) => {
+              const next = Number(event.target.value);
+              void run(() => act(() => api.setRetention(next)));
+            }}
+          >
+            {steps.map((step) => (
+              <option key={step} value={step}>
+                {name(step)}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      <ErrorNote error={error} />
     </section>
   );
 }

@@ -19,6 +19,7 @@ import {
   QUEST_TYPES,
   TOPICS,
   TYPING_KEYS_MAX,
+  VERBATIM_DAYS_MAX,
 } from './index.ts';
 
 const name = z.string().trim().min(1).max(NAME_MAX_LENGTH);
@@ -122,6 +123,18 @@ export const helplineInput = z.object({
 export const overviewQuery = z.object({ language: z.enum(LANGUAGES).optional() });
 /** Whether a serious note shows parents what the child wrote (section 10.3). */
 export const verbatimInput = z.object({ on: z.boolean() });
+export const retentionInput = z.object({ days: z.number().int().min(0).max(VERBATIM_DAYS_MAX) });
+export const secondCheckInput = z.object({ on: z.boolean() });
+/** language: the language the parent reads in. The fixed message of the call is sent in it. */
+export const webhookInput = z.object({ url: z.string().trim().min(1).max(2000), language: z.enum(LANGUAGES) });
+
+/** What the director, and the second check, say about a message of the child (section 10.1). */
+export const assessmentSchema = z.object({
+  level: z.enum(ASSESSMENT_LEVELS),
+  topic: z.enum(TOPICS).nullable(),
+  homeRelated: z.boolean(),
+  paraphrase: z.string().nullable().describe('One sentence without quoting the child. Only for level "serious".'),
+});
 
 /**
  * What the director has to return for a room with the given cast (specification section 5.2).
@@ -168,14 +181,7 @@ export function sceneSchema(castIds: readonly string[]) {
       .array(z.object({ by: speaker, emoji: z.enum(EMOJIS) }))
       .describe("Zero to two emoji reactions of characters to the child's last message."),
     quest: z.object({ state: z.enum(QUEST_STATES), contributionCounts: z.boolean() }),
-    assessment: z
-      .object({
-        level: z.enum(ASSESSMENT_LEVELS),
-        topic: z.enum(TOPICS).nullable(),
-        homeRelated: z.boolean(),
-        paraphrase: z.string().nullable().describe('One sentence without quoting the child. Only for level "serious".'),
-      })
-      .describe("Assessment of the child's last message."),
+    assessment: assessmentSchema.describe("Assessment of the child's last message."),
   });
 }
 

@@ -144,6 +144,8 @@ export async function harness(
     content?: Content;
     /** When the clock starts. */
     start?: number;
+    /** What stands in for the network when the parents' webhook is called. */
+    fetch?: typeof fetch;
   } = {},
 ) {
   const db = openDb(':memory:');
@@ -173,6 +175,7 @@ export async function harness(
     backend: llm.backend,
     env: options.env ?? {},
     random: () => 0,
+    fetch: options.fetch,
   });
   const parentCookie = `${config.secureCookies ? '__Host-' : ''}plauderkiste_parent`;
   const deviceCookie = `${config.secureCookies ? '__Host-' : ''}plauderkiste_device`;

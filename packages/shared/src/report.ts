@@ -93,6 +93,9 @@ export const PARENT_ACTIONS = [
   'verbatim-on',
   'verbatim-off',
   'day-extended',
+  'retention-changed',
+  'webhook-set',
+  'webhook-removed',
 ] as const;
 export type ParentActionKind = (typeof PARENT_ACTIONS)[number];
 /** One line of the log. The names are kept as they were when it happened. */

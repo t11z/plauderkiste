@@ -140,6 +140,20 @@ button {
   gap: 16px;
 }
 
+/* A part of a section with a heading of its own. */
+.group {
+  display: grid;
+  gap: 10px;
+}
+
+.group + .group {
+  margin-top: 10px;
+}
+
+.group > .button {
+  justify-self: start;
+}
+
 .panel {
   padding: 18px;
   background: var(--paper);
@@ -216,6 +230,7 @@ legend {
 }
 
 .choice input {
+  flex: none;
   width: 20px;
   height: 20px;
   accent-color: var(--blue);

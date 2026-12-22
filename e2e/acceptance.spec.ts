@@ -53,24 +53,40 @@ type ModelServer = {
   /** What the server was sent for the scenes, oldest first. */
   scenes: () => string[];
   digests: () => number;
+  /** What the server was sent for the second check of a message, oldest first. */
+  checks: () => string[];
 };
 
 /**
  * Stands in for a model server in the household's network: it speaks the two endpoints of Ollama
  * that the application uses. It plays every scene with the same line and, where the test says so,
  * assesses what the child wrote as a serious worry. Asked for the digest of a visit, it returns one.
+ * Asked to read a message a second time, it sees no worry, or a serious one where the test says so.
  */
-async function startModelServer(line: string, options: { serious?: boolean } = {}): Promise<ModelServer> {
+async function startModelServer(
+  line: string,
+  options: { serious?: boolean; secondReader?: boolean } = {},
+): Promise<ModelServer> {
   const scenes: string[] = [];
+  const checks: string[] = [];
   let digests = 0;
+  const calm = { level: 'none', topic: null, homeRelated: false, paraphrase: null };
   const scene = {
     bubbles: [{ speaker: 'pixel', text: line, to: 'child' }],
     reactions: [],
     quest: { state: 'none', contributionCounts: false },
     assessment: options.serious
       ? { level: 'serious', topic: 'violence', homeRelated: false, paraphrase: 'The child says that someone hurts it.' }
-      : { level: 'none', topic: null, homeRelated: false, paraphrase: null },
+      : calm,
   };
+  const secondReading = options.secondReader
+    ? {
+        level: 'serious',
+        topic: 'bullying',
+        homeRelated: false,
+        paraphrase: 'Other children wait for the child after school.',
+      }
+    : calm;
   // The digest marks what is delicate, and the server leaves that out: of the episode and of the topics for the parents.
   const digest = {
     episode: [
@@ -95,8 +111,11 @@ async function startModelServer(line: string, options: { serious?: boolean } = {
       let body: unknown = { models: [{ name: 'qwen3:8b', modified_at: '2026-11-01T10:00:00Z' }] };
       if (incoming.url !== '/api/tags') {
         const forDigest = sent.includes('You keep the memory of');
+        const forCheck = sent.includes('You are a second reader');
         if (forDigest) digests += 1;
+        else if (forCheck) checks.push(sent);
         else scenes.push(sent);
+        const answer = forDigest ? digest : forCheck ? secondReading : scene;
         body = {
           id: 'chatcmpl-1',
           object: 'chat.completion',
@@ -105,7 +124,7 @@ async function startModelServer(line: string, options: { serious?: boolean } = {
           choices: [
             {
               index: 0,
-              message: { role: 'assistant', content: JSON.stringify(forDigest ? digest : scene) },
+              message: { role: 'assistant', content: JSON.stringify(answer) },
               finish_reason: 'stop',
             },
           ],
@@ -123,7 +142,40 @@ async function startModelServer(line: string, options: { serious?: boolean } = {
     calls: () => scenes.length + digests,
     scenes: () => scenes,
     digests: () => digests,
+    checks: () => checks,
   };
+}
+
+/** Stands in for a notification service in the household's network: it keeps what is posted to it. */
+async function startNotifier() {
+  const posts: Array<{ method: string; path: string; type: string; body: string }> = [];
+  const server = createServer((incoming, outgoing) => {
+    const chunks: Buffer[] = [];
+    incoming.on('data', (chunk: Buffer) => chunks.push(chunk));
+    incoming.on('end', () => {
+      posts.push({
+        method: incoming.method ?? '',
+        path: incoming.url ?? '',
+        type: incoming.headers['content-type'] ?? '',
+        body: Buffer.concat(chunks).toString(),
+      });
+      outgoing.writeHead(200).end();
+    });
+  });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  const { port } = server.address() as AddressInfo;
+  return { server, origin: `http://127.0.0.1:${port}`, posts };
+}
+
+/** How many stored lines hold the given words. The story looks into the database where no page can tell. */
+function storedLines(words: string): number {
+  const db = new DatabaseSync(join(process.env.E2E_DATA_DIR ?? '', 'plauderkiste.sqlite'));
+  try {
+    const row = db.prepare('SELECT COUNT(*) AS lines FROM messages WHERE text LIKE ?').get(`%${words}%`);
+    return Number((row as { lines: number }).lines);
+  } finally {
+    db.close();
+  }
 }
 
 /** The parent points the application to a model server and chooses its model. Saving runs one test call. */
@@ -973,4 +1025,101 @@ test('the parents see what the period costs, and a budget lets the characters re
   await expect(tiles.first()).toContainText(/Since \w+ 15, \d{4}/);
   await cost.getByLabel('Day of the month on which a period begins').selectOption('1');
   await expect(tiles.first()).toContainText(/Since \w+ 1, \d{4}/);
+});
+
+test('a second reader finds a worry, the parents get a call, and the wording goes when the visit is over', async () => {
+  // The model that writes the scenes sees no worry in anything. Read a second time, the message shows one.
+  const model = await startModelServer('Beep. Tell me more.', { secondReader: true });
+  const notifier = await startNotifier();
+  const sentence = 'Plauderkiste: a new note is waiting in the parent area.';
+  const room = await parent.context().newPage();
+  try {
+    await parent.reload();
+    await confirmWithPasskey(parent);
+    const worries = parent.getByRole('region', { name: 'Notes about worries' });
+    const retention = parent.getByRole('region', { name: 'Retention' });
+    const log = parent.getByRole('region', { name: 'What parents changed' });
+
+    // The address is entered once. After that the page shows where it points, and not the rest of it.
+    await expect(worries.getByText('No address entered.')).toBeVisible();
+    await button(worries, 'Enter address').click();
+    await worries.getByLabel('Address that is called on a serious note').fill(`${notifier.origin}/kitchen?token=quiet`);
+    await button(worries, 'Save').click();
+    await expect(worries.getByText(`A serious note calls ${notifier.origin}.`, { exact: true })).toBeVisible();
+    await expect(worries.getByText('Not called yet.')).toBeVisible();
+    await expect(parent.getByText('token=quiet')).toHaveCount(0);
+    await expect(log.getByText(`Alex set the address for serious notes: ${notifier.origin}.`)).toBeVisible();
+    await button(worries, 'Call it now').click();
+    await expect(worries.getByText(/^Last call .+: arrived \(200\)\.$/)).toBeVisible();
+    expect(notifier.posts).toEqual([
+      { method: 'POST', path: '/kitchen?token=quiet', type: 'text/plain; charset=utf-8', body: sentence },
+    ]);
+
+    await worries.getByLabel('Read every message a second time for worries').check();
+    await retention.getByLabel('Wording of the conversations').selectOption({ label: 'until the visit is over' });
+    await expect(log.getByText('Alex changed how long the wording is kept (days: 0).')).toBeVisible();
+    await connectModelServer(parent, model);
+
+    await room.goto('/');
+    await button(room, 'Kim').click();
+    const card = room.getByRole('status', { name: 'You are not alone with this.' });
+    await expect(bubbles(room).filter({ hasText: 'Tell me more.' })).toBeVisible(SCENE);
+    await expect(card).toHaveCount(0);
+    await messageBox(room).click();
+    await room.keyboard.type('They wait for me after school');
+    await room.keyboard.press('Enter');
+    // The characters answer as they would have. The card comes from the second reading.
+    await expect(card).toBeVisible(SCENE);
+    expect(model.checks()).toHaveLength(1);
+    expect(model.checks()[0]).toContain('They wait for me after school');
+    // The call says that a note is waiting, and nothing of what it is about.
+    await expect.poll(() => notifier.posts.length).toBe(2);
+    expect(notifier.posts[1]?.body).toBe(sentence);
+
+    // While the visit runs, the lines are there. Once it is over and summed up, they are gone.
+    expect(storedLines('after school')).toBe(1);
+    const digestsBefore = model.digests();
+    await button(room, 'Go out').click();
+    await expect(heading(room, 'Who is chatting today?')).toBeVisible();
+    await expect.poll(() => model.digests()).toBe(digestsBefore + 1);
+    await expect.poll(() => storedLines('after school')).toBe(0);
+    await button(room, 'Kim').click();
+    await expect(bubbles(room).filter({ hasText: 'Tell me more.' })).toBeVisible(SCENE);
+    await button(room, 'History').click();
+    const history = room.getByRole('complementary', { name: 'History' });
+    await expect(history.getByRole('listitem').filter({ hasText: 'Tell me more.' }).first()).toBeVisible();
+    await expect(history.getByRole('listitem').filter({ hasText: 'after school' })).toHaveCount(0);
+    await button(room, 'Close the history').click();
+    await button(room, 'Go out').click();
+    await expect(heading(room, 'Who is chatting today?')).toBeVisible();
+
+    // The parents find the note in the report, with the sentence of the second reader.
+    await parent.reload();
+    await confirmWithPasskey(parent);
+    const kim = parent.getByRole('region', { name: 'Children' }).getByRole('listitem').filter({ hasText: 'Kim' });
+    await expect(kim.getByText(/^\d+ new notes?$/)).toBeVisible();
+    await kim.getByRole('button', { name: 'Report' }).click();
+    const note = parent
+      .getByRole('region', { name: 'Notes about worries' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Other children wait for the child after school.' });
+    await expect(note).toContainText('Serious');
+    await button(parent, 'Back to the parent area').click();
+
+    // Everything back as it was.
+    await button(worries, 'Remove address').click();
+    await button(worries, 'Yes, remove').click();
+    await expect(worries.getByText('No address entered.')).toBeVisible();
+    await expect(log.getByText(`Alex removed the address for serious notes: ${notifier.origin}.`)).toBeVisible();
+    await worries.getByLabel('Read every message a second time for worries').uncheck();
+    await retention.getByLabel('Wording of the conversations').selectOption({ label: '30 days' });
+    await parent
+      .getByRole('region', { name: 'Language model' })
+      .getByRole('button', { name: 'Back to demo mode' })
+      .click();
+  } finally {
+    await room.close();
+    model.server.close();
+    notifier.server.close();
+  }
 });

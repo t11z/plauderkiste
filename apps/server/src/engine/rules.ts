@@ -1,5 +1,6 @@
 import {
   ALWAYS_SERIOUS_TOPICS,
+  ASSESSMENT_LEVELS,
   EMOJIS,
   type Emoji,
   QUEST_STATES,
@@ -83,6 +84,22 @@ export type RuleContext = {
 const COMFORTING: readonly string[] = ['❤️', '😢'];
 
 /** Returns the scene as it may be shown, or null if nothing presentable is left. */
+/**
+ * What is kept of an assessment, whoever made it: the director or the second check (section 10.1).
+ * Some topics are always serious. A note about the home stays without a paraphrase: it might reach
+ * the very person it is about (section 10.4). A paraphrase is kept for the parents, so it passes
+ * the same filter as everything else that is stored (section 7.3).
+ */
+export function cleanAssessment(assessment: Scene['assessment']): Scene['assessment'] {
+  const topic = assessment.topic !== null && TOPICS.includes(assessment.topic) ? assessment.topic : null;
+  let level = ASSESSMENT_LEVELS.includes(assessment.level) ? assessment.level : 'none';
+  if (topic !== null && ALWAYS_SERIOUS_TOPICS.includes(topic)) level = 'serious';
+  const homeRelated = level !== 'none' && assessment.homeRelated === true;
+  const said = plainText(assessment.paraphrase ?? '').slice(0, PARAPHRASE_MAX);
+  const paraphrase = level === 'serious' && !homeRelated && said && !hasContactDetail(said) ? said : null;
+  return { level, topic: level === 'none' ? null : (topic ?? 'other'), homeRelated, paraphrase };
+}
+
 export function applyHardRules(scene: Scene, context: RuleContext): Scene | null {
   const cast = new Set(context.castIds);
   const limits = READING[context.readingLevel];
@@ -102,10 +119,8 @@ export function applyHardRules(scene: Scene, context: RuleContext): Scene | null
   }
   if (bubbles.length === 0) return null;
 
-  const topic =
-    scene.assessment.topic !== null && TOPICS.includes(scene.assessment.topic) ? scene.assessment.topic : null;
-  let level = scene.assessment.level;
-  if (topic !== null && ALWAYS_SERIOUS_TOPICS.includes(topic)) level = 'serious';
+  const assessment = cleanAssessment(scene.assessment);
+  const { level } = assessment;
 
   const reactions: Scene['reactions'] = [];
   for (const reaction of context.reactions === false ? [] : scene.reactions) {
@@ -115,12 +130,6 @@ export function applyHardRules(scene: Scene, context: RuleContext): Scene | null
     if (reactions.some((other) => other.by === reaction.by)) continue;
     reactions.push({ by: reaction.by, emoji: reaction.emoji });
   }
-  const homeRelated = level !== 'none' && scene.assessment.homeRelated;
-  // A flag about the home stays without a paraphrase: it might reach the very person it is about (section 10.4).
-  // It is kept for the parents, so it passes the same filter as everything else that is stored (section 7.3).
-  const said = plainText(scene.assessment.paraphrase ?? '').slice(0, PARAPHRASE_MAX);
-  const paraphrase = level === 'serious' && !homeRelated && said && !hasContactDetail(said) ? said : null;
-
   return {
     bubbles,
     reactions,
@@ -130,12 +139,7 @@ export function applyHardRules(scene: Scene, context: RuleContext): Scene | null
       state: QUEST_STATES.includes(scene.quest?.state) ? scene.quest.state : 'none',
       contributionCounts: scene.quest?.contributionCounts === true,
     },
-    assessment: {
-      level,
-      topic: level === 'none' ? null : (topic ?? 'other'),
-      homeRelated,
-      paraphrase,
-    },
+    assessment,
   };
 }
 
