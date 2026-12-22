@@ -22,6 +22,11 @@
       "name": "Flaschenpost",
       "offer": "{traveller} bricht nach heute zu einer kleinen Reise auf. Wollen wir einen Brief in eine Flasche stecken, für unterwegs?",
       "direction": "{traveller} bricht nach diesem Besuch zu einer kurzen Reise auf und liest unterwegs einen Brief. Das Kind schreibt ihn in drei Teilen: eine Anrede an {traveller}, was es erzählen oder fragen will, und einen Gruß zum Schluss mit seinem Namen. {host} hilft, verschließt am Ende die Flasche und diktiert nie die Worte. {traveller} ist gerührt und verspricht eine Antwort beim nächsten Besuch."
+    },
+    "fr": {
+      "name": "Bouteille à la mer",
+      "offer": "{traveller} part pour un petit voyage après aujourd’hui. On met une lettre dans une bouteille pour la route\u00a0?",
+      "direction": "{traveller} part pour un court voyage après cette visite et lira une lettre en chemin. L’enfant l’écrit en trois parties\u00a0: un bonjour à {traveller}, ce que l’enfant veut raconter ou demander, et un au revoir avec son nom. {host} aide et ferme la bouteille à la fin, et ne dicte jamais les mots. Cela touche beaucoup {traveller}, qui promet une réponse pour la prochaine visite."
     }
   }
 }

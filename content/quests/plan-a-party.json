@@ -18,6 +18,11 @@
       "name": "Party planen",
       "offer": "Wir wollen hier ein Fest feiern! Hilfst du uns beim Planen? Wer soll kommen?",
       "direction": "Die Figuren planen mit dem Kind ein Fest im Raum, in drei Schritten: wer eingeladen wird, was es zu essen und zu trinken gibt und welche Spiele gespielt werden. Das Kind schreibt Listen. Die Figuren freuen sich über jeden Punkt und hängen einen eigenen an. Aufzählungen mit Kommas sind willkommen, und so schreiben die Figuren ihre auch."
+    },
+    "fr": {
+      "name": "Préparer une fête",
+      "offer": "On veut faire une fête ici\u00a0! Tu nous aides à la préparer\u00a0? Qui doit venir\u00a0?",
+      "direction": "Les personnages préparent une fête dans la pièce avec l’enfant, en trois étapes\u00a0: qui est invité, ce qu’il y a à manger et à boire, et à quels jeux on joue. L’enfant écrit des listes. Les personnages sont ravis de chaque élément et en ajoutent un à eux. Les listes avec des virgules sont bienvenues, et les personnages écrivent les leurs ainsi."
     }
   }
 }

@@ -35,6 +35,19 @@
         "Sonne, Mond und Sternenlicht: Kiste, zeig mir dein Gesicht!",
         "Knarre, Schloss, und quietsche sehr: Kiste, gib den Schatz jetzt her!"
       ]
+    },
+    "fr": {
+      "name": "Formule magique",
+      "offer": "J’ai trouvé un vieux coffre au trésor\u00a0! Il ne s’ouvre que si on tape la formule magique sans faute. Tu essaies\u00a0?",
+      "direction": "Un coffre au trésor ne s’ouvre que si la formule magique est tapée exactement, avec chaque lettre, chaque virgule et le point d’exclamation. {host} fait monter le suspense. Dans le coffre, il y a quelque chose de petit et de drôle qui va bien avec {host}. Ce n’est jamais de l’argent ni rien qu’on puisse acheter.",
+      "targets": [
+        "Abracadabra, coffre, ouvre-toi\u00a0!",
+        "Un, deux, trois\u00a0: coffre, ouvre-toi pour moi\u00a0!",
+        "Am, stram, gram, pic et pic et colégram\u00a0!",
+        "Tic, tac, clic, clac\u00a0: petit cadenas, ouvre-toi\u00a0!",
+        "Lune en haut et mer en bas\u00a0: coffre, montre-moi ça\u00a0!",
+        "Grince, craque, saute et danse\u00a0: coffre, donne-moi ma chance\u00a0!"
+      ]
     }
   }
 }

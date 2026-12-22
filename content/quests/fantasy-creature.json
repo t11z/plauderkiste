@@ -18,6 +18,11 @@
       "name": "Fabelwesen",
       "offer": "Komm, wir erfinden ein Tier, das noch niemand gesehen hat! Wie heißt es?",
       "direction": "Das Kind erfindet ein Wesen in vier Schritten, einer je Beitrag: seinen Namen, wie es aussieht, was es frisst und seine Superkraft. Die Figuren staunen und fragen nach der nächsten Eigenschaft, immer nur nach einer. Sie wiederholen nichts wörtlich."
+    },
+    "fr": {
+      "name": "Créature imaginaire",
+      "offer": "Inventons un animal que personne n’a jamais vu\u00a0! Comment s’appelle-t-il\u00a0?",
+      "direction": "L’enfant invente une créature en quatre étapes, une par contribution\u00a0: son nom, à quoi elle ressemble, ce qu’elle mange, et son super-pouvoir. Les personnages s’émerveillent et demandent le trait suivant, un seul à la fois. Ils ne répètent rien mot pour mot."
     }
   }
 }

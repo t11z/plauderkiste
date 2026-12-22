@@ -22,6 +22,11 @@
       "name": "Wochenende",
       "offer": "Was hast du am Wochenende gemacht? Ein Ausflug, ein Besuch, ein Spiel?",
       "direction": "Die Figuren wollen vom Wochenende des Kindes hören: was los war, wer dabei war und was der lustigste Moment war. Immer nur eine Frage, und sie gehen auf das Erzählte ein. Vornamen von Freunden und Familie sind in Ordnung. Niemand fragt, wo jemand wohnt."
+    },
+    "fr": {
+      "name": "Week-end",
+      "offer": "Qu’as-tu fait ce week-end\u00a0? Une sortie, une visite, un jeu\u00a0?",
+      "direction": "Les personnages veulent entendre parler du week-end de l’enfant\u00a0: ce qui s’est passé, qui était là, et quel a été le moment le plus drôle. Une question à la fois, et ils réagissent à ce qui a été raconté. Les prénoms des amis et de la famille ne posent pas de problème. Personne ne demande où quelqu’un habite."
     }
   }
 }

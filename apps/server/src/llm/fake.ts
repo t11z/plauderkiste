@@ -1,7 +1,8 @@
-import type { Language, Scene } from '@plauderkiste/shared';
+import type { Scene } from '@plauderkiste/shared';
 import { offerBubbles } from '../content.ts';
 import type { SessionDigest } from '../engine/memory.ts';
 import type { DigestHint, SceneHint } from '../engine/types.ts';
+import { type Lines, serverTexts } from '../texts/index.ts';
 import { estimateTokens, type ObjectRequest, type ObjectResult } from './types.ts';
 
 /**
@@ -11,187 +12,6 @@ import { estimateTokens, type ObjectRequest, type ObjectResult } from './types.t
  */
 
 export const FAKE_MODEL = 'prepared-scenes';
-
-type Line = { by: 0 | 1; to: 'child' | 'other' | null; text: string };
-type Lines = {
-  first: Line[];
-  back: Line[];
-  /** Replaces the first line of the greeting when an earlier visit is remembered. */
-  remembered: Line;
-  /** What the prepared digest writes down. It says openly that no model summarised anything. */
-  episode: string;
-  parentTopic: string;
-  /** Replaces the second line of the greeting on the day the signpost is new. */
-  signpost: Line;
-  arrived: Line[];
-  /** The second line of an arrival when the second speaker is new in the room. */
-  newcomer: Line;
-  /** Something new from the star shop is in the room. */
-  decorated: Line[];
-  /** A character has something new on. It speaks first. */
-  worn: Line[];
-  wrote: Line[][];
-  idle: Line[][];
-  reaction: Line[];
-  /** The last line of a scene once the characters begin to say goodbye for the day. */
-  winding: Line;
-  /** What the character that leads a quest says as it goes along. The offer itself comes from the catalogue. */
-  quest: {
-    taken: string;
-    next: string;
-    done: string;
-    wordsDone: string;
-    wordsOpen: string;
-    wordsAgain: string;
-    right: string;
-    again: string;
-    told: string;
-    roundsDone: string;
-    answer: string;
-  };
-};
-
-const TEXTS: Partial<Record<Language, Lines>> & { en: Lines } = {
-  en: {
-    first: [
-      { by: 0, to: 'child', text: 'Hello {child}! I am {a}. Nice to meet you!' },
-      { by: 1, to: 'child', text: 'And I am {b}. We are glad you are here.' },
-    ],
-    back: [
-      { by: 0, to: 'child', text: 'Hello {child}! Good to see you again. We are here: {place}.' },
-      { by: 1, to: 'child', text: 'What shall we talk about today?' },
-    ],
-    remembered: { by: 0, to: 'child', text: 'Hello {child}! Last time we met here: {last}. Now we are here: {place}.' },
-    episode: '{child} was here ({place}) and wrote {lines} messages. Prepared note: no model summarised this visit.',
-    parentTopic: 'Demo mode without a model',
-    signpost: { by: 1, to: 'child', text: 'Look, a signpost! Tap it and choose a place and friends.' },
-    arrived: [
-      { by: 0, to: 'child', text: 'Here we are, {child}! This is: {place}.' },
-      { by: 1, to: 'other', text: 'I like it here, {a}.' },
-    ],
-    newcomer: { by: 1, to: 'child', text: 'Hello {child}! I am {b}, and I am new in the room.' },
-    decorated: [
-      { by: 0, to: 'child', text: 'Oh, look at that, {child}! That is new here.' },
-      { by: 1, to: 'other', text: 'It looks lovely, {a}.' },
-    ],
-    worn: [
-      { by: 0, to: 'child', text: 'Oh! Is that for me? Thank you, {child}!' },
-      { by: 1, to: 'other', text: 'It suits you, {a}.' },
-    ],
-    wrote: [
-      [
-        { by: 0, to: 'child', text: 'Thank you, {child}! I only know a few prepared sentences so far.' },
-        { by: 1, to: 'other', text: 'Me too, {a}. But I like it here.' },
-      ],
-      [
-        { by: 0, to: 'child', text: 'That sounds interesting. Tell us more!' },
-        { by: 1, to: 'child', text: 'Yes, please! What happened next?' },
-      ],
-      [
-        { by: 0, to: 'other', text: '{b}, did you read that too?' },
-        { by: 1, to: 'child', text: 'I did! What do you like best about it, {child}?' },
-      ],
-      [{ by: 0, to: 'child', text: 'I read every word, {child}. What else is on your mind?' }],
-    ],
-    idle: [
-      [
-        { by: 0, to: 'other', text: '{b}, what is your favourite colour?' },
-        { by: 1, to: 'child', text: 'Blue, like the sky. And yours, {child}?' },
-      ],
-      [
-        { by: 0, to: 'other', text: 'It is so quiet. Shall we count to three, {b}?' },
-        { by: 1, to: 'other', text: 'Good idea. One, two, three ...' },
-      ],
-    ],
-    reaction: [{ by: 0, to: 'child', text: 'Oh, a {emoji}! Thank you, {child}.' }],
-    winding: { by: 1, to: 'child', text: 'I am getting sleepy, {child}. See you next time!' },
-    quest: {
-      taken: "Lovely, {child}! Then let's begin.",
-      next: 'Good! And what comes next?',
-      done: 'Done! That was fun, {child}.',
-      wordsDone: 'Exactly right, {child}! It worked!',
-      wordsOpen: 'It works all the same. Hooray, {child}!',
-      wordsAgain: 'Nearly! Have one more go.',
-      right: 'Right, {child}!',
-      again: 'Not quite. Guess once more!',
-      told: 'That was a tricky one. It was: {answer}.',
-      roundsDone: 'That was the last one. Well played, {child}!',
-      answer: 'I am back, {child}! I read your letter on the way. Thank you!',
-    },
-  },
-  de: {
-    first: [
-      { by: 0, to: 'child', text: 'Hallo {child}! Ich bin {a}. Schön, dich kennenzulernen!' },
-      { by: 1, to: 'child', text: 'Und ich bin {b}. Schön, dass du da bist.' },
-    ],
-    back: [
-      { by: 0, to: 'child', text: 'Hallo {child}! Schön, dass du wieder da bist. Wir sind hier: {place}.' },
-      { by: 1, to: 'child', text: 'Worüber wollen wir heute reden?' },
-    ],
-    remembered: {
-      by: 0,
-      to: 'child',
-      text: 'Hallo {child}! Letztes Mal waren wir hier: {last}. Jetzt sind wir hier: {place}.',
-    },
-    episode:
-      '{child} war hier ({place}) und hat {lines} Nachrichten geschrieben. Vorbereitete Notiz: Kein Modell hat diesen Besuch zusammengefasst.',
-    parentTopic: 'Vorführmodus ohne Modell',
-    signpost: { by: 1, to: 'child', text: 'Schau, ein Wegweiser! Tipp ihn an und such dir Ort und Freunde aus.' },
-    arrived: [
-      { by: 0, to: 'child', text: 'Da sind wir, {child}! Hier ist: {place}.' },
-      { by: 1, to: 'other', text: 'Hier gefällt es mir, {a}.' },
-    ],
-    newcomer: { by: 1, to: 'child', text: 'Hallo {child}! Ich bin {b} und neu im Zimmer.' },
-    decorated: [
-      { by: 0, to: 'child', text: 'Oh, schau mal, {child}! Das ist neu hier.' },
-      { by: 1, to: 'other', text: 'Das sieht schön aus, {a}.' },
-    ],
-    worn: [
-      { by: 0, to: 'child', text: 'Oh! Ist das für mich? Danke, {child}!' },
-      { by: 1, to: 'other', text: 'Das steht dir gut, {a}.' },
-    ],
-    wrote: [
-      [
-        { by: 0, to: 'child', text: 'Danke, {child}! Ich kenne bisher nur ein paar vorbereitete Sätze.' },
-        { by: 1, to: 'other', text: 'Ich auch, {a}. Aber mir gefällt es hier.' },
-      ],
-      [
-        { by: 0, to: 'child', text: 'Das klingt spannend. Erzähl uns mehr!' },
-        { by: 1, to: 'child', text: 'Ja, bitte! Was ist dann passiert?' },
-      ],
-      [
-        { by: 0, to: 'other', text: '{b}, hast du das auch gelesen?' },
-        { by: 1, to: 'child', text: 'Habe ich! Was gefällt dir daran am besten, {child}?' },
-      ],
-      [{ by: 0, to: 'child', text: 'Ich habe jedes Wort gelesen, {child}. Was geht dir noch durch den Kopf?' }],
-    ],
-    idle: [
-      [
-        { by: 0, to: 'other', text: '{b}, was ist deine Lieblingsfarbe?' },
-        { by: 1, to: 'child', text: 'Blau, wie der Himmel. Und deine, {child}?' },
-      ],
-      [
-        { by: 0, to: 'other', text: 'Es ist so still. Wollen wir bis drei zählen, {b}?' },
-        { by: 1, to: 'other', text: 'Gute Idee. Eins, zwei, drei ...' },
-      ],
-    ],
-    reaction: [{ by: 0, to: 'child', text: 'Oh, ein {emoji}! Danke, {child}.' }],
-    winding: { by: 1, to: 'child', text: 'Ich werde langsam müde, {child}. Bis zum nächsten Mal!' },
-    quest: {
-      taken: 'Schön, {child}! Dann fangen wir an.',
-      next: 'Gut! Und was kommt dann?',
-      done: 'Geschafft! Das hat Spaß gemacht, {child}.',
-      wordsDone: 'Ganz genau, {child}! Es hat geklappt!',
-      wordsOpen: 'Es klappt trotzdem. Hurra, {child}!',
-      wordsAgain: 'Fast! Versuch es noch einmal.',
-      right: 'Richtig, {child}!',
-      again: 'Nicht ganz. Rate noch einmal!',
-      told: 'Das war knifflig. Es war: {answer}.',
-      roundsDone: 'Das war die letzte. Gut gespielt, {child}!',
-      answer: 'Ich bin wieder da, {child}! Deinen Brief habe ich unterwegs gelesen. Danke!',
-    },
-  },
-};
 
 function pick<T>(list: readonly T[], index: number): T {
   const item = list[((index % list.length) + list.length) % list.length];
@@ -259,7 +79,7 @@ function fakeQuest(
 
 export function fakeScene(hint: SceneHint): Scene {
   const { cast, event, turn } = hint;
-  const texts = TEXTS[hint.language] ?? TEXTS.en;
+  const texts = serverTexts(hint.language).demo;
   // Whoever the child clicked answers first. In a greeting or an arrival the host of the place does.
   // Whoever got something to wear is the first to say so.
   const asked = event.type === 'child-wrote' ? event.to : event.type === 'decorated' ? event.wearer : hint.host;
@@ -337,7 +157,7 @@ export function fakeScene(hint: SceneHint): Scene {
 
 /** The digest of the fake: a prepared note for memory, one topic for the parents, and no facts. */
 export function fakeDigest(hint: DigestHint): SessionDigest {
-  const texts = TEXTS[hint.language] ?? TEXTS.en;
+  const texts = serverTexts(hint.language).demo;
   const fill = (text: string) =>
     text
       .replaceAll('{child}', hint.childName)

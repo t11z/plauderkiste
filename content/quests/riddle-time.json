@@ -119,6 +119,61 @@
           "a": ["Hering"]
         }
       ]
+    },
+    "fr": {
+      "name": "Devinettes",
+      "offer": "Je connais quelques devinettes que personne ici n’a su résoudre. Tu veux essayer\u00a0?",
+      "direction": "Trois devinettes à la suite. {host} adore ses devinettes et se réjouit quand l’enfant en résout une. Une mauvaise réponse est un bon essai\u00a0: {host} donne un petit indice et, après le deuxième essai, dit simplement la réponse et passe à la suite.",
+      "rounds": [
+        {
+          "q": "Qu’est-ce qui a des aiguilles mais ne pique pas\u00a0?",
+          "a": ["horloge", "montre", "réveil", "pendule"]
+        },
+        {
+          "q": "Que faut-il casser avant de pouvoir s’en servir\u00a0?",
+          "a": ["œuf", "oeuf", "œufs", "oeufs"]
+        },
+        {
+          "q": "Qu’est-ce qui se mouille de plus en plus en séchant\u00a0?",
+          "a": ["serviette"]
+        },
+        {
+          "q": "Qu’est-ce qui a beaucoup de dents mais ne mord jamais\u00a0?",
+          "a": ["peigne", "scie", "râteau", "rateau"]
+        },
+        {
+          "q": "Qu’est-ce qui s’ouvre quand la pluie tombe\u00a0?",
+          "a": ["parapluie"]
+        },
+        {
+          "q": "Qu’est-ce qui a un chapeau et un seul pied\u00a0?",
+          "a": ["champignon"]
+        },
+        {
+          "q": "Qu’est-ce qui est plein de trous mais garde l’eau\u00a0?",
+          "a": ["éponge", "eponge"]
+        },
+        {
+          "q": "Qu’est-ce qui a un cou mais pas de tête\u00a0?",
+          "a": ["bouteille"]
+        },
+        {
+          "q": "Qu’est-ce qui a quatre pieds mais ne marche pas\u00a0?",
+          "a": ["table", "chaise", "lit"]
+        },
+        {
+          "q": "Qu’est-ce qui a une langue mais ne parle pas\u00a0?",
+          "a": ["chaussure", "soulier", "basket"]
+        },
+        {
+          "q": "Qu’est-ce qui a des feuilles mais n’est pas un arbre\u00a0?",
+          "a": ["livre", "cahier"]
+        },
+        {
+          "q": "Qu’est-ce qu’on attrape sans jamais le lancer\u00a0?",
+          "a": ["rhume", "froid"]
+        }
+      ]
     }
   }
 }

@@ -13,6 +13,12 @@ export type { ChildInput, InvitationKind };
 export const LANGUAGES = ['de', 'en', 'fr', 'es', 'pt', 'ru', 'tr', 'it'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
+/**
+ * The languages whose texts a native speaker has read (specification section 14). Every other one
+ * is marked where a parent chooses it.
+ */
+export const PROOFREAD_LANGUAGES: readonly Language[] = ['de'];
+
 /** How characters refer to the child; needed for grammatical gender in most play languages. */
 export const FORMS_OF_ADDRESS = ['feminine', 'masculine', 'neutral'] as const;
 export type FormOfAddress = (typeof FORMS_OF_ADDRESS)[number];
@@ -152,4 +158,5 @@ export * from './cost.ts';
 export * from './report.ts';
 export * from './room.ts';
 export * from './sound.ts';
+export * from './text.ts';
 export * from './typing.ts';

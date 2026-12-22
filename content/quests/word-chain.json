@@ -19,6 +19,11 @@
       "name": "Wortkette",
       "offer": "Wollen wir eine Wortkette bauen? Dein Wort fängt mit meinem letzten Buchstaben an. Meins ist: Sonne.",
       "direction": "Eine Wortkette: Jedes Wort beginnt mit dem letzten Buchstaben des Wortes davor. Eine Figur gibt das erste Wort vor, das Kind antwortet, eine Figur macht weiter, bis das Kind vier Wörter geschrieben hat. Ein Wort, das nicht passt, zählt nicht. Die Figur nennt den Buchstaben dann noch einmal, ohne zu verbessern."
+    },
+    "fr": {
+      "name": "Chaîne de mots",
+      "offer": "On fait une chaîne de mots\u00a0! Je dis un mot, et le tien commence par ma dernière lettre. Le mien\u00a0: lapin.",
+      "direction": "Une chaîne de mots\u00a0: chaque mot commence par la dernière lettre du mot précédent. Un personnage donne le premier mot, l’enfant répond, un personnage continue, jusqu’à quatre mots de l’enfant. Un mot qui ne convient pas ne compte pas. Le personnage redit alors la lettre, sans corriger."
     }
   }
 }

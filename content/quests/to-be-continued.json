@@ -21,6 +21,12 @@
       "offer": "Ich kenne eine Geschichte, die für einen Tag viel zu lang ist. Wollen wir heute ein Kapitel davon schreiben?",
       "offerNext": "Unsere Geschichte ist noch nicht zu Ende! Wollen wir heute das nächste Kapitel schreiben?",
       "direction": "Eine Geschichte in Kapiteln, eins pro Tag, gemeinsam geschrieben. Das Kapitel von heute hat drei Beiträge des Kindes: wie es anfängt oder weitergeht, was dann passiert, und eine Überraschung. Die Figuren flechten ein, was das Kind schreibt, und beenden das Kapitel mit einer offenen Frage und dem Versprechen, dass es beim nächsten Mal weitergeht."
+    },
+    "fr": {
+      "name": "À suivre",
+      "offer": "Je connais une histoire bien trop longue pour un seul jour. On en écrit un chapitre aujourd’hui\u00a0?",
+      "offerNext": "Notre histoire n’est pas encore finie\u00a0! On écrit le chapitre suivant aujourd’hui\u00a0?",
+      "direction": "Une histoire en chapitres, un par jour, écrite ensemble. Le chapitre d’aujourd’hui a trois contributions de l’enfant\u00a0: comment il commence ou continue, ce qui se passe ensuite, et une surprise. Les personnages tissent dans l’histoire ce que l’enfant écrit et terminent le chapitre sur une question ouverte, en promettant que cela continue la prochaine fois."
     }
   }
 }

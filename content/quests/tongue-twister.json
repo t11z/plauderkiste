@@ -35,6 +35,19 @@
         "Wenn Fliegen hinter Fliegen fliegen, fliegen Fliegen Fliegen nach.",
         "Bäcker Braun backt braune Brezeln."
       ]
+    },
+    "fr": {
+      "name": "Virelangue",
+      "offer": "Je connais un virelangue qui fait trébucher les doigts\u00a0! Tu arrives à le taper sans faute\u00a0?",
+      "direction": "Un virelangue à taper exactement. Les personnages essaient de le dire eux-mêmes et s’emmêlent de façon amusante. Personne n’est pressé, et une faute de frappe est une occasion de rire ensemble.",
+      "targets": [
+        "Les chaussettes de l’archiduchesse sont-elles sèches\u00a0?",
+        "Un chasseur sachant chasser sait chasser sans son chien.",
+        "Trois tortues trottaient sur un trottoir très étroit.",
+        "Cinq chiens chassent six chats.",
+        "Panier, piano, panier, piano.",
+        "Fruits frais, fruits frits, fruits cuits, fruits crus."
+      ]
     }
   }
 }

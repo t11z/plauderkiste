@@ -8,7 +8,8 @@
   "quests": ["chain-story", "to-be-continued", "dream-catcher", "word-chain", "tongue-twister", "kind-words"],
   "names": {
     "en": "Reading corner",
-    "de": "Leseecke"
+    "de": "Leseecke",
+    "fr": "Coin lecture"
   },
   "description": "A nook between tall bookshelves: a window seat with cushions, a reading lamp, a teapot on a small table, a ladder on wheels. Books stand, lean and lie everywhere. It is quiet and warm.",
   "occasions": [

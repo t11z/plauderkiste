@@ -23,6 +23,11 @@
       "name": "Schultag",
       "offer": "Wie war es heute in der Schule? Was war das Beste, und was war das Blödeste?",
       "direction": "Die Figuren wollen vom Schultag des Kindes hören: erst das Beste, dann etwas, das genervt hat oder blöd war, dann noch eine Einzelheit dazu. Sie hören zu, sind neugierig und gehen auf das Erzählte ein. War heute keine Schule, fragen sie stattdessen nach dem Tag. Niemand fragt nach dem Namen der Schule oder einer Lehrkraft und niemand nach Noten."
+    },
+    "fr": {
+      "name": "Journée d’école",
+      "offer": "Comment était l’école aujourd’hui\u00a0? Quel était le meilleur moment, et le plus bête\u00a0?",
+      "direction": "Les personnages veulent entendre parler de la journée d’école de l’enfant\u00a0: d’abord le meilleur moment, puis quelque chose d’agaçant ou de bête, puis un détail de plus. Ils écoutent, sont curieux et réagissent à ce qui a été raconté. S’il n’y avait pas école aujourd’hui, ils posent plutôt des questions sur la journée. Personne ne demande le nom de l’école ou d’un enseignant, ni les notes."
     }
   }
 }

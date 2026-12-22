@@ -297,8 +297,10 @@ function TypingSection({ name, typing }: { name: string; typing: TypingReport })
               </tbody>
             </table>
             <p className="hint">
-              {MEASURES.map(({ id }) => `${t(`typing.${id}`)}: ${t(`typing.${id}.unit`)}`).join(' · ')}.{' '}
-              {t('typing.rateNote')}
+              {MEASURES.map(({ id }) =>
+                t('app.pair', { label: t(`typing.${id}`), value: t(`typing.${id}.unit`) }),
+              ).join(' · ')}
+              . {t('typing.rateNote')}
             </p>
           </details>
           {target.chars >= 20 && (
@@ -362,11 +364,7 @@ function VisitsSection({ visits }: { visits: VisitReport[] }) {
                 <p className="hint">
                   {t('visits.games', {
                     games: visit.games
-                      .map((game) =>
-                        game.stars === 1
-                          ? t('visits.gameOne', { name: game.name })
-                          : t('visits.game', { name: game.name, stars: game.stars }),
-                      )
+                      .map((game) => t('visits.game', { name: game.name, stars: game.stars }))
                       .join(', '),
                   })}
                 </p>

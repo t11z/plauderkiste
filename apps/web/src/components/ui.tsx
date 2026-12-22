@@ -1,6 +1,6 @@
 import { type ButtonHTMLAttributes, type ReactNode, useCallback, useId, useState } from 'react';
 import { errorKey } from '../api.ts';
-import { UI_LANGUAGE_NAMES, UI_LANGUAGES, useI18n } from '../i18n.tsx';
+import { languageLabel, UI_LANGUAGES, useI18n } from '../i18n.tsx';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { look?: 'primary' | 'plain' | 'danger' };
 
@@ -104,7 +104,7 @@ export function LanguageSwitch() {
       <select id={id} value={language} onChange={(event) => setLanguage(event.target.value as typeof language)}>
         {UI_LANGUAGES.map((code) => (
           <option key={code} value={code}>
-            {UI_LANGUAGE_NAMES[code]}
+            {languageLabel(code, t)}
           </option>
         ))}
       </select>

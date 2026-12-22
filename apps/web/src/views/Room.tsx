@@ -281,7 +281,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
       )}
       {/* Screen readers hear each new line once, whether or not the history is open. */}
       <p className="visually-hidden" role="status">
-        {lastLine && lastSpeaker ? `${lastSpeaker.name}: ${lastLine.text}` : ''}
+        {lastLine && lastSpeaker ? t('app.pair', { label: lastSpeaker.name, value: lastLine.text }) : ''}
       </p>
       <Composer
         child={snapshot.child}

@@ -38,7 +38,7 @@ describe('the persona cards', () => {
     expect(content.starterCast).toEqual(['bolle', 'pixel', 'flora', 'knurr', 'mimi']);
     expect(content.personas.size).toBe(20);
     for (const persona of content.personas.values()) {
-      expect(Object.keys(persona.texts).sort(), persona.id).toEqual(['de', 'en']);
+      expect(Object.keys(persona.texts), persona.id).toEqual(expect.arrayContaining(['de', 'en']));
     }
   });
 
@@ -60,8 +60,7 @@ describe('the persona cards', () => {
 
   it('name their catchphrases as bare words that the quirk on the same card quotes', () => {
     for (const persona of content.personas.values()) {
-      for (const language of ['en', 'de'] as const) {
-        const { quirk, catchphrases } = personaText(persona, language).text;
+      for (const [language, { quirk, catchphrases }] of Object.entries(persona.texts)) {
         for (const phrase of catchphrases) {
           expect(phrase, `${persona.id} ${language}`).toMatch(/^\p{L}[\p{L} ']*\p{L}$/u);
           expect(quirk.toLowerCase(), `${persona.id} ${language}`).toContain(phrase.toLowerCase());
@@ -76,7 +75,7 @@ describe('the persona cards', () => {
     const bolle = cast[0];
     if (!bolle) throw new Error('no cast');
     for (const language of LANGUAGES) {
-      expect(personaText(bolle, language).language).toBe(language === 'de' ? 'de' : 'en');
+      expect(personaText(bolle, language).language).toBe(language in bolle.texts ? language : 'en');
     }
   });
 });
@@ -159,8 +158,12 @@ describe('the prompt', () => {
     );
     expect(system).not.toContain('Some cards are written in English');
     const french = build({ type: 'idle', count: 1 }, [], { ...child, language: 'fr' }).system;
-    expect(french).toContain("## knurr: Cap'n Knurr");
-    expect(french).toContain('Some cards are written in English. The characters speak French all the same');
+    expect(french).toContain('## knurr: Capitaine Knurr');
+    expect(french).not.toContain('Some cards are written in English');
+    // Turkish is not written yet.
+    const turkish = build({ type: 'idle', count: 1 }, [], { ...child, language: 'tr' }).system;
+    expect(turkish).toContain("## knurr: Cap'n Knurr");
+    expect(turkish).toContain('Some cards are written in English. The characters speak Turkish all the same');
   });
 
   it('marks the conversation as data and keeps the child from imitating the frame', () => {

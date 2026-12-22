@@ -18,6 +18,11 @@
       "name": "Nette Worte",
       "offer": "Es gibt etwas, das ich gern machen würde, aber ich traue mich nicht so recht. Darf ich es dir erzählen?",
       "direction": "{host} traut sich etwas Kleines, Harmloses nicht, zum Beispiel vor den anderen zu singen, über eine Pfütze zu springen oder etwas Neues zu probieren. Das Kind macht {host} in drei Beiträgen Mut. Mit jedem wird {host} ein bisschen mutiger, tut es am Ende und bedankt sich beim Kind. Die Angst gilt nie etwas wirklich Gefährlichem."
+    },
+    "fr": {
+      "name": "Mots gentils",
+      "offer": "Il y a une chose que j’aimerais faire, mais je n’ose pas tout à fait. Je peux t’en parler\u00a0?",
+      "direction": "{host} n’ose pas faire une petite chose sans danger, comme chanter devant les autres, sauter par-dessus une flaque ou goûter quelque chose de nouveau. L’enfant encourage {host} en trois contributions. À chacune, {host} prend un peu plus de courage, le fait à la fin et remercie l’enfant. La peur ne porte jamais sur quelque chose de vraiment dangereux."
     }
   }
 }

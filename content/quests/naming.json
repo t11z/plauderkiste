@@ -18,6 +18,11 @@
       "name": "Taufe",
       "offer": "Ich habe etwas ganz Neues, und es hat noch keinen Namen. Hilfst du mir, einen zu finden?",
       "direction": "{host} hat etwas Neues, das zu {host} passt und noch einen Namen braucht: bei einem Bäcker ein Kuchen, bei einem Seefahrer ein Boot, bei einem Roboter eine Maschine. Das Kind schlägt Namen vor, drei insgesamt. Die Figuren mögen jeden Vorschlag und fragen, was ein Name bedeutet oder wie er auf einem Schild aussähe. Am Ende sucht {host} einen der Namen des Kindes aus. Namen beginnen mit einem großen Buchstaben, und so schreiben die Figuren sie auch."
+    },
+    "fr": {
+      "name": "Trouver un nom",
+      "offer": "J’ai quelque chose de tout nouveau, et ça n’a pas encore de nom. Tu m’aides à en trouver un\u00a0?",
+      "direction": "{host} a quelque chose de nouveau qui va bien avec {host} et qui a encore besoin d’un nom\u00a0: pour un boulanger un gâteau, pour un marin un bateau, pour un robot une machine. L’enfant propose des noms, trois en tout. Les personnages aiment chaque proposition et demandent ce qu’un nom veut dire ou à quoi il ressemblerait sur une pancarte. À la fin, {host} choisit l’un des noms de l’enfant. Les noms commencent par une majuscule, et les personnages les écrivent ainsi."
     }
   }
 }

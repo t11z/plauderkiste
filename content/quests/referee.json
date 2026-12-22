@@ -34,6 +34,19 @@
         "Ist Baden besser als Duschen?",
         "Ist das Frühstück das beste Essen des Tages?"
       ]
+    },
+    "fr": {
+      "name": "Arbitre",
+      "offer": "On n’est pas d’accord\u00a0! {variant} Sois l’arbitre\u00a0: qui a raison\u00a0?",
+      "direction": "Deux personnages de la pièce se disputent gentiment\u00a0: {variant} Chacun défend un avis. L’enfant décide qui a raison et dit pourquoi, puis répond à une objection de l’autre camp, puis propose une façon de contenter les deux. La dispute reste drôle et ne devient jamais méchante, et les deux acceptent le verdict.",
+      "variants": [
+        "Les crêpes vont-elles avec le poisson\u00a0?",
+        "Vaut-il mieux se lever tôt ou se coucher tard\u00a0?",
+        "Qu’est-ce qui est mieux\u00a0: l’été ou l’hiver\u00a0?",
+        "Les chaussettes doivent-elles être assorties\u00a0?",
+        "Le bain est-il mieux que la douche\u00a0?",
+        "Le petit déjeuner est-il le meilleur repas\u00a0?"
+      ]
     }
   }
 }

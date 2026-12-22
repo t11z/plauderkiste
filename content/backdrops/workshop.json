@@ -8,7 +8,8 @@
   "quests": ["explain-to-pixel", "number-robot", "fantasy-creature", "game-rules", "packing-my-suitcase"],
   "names": {
     "en": "Workshop",
-    "de": "Werkstatt"
+    "de": "Werkstatt",
+    "fr": "Atelier"
   },
   "description": "A tidy workshop: a workbench with a vice under the window, tools on the wall, a cabinet of small drawers full of screws, a small stove with a kettle, and in the middle a half-built machine with gears, a lever and a funnel.",
   "occasions": [
