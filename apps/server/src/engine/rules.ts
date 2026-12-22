@@ -88,7 +88,7 @@ export type RuleContext = {
  */
 const BUBBLE_SLACK = 1.25;
 
-function longestLine(level: ReadingLevel): number {
+export function longestLine(level: ReadingLevel): number {
   return Math.min(Math.floor(READING[level].bubbleChars * BUBBLE_SLACK), READING[3].bubbleChars);
 }
 

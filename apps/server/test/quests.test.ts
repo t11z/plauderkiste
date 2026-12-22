@@ -741,13 +741,16 @@ describe('what the director reads about a quest', () => {
   const lead = { by: 'knurr', host: "Käpt'n Knurr", direction: 'Eine Schatzkiste geht nur auf, wenn …' };
   const block = (cue: QuestCue, maxBubbles = 3) => questBlock(cue, maxBubbles);
 
-  it('asks for an offer in passing, and says what to return', () => {
-    const text = block({ kind: 'offer', ...lead, offer: 'Versuchst du es?', adds: null });
+  it('asks whether there is room for the offer, which the room makes, and says what to return', () => {
+    const text = block({ kind: 'offer', ...lead, offer: 'Versuchst du es?' });
     expect(text).toMatch(/^# Quest\n/);
-    expect(text).toContain('The scene first answers what the child wrote');
-    expect(text).toContain('"Versuchst du es?"');
-    expect(text).toContain('return quest.state "offered"');
-    expect(text).toContain('return "none"');
+    expect(text).toContain(`with this line: "Versuchst du es?"`);
+    expect(text).toContain('return quest.state "offered". The room itself then adds the line');
+    expect(text).toContain('Your scene answers what the child wrote, asks nothing and says nothing about a game.');
+    expect(text).toContain('write at most 2 bubbles yourself');
+    expect(text).toContain('return "none". Then the line is not said');
+    // What the game would be is of no use before the child has taken it up.
+    expect(text).not.toContain(lead.direction);
   });
 
   it('has the answer to an offer judged, and announces the line the room adds', () => {
@@ -800,9 +803,7 @@ describe('what the director reads about a quest', () => {
     const right = block({ ...round, verdict: { ...verdict, result: 'right' } });
     expect(right).toContain('The question was: "Was hat Zähne?" The answer that counts: "Kamm".');
     expect(right).toContain('The room itself adds the next question');
-    expect(block({ ...round, verdict: { ...verdict, result: 'again' } })).toContain(
-      'a small hint without saying the answer',
-    );
+    expect(block({ ...round, verdict: { ...verdict, result: 'again' } })).toContain('says one true thing about "Kamm"');
     expect(block({ ...round, verdict: { ...verdict, result: 'told' } })).toContain('says the answer kindly');
     const done = block({ ...round, verdict: { ...verdict, result: 'right', completed: true } });
     expect(done).toContain('That was the last question');

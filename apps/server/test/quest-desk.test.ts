@@ -1,4 +1,4 @@
-import type { Scene } from '@plauderkiste/shared';
+import type { ChildInput, Scene } from '@plauderkiste/shared';
 import { describe, expect, it } from 'vitest';
 import { type Content, loadContent } from '../src/content.ts';
 import { migrate, openDb } from '../src/db.ts';
@@ -31,7 +31,7 @@ function sceneThat(state: Said, counts = false, level: Scene['assessment']['leve
   };
 }
 
-function setup(catalogue: Content = content, profile: Partial<typeof kim> = {}, random: () => number = () => 0) {
+function setup(catalogue: Content = content, profile: Partial<ChildInput> = {}, random: () => number = () => 0) {
   const db = openDb(':memory:');
   migrate(db);
   const clock = { now: MONDAY };
@@ -63,7 +63,7 @@ function setup(catalogue: Content = content, profile: Partial<typeof kim> = {}, 
       const line = desk.line(event);
       if (by !== null) desk.shown();
       if (line !== null) {
-        lines.push(`${line.speaker}: ${line.text}`);
+        lines.push(...line.texts.map((text) => `${line.speaker}: ${text}`));
         desk.lineShown();
       }
     }
@@ -122,7 +122,7 @@ describe('when a quest is offered', () => {
     expect(s.all()).toEqual([]);
     const cue = say('Wie geht es euch?', 'offered');
     // Monday afternoon, and nothing was played yet: the first quest of the catalogue that fits is the school day.
-    expect(cue).toMatchObject({ kind: 'offer', by: 'bolle', host: 'Bolle', adds: null });
+    expect(cue).toMatchObject({ kind: 'offer', by: 'bolle', host: 'Bolle' });
     expect(cue?.kind === 'offer' && cue.offer).toBe(content.quests.get('school-day')?.texts.de?.offer);
     expect(s.last()).toMatchObject({ quest: 'school-day', host: 'bolle', state: 'offered', sessionId: 'session-1' });
   });
@@ -136,6 +136,20 @@ describe('when a quest is offered', () => {
     expect(desk.cue({ type: 'idle', count: 1 }, s.cast(), [])).toBeNull();
     expect(desk.cue({ type: 'arrived', placeChanged: true, newcomers: [] }, s.cast(), [])).toBeNull();
     expect(desk.cue(WROTE, s.cast(), [])?.kind).toBe('offer');
+  });
+
+  it('is made by the room in the words of the catalogue, and only where the director left room for it', () => {
+    const s = setup();
+    const { desk, say, lines } = s.visit();
+    say('Hallo!');
+    expect(say('Wie geht es euch?', 'none')?.kind).toBe('offer');
+    expect(lines).toEqual([]);
+    expect(desk.line(WROTE)).toBeNull();
+    expect(say('Und dann?', 'offered')?.kind).toBe('offer');
+    expect(lines).toEqual([`bolle: ${content.quests.get('school-day')?.texts.de.offer}`]);
+    // It is said once. What the director returns while the child has not answered yet brings no second one.
+    say('Hm', 'offered');
+    expect(lines).toHaveLength(1);
   });
 
   it('counts as offered only once the child has seen it', () => {
@@ -167,10 +181,12 @@ describe('when a quest is offered', () => {
 
   it('is not held open next to a worry, and no game follows one for a while', () => {
     const s = setup();
-    const { say } = s.visit();
+    const { say, lines } = s.visit();
     say('Hallo!');
     expect(say('Ich bin traurig.', 'offered', { worry: true })?.kind).toBe('offer');
     expect(s.last()?.state).toBe('dropped');
+    // The director may say "offered" all the same: next to a worry the room does not make the offer.
+    expect(lines).toEqual([]);
     expect(say('Eins')).toBeNull();
     expect(say('Zwei')).toBeNull();
     expect(say('Drei', 'offered')?.kind).toBe('offer');
@@ -323,20 +339,33 @@ describe('a quest the director judges', () => {
 
 describe('a quest with words to type', () => {
   const target = 'Abrakadabra, Deckel, spring auf!';
+  const offer =
+    'knurr: Ich habe eine alte Schatzkiste gefunden! Sie geht nur auf, wenn man den Zauberspruch genau tippt. Machst du mit?';
+
+  it('splits an offer that is more than a beginner reads at once', () => {
+    const s = setup(onlyQuests('magic-spell'), { readingLevel: 1 });
+    const { until, lines } = s.visit();
+    until('offer');
+    expect(lines).toEqual([
+      'knurr: Ich habe eine alte Schatzkiste gefunden!',
+      'knurr: Sie geht nur auf, wenn man den Zauberspruch genau tippt. Machst du mit?',
+    ]);
+  });
 
   it('has the room say the words, and measures no message against them before the child has seen them', () => {
     const s = setup(onlyQuests('magic-spell'));
     const { desk, say, until, lines, show } = s.visit();
-    expect(until('offer')).toMatchObject({ kind: 'offer', by: 'knurr', adds: 'words' });
+    expect(until('offer')).toMatchObject({ kind: 'offer', by: 'knurr' });
     // The child says yes and is quicker than the scene: the words were not shown yet.
+    expect(lines).toEqual([offer]);
     say('Ja!', 'active', { seen: false });
-    expect(lines).toEqual([]);
+    expect(lines).toEqual([offer]);
     desk.wrote(target);
     expect(desk.cue(WROTE, s.cast(), [])).toMatchObject({ kind: 'words', verdict: null, roomAdds: true, target });
     desk.after(WROTE, sceneThat('active'));
     expect(s.last()).toMatchObject({ state: 'active', attempts: 0 });
     show(WROTE);
-    expect(lines).toEqual([`knurr: ${target}`]);
+    expect(lines).toEqual([offer, `knurr: ${target}`]);
 
     expect(say(target, 'none')).toMatchObject({
       kind: 'words',
@@ -345,7 +374,7 @@ describe('a quest with words to type', () => {
     expect(s.last()).toMatchObject({ state: 'completed', stars: 3, attempts: 1 });
     expect(s.stars).toEqual([[3, 3]]);
     // The words are not repeated once the chest is open.
-    expect(lines).toHaveLength(1);
+    expect(lines).toHaveLength(2);
   });
 
   it('repeats the words after a try, and takes the next try even if the child did not wait for that', () => {
@@ -353,7 +382,7 @@ describe('a quest with words to type', () => {
     const { say, until, lines } = s.visit();
     until('offer');
     say('Ja!', 'active');
-    expect(lines).toEqual([`knurr: ${target}`]);
+    expect(lines).toEqual([offer, `knurr: ${target}`]);
     // The first try is further away. The scene that says so is cut short by the second.
     expect(say('Abrakadaba Dekel sprin af', 'active', { seen: false })).toMatchObject({
       verdict: { result: 'off', attempt: 1, completed: false },
@@ -369,7 +398,7 @@ describe('a quest with words to type', () => {
     say('Ja!', 'active');
     say('Abrakadaba Dekel sprin af', 'active');
     say('Abrakadabra Dekel spring af', 'active');
-    expect(lines).toEqual([`knurr: ${target}`, `knurr: ${target}`, `knurr: ${target}`]);
+    expect(lines).toEqual([offer, `knurr: ${target}`, `knurr: ${target}`, `knurr: ${target}`]);
     expect(say('Abrakadaba Deckl sprin auf', 'none')).toMatchObject({
       verdict: { result: 'off', attempt: 3, completed: true },
     });
@@ -398,6 +427,7 @@ describe('a quest with questions', () => {
     const [first, second, third] = riddles;
     if (!first || !second || !third) throw new Error('Three riddles are needed.');
     const host = until('offer').by;
+    lines.length = 0;
     say('Ja!', 'active');
     expect(lines).toEqual([`${host}: ${first.q}`]);
 

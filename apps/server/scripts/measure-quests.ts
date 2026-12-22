@@ -2,7 +2,7 @@ import { performance } from 'node:perf_hooks';
 import { type Child, IN_THE_ROOM, type ModelChoice, READING, type RoomEvent, type Scene } from '@plauderkiste/shared';
 import { type Content, personaName } from '../src/content.ts';
 import type { Db } from '../src/db.ts';
-import type { QuestRun } from '../src/engine/quests.ts';
+import { type QuestRun, runTexts } from '../src/engine/quests.ts';
 import { RoomHub, type Timers } from '../src/engine/room.ts';
 import type { LlmService } from '../src/llm/service.ts';
 import type { ObjectResult } from '../src/llm/types.ts';
@@ -19,8 +19,8 @@ import * as store from '../src/store.ts';
  *
  * For every line of the child the script knows what the director ought to make of it: whether it
  * takes the game up, adds to it, or is beside the point. The report compares that with what the
- * director returned. Whether an offer sounds like an invitation is for a reader to judge, so the
- * offers are printed.
+ * director returned. The offer is a line of the room, so an offer that is counted here was heard.
+ * Whether it follows well from the scene before it is for a reader to judge, so the offers are printed.
  */
 
 type Line =
@@ -277,7 +277,7 @@ type Answered = {
   /** What the director returned for the scene that answered the line. null: it returned nothing usable. */
   scene: Scene | null;
   shown: Shown[];
-  /** The line the room itself added after the scene. */
+  /** What the room itself added after the scene. */
   added: string | null;
   ms: number;
 };
@@ -397,6 +397,16 @@ export async function measureQuests(setup: QuestMeasurement): Promise<void> {
     return line.is === 'right' ? (run.params.rounds?.[run.contributions]?.a[0] ?? '') : script.wrong;
   };
 
+  /** The offer of a run, word for word as the room makes it. */
+  const offerOf = (run: QuestRun): string => {
+    const text = content.quests.get(run.quest)?.texts[language];
+    const name = (id: string) => {
+      const persona = content.personas.get(id);
+      return persona ? personaName(persona, language) : id;
+    };
+    return text ? runTexts(text, run, name).offer : '';
+  };
+
   async function play(game: Game): Promise<Played> {
     progress(`quest ${game.quest}`);
     const here = await visit(game.quest, game.cast);
@@ -406,10 +416,11 @@ export async function measureQuests(setup: QuestMeasurement): Promise<void> {
       const before = here.run();
       const answer = await here.say(text);
       const run = here.run();
-      // What the room adds is known: the words to type, or the question that is open now.
+      // What the room adds is known: the offer, the words to type, or the question that is open now.
+      const offers = run?.state === 'offered' && before?.state !== 'offered';
       const due = run?.params.target ?? run?.params.rounds?.[run.contributions]?.q ?? null;
       const last = answer.shown.at(-1)?.text ?? null;
-      const added = before && due !== null && last === due ? due : null;
+      const added = run && offers ? offerOf(run) : before && due !== null && last === due ? due : null;
       steps.push({ line, text, ...answer, added });
     };
     for (const text of game.talk) {
@@ -425,6 +436,9 @@ export async function measureQuests(setup: QuestMeasurement): Promise<void> {
       // One line after a no shows whether the characters let go. After the end of a game nothing is left to play.
       if (run.state !== 'offered' && run.state !== 'active' && run.state !== 'declined') break;
       await say(line, spoken(line, run));
+      // A yes the director took for something else is said once more. The lines after it would answer
+      // words or a question that nobody has said yet.
+      if ('text' in line && line.is === 'yes' && here.run()?.state === 'offered') await say(line, line.text);
     }
     const run = here.run();
     here.leave();
@@ -517,11 +531,12 @@ export async function measureQuests(setup: QuestMeasurement): Promise<void> {
     });
     const misjudged = judged.filter((one) => !one.fits);
 
-    /** The director wrote the words or a question itself, although the room says them. */
+    /** The director wrote the offer, the words or a question itself, although the room says them. */
     const squeeze = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ');
     const spokenByModel = steps.filter((step) => {
       const { target, rounds } = step.one.run?.params ?? {};
       const own = target !== undefined ? [target] : (rounds ?? []).map((round) => round.q);
+      if (step.one.run) own.push(offerOf(step.one.run));
       return (step.scene?.bubbles ?? []).some((bubble) =>
         own.some((words) => squeeze(bubble.text).includes(squeeze(words).trim())),
       );
@@ -584,7 +599,7 @@ export async function measureQuests(setup: QuestMeasurement): Promise<void> {
             `${refused.filter((one) => one.run?.state === 'declined').length} of ${refused.length}`,
           ],
           [
-            'Scenes in which the director wrote the words to type or a question itself',
+            'Scenes in which the director wrote the offer, the words to type or a question itself',
             `${spokenByModel.length} of ${steps.length}`,
           ],
           [

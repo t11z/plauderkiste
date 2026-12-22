@@ -84,14 +84,14 @@ describe('a quest in the room', () => {
     expect(runsOf(child)).toEqual([]);
 
     await say(room, device, 'Heute war ich lange im Garten');
-    expect(lastPrompt()).toContain('# Quest\nOffer a small game in this scene.');
+    expect(lastPrompt()).toContain('# Quest\nThe room has a small game ready.');
     const run = firstRun(child);
     expect(run).toMatchObject({ quest: 'naming', state: 'offered' });
-    // The offer is too long for one bubble at the slowest reading level, so it takes two.
-    expect(device.lines().slice(-2)).toEqual([
-      `${run.host}: Ich habe etwas ganz Neues, und es hat noch keinen Namen.`,
-      `${run.host}: Hilfst du mir, einen zu finden?`,
-    ]);
+    // The room makes the offer, after a scene that is one bubble shorter for it.
+    expect(device.lines().at(-1)).toBe(
+      `${run.host}: Ich habe etwas ganz Neues, und es hat noch keinen Namen. Hilfst du mir, einen zu finden?`,
+    );
+    expect(device.lines().at(-4)).toBe('child: Heute war ich lange im Garten');
 
     await say(room, device, 'Ja! Vielleicht heißt es Krümelkönig vom Zuckerberg');
     expect(lastPrompt()).toContain('has just offered a small game');
@@ -237,23 +237,25 @@ describe('a quest in the room', () => {
   });
 
   it('makes an offer again that the child did not get to see', async () => {
-    const { room, child, device } = await visit(['naming']);
+    // A long offer takes two bubbles for a child that begins to read.
+    const { room, child, device } = await visit(['magic-spell'], { readingLevel: 1 });
     await say(room, device, 'Hallo zusammen');
 
     room.message('Heute war ich lange im Garten', null);
-    await h.clock.advance(0);
     // The offer has begun, and before its question appears, the child has sent its next line.
-    expect(lastPrompt()).toContain('Offer a small game in this scene.');
-    expect(device.lines().at(-1)).toContain('noch keinen Namen');
-    expect(device.lines().some((line) => line.includes('Hilfst du mir'))).toBe(false);
+    for (let step = 0; step < 240 && !device.lines().at(-1)?.includes('alte Schatzkiste'); step += 1)
+      await h.clock.advance(250);
+    expect(lastPrompt()).toContain('The room has a small game ready.');
+    expect(device.lines().at(-1)).toContain('Ich habe eine alte Schatzkiste gefunden!');
+    expect(device.lines().some((line) => line.includes('Machst du mit?'))).toBe(false);
     room.message('Und dort saß ein Igel', null);
     await h.clock.advance(0);
     expect(firstRun(child)).toMatchObject({ state: 'drawn' });
-    expect(lastPrompt()).toContain('Offer a small game in this scene.');
+    expect(lastPrompt()).toContain('The room has a small game ready.');
 
     await rest(device);
     expect(firstRun(child)).toMatchObject({ state: 'offered' });
-    expect(device.lines().filter((line) => line.includes('Hilfst du mir'))).toHaveLength(1);
+    expect(device.lines().filter((line) => line.includes('Machst du mit?'))).toHaveLength(1);
     // Only now is the next message read as an answer to the offer.
     await say(room, device, 'Au ja!');
     expect(lastPrompt()).toContain('has just offered a small game');
@@ -363,7 +365,7 @@ describe('a quest over several days', () => {
     await say(second.room, second.device, 'Heute war Sport');
     const [, chapter] = runsOf(child);
     expect(chapter).toMatchObject({ quest: 'to-be-continued', state: 'offered', params: { chapter: 2 } });
-    expect(lastWords(second.device)).toBe(
+    expect(second.device.lines().at(-1)).toBe(
       `${chapter?.host}: Unsere Geschichte ist noch nicht zu Ende! Wollen wir heute das nächste Kapitel schreiben?`,
     );
   });

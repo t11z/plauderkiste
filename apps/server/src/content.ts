@@ -304,11 +304,9 @@ function loadAll<T extends { id: string; number: number }>(folder: string, schem
   return new Map(items.map((item) => [item.id, item]));
 }
 
-/** What a quest file promises is checked when the server starts, not when a child is in the middle of the quest. */
 /**
- * An offer as the bubbles it takes when it is said word for word: whole sentences, packed into
- * bubbles a child at the slowest reading level can take in. The built-in model of the demo mode
- * says offers this way, and the catalogue is checked against it.
+ * An offer as the bubbles it takes at the slowest reading level: whole sentences, packed into
+ * bubbles such a child can take in. The catalogue is checked against it.
  */
 export function offerBubbles(offer: string): string[] {
   const limit = READING[1].bubbleChars;
@@ -327,6 +325,7 @@ export function offerBubbles(offer: string): string[] {
 /** Stands in for the longest name of a character when the length of an offer is checked. */
 const LONG_NAME = "Käpt'n Knurr";
 
+/** What a quest file promises is checked when the server starts, not when a child is in the middle of the quest. */
 function checkQuest(quest: Quest): void {
   for (const [language, text] of Object.entries(quest.texts)) {
     const where = `The quest "${quest.id}" (${language})`;

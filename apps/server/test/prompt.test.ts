@@ -259,14 +259,13 @@ describe('the prompt', () => {
 
 describe('a quest in the request', () => {
   const wrote: SceneEvent = { type: 'child-wrote', to: null };
-  const offer: QuestCue = {
+  const offer = {
     kind: 'offer',
     by: 'bolle',
     host: 'Bolle',
     offer: 'Ich habe etwas ganz Neues, und es hat noch keinen Namen. Hilfst du mir, einen zu finden?',
     direction: 'Bolle has something new that still needs a name.',
-    adds: null,
-  };
+  } satisfies QuestCue;
   const withQuest = (quest: QuestCue | null, profile: Child = child) =>
     buildPrompt({
       cast,
@@ -285,8 +284,8 @@ describe('a quest in the request', () => {
     expect(system).toContain(
       'quest: state "none" and contributionCounts false, unless the request has a section "Quest".',
     );
-    expect(prompt).toContain(`# Quest\nOffer a small game in this scene.`);
-    expect(prompt).toContain(`along these lines: "${offer.offer}"`);
+    expect(prompt).toContain('# Quest\nThe room has a small game ready.');
+    expect(prompt).toContain(`with this line: "${offer.offer}"`);
     expect(prompt.indexOf('# Quest')).toBeLessThan(prompt.indexOf('<history>'));
     expect(prompt.indexOf('# Quest')).toBeGreaterThan(prompt.indexOf('# Now'));
     expect(hint.quest).toEqual(offer);
@@ -304,20 +303,12 @@ describe('a quest in the request', () => {
     expect(withQuest({ ...offered, adds: null }).prompt).not.toContain('the room itself adds');
   });
 
-  it('lets the built-in model say a long offer in two bubbles and a short one after an answer', () => {
-    const long = fakeScene(withQuest(offer).hint);
-    expect(long.bubbles).toEqual([
-      { speaker: 'bolle', text: 'Ich habe etwas ganz Neues, und es hat noch keinen Namen.', to: 'child' },
-      { speaker: 'bolle', text: 'Hilfst du mir, einen zu finden?', to: 'child' },
-    ]);
-    expect(long.quest).toEqual({ state: 'offered', contributionCounts: false });
-
-    const short = fakeScene(withQuest({ ...offer, offer: 'Wollen wir Namen erfinden?' }).hint);
-    expect(short.bubbles).toHaveLength(2);
-    expect(short.bubbles[1]).toEqual({ speaker: 'bolle', text: 'Wollen wir Namen erfinden?', to: 'child' });
-    expect(short.bubbles[0]?.text).not.toContain('Namen erfinden');
-    // Without a quest the built-in model says nothing about one.
-    expect(fakeScene(withQuest(null).hint).quest).toEqual({ state: 'none', contributionCounts: false });
+  it('has the built-in model leave the offer to the room', () => {
+    const plain = fakeScene(withQuest(null).hint);
+    expect(plain.quest).toEqual({ state: 'none', contributionCounts: false });
+    const asked = fakeScene(withQuest(offer).hint);
+    expect(asked.quest).toEqual({ state: 'offered', contributionCounts: false });
+    expect(asked.bubbles).toEqual(plain.bubbles);
   });
 });
 
