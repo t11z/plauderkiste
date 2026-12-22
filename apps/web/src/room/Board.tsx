@@ -4,13 +4,18 @@ import { Failure } from '../api.ts';
 import type { TextKey, Translate } from '../i18n.tsx';
 import { rigOf } from './rigs.ts';
 import { PlacePicture } from './Stage.tsx';
+import { StarShape } from './Stars.tsx';
 
 type BoardProps = {
   board: Board;
   /** Where the room plays now and who is in it: the board opens with exactly that. */
   place: Place;
   cast: readonly Character[];
+  /** The stars the child has to spend. */
+  stars: number;
   onConfirm: (backdrop: string, cast: string[]) => Promise<void>;
+  /** The child opens a place with stars (section 8.4). */
+  onOpen: (backdrop: string) => Promise<void>;
   /** Closed without a choice. */
   onClose: () => void;
   t: Translate;
@@ -52,11 +57,17 @@ function Door() {
 /**
  * The picture board behind the signpost (specification section 4.8): the places in one row, the
  * characters and their chairs in the other, and a door that confirms. Everything is chosen by
- * tapping pictures; the child types nothing here, and nothing is sent to a model.
+ * tapping pictures; the child types nothing here, and nothing is sent to a model. A place that
+ * costs stars shows its price, and a tap on it shows what the child can do about it.
  */
-export function PictureBoard({ board, place, cast, onConfirm, onClose, t }: BoardProps) {
+export function PictureBoard({ board, place, cast, stars, onConfirm, onOpen, onClose, t }: BoardProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [chosen, setChosen] = useState(place.id);
+  /** A place that is still shut and that the child tapped. */
+  const [wanted, setWanted] = useState<string | null>(null);
+  /** The place that was opened a moment ago: its picture hops once. */
+  const [fresh, setFresh] = useState<string | null>(null);
+  const offerBar = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<string[]>(() => cast.map((character) => character.id));
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<TextKey | null>(null);
@@ -72,6 +83,12 @@ export function PictureBoard({ board, place, cast, onConfirm, onClose, t }: Boar
   const seated = picked.flatMap((id) => board.characters.find((character) => character.id === id) ?? []);
   const isSeated = (id: string) => seated.some((character) => character.id === id);
   const target = board.places.find((candidate) => candidate.id === chosen && candidate.open) ?? place;
+  const offer = board.places.find((candidate) => candidate.id === wanted && !candidate.open) ?? null;
+  // On a small screen the answer to a tap on a shut place would otherwise appear out of view.
+  const offered = offer?.id;
+  useEffect(() => {
+    if (offered) offerBar.current?.scrollIntoView({ block: 'nearest' });
+  }, [offered]);
   const full = seated.length >= CAST_MAX;
   const enough = seated.length >= CAST_MIN;
 
@@ -99,6 +116,24 @@ export function PictureBoard({ board, place, cast, onConfirm, onClose, t }: Boar
     }
   };
 
+  const open = async (backdrop: string) => {
+    if (busy) return;
+    setBusy(true);
+    setNote(null);
+    try {
+      await onOpen(backdrop);
+      // The room moves there only through the door: the child may still seat other friends first.
+      setChosen(backdrop);
+      setWanted(null);
+      setFresh(backdrop);
+    } catch (failure) {
+      // The stars went elsewhere in the meantime, or the place was opened on another device.
+      setNote(failure instanceof Failure && failure.status === 409 ? 'board.changed' : 'board.failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <dialog
       ref={dialog}
@@ -115,16 +150,25 @@ export function PictureBoard({ board, place, cast, onConfirm, onClose, t }: Boar
         </button>
 
         <h2 id="board-where">{t('board.where')}</h2>
+        {stars > 0 && (
+          <p className="shop-purse board-purse">
+            <StarShape className="star" />
+            <span aria-hidden="true">{stars}</span>
+            <span className="visually-hidden">{t('stars.count', { count: stars })}</span>
+          </p>
+        )}
         <ul className="board-places">
           {board.places.map((candidate) => (
             <li key={candidate.id}>
               <button
                 type="button"
-                className="board-place"
-                aria-pressed={candidate.id === target.id}
-                disabled={!candidate.open}
+                className={`board-place${fresh === candidate.id ? ' is-fresh' : ''}`}
+                data-place={candidate.id}
+                data-open={candidate.open}
+                aria-pressed={candidate.open ? candidate.id === target.id : candidate.id === offer?.id}
                 onClick={() => {
-                  setChosen(candidate.id);
+                  if (candidate.open) setChosen(candidate.id);
+                  setWanted(candidate.open ? null : candidate.id);
                   setNote(null);
                 }}
               >
@@ -132,12 +176,36 @@ export function PictureBoard({ board, place, cast, onConfirm, onClose, t }: Boar
                 <span className="board-place-name">{candidate.name}</span>
                 {candidate.id === place.id && <span className="board-here">{t('board.here')}</span>}
                 {!candidate.open && (
-                  <span className="board-price">{t('board.price', { price: String(candidate.price) })}</span>
+                  <span className="board-price">
+                    <StarShape className="star" />
+                    <span aria-hidden="true">{candidate.price}</span>
+                    <span className="visually-hidden">
+                      {t(candidate.price === 1 ? 'shop.costs.one' : 'shop.costs.many', { price: candidate.price })}
+                    </span>
+                  </span>
                 )}
               </button>
             </li>
           ))}
         </ul>
+        <div ref={offerBar} className="board-offer" aria-live="polite">
+          {offer && (
+            <>
+              <p className="board-offer-name">{offer.name}</p>
+              {stars >= offer.price ? (
+                <button type="button" className="shop-take" disabled={busy} onClick={() => void open(offer.id)}>
+                  <span>{t('shop.take')}</span>
+                  <span className="shop-cost">
+                    <StarShape className="star" />
+                    {offer.price}
+                  </span>
+                </button>
+              ) : (
+                <p className="shop-say">{t('shop.tooFew')}</p>
+              )}
+            </>
+          )}
+        </div>
 
         <h2 id="board-who">{t('board.who')}</h2>
         <ol className="board-chairs" aria-labelledby="board-who">

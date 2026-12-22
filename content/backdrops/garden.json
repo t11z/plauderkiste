@@ -1,0 +1,127 @@
+{
+  "id": "garden",
+  "number": 8,
+  "home": ["gigi", "nimbi", "piko", "quibbel"],
+  "price": 40,
+  "art": "garden",
+  "sky": "open",
+  "quests": ["rhyme-time", "magic-spell", "message-in-a-bottle", "my-animal", "letter-hunt"],
+  "names": {
+    "en": "Garden",
+    "de": "Garten"
+  },
+  "description": "A garden behind a wooden fence: beds with young plants, a small greenhouse, a pond with water lilies, an apple tree and a letterbox at the gate. Something is always growing here, and small animals pass through.",
+  "occasions": [
+    {
+      "id": "sprout",
+      "text": "Something has sprouted overnight where nobody planted anything. The characters guess what it will become."
+    },
+    {
+      "id": "letter",
+      "text": "A letter without a name lies in the letterbox. The characters wonder who it is for."
+    },
+    {
+      "id": "rings",
+      "text": "There are rings on the pond, and nobody saw what made them."
+    },
+    {
+      "id": "snail",
+      "text": "A snail is crossing the garden path. The characters guess where it is going and when it will arrive."
+    },
+    {
+      "id": "high-apple",
+      "text": "One apple hangs higher than all the others. The characters think of ways to get it down without climbing."
+    },
+    {
+      "id": "lost-label",
+      "text": "It is warm in the greenhouse, and one pot has lost its label. The characters guess what grows in it."
+    },
+    {
+      "id": "watering-can",
+      "text": "The watering can is empty, although it was full a moment ago. Somebody was very thirsty."
+    },
+    {
+      "id": "scarecrow",
+      "text": "The garden needs a scarecrow that scares nobody. Each character says what it should look like."
+    },
+    {
+      "id": "seeds",
+      "text": "A character found a packet of seeds without a picture on it. What should grow from them?"
+    },
+    {
+      "id": "ladybird",
+      "text": "A ladybird has landed on a character and seems to like it there."
+    },
+    {
+      "id": "postcard",
+      "text": "A postcard from far away is in the letterbox. The stamp shows an animal nobody knows."
+    },
+    {
+      "id": "flower-spell",
+      "text": "A character tried a spell to make the flowers grow faster. Now one of them is blue with dots instead."
+    },
+    {
+      "id": "gate-rhyme",
+      "text": "A character wants a rhyme for the garden gate, so that everyone who comes in hears it."
+    },
+    {
+      "id": "molehill",
+      "text": "There is a small fresh molehill in the lawn. The characters wonder what the mole is building down there."
+    },
+    {
+      "id": "earthworm",
+      "text": "An earthworm looks out of the bed, and a character wants to know which end is the front."
+    },
+    {
+      "id": "fastest-plant",
+      "text": "The characters argue kindly about which plant in the garden grows fastest, and decide to measure."
+    },
+    {
+      "id": "planted-button",
+      "text": "A character has planted a button to see what grows. The others say what they would plant."
+    },
+    {
+      "id": "parcel",
+      "text": "A small parcel is too big for the letterbox and leans against the fence. It rattles softly when moved."
+    },
+    {
+      "id": "plant-names",
+      "text": "The plants in one bed have no names yet. The characters name them one by one."
+    },
+    {
+      "id": "bee",
+      "when": "day",
+      "text": "A bee flies from flower to flower in a fixed order. A character tries to work out its plan."
+    },
+    {
+      "id": "butterfly",
+      "when": "day",
+      "text": "A butterfly has settled on the letterbox, as if it were waiting for post."
+    },
+    {
+      "id": "tree-shadow",
+      "when": "day",
+      "text": "The apple tree throws a shadow that looks like an animal. Each character sees a different one."
+    },
+    {
+      "id": "fireflies",
+      "when": "after-dusk",
+      "text": "Small lights drift over the beds: the fireflies are out. A character tries to count them."
+    },
+    {
+      "id": "garden-lights",
+      "when": "after-dusk",
+      "text": "The string of lights in the garden has come on. The characters say what the garden smells of in the evening."
+    },
+    {
+      "id": "sleeping-flowers",
+      "when": "after-dusk",
+      "text": "The flowers have closed for the night. A character asks whether flowers dream."
+    },
+    {
+      "id": "cricket",
+      "when": "after-dusk",
+      "text": "A cricket has begun to chirp somewhere in the garden. The characters try to find where it sits."
+    }
+  ]
+}

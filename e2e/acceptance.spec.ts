@@ -477,13 +477,24 @@ test('the child moves into the bakery with a cast of its own, without the charac
   await expect(room.locator('.child-bubble.leave')).toHaveCount(1, SCENE);
   await button(room, 'Signpost: choose a place and friends').click();
 
-  // The picture board: four places, and the characters the child may seat on the chairs.
+  // The picture board: eight places, and the characters the child may seat on the chairs.
   const board = room.getByRole('dialog');
   await expect(heading(room, 'Where do we play?')).toBeVisible();
+  await expect(board.locator('.board-place')).toHaveCount(8);
   await expect(board.getByRole('button', { name: 'Box room', pressed: true })).toContainText('You are here');
   for (const place of ['Bakery', 'Tree house', 'Cutter in the harbour']) {
     await expect(board.getByRole('button', { name: place })).toBeEnabled();
   }
+  // Four places cost stars. The child has none yet: the board says what such a place costs, lets the
+  // child look, and offers nothing to take. The place the room would move to stays the same.
+  for (const place of ['Workshop', 'Reading corner', 'Observatory']) {
+    await expect(board.getByRole('button', { name: new RegExp(`^${place}\\s*costs 40 stars$`) })).toBeVisible();
+  }
+  await expect(board.locator('.board-purse')).toHaveCount(0);
+  await board.getByRole('button', { name: /^Garden\s*costs 40 stars$/ }).click();
+  await expect(board.getByText('Your stars are not enough for this yet.')).toBeVisible();
+  await expect(board.getByRole('button', { name: /^I will take it/ })).toHaveCount(0);
+  await expect(board.getByRole('button', { name: 'Box room', pressed: true })).toBeVisible();
   await expect(board.getByRole('button', { name: /Mimi/ })).toHaveCount(0);
 
   // A room needs three friends: with two on the chairs the door stays shut.
@@ -1235,4 +1246,101 @@ test('the room has sound and reads a bubble aloud, and the child and the parents
   } finally {
     await room.close();
   }
+});
+
+/**
+ * Kim has played many small games in the meantime. The stars are counted from the finished games
+ * and from what was taken for stars, so the story adds finished games until the child has exactly
+ * this many to spend.
+ */
+function saveUpStars(target: number): void {
+  const db = new DatabaseSync(join(process.env.E2E_DATA_DIR ?? '', 'plauderkiste.sqlite'));
+  try {
+    const kim = db.prepare("SELECT id FROM children WHERE nickname = 'Kim'").get() as { id: string };
+    const earned = db.prepare('SELECT COALESCE(SUM(stars), 0) AS stars FROM quest_runs WHERE child_id = ?').get(kim.id);
+    const spent = db.prepare('SELECT COALESCE(SUM(price), 0) AS stars FROM unlocks WHERE child_id = ?').get(kim.id);
+    const add = db.prepare(
+      `INSERT INTO quest_runs (id, child_id, session_id, quest, host, state, stars, drawn_at, ended_at)
+       VALUES (?, ?, 'earlier', 'story-chain', 'pixel', 'completed', ?, ?, ?)`,
+    );
+    const then = Date.now() - 3 * 24 * 60 * 60 * 1000;
+    let missing = target - (Number(earned?.stars) - Number(spent?.stars));
+    if (missing < 0) throw new Error(`Kim already has more than ${target} stars.`);
+    for (let index = 0; missing > 0; index++, missing -= 3) {
+      add.run(`earlier-${index}`, kim.id, Math.min(3, missing), then + index, then + index);
+    }
+  } finally {
+    db.close();
+  }
+}
+
+test('the child opens a place for its stars on the picture board, and the place stays open', async () => {
+  saveUpStars(45);
+  const room = await parent.context().newPage();
+  try {
+    await room.goto('/');
+    await button(room, 'Kim').click();
+    await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+    await expect(button(room, 'Star shop and album. Your stars: 45')).toBeVisible();
+    await button(room, 'Signpost: choose a place and friends').click();
+
+    // The board shows the stars beside the places that cost some. Tapping such a place moves nobody:
+    // the board names it and offers it, and the place the room is in stays the chosen one.
+    const board = room.getByRole('dialog');
+    const purse = board.locator('.board-purse');
+    await expect(purse).toContainText('Your stars: 45');
+    const here = board.locator('.board-place').filter({ hasText: 'You are here' });
+    await expect(here).toHaveAttribute('aria-pressed', 'true');
+    const closed = board.getByRole('button', { name: /^Observatory\s*costs 40 stars$/ });
+    await closed.click();
+    await expect(closed).toHaveAttribute('aria-pressed', 'true');
+    await expect(here).toHaveAttribute('aria-pressed', 'true');
+    await expect(board.locator('.board-offer')).toContainText('Observatory');
+
+    // Taking it is the second tap. The stars go, the price goes from the picture, and the place is
+    // now the one the door leads to. The room moves only through the door.
+    await button(board, /^I will take it/).click();
+    const open = board.getByRole('button', { name: 'Observatory', exact: true });
+    await expect(open).toHaveAttribute('aria-pressed', 'true');
+    await expect(open).toHaveAttribute('data-open', 'true');
+    await expect(purse).toContainText('Your stars: 5');
+    await expect(board.locator('.board-offer')).toBeEmpty();
+    await expect(room.locator('.room-view')).not.toHaveAttribute('data-place', 'observatory');
+    // Five stars are left: the next place can be looked at, and that is all.
+    await board.getByRole('button', { name: /^Garden\s*costs 40 stars$/ }).click();
+    await expect(board.getByText('Your stars are not enough for this yet.')).toBeVisible();
+    await expect(button(board, /^I will take it/)).toHaveCount(0);
+    // The board speaks of stars and of places, and of nothing that sounds like work.
+    await expect(board.getByText(NOT_FOR_THE_CHILD)).toHaveCount(0);
+
+    await open.click();
+    await button(board, 'Off we go!').click();
+    await expect(board).toBeHidden();
+    await expect(room.locator('.room-view')).toHaveAttribute('data-place', 'observatory');
+    await expect(bubbles(room).filter({ hasText: 'Here we are, Kim! This is: Observatory.' })).toBeVisible(SCENE);
+    await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+    await expect(button(room, 'Star shop and album. Your stars: 5')).toBeVisible();
+
+    // What the child opened is kept with its profile: at the next visit the room is still there, and
+    // the board shows the place without a price.
+    await button(room, 'Go out').click();
+    await button(room, 'Kim').click();
+    await expect(room.locator('.room-view')).toHaveAttribute('data-place', 'observatory');
+    await expect(room.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+    await button(room, 'Signpost: choose a place and friends').click();
+    await expect(board.getByRole('button', { name: 'Observatory', pressed: true })).toContainText('You are here');
+    await expect(board.getByRole('button', { name: /^Observatory\s*costs/ })).toHaveCount(0);
+    await expect(board.getByRole('button', { name: /costs 40 stars$/ })).toHaveCount(3);
+    await button(board, 'Close without changing anything').click();
+    await button(room, 'Go out').click();
+    await expect(heading(room, 'Who is chatting today?')).toBeVisible();
+  } finally {
+    await room.close();
+  }
+
+  // The parents see where the room plays now.
+  await parent.reload();
+  await confirmWithPasskey(parent);
+  const kim = parent.getByRole('region', { name: 'Children' }).getByRole('listitem').filter({ hasText: 'Kim' });
+  await expect(kim).toContainText('Place: Observatory.');
 });

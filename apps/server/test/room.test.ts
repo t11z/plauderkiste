@@ -499,7 +499,17 @@ describe('place and cast', () => {
     const { room, child, device } = await returning();
     const board = device.of('ready')[0]?.snapshot.board;
     expect(board?.fresh).toBe(true);
-    expect(board?.places.map((place) => place.id)).toEqual(['box-room', 'bakery', 'tree-house', 'cutter']);
+    expect(board?.places.map((place) => place.id)).toEqual([
+      'box-room',
+      'bakery',
+      'tree-house',
+      'cutter',
+      'workshop',
+      'reading-corner',
+      'observatory',
+      'garden',
+    ]);
+    expect(board?.places.map((place) => place.open)).toEqual([true, true, true, true, false, false, false, false]);
     expect(board?.characters.map((character) => character.id)).toEqual(['bolle', 'pixel', 'flora', 'knurr', 'mimi']);
 
     expect(room.board(true)).toBe(true);

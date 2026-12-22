@@ -34,6 +34,11 @@
   --cottage-light: #b9c3d6;
   --sea: #58b8e0;
   --sea-deep: #3f9fd0;
+  /* 1 after dusk, by the hours the server uses for the occasions of a place (Appendix E) */
+  --dusk: 0;
+}
+.room-view[data-dusk] {
+  --dusk: 1;
 }
 
 .stage-frame {
@@ -250,6 +255,22 @@
   --wall: var(--sky-top);
   --floor: #e3b06f;
 }
+[data-place="workshop"] {
+  --wall: #dcebd9;
+  --floor: #d8a877;
+}
+[data-place="reading-corner"] {
+  --wall: #ecdcf5;
+  --floor: #d9a877;
+}
+[data-place="observatory"] {
+  --wall: #cfd6f5;
+  --floor: #c9a27a;
+}
+[data-place="garden"] {
+  --wall: var(--sky-top);
+  --floor: #9fd67f;
+}
 
 /* Under the open sky the sun travels further than behind a window. */
 .room .sun-wide {
@@ -310,6 +331,42 @@
   transform-origin: 1335px 236px;
   animation: beam 7s ease-in-out infinite alternate;
 }
+/* The gears of the machine in the workshop turn slowly, one against the other. */
+.room .gear {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: turn 16s linear infinite;
+}
+.room .gear-back {
+  animation-duration: 12.8s;
+  animation-direction: reverse;
+}
+/* The dome of the observatory stands open after dusk: its two shutters slide apart. */
+.room .shutter {
+  transition: transform 2.4s ease;
+}
+.room .shutter-left {
+  transform: translateX(calc(var(--dusk) * -170px));
+}
+.room .shutter-right {
+  transform: translateX(calc(var(--dusk) * 170px));
+}
+/* While the dome is closed a thin beam of sunlight falls through the gap; once it is open the first star is out. */
+.room .day-beam {
+  opacity: calc((1 - var(--dusk)) * var(--sun-o) * 0.5);
+  transition: opacity 1s;
+  pointer-events: none;
+}
+.room .first-star {
+  opacity: var(--dusk);
+  transition: opacity 2.4s;
+}
+/* The fireflies of the garden come out after dusk. */
+.room .fireflies {
+  opacity: var(--dusk);
+  transition: opacity 2.4s;
+  pointer-events: none;
+}
 .room .bob {
   animation: bob 5s ease-in-out infinite alternate;
 }
@@ -349,6 +406,11 @@
   }
   100% {
     transform: rotate(7deg);
+  }
+}
+@keyframes turn {
+  100% {
+    transform: rotate(360deg);
   }
 }
 @keyframes bob {
@@ -1860,6 +1922,18 @@
   padding-right: 56px;
   font: 800 26px / 1.1 var(--font-display);
 }
+/* The child's stars, beside the cross as in the star shop. */
+.board .board-purse {
+  position: absolute;
+  top: 12px;
+  right: 72px;
+  margin: 0;
+  font-size: 22px;
+}
+.board .board-purse .star {
+  width: 28px;
+  height: 28px;
+}
 .board ul,
 .board ol {
   margin: 0;
@@ -1887,14 +1961,17 @@
 
 .board-places {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
+  /* the free places in one row, the places for stars in the next */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 12px;
 }
 .board-place {
   position: relative;
   width: 100%;
+  height: 100%;
   padding: 6px 6px 8px;
   display: grid;
+  align-content: start;
   gap: 6px;
   background: #ffffff;
   border: 4px solid var(--line);
@@ -1905,19 +1982,25 @@
   cursor: pointer;
   transition: transform 0.12s;
 }
-.board-place:hover:not(:disabled) {
+.board-place:hover {
   transform: translateY(-2px);
 }
 .board-place[aria-pressed="true"] {
   border-color: var(--sun-deep);
   background: #fff3c4;
 }
-.board-place:disabled {
-  cursor: default;
-}
-.board-place:disabled .room.mini {
+/* A place that is still shut is pale until the child looks at it. */
+.board-place[data-open="false"]:not([aria-pressed="true"]) .room.mini {
   filter: grayscale(0.8);
   opacity: 0.6;
+}
+.board-place.is-fresh {
+  animation: star-bump 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-place.is-fresh {
+    animation: none;
+  }
 }
 .room.mini {
   width: 100%;
@@ -1949,8 +2032,40 @@
 .board-price {
   left: auto;
   right: 12px;
-  background: var(--sun);
+  padding: 2px 10px 3px 5px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: #ffffff;
+  border: 2px solid var(--ink);
   color: var(--ink);
+  font-size: 17px;
+}
+.board-price .star {
+  width: 20px;
+  height: 20px;
+}
+/* What the child can do about a place that is still shut. Empty, it takes no room. */
+.board-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  /* the door at the foot of the board must not cover it when it is scrolled into view */
+  scroll-margin-bottom: 130px;
+}
+.board-offer:empty {
+  display: none;
+}
+.board-offer-name {
+  margin: 0;
+  font: 800 24px / 1.1 var(--font-display);
+}
+.board-offer .shop-say {
+  margin: 0;
+}
+.board-offer .shop-take {
+  margin-left: auto;
 }
 
 .board-chairs {
@@ -2103,11 +2218,19 @@
   text-align: center;
 }
 
+/* The door stays in view however long the board is. */
 .board-foot {
+  position: sticky;
+  bottom: -22px;
+  z-index: 2;
+  margin: -6px -24px -22px;
+  padding: 10px 24px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  background: #fff8ec;
+  border-radius: 0 0 24px 24px;
 }
 .board-note {
   margin: 0;
@@ -2162,9 +2285,30 @@
   .board-chair .board-name {
     display: none;
   }
+  .board-places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .board-place {
+    font-size: 18px;
+  }
+  .board .board-purse {
+    top: 10px;
+    right: 66px;
+  }
+  .board-note {
+    min-height: 0;
+  }
+  .board-offer .shop-take {
+    margin-left: 0;
+    flex: 1 0 100%;
+  }
   .board-foot {
+    bottom: -16px;
+    margin: -6px -12px -16px;
+    padding: 8px 12px 14px;
     flex-direction: column;
     align-items: stretch;
+    gap: 6px;
   }
 }
 

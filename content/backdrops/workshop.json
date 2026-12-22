@@ -1,0 +1,116 @@
+{
+  "id": "workshop",
+  "number": 5,
+  "home": ["pixel", "bodo", "funki"],
+  "price": 40,
+  "art": "workshop",
+  "sky": "window",
+  "quests": ["explain-to-pixel", "number-robot", "fantasy-creature", "game-rules", "packing-my-suitcase"],
+  "names": {
+    "en": "Workshop",
+    "de": "Werkstatt"
+  },
+  "description": "A tidy workshop: a workbench with a vice under the window, tools on the wall, a cabinet of small drawers full of screws, a small stove with a kettle, and in the middle a half-built machine with gears, a lever and a funnel.",
+  "occasions": [
+    {
+      "id": "lever",
+      "text": "The half-built machine has a lever that nobody has pulled yet. The characters guess what it might do."
+    },
+    {
+      "id": "spare-screw",
+      "text": "One screw is left over, and the thing works all the same. The characters wonder where it belonged."
+    },
+    {
+      "id": "squeak",
+      "text": "Something squeaks in the workshop, and the characters look for what it is."
+    },
+    {
+      "id": "drawer",
+      "text": "One of the small drawers has no label. A character opens it and finds something that is not a screw."
+    },
+    {
+      "id": "plan",
+      "text": "A plan is pinned to the wall, but one corner is torn off. The characters guess what the missing part showed."
+    },
+    {
+      "id": "kettle",
+      "text": "The kettle on the small stove starts to whistle. The characters say which warm drink fits a day of building."
+    },
+    {
+      "id": "empty-outline",
+      "text": "On the tool wall one outline is empty. The characters guess which tool is missing and who borrowed it."
+    },
+    {
+      "id": "funnel",
+      "text": "The machine has a funnel on top. Each character says what it would put in and what should come out below."
+    },
+    {
+      "id": "gears",
+      "text": "A character turns one gear, and something at the other end of the machine moves that nobody expected."
+    },
+    {
+      "id": "machine-name",
+      "text": "The machine still has no name. The characters collect names for it."
+    },
+    {
+      "id": "oil-can",
+      "text": "The oil can is empty. The characters think of other ways to make a hinge stop creaking."
+    },
+    {
+      "id": "sawdust",
+      "text": "There is a small trail of sawdust on the floor. It leads to the workbench and stops there."
+    },
+    {
+      "id": "clock",
+      "text": "Someone has left an old clock on the workbench to be repaired. It ticks, but its hands go backwards."
+    },
+    {
+      "id": "button",
+      "text": "A character found a big red button in a box. It is not connected to anything yet. What should it do?"
+    },
+    {
+      "id": "folding-rule",
+      "text": "A character measures everything in the workshop with the folding rule, the others included."
+    },
+    {
+      "id": "paint",
+      "text": "Three pots of paint stand ready. The characters cannot agree on the colour for the machine."
+    },
+    {
+      "id": "invention",
+      "text": "Each character says what it would invent if the workshop could build anything by tomorrow."
+    },
+    {
+      "id": "magnet",
+      "text": "A magnet has picked up all the loose nails at once and now looks like a hedgehog."
+    },
+    {
+      "id": "wheel",
+      "text": "A single wheel rolls across the floor by itself and stops in front of a character."
+    },
+    {
+      "id": "toolbox",
+      "text": "The toolbox is to be packed for a job outside. The characters say what must go in first."
+    },
+    {
+      "id": "dust",
+      "when": "day",
+      "text": "The sun falls through the window onto the workbench, and dust dances in the light. A character tries to catch a speck."
+    },
+    {
+      "id": "bird",
+      "when": "day",
+      "text": "A bird sits on the windowsill and watches the building as if it were checking the work."
+    },
+    {
+      "id": "lamp",
+      "when": "after-dusk",
+      "text": "It is dark outside. The lamps over the workbench are on, and the workshop is at its cosiest."
+    },
+    {
+      "id": "night-machines",
+      "when": "after-dusk",
+      "text": "Lights are coming on outside the window. A character asks what machines do at night when nobody looks."
+    }
+  ]
+}

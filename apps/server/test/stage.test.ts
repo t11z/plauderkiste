@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { type Backdrop, type Content, loadContent } from '../src/content.ts';
 import { migrate, openDb } from '../src/db.ts';
@@ -28,13 +30,23 @@ const NOON = new Date(2026, 0, 5, 12).getTime();
 const NIGHT = new Date(2026, 0, 5, 20).getTime();
 
 describe('the backdrops', () => {
-  it('are the four free places of the first step, with the box room first', () => {
-    expect([...content.backdrops.keys()]).toEqual(['box-room', 'bakery', 'tree-house', 'cutter']);
+  it('are the eight places of Appendix E: four free ones with the box room first, then four for 40 stars', () => {
+    expect([...content.backdrops.keys()]).toEqual([
+      'box-room',
+      'bakery',
+      'tree-house',
+      'cutter',
+      'workshop',
+      'reading-corner',
+      'observatory',
+      'garden',
+    ]);
     expect(content.starterBackdrop).toBe('box-room');
     for (const backdrop of content.backdrops.values()) {
-      expect(backdrop.price, backdrop.id).toBe(0);
+      expect(backdrop.price, backdrop.id).toBe(backdrop.number <= 4 ? 0 : 40);
       expect(Object.keys(backdrop.names).sort(), backdrop.id).toEqual(['de', 'en']);
     }
+    expect([...content.backdrops.values()].map((backdrop) => backdrop.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
   it('bring about twenty occasions each, short enough to be one line of direction', () => {
@@ -51,13 +63,70 @@ describe('the backdrops', () => {
     }
   });
 
-  it('give three characters of the starter cast a home, and nobody two', () => {
+  it('give every character of the starter cast a home, three of them in a free place, and nobody two', () => {
     expect(place('box-room').home).toEqual([]);
     expect(place('bakery').home[0]).toBe('bolle');
     expect(place('tree-house').home[0]).toBe('flora');
     expect(place('cutter').home[0]).toBe('knurr');
+    expect(place('workshop').home[0]).toBe('pixel');
+    expect(place('reading-corner').home[0]).toBe('mimi');
     const homes = [...content.backdrops.values()].flatMap((backdrop) => backdrop.home);
     expect(new Set(homes).size).toBe(homes.length);
+    // All twenty characters of Appendix B, whether they have shipped or not.
+    expect(homes).toHaveLength(20);
+  });
+
+  it('name only quests that exist, each place its own', () => {
+    for (const backdrop of content.backdrops.values()) {
+      for (const quest of backdrop.quests) expect(content.quests.has(quest), `${backdrop.id}/${quest}`).toBe(true);
+      expect(new Set(backdrop.quests).size, backdrop.id).toBe(backdrop.quests.length);
+    }
+  });
+
+  it('have a drawing of their own each, and the child view knows it', () => {
+    // A place without a drawing borrows the box room's without a word, so a forgotten folder would
+    // show as a second box room and nothing else would notice.
+    const web = resolve(import.meta.dirname, '../../web/src/room');
+    const registry = readFileSync(resolve(web, 'places.ts'), 'utf8');
+    const arts = [...content.backdrops.values()].map((backdrop) => backdrop.art);
+    expect(new Set(arts).size).toBe(arts.length);
+    for (const art of arts) {
+      for (const layer of ['back', 'front']) {
+        expect(existsSync(resolve(web, 'art/places', art, `${layer}.svg`)), `${art}/${layer}`).toBe(true);
+        expect(registry, `${art}/${layer}`).toContain(`./art/places/${art}/${layer}.svg?raw`);
+      }
+    }
+  });
+
+  it('show the dome of the observatory closed by day and open after dusk, as its occasions say', () => {
+    // The occasions of the observatory speak of a closed dome by day and an open one after dusk. The
+    // drawing follows the same hours through one switch in the stylesheet.
+    const web = resolve(import.meta.dirname, '../../web/src/room');
+    const back = readFileSync(resolve(web, 'art/places/observatory/back.svg'), 'utf8');
+    expect(back).toContain('class="shutter shutter-left"');
+    expect(back).toContain('class="shutter shutter-right"');
+    const css = readFileSync(resolve(web, 'room.css'), 'utf8');
+    expect(css).toMatch(/\.room-view\[data-dusk\]\s*{\s*--dusk: 1;/);
+    expect(css).toMatch(/\.shutter-left\s*{[^}]*var\(--dusk\)/);
+    const stage = readFileSync(resolve(web, 'Stage.tsx'), 'utf8');
+    // The same hours as isAfterDusk on the server.
+    expect(stage).toContain('hour >= 18 || hour < 6');
+    expect(isAfterDusk(new Date(2026, 0, 5, 18).getTime())).toBe(true);
+    expect(isAfterDusk(new Date(2026, 0, 5, 17).getTime())).toBe(false);
+    expect(isAfterDusk(new Date(2026, 0, 5, 5).getTime())).toBe(true);
+    expect(isAfterDusk(new Date(2026, 0, 5, 6).getTime())).toBe(false);
+  });
+
+  it('keep the stars of the observatory for after dusk', () => {
+    const sky = /\b(stars?|moon|shooting|dome open|open dome)\b/i;
+    const byDay = place('observatory').occasions.filter((occasion) => occasion.when !== 'after-dusk');
+    // By day the dome is closed: what can only be seen through it is not an occasion then.
+    for (const occasion of byDay.filter((entry) => !entry.when)) {
+      expect(occasion.text, occasion.id).not.toMatch(/\b(tonight|is out|open dome|dome open|dome is closed)\b/i);
+    }
+    expect(byDay.some((occasion) => occasion.when === 'day' && /dome is closed/i.test(occasion.text))).toBe(true);
+    const afterDusk = place('observatory').occasions.filter((occasion) => occasion.when === 'after-dusk');
+    expect(afterDusk.filter((occasion) => sky.test(occasion.text)).length).toBeGreaterThanOrEqual(5);
   });
 });
 
@@ -128,12 +197,8 @@ describe('the place of a room', () => {
   });
 
   it('is a place that costs stars only once the child has opened it', () => {
-    const priced: Content = {
-      ...content,
-      backdrops: new Map([...content.backdrops, ['garden', { ...place('bakery'), id: 'garden', price: 40 }]]),
-    };
-    expect(resolveBackdrop(priced, 'garden').id).toBe('box-room');
-    expect(resolveBackdrop(priced, 'garden', new Set(['garden'])).id).toBe('garden');
+    expect(resolveBackdrop(content, 'garden').id).toBe('box-room');
+    expect(resolveBackdrop(content, 'garden', new Set(['garden'])).id).toBe('garden');
   });
 
   it('has the first present character of its home list as host', () => {
@@ -260,6 +325,10 @@ describe('what is stored per child', () => {
       'Backstube',
       'Baumhaus',
       'Kutter im Hafen',
+      'Werkstatt',
+      'Leseecke',
+      'Sternwarte',
+      'Garten',
     ]);
     expect(view.board?.fresh).toBe(true);
     // The first visit has no signpost.

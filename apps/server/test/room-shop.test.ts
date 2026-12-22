@@ -285,14 +285,7 @@ describe('the star shop over the wire', () => {
   });
 
   it('opens a place that costs stars and lets the room move there', async () => {
-    const shipped = loadContent(CONTENT_DIR);
-    const bakery = shipped.backdrops.get('bakery');
-    if (!bakery) throw new Error('The bakery is missing.');
-    const content: Content = {
-      ...shipped,
-      quests: new Map(),
-      backdrops: new Map([...shipped.backdrops, ['garden', { ...bakery, id: 'garden', number: 8, price: 40 }]]),
-    };
+    const content: Content = { ...loadContent(CONTENT_DIR), quests: new Map() };
     const { child, cookie, device, room } = await visit(41, { content });
     const connection = device.subscriber.id;
     const cast = ['bolle', 'pixel', 'flora'];
