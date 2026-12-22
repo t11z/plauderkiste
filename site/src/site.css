@@ -550,7 +550,7 @@ html {
   }
   .guide .stage-frame {
     width: 100%;
-    height: 56.25vw;
+    height: calc(56.25vw + 4px);
     translate: none;
     border-width: 0 0 4px;
     border-radius: 0;
@@ -623,7 +623,8 @@ html {
   }
   .ask .composer input {
     height: 52px;
-    padding: 0 12px;
+    padding: 0 10px;
+    font-size: 17px;
   }
   .ask .btn-send,
   .ask .btn-icon {
