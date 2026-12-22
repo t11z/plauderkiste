@@ -54,14 +54,21 @@ function Door() {
   );
 }
 
+type Page = 'where' | 'who';
+
+/** In how many rows the faces stand on a wide screen, so that no row is left with one or two. */
+const poolRows = (count: number) => (count <= 7 ? 1 : count <= 14 ? 2 : 3);
+
 /**
- * The picture board behind the signpost (specification section 4.8): the places in one row, the
- * characters and their chairs in the other, and a door that confirms. Everything is chosen by
+ * The picture board behind the signpost (specification section 4.8): two pages, one with the places
+ * and one with the characters, and a door that confirms. The two tabs that turn the pages show what
+ * is chosen: the place, and the seven chairs with whoever sits on them. Everything is chosen by
  * tapping pictures; the child types nothing here, and nothing is sent to a model. A place that
  * costs stars shows its price, and a tap on it shows what the child can do about it.
  */
 export function PictureBoard({ board, place, cast, stars, onConfirm, onOpen, onClose, t }: BoardProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [page, setPage] = useState<Page>('where');
   const [chosen, setChosen] = useState(place.id);
   /** A place that is still shut and that the child tapped. */
   const [wanted, setWanted] = useState<string | null>(null);
@@ -138,7 +145,7 @@ export function PictureBoard({ board, place, cast, stars, onConfirm, onOpen, onC
     <dialog
       ref={dialog}
       className="board"
-      aria-labelledby="board-where"
+      aria-label={t('board.title')}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -149,7 +156,6 @@ export function PictureBoard({ board, place, cast, stars, onConfirm, onOpen, onC
           ×
         </button>
 
-        <h2 id="board-where">{t('board.where')}</h2>
         {stars > 0 && (
           <p className="shop-purse board-purse">
             <StarShape className="star" />
@@ -157,107 +163,154 @@ export function PictureBoard({ board, place, cast, stars, onConfirm, onOpen, onC
             <span className="visually-hidden">{t('stars.count', { count: stars })}</span>
           </p>
         )}
-        <ul className="board-places">
-          {board.places.map((candidate) => (
-            <li key={candidate.id}>
-              <button
-                type="button"
-                className={`board-place${fresh === candidate.id ? ' is-fresh' : ''}`}
-                data-place={candidate.id}
-                data-open={candidate.open}
-                aria-pressed={candidate.open ? candidate.id === target.id : candidate.id === offer?.id}
-                onClick={() => {
-                  if (candidate.open) setChosen(candidate.id);
-                  setWanted(candidate.open ? null : candidate.id);
-                  setNote(null);
-                }}
-              >
-                <PlacePicture art={candidate.art} className="room mini" />
-                <span className="board-place-name">{candidate.name}</span>
-                {candidate.id === place.id && <span className="board-here">{t('board.here')}</span>}
-                {!candidate.open && (
-                  <span className="board-price">
-                    <StarShape className="star" />
-                    <span aria-hidden="true">{candidate.price}</span>
-                    <span className="visually-hidden">
-                      {t(candidate.price === 1 ? 'shop.costs.one' : 'shop.costs.many', { price: candidate.price })}
-                    </span>
+        <div
+          className={`board-tabs${stars > 0 ? ' with-purse' : ''}`}
+          role="tablist"
+          onKeyDown={(event) => {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            const next: Page = page === 'where' ? 'who' : 'where';
+            setPage(next);
+            document.getElementById(`board-tab-${next}`)?.focus();
+          }}
+        >
+          <button
+            type="button"
+            role="tab"
+            id="board-tab-where"
+            className="board-tab"
+            aria-selected={page === 'where'}
+            aria-controls="board-page"
+            tabIndex={page === 'where' ? 0 : -1}
+            onClick={() => setPage('where')}
+          >
+            <PlacePicture art={target.art} className="room mini" />
+            <span className="board-tab-text">
+              <span className="board-ask">{t('board.where')}</span>
+              <span className="board-now">{target.name}</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="board-tab-who"
+            className="board-tab who"
+            aria-selected={page === 'who'}
+            aria-controls="board-page"
+            tabIndex={page === 'who' ? 0 : -1}
+            onClick={() => setPage('who')}
+          >
+            <span className="board-ask">{t('board.who')}</span>
+            <span className="board-seats" aria-hidden="true">
+              {Array.from({ length: CAST_MAX }, (_, index) => {
+                const character = seated[index];
+                // The seven chairs stand in a fixed row, so their place in it is a stable key.
+                const key = index;
+                return (
+                  <span
+                    key={key}
+                    className={`board-seat${character ? ' taken' : index < CAST_MIN ? ' needed' : ''}`}
+                    style={character ? ({ '--who': rigOf(character.rig).color } as CSSProperties) : undefined}
+                  >
+                    <Chair />
+                    {character && <Face key={character.id} character={character} />}
                   </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div ref={offerBar} className="board-offer" aria-live="polite">
-          {offer && (
-            <>
-              <p className="board-offer-name">{offer.name}</p>
-              {stars >= offer.price ? (
-                <button type="button" className="shop-take" disabled={busy} onClick={() => void open(offer.id)}>
-                  <span>{t('shop.take')}</span>
-                  <span className="shop-cost">
-                    <StarShape className="star" />
-                    {offer.price}
-                  </span>
-                </button>
-              ) : (
-                <p className="shop-say">{t('shop.tooFew')}</p>
-              )}
-            </>
-          )}
+                );
+              })}
+            </span>
+            <span className="visually-hidden">
+              {t('board.seated', { names: seated.map((character) => character.name).join(', ') })}
+            </span>
+          </button>
         </div>
 
-        <h2 id="board-who">{t('board.who')}</h2>
-        <ol className="board-chairs" aria-labelledby="board-who">
-          {Array.from({ length: CAST_MAX }, (_, index) => {
-            const character = seated[index];
-            // The seven chairs stand in a fixed row, so their place in it is a stable key.
-            const key = index;
-            return character ? (
-              <li key={key}>
-                <button
-                  type="button"
-                  className="board-chair taken"
-                  style={{ '--who': rigOf(character.rig).color } as CSSProperties}
-                  aria-label={t('board.unseat', { name: character.name })}
-                  onClick={() => toggle(character.id)}
-                >
-                  <Chair />
-                  <Face character={character} />
-                  <span className="board-name">{character.name}</span>
-                </button>
-              </li>
-            ) : (
-              <li key={key} className={`board-chair${index < CAST_MIN ? ' needed' : ''}`}>
-                <Chair />
-                <span className="visually-hidden">{t('board.emptyChair')}</span>
-              </li>
-            );
-          })}
-        </ol>
+        {page === 'where' && (
+          <div className="board-page" id="board-page" role="tabpanel" aria-labelledby="board-tab-where">
+            <ul className="board-places">
+              {board.places.map((candidate) => (
+                <li key={candidate.id}>
+                  <button
+                    type="button"
+                    className={`board-place${fresh === candidate.id ? ' is-fresh' : ''}`}
+                    data-place={candidate.id}
+                    data-open={candidate.open}
+                    aria-pressed={candidate.open ? candidate.id === target.id : candidate.id === offer?.id}
+                    onClick={() => {
+                      if (candidate.open) setChosen(candidate.id);
+                      setWanted(candidate.open ? null : candidate.id);
+                      setNote(null);
+                    }}
+                  >
+                    <PlacePicture art={candidate.art} className="room mini" />
+                    <span className="board-place-name">{candidate.name}</span>
+                    {candidate.id === place.id && <span className="board-here">{t('board.here')}</span>}
+                    {!candidate.open && (
+                      <span className="board-price">
+                        <StarShape className="star" />
+                        <span aria-hidden="true">{candidate.price}</span>
+                        <span className="visually-hidden">
+                          {t(candidate.price === 1 ? 'shop.costs.one' : 'shop.costs.many', { price: candidate.price })}
+                        </span>
+                      </span>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div ref={offerBar} className="board-offer" aria-live="polite">
+              {offer && (
+                <>
+                  <p className="board-offer-name">{offer.name}</p>
+                  {stars >= offer.price ? (
+                    <button type="button" className="shop-take" disabled={busy} onClick={() => void open(offer.id)}>
+                      <span>{t('shop.take')}</span>
+                      <span className="shop-cost">
+                        <StarShape className="star" />
+                        {offer.price}
+                      </span>
+                    </button>
+                  ) : (
+                    <p className="shop-say">{t('shop.tooFew')}</p>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        )}
 
-        <ul className="board-pool">
-          {board.characters.map((character) => {
-            const on = isSeated(character.id);
-            return (
-              <li key={character.id}>
-                <button
-                  type="button"
-                  className="board-person"
-                  style={{ '--who': rigOf(character.rig).color } as CSSProperties}
-                  aria-pressed={on}
-                  aria-label={t(on ? 'board.unseat' : 'board.seat', { name: character.name, role: character.role })}
-                  disabled={!on && full}
-                  onClick={() => toggle(character.id)}
-                >
-                  <Face character={character} />
-                  <span className="board-name">{character.name}</span>
-                  <span className="board-role">{character.role}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {page === 'who' && (
+          <div className="board-page" id="board-page" role="tabpanel" aria-labelledby="board-tab-who">
+            <ul
+              className="board-pool"
+              data-rows={poolRows(board.characters.length)}
+              style={
+                {
+                  '--cols': Math.ceil(board.characters.length / poolRows(board.characters.length)),
+                } as CSSProperties
+              }
+            >
+              {board.characters.map((character) => {
+                const on = isSeated(character.id);
+                return (
+                  <li key={character.id}>
+                    <button
+                      type="button"
+                      className="board-person"
+                      style={{ '--who': rigOf(character.rig).color } as CSSProperties}
+                      aria-pressed={on}
+                      aria-label={t(on ? 'board.unseat' : 'board.seat', { name: character.name, role: character.role })}
+                      disabled={!on && full}
+                      onClick={() => toggle(character.id)}
+                    >
+                      <Face character={character} />
+                      <span className="board-name">{character.name}</span>
+                      <span className="board-role">{character.role}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
 
         <div className="board-foot">
           <p className="board-note" role="status">

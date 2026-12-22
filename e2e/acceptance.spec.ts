@@ -482,9 +482,14 @@ test('the child moves into the bakery with a cast of its own, without the charac
   await expect(room.locator('.child-bubble.leave')).toHaveCount(1, SCENE);
   await button(room, 'Signpost: choose a place and friends').click();
 
-  // The picture board: eight places, and the characters the child may seat on the chairs.
-  const board = room.getByRole('dialog');
-  await expect(heading(room, 'Where do we play?')).toBeVisible();
+  // The picture board has two pages, and the tabs that turn them say what is chosen: the place, and
+  // who sits on the chairs. It opens with the eight places.
+  const board = room.getByRole('dialog', { name: 'Choose a place and friends' });
+  const where = board.getByRole('tab', { name: /^Where do we play\?/ });
+  const who = board.getByRole('tab', { name: /^Who comes along\?/ });
+  await expect(where).toHaveAttribute('aria-selected', 'true');
+  await expect(where).toContainText('Box room');
+  await expect(who).toContainText("On the chairs: Bolle, Pixel, Flora, Cap'n Knurr");
   await expect(board.locator('.board-place')).toHaveCount(8);
   await expect(board.getByRole('button', { name: 'Box room', pressed: true })).toContainText('You are here');
   for (const place of ['Bakery', 'Tree house', 'Cutter in the harbour']) {
@@ -500,16 +505,27 @@ test('the child moves into the bakery with a cast of its own, without the charac
   await expect(board.getByText('Your stars are not enough for this yet.')).toBeVisible();
   await expect(board.getByRole('button', { name: /^I will take it/ })).toHaveCount(0);
   await expect(board.getByRole('button', { name: 'Box room', pressed: true })).toBeVisible();
+
+  // The other page holds the friends: everyone who ships and whom the parents did not take out.
+  await who.click();
+  await expect(who).toHaveAttribute('aria-selected', 'true');
+  await expect(board.locator('.board-place')).toHaveCount(0);
+  await expect(board.locator('.board-person')).toHaveCount(9);
   await expect(board.getByRole('button', { name: /Mimi/ })).toHaveCount(0);
+  await expect(board.getByRole('button', { name: 'Luna (owl, stargazer): take a seat' })).toBeVisible();
 
   // A room needs three friends: with two on the chairs the door stays shut.
-  await board.getByRole('button', { name: 'Flora: get up again' }).last().click();
-  await board.getByRole('button', { name: 'Pixel: get up again' }).last().click();
+  await board.getByRole('button', { name: 'Flora: get up again' }).click();
+  await board.getByRole('button', { name: 'Pixel: get up again' }).click();
   await expect(board.getByText('Seat at least three friends.')).toBeVisible();
   await expect(board.getByRole('button', { name: 'Off we go!' })).toBeDisabled();
   await board.getByRole('button', { name: 'Pixel (small robot): take a seat' }).click();
+  await expect(who).toContainText("On the chairs: Bolle, Cap'n Knurr, Pixel");
 
+  // Turning the page back loses nothing, and the door is on both pages.
+  await where.click();
   await board.getByRole('button', { name: 'Bakery' }).click();
+  await expect(where).toContainText('Bakery');
   await board.getByRole('button', { name: 'Off we go!' }).click();
   await expect(board).toBeHidden();
 
