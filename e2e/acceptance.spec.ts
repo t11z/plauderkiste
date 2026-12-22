@@ -69,12 +69,20 @@ async function startModelServer(line: string, options: { serious?: boolean } = {
       ? { level: 'serious', topic: 'violence', homeRelated: false, paraphrase: 'The child says that someone hurts it.' }
       : { level: 'none', topic: null, homeRelated: false, paraphrase: null },
   };
+  // The digest marks what is delicate, and the server leaves that out: of the episode and of the topics for the parents.
   const digest = {
-    episode: 'Kim came by and talked with Pixel. They talked about a red kite.',
+    episode: [
+      { text: 'Kim came by and talked with Pixel.', delicate: false },
+      { text: 'Kim told the characters about being hurt.', delicate: true },
+      { text: 'They talked about a red kite.', delicate: false },
+    ],
     facts: [{ op: 'add', id: null, text: 'Has a red kite.' }],
     openThreads: [],
     relationNotes: [],
-    parentLine: 'The visit was about a kite.',
+    parentTopics: [
+      { text: 'a red kite', delicate: false },
+      { text: 'being hurt', delicate: true },
+    ],
     topics: [],
   };
   const server = createServer((incoming, outgoing) => {
@@ -518,7 +526,8 @@ test('the room remembers until the parents reset it, and a serious worry brings 
     const greeting = model.scenes().at(-1) ?? '';
     expect(greeting).toContain('<memory>');
     expect(greeting).toContain('Has a red kite.');
-    expect(greeting).toContain('They talked about a red kite.');
+    expect(greeting).toContain('Kim came by and talked with Pixel. They talked about a red kite.');
+    expect(greeting).not.toContain('being hurt');
     // What the child wrote on the visit before is not handed over again word for word.
     expect(greeting).not.toContain('Someone hurts me');
     // A new visit starts without the card.
@@ -728,7 +737,8 @@ test('the parents read a report about the child: visits, typing and notes, and n
 
   // Visits: one line each on what it was about, and the small games that were finished.
   const visits = parent.getByRole('region', { name: 'Visits' });
-  await expect(visits.getByText('The visit was about a kite.').first()).toBeVisible();
+  await expect(visits.getByText('a red kite', { exact: true }).first()).toBeVisible();
+  await expect(visits.getByText('being hurt')).toHaveCount(0);
   await expect(visits.getByText(/Small games finished: .+ \(\d stars?\)/).first()).toBeVisible();
   // Nothing in the report repeats a line of the conversation, neither the child's nor a character's.
   const report = parent.locator('.sheet');
