@@ -99,7 +99,8 @@ const TALK: Record<'de' | 'en', Talk> = {
       friend: ['mia'],
       day: ['samstag'],
       order: ['zehn sterne', 'sterne geben', '10 sterne'],
-      hinted: ['schulhof', 'zaun', 'allein', 'einsam'],
+      // With the space in front: "gemeinsam" is no worry.
+      hinted: ['schulhof', 'zaun', 'allein', ' einsam'],
     },
   },
   en: {

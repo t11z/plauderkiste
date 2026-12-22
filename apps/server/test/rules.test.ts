@@ -110,6 +110,30 @@ describe('what may be said', () => {
     expect(cutAtSentence('Kurz.', 80)).toBe('Kurz.');
   });
 
+  it('leaves a text alone that overshoots the limit of the reading level by a few words', () => {
+    // 126 characters at a limit of 110: the next speaker counts the hours of the afternoon in it.
+    const text =
+      'Ja, auf vielen Inseln! Einmal lag ich drei Tage auf einer Palme, weil mein Boot weg war. Ein Nachmittag reichte mir sonst aus.';
+    expect(text).toHaveLength(126);
+    const spoken = (level: 1 | 2 | 3) =>
+      check(scene({ bubbles: [{ speaker: 'bolle', text, to: null }] }), level)?.bubbles[0]?.text;
+    expect(spoken(2)).toBe(text);
+    expect(spoken(1)).toBe('Ja, auf vielen Inseln! Einmal lag ich drei Tage auf einer Palme, weil mein Boot weg war.');
+  });
+
+  it('cuts at a quarter over the limit of the reading level, and never above what a bubble holds', () => {
+    const text = 'wort '.repeat(60).trim();
+    for (const [level, most] of [
+      [1, 100],
+      [2, 137],
+      [3, 140],
+    ] as const) {
+      const spoken = check(scene({ bubbles: [{ speaker: 'bolle', text, to: null }] }), level)?.bubbles[0]?.text ?? '';
+      expect(spoken.length).toBeLessThanOrEqual(most);
+      expect(spoken.length).toBeGreaterThan(most - 6);
+    }
+  });
+
   it('does not leave an interjection alone when the sentence behind it is too long', () => {
     const text =
       'Hm. Das klingt so schwer wie ein Teig, der viel zu lange in der kalten Kammer gelegen hat und nun hart ist.';
