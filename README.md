@@ -20,7 +20,7 @@ A room full of computer characters that children between six and ten write with.
 - With a cloud provider, what the child writes leaves your network and is processed under that provider's terms. Google's terms for the Gemini API exclude services for people under 18. A local model keeps everything at home.
 - A language model can miss a worry, see one where there is none, and say things that are wrong. The notes for parents help and do not replace being around.
 - Only German counts as proofread. The other seven languages carry a mark where a parent chooses one.
-- Conversations have been measured with Claude Haiku in German and English, with five of the twenty characters. The small games, the star shop and the optional second check have been played with prepared answers only. What is open is listed in the [specification, section 20.3](docs/SPECIFICATION.md#203-open).
+- The characters have been tried with one model only, Claude Haiku, in German and English and with a scripted child. The other six languages and nineteen of the 25 small games have not been tried with any model, and no real child has played yet. What is open is listed in the [specification, section 20.3](docs/SPECIFICATION.md#203-open).
 
 ## Documentation
 
