@@ -1,4 +1,4 @@
-import type { Child, Language, Scene } from '@plauderkiste/shared';
+import type { Child, Language, Scene, SleepReason } from '@plauderkiste/shared';
 
 /**
  * The one sentence every child reads on the first visit: the characters do not keep big worries to
@@ -46,6 +46,23 @@ const GOODNIGHT: Partial<Record<Language, readonly string[]>> & { en: readonly s
 };
 
 /**
+ * The same last word when the budget of the period is used up (section 11.3). Nobody knows when
+ * the characters are back, so these lines promise no tomorrow.
+ */
+const GOODBYE: Partial<Record<Language, readonly string[]>> & { en: readonly string[] } = {
+  en: [
+    'We are getting sleepy now, {child}. See you next time!',
+    'Now our eyes are closing, {child}. See you next time!',
+    'We are going to sleep now, {child}. Until next time!',
+  ],
+  de: [
+    'Wir werden jetzt müde, {child}. Bis zum nächsten Mal!',
+    'Jetzt fallen uns die Augen zu, {child}. Bis zum nächsten Mal!',
+    'Wir schlafen jetzt, {child}. Bis zum nächsten Mal!',
+  ],
+};
+
+/**
  * Said by the character that spoke last, so that it comes from the one the child was talking to.
  * count: how often it was said in this visit already.
  */
@@ -54,9 +71,11 @@ export function goodnight(
   lastSpeaker: string | null,
   child: Pick<Child, 'nickname' | 'language'>,
   count = 0,
+  reason: SleepReason = 'day',
 ): Scene['bubbles'][number] {
   const speaker = castIds.find((id) => id === lastSpeaker) ?? castIds[0];
-  const lines = GOODNIGHT[child.language] ?? GOODNIGHT.en;
+  const table = reason === 'budget' ? GOODBYE : GOODNIGHT;
+  const lines = table[child.language] ?? table.en;
   const line = lines[count % lines.length];
   if (speaker === undefined || line === undefined) throw new Error('A room needs characters and a line.');
   return { speaker, text: line.replace('{child}', child.nickname), to: 'child' };

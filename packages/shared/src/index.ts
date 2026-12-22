@@ -2,6 +2,7 @@
  * Constants and types shared by server and web interface. This entry point has no runtime
  * dependencies, so the web bundle stays small; the validation schemas live in "./schemas".
  */
+import type { CostOverview } from './cost.ts';
 import type { ChildSummary, ParentActionEntry } from './report.ts';
 import type { BackdropId, Character, DayBudget, Helpline, PersonaId, Place, QuestType } from './room.ts';
 import type { ChildInput, InvitationKind } from './schemas.ts';
@@ -90,6 +91,8 @@ export type ParentOverview = {
   verbatimOnSerious: boolean;
   /** The newest actions of parents that had consequences, newest first (section 11.1). */
   actions: ParentActionEntry[];
+  /** What the running period has cost and will probably cost (section 11.3). */
+  cost: CostOverview;
 };
 
 export type Flow<TOptions = unknown> = { flowId: string; options: TOptions };
@@ -124,6 +127,7 @@ export type ModelTest = {
 
 export type ApiError = { error: string; message: string };
 
+export * from './cost.ts';
 export * from './report.ts';
 export * from './room.ts';
 export * from './typing.ts';

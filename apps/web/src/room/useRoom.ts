@@ -164,7 +164,15 @@ function onEvent(state: RoomState, event: RoomEvent): RoomState {
       if (event.reason === 'left') return state;
       const quiet = { connection: null, speaking: null, pondering: false, bubbles: [], flashes: {} };
       return event.reason === 'limit'
-        ? { ...state, ...quiet, status: 'night', childBubble: null, starBurst: null }
+        ? {
+            ...state,
+            ...quiet,
+            status: 'night',
+            childBubble: null,
+            starBurst: null,
+            // The reason decides what the sleeping room promises: tomorrow, or only a next time.
+            snapshot: state.snapshot && { ...state.snapshot, asleep: event.sleep },
+          }
         : { ...state, ...quiet, status: 'asleep' };
     }
     case 'night':

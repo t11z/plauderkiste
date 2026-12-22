@@ -2,6 +2,7 @@
  * The room as server and browser see it: scene format, history entries and the events of the
  * live channel (specification sections 4 and 5). No runtime dependencies.
  */
+import type { SleepReason } from './cost.ts';
 import type { Child, Language, ReadingLevel } from './index.ts';
 
 /** The five reactions of the product. Nothing else is ever stored or shown as a reaction. */
@@ -206,10 +207,12 @@ export type RoomSnapshot = {
   stars: number;
   shop: Shop;
   /**
-   * Today's time in the room is used up (section 4.6): the characters sleep until tomorrow and the
-   * room takes nothing in. The child view never learns how much time there is, only that it is over.
+   * Set while the room takes nothing in: today's time is used up (section 4.6) or the budget of the
+   * period is (section 11.3), and the characters sleep. The child view never learns how much time
+   * or money there is, only that it is over. It needs the reason for one thing: only a used-up day
+   * ends tomorrow.
    */
-  asleep: boolean;
+  asleep: SleepReason | null;
 };
 
 export type RoomEvent =
@@ -229,8 +232,9 @@ export type RoomEvent =
   | { type: 'shop'; stars: number; shop: Shop }
   /** The same profile was opened on another device, which now owns the room. */
   | { type: 'taken-over' }
-  /** limit: today's time is used up, and the characters have gone to sleep (section 4.6). */
-  | { type: 'closed'; reason: 'left' | 'silence' | 'limit' }
+  | { type: 'closed'; reason: 'left' | 'silence' }
+  /** Today's time or the budget is used up, and the characters have gone to sleep (sections 4.6 and 11.3). */
+  | { type: 'closed'; reason: 'limit'; sleep: SleepReason }
   /**
    * The only event of a channel that was opened when today's time was used up already: what the
    * sleeping room looks like. Nobody entered, and the channel closes after it.

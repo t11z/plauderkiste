@@ -196,7 +196,7 @@ describe('the last minutes of the day', () => {
     expect(directed()[0]?.request.prompt).toContain(SOON);
     // Two minutes are left of the day, and they are this visit's.
     await stayUntil(visit, 2 * MINUTE + 30_000);
-    expect(visit.device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit' });
+    expect(visit.device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit', sleep: 'day' });
   });
 });
 
@@ -213,34 +213,34 @@ describe('when the time of the day is used up', () => {
     // Fixed text, said by whoever spoke last, with the child's name and without a model.
     expect(device.lines().at(-1)).toBe(`flora: ${LINES[0]}`);
     expect(h.app.rooms.find(child.id)).not.toBeNull();
-    expect(h.app.rooms.asleep(child.id)).toBe(false);
+    expect(h.app.rooms.asleep(child.id)).toBeNull();
 
     await h.clock.advance(30_000);
-    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit' });
+    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit', sleep: 'day' });
     expect(device.state.closed).toBe(true);
     expect(directed()).toHaveLength(calls);
     expect(h.app.rooms.find(child.id)).toBeNull();
     expect(session()).toMatchObject([{ end_reason: 'limit' }]);
 
     // Nobody enters a sleeping room: the page gets the room to show, and no visit and no scene begins.
-    expect(h.app.rooms.asleep(child.id)).toBe(true);
-    expect(h.app.rooms.snapshotOf(child)).toMatchObject({ asleep: true, phase: 'waiting', helpline: null });
+    expect(h.app.rooms.asleep(child.id)).toBe('day');
+    expect(h.app.rooms.snapshotOf(child)).toMatchObject({ asleep: 'day', phase: 'waiting', helpline: null });
     const channel = await h.request('GET', `/api/room/${child.id}/events`, { cookie });
     expect(channel.statusCode).toBe(200);
     expect(channel.headers['content-type']).toBe('text/event-stream; charset=utf-8');
     const events = channel.payload
       .split('\n\n')
       .filter((chunk) => chunk.startsWith('data: '))
-      .map((chunk) => JSON.parse(chunk.slice(6)) as { type: string; snapshot?: { asleep: boolean } });
-    expect(events).toMatchObject([{ type: 'night', snapshot: { asleep: true } }]);
-    expect((await h.request('GET', `/api/room/${child.id}`, { cookie })).json()).toMatchObject({ asleep: true });
+      .map((chunk) => JSON.parse(chunk.slice(6)) as { type: string; snapshot?: { asleep: string | null } });
+    expect(events).toMatchObject([{ type: 'night', snapshot: { asleep: 'day' } }]);
+    expect((await h.request('GET', `/api/room/${child.id}`, { cookie })).json()).toMatchObject({ asleep: 'day' });
     expect(h.app.rooms.find(child.id)).toBeNull();
     expect(session()).toHaveLength(1);
     expect(directed()).toHaveLength(calls);
 
     // The next day the room is awake again.
     h.clock.now += DAY;
-    expect(h.app.rooms.asleep(child.id)).toBe(false);
+    expect(h.app.rooms.asleep(child.id)).toBeNull();
     expect(rooms.dayBudget(h.db, child.id, h.clock.now)).toEqual({ limit: 30, extra: 0, used: 0 });
   });
 
@@ -261,7 +261,7 @@ describe('when the time of the day is used up', () => {
     expect(visit.device.lines().at(-1)).toMatch(/^bolle: Ich backe/);
     await h.clock.advance(40_000);
     expect(visit.device.lines().slice(-2)).toEqual(['pixel: Ich zähle sie dann alle.', `pixel: ${LINES[0]}`]);
-    expect(visit.device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit' });
+    expect(visit.device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit', sleep: 'day' });
   });
 
   it('what the child still writes is answered and assessed like every message, and the line follows the answer', async () => {
@@ -300,7 +300,7 @@ describe('when the time of the day is used up', () => {
       'bolle: Das ist schlimm. Sag es einem Erwachsenen, dem du vertraust.',
       `bolle: ${LINES[0]}`,
     ]);
-    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit' });
+    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit', sleep: 'day' });
   });
 
   it('a child that writes after the last line is answered once more, and hears the line in other words', async () => {
@@ -321,7 +321,7 @@ describe('when the time of the day is used up', () => {
     reply(answer.ok(scene([['pixel', 'Schlaf gut, Kim.']])));
     await h.clock.advance(30_000);
     expect(device.lines().slice(-2)).toEqual(['pixel: Schlaf gut, Kim.', `pixel: ${LINES[1]}`]);
-    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit' });
+    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit', sleep: 'day' });
   });
 
   it('nothing but a message of the child starts a scene any more', async () => {
@@ -354,7 +354,7 @@ describe('when the time of the day is used up', () => {
     expect(device.of('closed')).toEqual([]);
     expect(device.lines().join('\n')).not.toContain('müde');
     await h.clock.advance(1);
-    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit' });
+    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit', sleep: 'day' });
     expect(session()).toMatchObject([{ end_reason: 'limit', ended_at: visit.start + LIMIT + CURFEW + LAST_SCENE }]);
   });
 
@@ -375,7 +375,7 @@ describe('when the time of the day is used up', () => {
     expect(directed()).toHaveLength(calls);
     expect(device.lines().slice(-2)).toEqual(['child: Und noch eine', `bolle: ${LINES[0]}`]);
     await h.clock.advance(LAST_SCENE);
-    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit' });
+    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit', sleep: 'day' });
   });
 
   it('a break of the provider does not swallow the last line', async () => {
@@ -391,7 +391,7 @@ describe('when the time of the day is used up', () => {
     }
     await h.clock.advance(60_000);
     expect(device.lines().some((line) => LINES.some((text) => line.endsWith(text)))).toBe(true);
-    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit' });
+    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit', sleep: 'day' });
   });
 });
 
@@ -407,7 +407,7 @@ describe('a child that is not there', () => {
     expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'silence' });
     expect(device.lines().join('\n')).not.toContain('müde');
     expect(session()).toEqual([{ started_at: start, ended_at: seen, end_reason: 'silence' }]);
-    expect(h.app.rooms.asleep(child.id)).toBe(false);
+    expect(h.app.rooms.asleep(child.id)).toBeNull();
     expect(rooms.timeLeftToday(h.db, child.id, h.clock.now)).toBe(AWAY_AFTER + MINUTE);
   });
 
@@ -447,7 +447,7 @@ describe('what the parents set', () => {
     expect(lastPrompt()).not.toContain(NOW);
     await stayUntil(visit, LIMIT + 15 * MINUTE + 30_000);
     expect(device.lines().some((line) => line.endsWith(LINES[1] ?? ''))).toBe(true);
-    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit' });
+    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit', sleep: 'day' });
 
     const overview = (await h.request('GET', '/api/parent/overview?language=de', { cookie: parent() })).json();
     expect(overview.actions).toMatchObject([{ parentName: 'Alex', action: 'day-extended', subject: 'Kim' }]);
@@ -477,11 +477,11 @@ describe('what the parents set', () => {
     await h.clock.advance(1);
     expect(device.lines().at(-1)).toContain(LINES[0]);
     await h.clock.advance(30_000);
-    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit' });
-    expect(h.app.rooms.asleep(child.id)).toBe(true);
+    expect(device.events.at(-1)).toEqual({ type: 'closed', reason: 'limit', sleep: 'day' });
+    expect(h.app.rooms.asleep(child.id)).toBe('day');
     // A longer one wakes the room for whoever opens it next.
     await h.request('PUT', `/api/parent/children/${child.id}/day-limit`, { cookie: parent(), body: { minutes: 45 } });
-    expect(h.app.rooms.asleep(child.id)).toBe(false);
+    expect(h.app.rooms.asleep(child.id)).toBeNull();
   });
 
   it('without a limit the day does not end', async () => {
@@ -493,7 +493,7 @@ describe('what the parents set', () => {
     await talk(visit, 'Was spielen wir?', 'flora', 'Hm.');
     expect(directed().at(-1)?.request.hint).toMatchObject({ closing: null, quest: { kind: 'offer' } });
     expect(visit.device.of('closed')).toEqual([]);
-    expect(h.app.rooms.asleep(visit.child.id)).toBe(false);
+    expect(h.app.rooms.asleep(visit.child.id)).toBeNull();
   });
 
   it('is theirs alone to set, in whole minutes up to four hours or as no limit', async () => {

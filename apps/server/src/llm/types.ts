@@ -1,4 +1,4 @@
-import type { ModelChoice, ProviderId } from '@plauderkiste/shared';
+import type { ModelChoice, ProviderId, UsageTask } from '@plauderkiste/shared';
 import type { z } from 'zod';
 import type { DigestHint, SceneHint } from '../engine/types.ts';
 
@@ -7,7 +7,7 @@ import type { DigestHint, SceneHint } from '../engine/types.ts';
  * "return an object following this schema for this prompt" and "list the models".
  */
 
-export type LlmTask = 'dialogue' | 'check' | 'summary' | 'test';
+export type LlmTask = UsageTask;
 
 export type TokenUsage = {
   inputTokens: number;

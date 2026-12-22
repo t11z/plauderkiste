@@ -22,7 +22,7 @@
       "computer-use",
       "deep-research"
     ],
-    "recommended": ["^gpt-[0-9.]+-mini$"]
+    "recommended": ["^gpt-[0-9.]+-(luna|mini)$"]
   },
   "google": {
     "termsUrl": "https://ai.google.dev/gemini-api/terms",

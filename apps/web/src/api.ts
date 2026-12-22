@@ -1,10 +1,12 @@
 import type {
   ApiError,
   AppState,
+  Budget,
   Child,
   ChildInput,
   ChildReport,
   ChildRoom,
+  CostOverview,
   Emoji,
   Flow,
   Invitation,
@@ -15,6 +17,7 @@ import type {
   ModelTest,
   PairingCode,
   ParentOverview,
+  Price,
   ProviderId,
   QuestType,
   RoomSnapshot,
@@ -140,6 +143,13 @@ export const api = {
   setVerbatim: (on: boolean) => call('PUT', '/api/parent/verbatim', { on }),
   /** The country whose helpline the child view shows after a serious worry, or null for none. */
   setHelplineCountry: (country: string | null) => call('PUT', '/api/parent/helpline', { country }),
+  /** The budget of a period in US dollars, with or without the stop, or null for none. */
+  setBudget: (budget: Budget | null) => call<CostOverview>('PUT', '/api/parent/cost/budget', { budget }),
+  /** The day of the month on which a period begins. */
+  setStartDay: (day: number) => call<CostOverview>('PUT', '/api/parent/cost/start-day', { day }),
+  /** A price of the parents' own for one model, or null for the shipped one. */
+  setPrice: (provider: string, model: string, price: Price | null) =>
+    call<CostOverview>('PUT', '/api/parent/cost/prices', { provider, model, price }),
   removeParent: (id: string) => call('DELETE', `/api/parent/parents/${encodeURIComponent(id)}`),
   removePasskey: (id: string) => call('DELETE', `/api/parent/passkeys/${encodeURIComponent(id)}`),
   invite: (kind: InvitationKind) => call<Invitation>('POST', '/api/parent/invitations', { kind }),

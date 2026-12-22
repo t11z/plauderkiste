@@ -1,0 +1,67 @@
+{
+  "anthropic": {
+    "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "checked": "2026-12-22",
+    "free": false,
+    "prices": [
+      { "match": "^claude-(fable|mythos)-5-2(-[0-9]{8})?$", "input": 8, "cachedInput": 0.2, "output": 40 },
+      { "match": "^claude-(fable|mythos)-5-1(-[0-9]{8})?$", "input": 10, "cachedInput": 0.25, "output": 50 },
+      { "match": "^claude-(fable|mythos)-5(-[0-9]{8})?$", "input": 10, "cachedInput": 1, "output": 50 },
+      { "match": "^claude-opus-5-[56](-[0-9]{8})?$", "input": 4, "cachedInput": 0.2, "output": 20 },
+      { "match": "^claude-opus-(5|4-[5-8])(-[0-9]{8})?$", "input": 5, "cachedInput": 0.5, "output": 25 },
+      { "match": "^claude-opus-4(-1)?(-[0-9]{8})?$", "input": 15, "cachedInput": 1.5, "output": 75 },
+      { "match": "^claude-sonnet-5-[56](-[0-9]{8})?$", "input": 2, "cachedInput": 0.1, "output": 10 },
+      { "match": "^claude-sonnet-5(-[0-9]{8})?$", "input": 2, "cachedInput": 0.2, "output": 10 },
+      { "match": "^claude-sonnet-4(-[56])?(-[0-9]{8})?$", "input": 3, "cachedInput": 0.3, "output": 15 },
+      { "match": "^claude-haiku-5-5(-[0-9]{8})?$", "input": 0.1, "cachedInput": 0.01, "output": 0.5 },
+      { "match": "^claude-haiku-4-5(-[0-9]{8})?$", "input": 1, "cachedInput": 0.1, "output": 5 }
+    ]
+  },
+  "openai": {
+    "source": "https://developers.openai.com/api/docs/pricing",
+    "checked": "2026-12-22",
+    "free": false,
+    "prices": [
+      { "match": "^gpt-6\\.[23]-astra(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 8, "cachedInput": 0.4, "output": 40 },
+      { "match": "^gpt-6-astra(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 10, "cachedInput": 1, "output": 50 },
+      { "match": "^gpt-6\\.[12]-sol(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 2, "cachedInput": 0.1, "output": 10 },
+      { "match": "^gpt-6-sol(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 2, "cachedInput": 0.2, "output": 10 },
+      { "match": "^gpt-6\\.1-terra(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 1, "cachedInput": 0.05, "output": 5 },
+      { "match": "^gpt-6-luna(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 0.1, "cachedInput": 0.01, "output": 0.5 },
+      { "match": "^gpt-5\\.6-sol(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 5, "cachedInput": 0.5, "output": 30 },
+      { "match": "^gpt-5\\.6-terra(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 2, "cachedInput": 0.2, "output": 12 },
+      { "match": "^gpt-5\\.6-luna(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 0.2, "cachedInput": 0.02, "output": 1.2 },
+      { "match": "^gpt-5\\.[45]-pro(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 30, "cachedInput": 30, "output": 180 },
+      { "match": "^gpt-5\\.2-pro(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 21, "cachedInput": 21, "output": 168 },
+      { "match": "^gpt-5\\.5(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 5, "cachedInput": 0.5, "output": 30 },
+      { "match": "^gpt-5\\.4(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 2.5, "cachedInput": 0.25, "output": 15 },
+      { "match": "^gpt-5\\.4-mini(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 0.75, "cachedInput": 0.075, "output": 4.5 },
+      { "match": "^gpt-5\\.4-nano(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 0.2, "cachedInput": 0.02, "output": 1.25 },
+      { "match": "^gpt-5\\.2(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 1.75, "cachedInput": 0.175, "output": 14 },
+      { "match": "^gpt-5\\.1(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 1.25, "cachedInput": 0.125, "output": 10 },
+      { "match": "^gpt-4\\.1(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 2, "cachedInput": 0.5, "output": 8 },
+      { "match": "^gpt-4\\.1-mini(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 0.4, "cachedInput": 0.1, "output": 1.6 },
+      { "match": "^gpt-4o(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 2.5, "cachedInput": 1.25, "output": 10 },
+      { "match": "^gpt-4o-mini(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "input": 0.15, "cachedInput": 0.075, "output": 0.6 }
+    ]
+  },
+  "google": {
+    "source": "https://ai.google.dev/gemini-api/docs/pricing",
+    "checked": "2026-12-22",
+    "free": false,
+    "prices": [
+      { "match": "^gemini-4-argon(-[0-9]{3})?$", "input": 4, "cachedInput": 0.2, "output": 20 },
+      { "match": "^gemini-3\\.[68]-flash(-[0-9]{3})?$", "input": 1.5, "cachedInput": 0.15, "output": 7.5 },
+      { "match": "^gemini-3\\.5-flash(-[0-9]{3})?$", "input": 1.5, "cachedInput": 0.15, "output": 9 },
+      { "match": "^gemini-3\\.5-flash-lite(-[0-9]{3})?$", "input": 0.3, "cachedInput": 0.03, "output": 2.5 },
+      { "match": "^gemini-3\\.1-flash-lite(-[0-9]{3})?$", "input": 0.25, "cachedInput": 0.025, "output": 1.5 },
+      { "match": "^gemini-3\\.1-pro-preview$", "input": 2, "cachedInput": 0.2, "output": 12 },
+      { "match": "^gemini-3-flash-preview$", "input": 0.5, "cachedInput": 0.05, "output": 3 },
+      { "match": "^gemini-2\\.5-pro(-[0-9]{3})?$", "input": 1.25, "cachedInput": 0.125, "output": 10 },
+      { "match": "^gemini-2\\.5-flash(-[0-9]{3})?$", "input": 0.3, "cachedInput": 0.03, "output": 2.5 },
+      { "match": "^gemini-2\\.5-flash-lite(-[0-9]{3})?$", "input": 0.1, "cachedInput": 0.01, "output": 0.4 }
+    ]
+  },
+  "ollama": { "source": null, "checked": null, "free": true, "prices": [] },
+  "fake": { "source": null, "checked": null, "free": true, "prices": [] }
+}

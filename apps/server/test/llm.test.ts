@@ -98,6 +98,14 @@ describe('model lists', () => {
         'o4-mini',
       ]),
     ).toEqual(['gpt-5.2-mini', 'o4-mini', 'gpt-5.2']);
+    // The small class of OpenAI has had two names. Both are put first.
+    expect(ids('openai', ['gpt-6-sol', 'gpt-6-luna', 'gpt-5.6-luna', 'gpt-5.4-mini', 'gpt-6-astra'])).toEqual([
+      'gpt-6-luna',
+      'gpt-5.6-luna',
+      'gpt-5.4-mini',
+      'gpt-6-sol',
+      'gpt-6-astra',
+    ]);
     expect(ids('google', ['gemini-3.0-flash', 'gemini-3.0-pro', 'gemini-embedding-001', 'veo-3', 'imagen-4'])).toEqual([
       'gemini-3.0-flash',
       'gemini-3.0-pro',
