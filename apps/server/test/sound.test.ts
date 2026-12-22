@@ -25,6 +25,7 @@ import * as rooms from '../src/room-store.ts';
 import { CONTENT_DIR, type Harness, harness } from './helpers.ts';
 
 const bolle: Voice = { pitch: 138, pace: 0.85, timbre: 'warm' };
+const flora: Voice = { pitch: 350, pace: 1.15, timbre: 'bright' };
 const mimi: Voice = { pitch: 520, pace: 0.8, timbre: 'soft' };
 const pixel: Voice = { pitch: 720, pace: 1.1, timbre: 'beep' };
 
@@ -44,20 +45,20 @@ const plan = (text: string, voice: Voice, level: ReadingLevel = 2): BabbleNote[]
   babble(text, voice, level, revealDuration(text, level));
 
 describe('syllables', () => {
-  it('counts a run of vowels as one and folds every vowel onto five colours', () => {
-    expect(syllables('Banane')).toEqual(['a', 'a', 'e']);
-    expect(syllables('Streuselkuchen')).toEqual(['e', 'e', 'u', 'e']);
-    expect(syllables("Käpt'n")).toEqual(['a']);
-    expect(syllables('Привет!')).toEqual(['i', 'e']);
-    expect(syllables('ıslak')).toEqual(['i', 'a']);
-    expect(syllables('ÜBER')).toEqual(['u', 'e']);
+  it('counts a run of vowels as one, in every alphabet the room speaks', () => {
+    expect(syllables('Banane')).toBe(3);
+    expect(syllables('Streuselkuchen')).toBe(4);
+    expect(syllables("Käpt'n")).toBe(1);
+    expect(syllables('Привет!')).toBe(2);
+    expect(syllables('ıslak')).toBe(2);
+    expect(syllables('ÜBER')).toBe(2);
   });
 
   it('gives a word without vowels one syllable and punctuation none', () => {
-    expect(syllables('Hm')).toEqual(['e']);
-    expect(syllables('42')).toEqual(['e']);
-    expect(syllables('...')).toEqual([]);
-    expect(syllables('—')).toEqual([]);
+    expect(syllables('Hm')).toBe(1);
+    expect(syllables('42')).toBe(1);
+    expect(syllables('...')).toBe(0);
+    expect(syllables('—')).toBe(0);
   });
 });
 
@@ -81,7 +82,7 @@ describe('a babble voice', () => {
   });
 
   it('makes one sound after the other, inside the time of the line', () => {
-    for (const voice of [bolle, mimi, pixel]) {
+    for (const voice of [bolle, flora, mimi, pixel]) {
       for (const level of [1, 2, 3] as const) {
         for (const line of LINES) {
           const notes = plan(line, voice, level);
@@ -117,30 +118,38 @@ describe('a babble voice', () => {
     }
   });
 
-  it('rises at the end of a question and falls at the end of a statement', () => {
+  it('ends a question higher than the same word without one', () => {
+    const asked = plan('Wie heißt dein Hund', bolle).at(-1) as BabbleNote;
+    const [low, high] = [bolle.pitch * 0.86, bolle.pitch * 1.2];
+    expect(asked.hz).toBeGreaterThanOrEqual(low);
+    expect(asked.hz).toBeLessThanOrEqual(high);
     const question = plan('Wie heißt dein Hund?', bolle).at(-1) as BabbleNote;
-    expect(question.to).toBeGreaterThan(question.hz);
-    const statement = plan('Das ist mein Hund.', bolle).at(-1) as BabbleNote;
-    expect(statement.to).toBeLessThan(statement.hz);
-    expect(statement.hz).toBeLessThanOrEqual(bolle.pitch);
+    expect(question.hz).toBeGreaterThanOrEqual(low * 1.22);
+    expect(question.hz).toBeLessThanOrEqual(high * 1.22);
   });
 
-  it('is a little louder in an exclamation', () => {
-    expect(plan('Hurra!', bolle).every((note) => note.level > 1)).toBe(true);
-    expect(plan('Hurra', bolle).every((note) => note.level === 1)).toBe(true);
+  it('glides the way of its timbre: the bear down, the fox up', () => {
+    for (const line of LINES) {
+      for (const note of plan(line, bolle)) expect(note.to / note.hz).toBeCloseTo(0.9, 6);
+      for (const note of plan(line, flora)) expect(note.to / note.hz).toBeCloseTo(1.16, 6);
+    }
   });
 
-  it('takes no syllable longer than a spoken one, however slowly the line fills', () => {
-    for (const note of babble('Oh', bolle, 1, 5000)) expect(note.ms).toBeLessThanOrEqual(SYLLABLE_MS.max / bolle.pace);
+  it('is short sounds and no speech, however slowly the line fills', () => {
+    for (const voice of [bolle, flora, mimi]) {
+      const longest = SYLLABLE_MS / voice.pace;
+      for (const line of LINES) {
+        for (const note of babble(line, voice, 1, 20_000)) expect(note.ms).toBeLessThanOrEqual(longest);
+      }
+    }
   });
 
-  it('keeps as many syllables as fit when a word fills fast, and at least one', () => {
+  it('makes at most four sounds for a word, fewer when it fills fast, and at least one', () => {
     const word = 'Donaudampfschifffahrtsgesellschaft';
-    expect(syllables(word).length).toBeGreaterThan(6);
-    const fast = babble(word, bolle, 3, 200);
-    expect(fast.length).toBeGreaterThanOrEqual(1);
-    expect(fast.length).toBeLessThan(syllables(word).length);
-    expect(babble(word, bolle, 3, 4000)).toHaveLength(syllables(word).length);
+    expect(syllables(word)).toBeGreaterThan(4);
+    expect(babble(word, bolle, 3, 4000)).toHaveLength(4);
+    expect(babble(word, bolle, 3, 130)).toHaveLength(2);
+    expect(babble(word, bolle, 3, 20)).toHaveLength(1);
   });
 });
 
@@ -152,7 +161,6 @@ describe("the robot's beep as a babble voice", () => {
       for (const note of plan(line, pixel)) {
         expect(ratios.some((hz) => Math.abs(hz - note.hz) < 0.001)).toBe(true);
         expect(ratios.some((hz) => Math.abs(hz - note.to) < 0.001)).toBe(true);
-        expect(note.level).toBe(1);
       }
     }
   });
