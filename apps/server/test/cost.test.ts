@@ -87,6 +87,7 @@ describe('the price of a model', () => {
       cachedInput: 0.075,
       output: 4.5,
     });
+    expect(priceOf('google', 'gemini-4-neon-001').price).toEqual({ input: 3, cachedInput: 0.15, output: 15 });
     expect(priceOf('google', 'gemini-2.5-flash-lite').price).toEqual({ input: 0.1, cachedInput: 0.01, output: 0.4 });
   });
 
@@ -103,7 +104,7 @@ describe('the price of a model', () => {
       ['anthropic', 'claude-opus-5-7'],
       ['anthropic', 'claude-haiku-6'],
       ['openai', 'gpt-7-luna'],
-      ['google', 'gemini-4-argon-lite'],
+      ['google', 'gemini-4-carbon-lite'],
       ['somebody', 'else'],
     ] as const) {
       expect(priceOf(provider, model)).toEqual({ source: 'unknown', price: null, shipped: null });
@@ -130,6 +131,10 @@ describe('the price of a model', () => {
       'gpt-5.5',
       'gpt-4o-mini',
       'gemini-4-argon',
+      'gemini-4-carbon',
+      'gemini-4-neon',
+      'gemini-4-hydrogen',
+      'gemini-helium',
       'gemini-3.8-flash',
       'gemini-3.1-flash-lite',
       'gemini-2.5-pro',

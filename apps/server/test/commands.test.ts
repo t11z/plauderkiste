@@ -37,9 +37,21 @@ describe('operator commands', () => {
     prepare();
     expect(await runCommand('setup-code', [], out)).toBe(0);
     const code = /Setup code:\s+([0-9A-Z-]+)/.exec(lines.join('\n'))?.[1] ?? '';
+    expect(lines.join('\n')).toContain('Open the page /setup of your Plauderkiste');
     const db = openDb(join(dir, DB_FILE));
     expect(store.isSetupCodeValid(db, code, Date.now())).toBe(true);
     db.close();
+  });
+
+  it('name the page that takes the code', async () => {
+    prepare();
+    process.env.PUBLIC_URL = 'https://kiste.example';
+    try {
+      await runCommand('setup-code', [], out);
+    } finally {
+      delete process.env.PUBLIC_URL;
+    }
+    expect(lines.join('\n')).toContain('Open https://kiste.example/setup and');
   });
 
   it('report what the instance holds', async () => {

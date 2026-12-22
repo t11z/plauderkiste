@@ -9,7 +9,7 @@
 
 services:
   plauderkiste:
-    image: ghcr.io/t11z/plauderkiste:latest
+    image: ghcr.io/t11z/plauderkiste:${PLAUDERKISTE_VERSION:-latest}
     build: .
     restart: unless-stopped
     environment:
