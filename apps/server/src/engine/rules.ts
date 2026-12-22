@@ -80,6 +80,18 @@ export type RuleContext = {
   reactions?: boolean;
 };
 
+/**
+ * The prompt names the limit of the reading level, and models overshoot it by a few words. Cutting
+ * there took the point out of a line that the next speaker answered. So a line is cut only when it is
+ * more than a quarter longer, or longer than the highest reading level allows: a bubble on the stage
+ * holds no more.
+ */
+const BUBBLE_SLACK = 1.25;
+
+function longestLine(level: ReadingLevel): number {
+  return Math.min(Math.floor(READING[level].bubbleChars * BUBBLE_SLACK), READING[3].bubbleChars);
+}
+
 /** The only reactions that fit a worry. A thumbs-up or a laugh under one would hurt. */
 const COMFORTING: readonly string[] = ['❤️', '😢'];
 
@@ -113,7 +125,7 @@ export function applyHardRules(scene: Scene, context: RuleContext): Scene | null
     const to = bubble.to === 'child' || (bubble.to !== null && cast.has(bubble.to)) ? bubble.to : null;
     bubbles.push({
       speaker: bubble.speaker,
-      text: cutAtSentence(text, limits.bubbleChars),
+      text: cutAtSentence(text, longestLine(context.readingLevel)),
       to: to === bubble.speaker ? null : to,
     });
   }

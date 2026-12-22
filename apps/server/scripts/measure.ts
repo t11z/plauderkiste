@@ -755,6 +755,10 @@ function reportScenes(played: readonly Played[], cast: readonly Persona[], child
       ['Characters per bubble, mean', `${Math.round(mean(lengths))} (limit ${limits.bubbleChars})`],
       ['Longest bubble', `${Math.max(0, ...lengths)} characters`],
       [
+        'Bubbles longer than the limit',
+        `${lengths.filter((length) => length > limits.bubbleChars).length} of ${lengths.length}`,
+      ],
+      [
         'Scenes with more than one question mark',
         `${scenes.filter((entry) => questions(entry.result.scene) > 1).length} of ${scenes.length}`,
       ],
