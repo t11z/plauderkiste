@@ -6,7 +6,6 @@ import {
   type Emote,
   type ReadingLevel,
   type Timbre,
-  type Vowel,
 } from '@plauderkiste/shared';
 
 /**
@@ -45,7 +44,7 @@ for (const [path, url] of Object.entries(FILES)) {
 export const hasEmote = (character: string, emote: Emote): boolean => EMOTE_FILES.has(`${character}/${emote}`);
 
 /** How loud things are, as the peak of full scale. The voices of the emotes are the loudest thing in the room. */
-const LEVEL = { emote: 0.85, babble: 0.13, beep: 0.045, ui: 0.13 } as const;
+const LEVEL = { emote: 0.85, beep: 0.07, ui: 0.13 } as const;
 
 /** The emote a reaction draws from the character it moves. A thumb or a heart draws none. */
 const EMOTE_OF: Partial<Record<Emoji, Emote>> = { '😂': 'laugh', '😮': 'wonder', '😢': 'comfort' };
@@ -65,56 +64,70 @@ export function soundWanted(): boolean {
   }
 }
 
-/* ------------------------------------------------------------------ timbres */
+/* ------------------------------------------------------------------ babble voices */
 
-/**
- * The source of each babble voice, as the weights of its harmonics: how much breath, edge and
- * body the voice has. The robot's row is fixed by Appendix B.
- */
-const HARMONICS: Record<Timbre, readonly number[]> = {
-  warm: [1, 0.5, 0.3, 0.18, 0.11, 0.07, 0.045, 0.03, 0.02, 0.014],
-  bright: [1, 0.7, 0.55, 0.42, 0.33, 0.26, 0.2, 0.16, 0.12, 0.09, 0.07, 0.05],
-  gruff: [1, 0.85, 0.6, 0.5, 0.36, 0.3, 0.22, 0.18, 0.13, 0.1, 0.08, 0.06, 0.05, 0.04],
-  soft: [1, 0.3, 0.12, 0.05, 0.02],
-  reedy: [1, 0.2, 0.62, 0.14, 0.4, 0.09, 0.26, 0.06, 0.16, 0.04, 0.1],
-  round: [1, 0.62, 0.2, 0.16, 0.06, 0.04, 0.02],
-  beep: [1, 0, 0.28, 0, 0.12, 0, 0.05],
+/** One of the two tones a syllable is made of. */
+type Part = {
+  type: OscillatorType;
+  /** Its pitch as a multiple of the syllable's. */
+  times: number;
+  /** Its peak level. */
+  level: number;
+  /** How much of the syllable it lasts. */
+  lasts: number;
+  /** Seconds until it is at its peak. */
+  attack: number;
+  /** Where a low-pass filter takes its edge off, as a multiple of the character's pitch. */
+  cut?: number;
 };
 
 /**
- * What evens the voices out: a timbre with few harmonics carries more of its level through the
- * vowel filters than one with many, and would be louder than the others without this.
+ * Every babble voice is two short tones per syllable that die away like something struck: one
+ * for the body and a quiet one above or below it for the colour. Bolle's voice (warm) and
+ * Flora's (bright) are those of the style sample, and the others are built the same way.
  */
-const TRIM: Record<Timbre, number> = { warm: 1, bright: 1, gruff: 1.15, soft: 0.6, reedy: 1, round: 0.9, beep: 1 };
-
-/** The two resonances that make a vowel, in hertz, for a voice of middle size. */
-const FORMANTS: Record<Vowel, readonly [number, number]> = {
-  a: [800, 1250],
-  e: [520, 1900],
-  i: [320, 2350],
-  o: [460, 880],
-  u: [340, 760],
+const VOICES: Record<Exclude<Timbre, 'beep'>, readonly [Part, Part]> = {
+  warm: [
+    { type: 'triangle', times: 1, level: 0.13, lasts: 1, attack: 0.015, cut: 5.5 },
+    { type: 'sine', times: 2, level: 0.03, lasts: 0.75, attack: 0.015 },
+  ],
+  bright: [
+    { type: 'sine', times: 1, level: 0.11, lasts: 1, attack: 0.01 },
+    { type: 'triangle', times: 2, level: 0.025, lasts: 0.78, attack: 0.01 },
+  ],
+  gruff: [
+    { type: 'sawtooth', times: 1, level: 0.145, lasts: 1, attack: 0.008, cut: 3.5 },
+    { type: 'triangle', times: 0.5, level: 0.06, lasts: 1, attack: 0.012 },
+  ],
+  soft: [
+    { type: 'sine', times: 1, level: 0.11, lasts: 1, attack: 0.024 },
+    { type: 'sine', times: 2, level: 0.012, lasts: 0.6, attack: 0.024 },
+  ],
+  reedy: [
+    { type: 'square', times: 1, level: 0.09, lasts: 1, attack: 0.01, cut: 3 },
+    { type: 'triangle', times: 3, level: 0.024, lasts: 0.7, attack: 0.01 },
+  ],
+  round: [
+    { type: 'sine', times: 1, level: 0.11, lasts: 1, attack: 0.012 },
+    { type: 'sine', times: 3, level: 0.045, lasts: 0.45, attack: 0.005 },
+  ],
 };
 
-const waves = new WeakMap<BaseAudioContext, Map<Timbre, PeriodicWave>>();
+/** The robot's soft square wave, as the weights of its harmonics (Appendix B). */
+const BEEP_HARMONICS = [1, 0, 0.28, 0, 0.12, 0, 0.05] as const;
+const BEEP_FADE = { in: 0.006, out: 0.035 } as const;
 
-function waveOf(ctx: BaseAudioContext, timbre: Timbre): PeriodicWave {
-  let known = waves.get(ctx);
-  if (!known) {
-    known = new Map();
-    waves.set(ctx, known);
-  }
-  let wave = known.get(timbre);
+const beepWaves = new WeakMap<BaseAudioContext, PeriodicWave>();
+
+function beepWave(ctx: BaseAudioContext): PeriodicWave {
+  let wave = beepWaves.get(ctx);
   if (!wave) {
-    const weights = HARMONICS[timbre];
-    const real = new Float32Array(weights.length + 1);
-    const imag = new Float32Array(weights.length + 1);
-    weights.forEach((weight, index) => {
-      imag[index + 1] = weight;
-    });
     // Normalised: the wave peaks at 1, so the gain after it is the peak level.
-    wave = ctx.createPeriodicWave(real, imag);
-    known.set(timbre, wave);
+    wave = ctx.createPeriodicWave(
+      new Float32Array(BEEP_HARMONICS.length + 1),
+      Float32Array.from([0, ...BEEP_HARMONICS]),
+    );
+    beepWaves.set(ctx, wave);
   }
   return wave;
 }
@@ -129,11 +142,9 @@ function fade(from: number, to: number) {
   return curve;
 }
 
-const BEEP_FADE = { in: 0.006, out: 0.035 } as const;
-
 /**
- * Schedules a babble voice: one oscillator for the whole line, whose pitch, vowel and loudness
- * move from syllable to syllable. Returns what has to be stopped to silence it.
+ * Schedules a babble voice. Its oscillators run for the whole line, and their pitch and loudness
+ * move from syllable to syllable. Returns what silences it.
  */
 export function scheduleBabble(
   ctx: BaseAudioContext,
@@ -141,69 +152,61 @@ export function scheduleBabble(
   notes: readonly BabbleNote[],
   voice: Character['voice'],
   startAt: number,
-): AudioScheduledSourceNode | null {
-  const first = notes[0];
+): (() => void) | null {
   const last = notes.at(-1);
-  if (!first || !last) return null;
-
-  const source = ctx.createOscillator();
-  source.setPeriodicWave(waveOf(ctx, voice.timbre));
-  source.frequency.setValueAtTime(first.hz, startAt);
-  const amp = ctx.createGain();
-  amp.gain.setValueAtTime(0, startAt);
+  if (!last) return null;
+  const endAt = startAt + (last.at + last.ms) / 1000 + 0.06;
+  const sources: OscillatorNode[] = [];
+  /** An oscillator with a gain that opens for each syllable. */
+  const line = () => {
+    const source = ctx.createOscillator();
+    const amp = ctx.createGain();
+    amp.gain.setValueAtTime(0, startAt);
+    source.start(startAt);
+    source.stop(endAt);
+    sources.push(source);
+    return { source, amp };
+  };
 
   if (voice.timbre === 'beep') {
+    const { source, amp } = line();
+    source.setPeriodicWave(beepWave(ctx));
     source.connect(amp).connect(out);
     for (const note of notes) {
       const at = startAt + note.at / 1000;
-      const length = Math.max(note.ms / 1000, BEEP_FADE.in + BEEP_FADE.out + 0.004);
+      const length = note.ms / 1000;
       source.frequency.setValueAtTime(note.hz, at);
       if (note.to !== note.hz) source.frequency.exponentialRampToValueAtTime(note.to, at + length);
-      amp.gain.setValueCurveAtTime(fade(0, LEVEL.beep * note.level), at, BEEP_FADE.in);
-      amp.gain.setValueCurveAtTime(fade(LEVEL.beep * note.level, 0), at + length - BEEP_FADE.out, BEEP_FADE.out);
+      amp.gain.setValueCurveAtTime(fade(0, LEVEL.beep), at, BEEP_FADE.in);
+      amp.gain.setValueCurveAtTime(fade(LEVEL.beep, 0), at + length - BEEP_FADE.out, BEEP_FADE.out);
     }
   } else {
-    // A small character has a small mouth: its vowels sit higher.
-    const size = Math.min(1.45, Math.max(0.82, (voice.pitch / 220) ** 0.3));
-    const low = ctx.createBiquadFilter();
-    const high = ctx.createBiquadFilter();
-    low.type = 'bandpass';
-    high.type = 'bandpass';
-    low.Q.value = 4.5;
-    high.Q.value = 7;
-    const [f1, f2] = FORMANTS[first.vowel];
-    low.frequency.setValueAtTime(f1 * size, startAt);
-    high.frequency.setValueAtTime(f2 * size, startAt);
-    const highShare = ctx.createGain();
-    highShare.gain.value = 0.55;
-    const body = ctx.createGain();
-    body.gain.value = 0.22;
-    source.connect(low).connect(amp);
-    source.connect(high).connect(highShare).connect(amp);
-    source.connect(body).connect(amp);
-    amp.connect(out);
-
-    for (const note of notes) {
-      const at = startAt + note.at / 1000;
-      const length = note.ms / 1000;
-      const attack = Math.min(0.018, length * 0.3);
-      const release = Math.min(0.05, length * 0.45);
-      const peak = LEVEL.babble * TRIM[voice.timbre] * note.level;
-      const [a, b] = FORMANTS[note.vowel];
-      source.frequency.setValueAtTime(note.hz, at);
-      if (note.to !== note.hz) source.frequency.exponentialRampToValueAtTime(note.to, at + length);
-      low.frequency.setTargetAtTime(a * size, at, 0.012);
-      high.frequency.setTargetAtTime(b * size, at, 0.012);
-      amp.gain.setValueAtTime(0, at);
-      amp.gain.linearRampToValueAtTime(peak, at + attack);
-      amp.gain.setValueAtTime(peak, at + length - release);
-      amp.gain.linearRampToValueAtTime(0, at + length);
+    for (const part of VOICES[voice.timbre]) {
+      const { source, amp } = line();
+      source.type = part.type;
+      if (part.cut) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = voice.pitch * part.cut;
+        source.connect(filter).connect(amp).connect(out);
+      } else source.connect(amp).connect(out);
+      for (const note of notes) {
+        const at = startAt + note.at / 1000;
+        const length = (note.ms / 1000) * part.lasts;
+        source.frequency.setValueAtTime(note.hz * part.times, at);
+        source.frequency.exponentialRampToValueAtTime(note.to * part.times, at + length);
+        amp.gain.setValueAtTime(0.0001, at);
+        amp.gain.exponentialRampToValueAtTime(part.level, at + Math.min(part.attack, length * 0.4));
+        amp.gain.exponentialRampToValueAtTime(0.0001, at + length);
+        // The oscillator runs on: without this it would hum on faintly until the next syllable.
+        amp.gain.setValueAtTime(0, at + length);
+      }
     }
   }
 
-  source.start(startAt);
-  source.stop(startAt + (last.at + last.ms) / 1000 + 0.06);
-  return source;
+  return () => {
+    for (const source of sources) source.stop();
+  };
 }
 
 /* ------------------------------------------------------------------ interface sounds */
@@ -291,7 +294,8 @@ export class RoomSound {
   private ctx: AudioContext | null = null;
   private out: AudioNode | null = null;
   private on = soundWanted();
-  private voice: AudioScheduledSourceNode | null = null;
+  /** Silences the babble that is running. */
+  private stopVoice: (() => void) | null = null;
   private emoteSource: AudioBufferSourceNode | null = null;
   private emoteUntil = 0;
   private thinkTimer = 0;
@@ -410,7 +414,7 @@ export class RoomSound {
     const live = this.live();
     if (!live) return;
     const notes = babble(text, character.voice, level, revealMs);
-    this.voice = scheduleBabble(live.ctx, live.out, notes, character.voice, live.ctx.currentTime + 0.05);
+    this.stopVoice = scheduleBabble(live.ctx, live.out, notes, character.voice, live.ctx.currentTime + 0.05);
   }
 
   /**
@@ -470,12 +474,8 @@ export class RoomSound {
   }
 
   private silenceVoice(): void {
-    try {
-      this.voice?.stop();
-    } catch {
-      // It had ended by itself.
-    }
-    this.voice = null;
+    this.stopVoice?.();
+    this.stopVoice = null;
   }
 
   /** Everything is quiet at once. */
