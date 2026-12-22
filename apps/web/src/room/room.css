@@ -1324,6 +1324,382 @@
   }
 }
 
+/* Luna */
+.char[data-char="luna"] .rig-body {
+  transform-origin: 0px -110px;
+  animation-duration: 4.8s;
+  animation-delay: -0.9s;
+}
+.char[data-char="luna"] .rig-head {
+  transform-origin: 0px -250px;
+  animation-duration: 6.4s;
+  animation-delay: -2.2s;
+}
+.char[data-char="luna"] .tail {
+  transform-origin: -70px -46px;
+  animation: tail 4.6s ease-in-out infinite;
+}
+.char[data-char="luna"] .arm-l {
+  transform-origin: -92px -216px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="luna"].wave .arm-l {
+  animation: flora-wave 1.5s ease-in-out;
+}
+.char[data-char="luna"].cheer .arm-l {
+  transform: rotate(114deg);
+}
+/* Her own glasses make room for a pair from the star shop. */
+.char[data-char="luna"]:has(.wear-at[data-at="eyes"] > *) .own-glasses {
+  display: none;
+}
+.char[data-char="luna"].gaze {
+  --gx: 3px;
+  --gy: -7px;
+}
+.char[data-char="luna"].gaze .rig-head {
+  animation: luna-gaze 1.9s ease-in-out;
+}
+@keyframes luna-gaze {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  22%,
+  78% {
+    transform: rotate(7deg) translateY(-3px);
+  }
+}
+
+/* Zipp */
+.char[data-char="zipp"] .rig-body {
+  transform-origin: 0px -110px;
+  animation-duration: 2.6s;
+  animation-delay: -0.5s;
+}
+.char[data-char="zipp"] .rig-head {
+  transform-origin: 0px -246px;
+  animation-duration: 3.4s;
+  animation-delay: -1.2s;
+}
+.char[data-char="zipp"] .tail {
+  transform-origin: 34px -84px;
+  animation: tail 2.4s ease-in-out infinite;
+}
+.char[data-char="zipp"][data-mood="happy"] .tail,
+.char[data-char="zipp"].cheer .tail {
+  animation-duration: 0.8s;
+}
+.char[data-char="zipp"] .band-ends {
+  transform-origin: 82px -354px;
+  animation: feather 1.7s ease-in-out infinite;
+}
+.char[data-char="zipp"] .arm-l {
+  transform-origin: -56px -206px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="zipp"] .arm-r {
+  transform-origin: 56px -206px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="zipp"].wave .arm-l {
+  animation: flora-wave 1.2s ease-in-out;
+}
+.char[data-char="zipp"].cheer .arm-l {
+  transform: rotate(124deg);
+}
+.char[data-char="zipp"].cheer .arm-r {
+  transform: rotate(-96deg);
+}
+/* running on the spot */
+.char[data-char="zipp"].jog .leg-l {
+  animation: jog-step 0.34s ease-in-out 4;
+}
+.char[data-char="zipp"].jog .leg-r {
+  animation: jog-step 0.34s ease-in-out -0.17s 4;
+}
+.char[data-char="zipp"].jog .arm-l {
+  animation: jog-arm 0.34s ease-in-out 4;
+}
+.char[data-char="zipp"].jog .arm-r {
+  animation: jog-arm 0.34s ease-in-out -0.17s 4;
+}
+@keyframes jog-step {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-18px) rotate(-4deg);
+  }
+}
+@keyframes jog-arm {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+/* Okto */
+.char[data-char="okto"] .rig-hop {
+  transform-origin: 0px -80px;
+}
+.char[data-char="okto"] .rig-body {
+  transform-origin: 0px -80px;
+  animation-duration: 3.8s;
+  animation-delay: -1.6s;
+}
+.char[data-char="okto"] .rig-head {
+  transform-origin: 0px -172px;
+  animation-duration: 5.2s;
+  animation-delay: -0.4s;
+}
+.char[data-char="okto"] .arm {
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="okto"] .arm-l {
+  transform-origin: -88px -244px;
+  animation: arm-sway 4.4s ease-in-out infinite;
+}
+.char[data-char="okto"] .arm-beat {
+  transform-origin: 88px -244px;
+  animation: arm-sway 3.7s ease-in-out -1.1s infinite reverse;
+}
+.char[data-char="okto"] .arm-palette {
+  transform-origin: -84px -200px;
+  animation: arm-sway 5.1s ease-in-out -2s infinite reverse;
+}
+.char[data-char="okto"] .arm-tap {
+  transform-origin: 84px -200px;
+  animation: arm-sway 4.8s ease-in-out -0.7s infinite;
+}
+.char[data-char="okto"].wave .arm-l {
+  animation: okto-wave 1.5s ease-in-out;
+}
+.char[data-char="okto"].cheer .arm-l {
+  animation: none;
+  transform: rotate(26deg);
+}
+.char[data-char="okto"].cheer .arm-beat {
+  animation: none;
+  transform: rotate(-22deg);
+}
+/* a little roll on the drum with both mallets */
+.char[data-char="okto"].drum .arm-tap {
+  animation: okto-tap 0.3s ease-in-out 5;
+}
+.char[data-char="okto"].drum .arm-beat {
+  animation: okto-beat 0.3s ease-in-out -0.15s 5;
+}
+.char[data-char="okto"].is-talking .arm-l {
+  animation: arm-sway 0.9s ease-in-out infinite;
+}
+@keyframes arm-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes okto-wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  18%,
+  50%,
+  82% {
+    transform: rotate(24deg);
+  }
+  34%,
+  66% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes okto-tap {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes okto-beat {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(38deg);
+  }
+}
+
+/* Gigi */
+.char[data-char="gigi"] .rig-body {
+  transform-origin: 0px -40px;
+  animation-duration: 4.6s;
+  animation-delay: -2.4s;
+}
+.char[data-char="gigi"] .rig-head {
+  transform-origin: -2px -404px;
+  animation-duration: 6.1s;
+  animation-delay: -1.5s;
+}
+.char[data-char="gigi"] .tail {
+  transform-origin: -52px -46px;
+  animation: tail 3.6s ease-in-out infinite;
+}
+.char[data-char="gigi"] .arm-l {
+  transform-origin: -52px -178px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="gigi"] .arm-can {
+  transform-origin: 52px -178px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="gigi"].wave .arm-l {
+  animation: flora-wave 1.6s ease-in-out;
+}
+.char[data-char="gigi"].cheer .arm-l {
+  transform: rotate(118deg);
+}
+.char[data-char="gigi"].cheer .arm-can {
+  transform: rotate(-24deg);
+}
+.char[data-char="gigi"] .drops {
+  opacity: 0;
+}
+/* she waters whatever grows beside her */
+.char[data-char="gigi"].water .arm-can {
+  animation: gigi-pour 1.8s ease-in-out;
+}
+.char[data-char="gigi"].water .drops path {
+  animation: gigi-drop 0.6s linear 0.4s 2;
+}
+.char[data-char="gigi"].water .drops {
+  opacity: 1;
+}
+.char[data-char="gigi"].water .drops path:nth-child(2) {
+  animation-delay: 0.55s;
+}
+.char[data-char="gigi"].water .drops path:nth-child(3) {
+  animation-delay: 0.7s;
+}
+@keyframes gigi-pour {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  22%,
+  80% {
+    transform: rotate(17deg);
+  }
+}
+@keyframes gigi-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+}
+
+/* Hugo */
+.char[data-char="hugo"] .rig-hop {
+  transform-origin: 0px -104px;
+}
+.char[data-char="hugo"] .rig-body {
+  transform-origin: 0px -110px;
+  animation-duration: 3.4s;
+  animation-delay: -1.9s;
+}
+.char[data-char="hugo"] .rig-head {
+  transform-origin: 0px -244px;
+  animation-duration: 5.4s;
+  animation-delay: -3.1s;
+}
+.char[data-char="hugo"] .arm-l {
+  transform-origin: -62px -216px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="hugo"] .arm-clip {
+  transform-origin: 62px -216px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="hugo"].wave .arm-l {
+  animation: flora-wave 1.5s ease-in-out;
+}
+.char[data-char="hugo"].cheer .arm-l {
+  transform: rotate(118deg);
+}
+.char[data-char="hugo"].cheer .arm-clip {
+  transform: rotate(-14deg);
+}
+.char[data-char="hugo"] .tick-mark {
+  opacity: 0;
+}
+/* another entry on the list is done */
+.char[data-char="hugo"].tick .arm-clip {
+  animation: hugo-list 1.6s ease-in-out;
+}
+.char[data-char="hugo"].tick .rig-head {
+  animation: hugo-read 1.6s ease-in-out;
+}
+.char[data-char="hugo"].tick .tick-mark {
+  animation: hugo-tick 1.6s ease-in-out;
+}
+@keyframes hugo-list {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20%,
+  82% {
+    transform: rotate(-12deg) translateY(-6px);
+  }
+}
+@keyframes hugo-read {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20%,
+  50% {
+    transform: rotate(5deg) translateY(3px);
+  }
+  62% {
+    transform: rotate(5deg) translateY(8px);
+  }
+  74%,
+  82% {
+    transform: rotate(5deg) translateY(3px);
+  }
+}
+@keyframes hugo-tick {
+  0%,
+  48% {
+    opacity: 0;
+  }
+  60%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* static copies of the heads, used as small pictures in the history */
 .char.still,
 .char.still * {

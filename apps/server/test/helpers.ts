@@ -15,6 +15,11 @@ export const ORIGIN = 'http://localhost:8080';
 export const CONTENT_DIR = resolve(import.meta.dirname, '../../../content');
 export const MINUTE = 60_000;
 
+/** The characters that ship, in the order of the picture board, without the ones named. */
+export function shipped(...without: string[]): string[] {
+  return [...loadContent(CONTENT_DIR).personas.keys()].filter((id) => !without.includes(id));
+}
+
 /** The shipped content with only the named quests, so that a test knows which one is drawn. */
 export function onlyQuests(...ids: string[]): Content {
   const content = loadContent(CONTENT_DIR);

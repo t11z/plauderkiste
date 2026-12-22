@@ -10,7 +10,7 @@ import {
   TYPING_SPAN,
 } from '../src/engine/room.ts';
 import * as rooms from '../src/room-store.ts';
-import { answer, type Harness, harness, listener } from './helpers.ts';
+import { answer, type Harness, harness, listener, shipped } from './helpers.ts';
 
 let h: Harness;
 afterEach(async () => {
@@ -510,7 +510,7 @@ describe('place and cast', () => {
       'garden',
     ]);
     expect(board?.places.map((place) => place.open)).toEqual([true, true, true, true, false, false, false, false]);
-    expect(board?.characters.map((character) => character.id)).toEqual(['bolle', 'pixel', 'flora', 'knurr', 'mimi']);
+    expect(board?.characters.map((character) => character.id)).toEqual(shipped());
 
     expect(room.board(true)).toBe(true);
     expect(room.snapshot().board?.fresh).toBe(false);
@@ -715,12 +715,7 @@ describe('place and cast', () => {
     expect(device.of('stage')).toHaveLength(0);
     expect(h.llm.calls).toHaveLength(1);
     expect(rooms.getRoomSetup(h.db, child.id).backdrop).toBeNull();
-    expect(room.snapshot().board?.characters.map((character) => character.id)).toEqual([
-      'bolle',
-      'pixel',
-      'flora',
-      'mimi',
-    ]);
+    expect(room.snapshot().board?.characters.map((character) => character.id)).toEqual(shipped('knurr'));
   });
 
   it('shows nothing new behind the open picture board', async () => {
@@ -760,7 +755,7 @@ describe('place and cast', () => {
     h.app.rooms.restage(child.id);
     const stage = device.of('stage').at(-1);
     expect(stage?.cast.map((character) => character.id)).toEqual(['bolle', 'pixel', 'knurr', 'mimi']);
-    expect(stage?.board?.characters.map((character) => character.id)).toEqual(['bolle', 'pixel', 'knurr', 'mimi']);
+    expect(stage?.board?.characters.map((character) => character.id)).toEqual(shipped('flora'));
     await h.clock.advance(20_000);
     expect(device.lines()).toEqual(['bolle: Hallo Kim!']);
     expect(device.phases().at(-1)).toBe('waiting');
@@ -808,7 +803,7 @@ describe('place and cast', () => {
         .of('stage')
         .at(-1)
         ?.board?.characters.map((character) => character.id),
-    ).toEqual(['bolle', 'pixel', 'knurr', 'mimi']);
+    ).toEqual(shipped('flora'));
     // The scene that was playing goes on.
     await h.clock.advance(20_000);
     expect(device.lines().at(-1)).toBe('mimi: Zweiter Satz.');

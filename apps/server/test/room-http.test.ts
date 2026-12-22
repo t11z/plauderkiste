@@ -5,7 +5,7 @@ import { IDLE_AFTER } from '../src/engine/room.ts';
 import * as memories from '../src/memory-store.ts';
 import * as rooms from '../src/room-store.ts';
 import * as typing from '../src/typing-store.ts';
-import { answer, type Harness, harness, MINUTE, typed } from './helpers.ts';
+import { answer, type Harness, harness, MINUTE, shipped, typed } from './helpers.ts';
 
 let h: Harness;
 const streams: Array<{ close(): void }> = [];
@@ -115,7 +115,7 @@ describe('room access', () => {
     });
     // Before the first visit there is the box room, the starter cast and no signpost.
     expect(room.place).toEqual({ id: 'box-room', name: 'Kistenzimmer', art: 'box-room', price: 0, open: true });
-    expect(room.characters).toHaveLength(5);
+    expect(room.characters).toHaveLength(shipped().length);
     expect(room.board).toBeNull();
     expect(h.llm.calls).toHaveLength(0);
     expect(h.app.rooms.find(child.id)).toBeNull();
@@ -473,7 +473,8 @@ describe('characters the parents exclude', () => {
     expect((await exclude(child.id, device, ['pixel'])).statusCode).toBe(401);
     expect((await exclude('unknown', parent, ['pixel'])).statusCode).toBe(404);
     expect((await exclude(child.id, parent, 'pixel')).statusCode).toBe(400);
-    for (const list of [['pixel', 'mimi', 'bolle'], ['ghost'], ['pixel', 'pixel']]) {
+    // Two would be left: one fewer than a room needs.
+    for (const list of [shipped().slice(2), ['ghost'], ['pixel', 'pixel']]) {
       const response = await exclude(child.id, parent, list);
       expect(response.statusCode, list.join()).toBe(409);
       expect(response.json().error).toBe('too_few_characters');
@@ -513,7 +514,7 @@ describe('characters the parents exclude', () => {
     await stream.until(() => stream.of('stage').length === 1);
     const [stage] = stream.of('stage');
     expect(stage?.cast.map((character) => character.id)).toEqual(['mimi', 'flora', 'bolle']);
-    expect(stage?.board?.characters.map((character) => character.id)).toEqual(['bolle', 'pixel', 'flora', 'mimi']);
+    expect(stage?.board?.characters.map((character) => character.id)).toEqual(shipped('knurr'));
     // Excluding calls no model and plays no scene.
     await h.clock.advance(1000);
     expect(h.llm.calls).toHaveLength(1);

@@ -15,7 +15,7 @@ The backdrops were designed in German, the first test language. The German name 
 
 ## The eight backdrops
 
-The first four ship with phase 3 and are free. The other four ship in phase 6 and cost stars: the child opens them on the picture board (specification, sections 4.8 and 8.4). Most of their hosts are among the fifteen further characters, which follow later in the same phase.
+The first four ship with phase 3 and are free. The other four ship in phase 6 and cost stars: the child opens them on the picture board (specification, sections 4.8 and 8.4). Their hosts are Pixel, Mimi, Luna and Gigi.
 
 | No. | Identifier | Name (German) | The place | At home, in this order | Price |
 |---|---|---|---|---|---|
@@ -28,7 +28,7 @@ The first four ship with phase 3 and are free. The other four ship in phase 6 an
 | 7 | `observatory` | Observatory (Sternwarte) | A round room under a dome: a big telescope, star charts on the wall, a model of the planets, a desk with the logbook. It follows the clock: the dome is closed by day and stands open after dusk. | Luna, Sputnik | 40 stars |
 | 8 | `garden` | Garden (Garten) | A garden behind a wooden fence: beds with young plants, a small greenhouse, a pond with water lilies, an apple tree and a letterbox at the gate. | Gigi, Nimbi, Piko, Quibbel | 40 stars |
 
-Every character is at home somewhere: two in the bakery, three each in the tree house, on the cutter, in the workshop and in the reading corner, two in the observatory, four in the garden. The starter cast has three hosts among the free places (Bolle, Flora, Cap'n Knurr). Pixel and Mimi are at home in places that cost stars. As long as the further characters have not shipped, they host there alone, and in the observatory and the garden anyone greets.
+Every character is at home somewhere: two in the bakery, three each in the tree house, on the cutter, in the workshop and in the reading corner, two in the observatory, four in the garden. The starter cast has three hosts among the free places (Bolle, Flora, Cap'n Knurr). Pixel and Mimi are at home in places that cost stars. A character that has not shipped yet is never in the room, so it never hosts: the first of the list who is there does.
 
 ## What each place brings
 

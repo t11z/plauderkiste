@@ -454,12 +454,17 @@ test('the child moves into the bakery with a cast of its own, without the charac
   // The parents take one character out. They give no reason, and at least three stay allowed.
   await kim.getByRole('button', { name: 'Characters' }).click();
   await expect(heading(parent, 'Characters for Kim')).toBeVisible();
-  await expect(children.getByText('5 of 5 allowed')).toBeVisible();
+  // All characters that ship are allowed at first: the five that start and five further ones.
+  await expect(children.getByText('10 of 10 allowed')).toBeVisible();
   await children.getByRole('checkbox', { name: /Mimi/ }).uncheck();
-  await expect(children.getByText('4 of 5 allowed')).toBeVisible();
-  await children.getByRole('checkbox', { name: /Flora/ }).uncheck();
+  await expect(children.getByText('9 of 10 allowed')).toBeVisible();
+  // With seven taken out three are left, and none of those three can be taken out.
+  const more = [/Flora/, /Luna/, /Zipp/, /Okto/, /Gigi/, /Hugo/];
+  for (const name of more) await children.getByRole('checkbox', { name }).uncheck();
+  await expect(children.getByText('3 of 10 allowed')).toBeVisible();
   await expect(children.getByRole('checkbox', { name: /Bolle/ })).toBeDisabled();
-  await children.getByRole('checkbox', { name: /Flora/ }).check();
+  for (const name of more) await children.getByRole('checkbox', { name }).check();
+  await expect(children.getByText('9 of 10 allowed')).toBeVisible();
   await button(parent, 'Save').click();
   await expect(kim).toContainText("In the room: Bolle, Pixel, Flora, Cap'n Knurr. Place: Box room.");
 

@@ -2,7 +2,7 @@
 
 Part of the [specification](../SPECIFICATION.md), sections 6 and 15.2. The application ships with 20 characters. The child puts three to seven of them into the room, and parents can exclude characters (specification, section 6.1). The first five are the starter cast of a new child profile. Where each character is at home is listed in Appendix E.
 
-Personality, quirk and quest preference are agreed. The column "Signature look" is a proposal for the drawing and becomes final with the style sample. Gender means the grammatical gender of the character: f female, m male, n neutral. Neutral characters are referred to by name, without pronouns.
+Personality, quirk and quest preference are agreed. Numbers 1 to 10 ship, and for them the column "Signature look" says what is drawn. For numbers 11 to 20, which follow in phase 6, it is a proposal. Gender means the grammatical gender of the character: f female, m male, n neutral. Neutral characters are referred to by name, without pronouns.
 
 Names stay the same in all eight languages. Titles, quirks and example sentences are written per language: the seafarer is "Käpt'n Knurr" in German and "Cap'n Knurr" in English, and Pixel's "Piep!" becomes "Beep!".
 
@@ -20,11 +20,11 @@ Names stay the same in all eight languages. Titles, quirks and example sentences
 
 | No. | Name | Species and role | Gender | Personality | Quirk | Suits | Signature look |
 |---|---|---|---|---|---|---|---|
-| 6 | Luna | owl, stargazer | f | calm and thoughtful | asks big questions | dreams and wonder | round glasses, ear tufts, star chart, small telescope |
-| 7 | Zipp | squirrel, sports nut | m | fast and enthusiastic | speaks in short exclamations | sport and rules of games | headband, trainers, whistle, enormous tail |
-| 8 | Okto | octopus, paints and makes music | n | raves about colours and sounds | does eight things at once | inventing | beret, brushes and mallets in the arms, paint splashes |
-| 9 | Gigi | giraffe, gardener | f | patient, sees everything from above | loves plants and knows their names | describing | straw hat, watering can, flower behind the ear, bends into the picture from above |
-| 10 | Hugo | hamster, collector | m | collects things and words | keeps lists about everything | packing my suitcase, plan a party | full cheeks, waistcoat with many pockets, clipboard |
+| 6 | Luna | owl, stargazer | f | calm and thoughtful | asks big questions | dreams and wonder | round glasses, ear tufts, rolled star chart under one wing, small telescope on a tripod beside her |
+| 7 | Zipp | squirrel, sports nut | m | fast and enthusiastic | speaks in short exclamations | sport and rules of games | headband with fluttering ends, trainers, whistle on a cord, enormous tail |
+| 8 | Okto | octopus, paints and makes music | n | raves about colours and sounds | does eight things at once | inventing | beret, brush, palette and two mallets in the arms, a paint splash, stands on a drum |
+| 9 | Gigi | giraffe, gardener | f | patient, sees everything from above | loves plants and knows their names | describing | straw hat, watering can, flower behind the ear, gardener's apron; sits, with the long neck in a bow |
+| 10 | Hugo | hamster, collector | m | collects things and words | keeps lists about everything | packing my suitcase, plan a party | full cheeks, waistcoat with many pockets, clipboard, pencil behind the ear, stands on a small chest of drawers |
 | 11 | Suri | meerkat, detective | f | watchful | finds everything "suspicious" | riddles | flat cap, turned-up collar, torch, stands bolt upright |
 | 12 | Bodo | beaver, builder | m | does everything step by step | always has a plan | instructions | hard hat, folding rule, pencil behind the ear, broad tail |
 | 13 | Nimbi | sheep, poet | f | dreamy | keeps slipping into rhyme | rhyme time | wool like a cloud, flower wreath, quill |
@@ -60,6 +60,11 @@ Each character has a voice profile for the babble voice produced in the browser:
 | Flora | 350 Hz | 1.15 | bright |
 | Cap'n Knurr | 185 Hz | 0.95 | gruff |
 | Mimi | 520 Hz | 0.8 | soft |
+| Luna | 262 Hz | 0.82 | round |
+| Zipp | 440 Hz | 1.3 | bright |
+| Okto | 330 Hz | 1.05 | round |
+| Gigi | 300 Hz | 0.85 | soft |
+| Hugo | 220 Hz | 1 | warm |
 
 The five characters of the starter cast additionally get six recorded sounds each: greeting, laughing, amazement, thinking, cheering, comforting (specification, section 15.4). Bolle, Pixel and Flora have theirs. The voices of Cap'n Knurr and Mimi are not chosen yet.
 

@@ -1,9 +1,14 @@
 import bolle from './art/bolle.svg?raw';
 import defs from './art/defs.svg?raw';
 import flora from './art/flora.svg?raw';
+import gigi from './art/gigi.svg?raw';
+import hugo from './art/hugo.svg?raw';
 import knurr from './art/knurr.svg?raw';
+import luna from './art/luna.svg?raw';
 import mimi from './art/mimi.svg?raw';
+import okto from './art/okto.svg?raw';
 import pixel from './art/pixel.svg?raw';
+import zipp from './art/zipp.svg?raw';
 
 /**
  * The drawings. Each character is an SVG rig with movable parts: the files under art/ are the
@@ -78,6 +83,56 @@ const RIGS: Record<string, Rig> = {
     portrait: '-145 -440 290 290',
     reach: 130,
     habit: { name: 'shy', ms: 1600 },
+  },
+  luna: {
+    markup: luna,
+    color: '#34489C',
+    top: 488,
+    crowned: 538,
+    face: 330,
+    portrait: '-185 -492 310 310',
+    reach: 190,
+    habit: { name: 'gaze', ms: 1900 },
+  },
+  zipp: {
+    markup: zipp,
+    color: '#2F8A3C',
+    top: 480,
+    crowned: 486,
+    face: 320,
+    portrait: '-180 -470 280 280',
+    reach: 200,
+    habit: { name: 'jog', ms: 1400 },
+  },
+  okto: {
+    markup: okto,
+    color: '#C23A8E',
+    top: 484,
+    crowned: 540,
+    face: 260,
+    portrait: '-150 -470 300 300',
+    reach: 190,
+    habit: { name: 'drum', ms: 1500 },
+  },
+  gigi: {
+    markup: gigi,
+    color: '#94700A',
+    top: 574,
+    crowned: 664,
+    face: 460,
+    portrait: '-140 -600 280 280',
+    reach: 170,
+    habit: { name: 'water', ms: 1800 },
+  },
+  hugo: {
+    markup: hugo,
+    color: '#1E78B4',
+    top: 420,
+    crowned: 480,
+    face: 320,
+    portrait: '-150 -440 300 300',
+    reach: 140,
+    habit: { name: 'tick', ms: 1600 },
   },
 };
 
