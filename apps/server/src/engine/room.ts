@@ -64,7 +64,7 @@ export const MAX_SHOP_SCENES = 2;
  * A child that comes straight back waits at most this long for the digest of the visit before.
  * After that the characters greet without it, and the memory catches up for the next visit.
  */
-export const MEMORY_WAIT = 8_000;
+export const MEMORY_WAIT = 12_000;
 /**
  * This long before the day's time runs out the director is told, and the characters begin to say
  * goodbye (section 4.6).

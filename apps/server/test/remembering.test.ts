@@ -1,5 +1,6 @@
 import type { Child, Scene } from '@plauderkiste/shared';
 import { afterEach, describe, expect, it } from 'vitest';
+import { DIGEST_MAX_OUTPUT_TOKENS, DIGEST_TIMEOUT } from '../src/engine/digest.ts';
 import type { SessionDigest } from '../src/engine/memory.ts';
 import { MEMORY_WAIT, type Room } from '../src/engine/room.ts';
 import type { ObjectResult } from '../src/llm/types.ts';
@@ -101,6 +102,9 @@ describe('the digest at the end of a session', () => {
     expect(request?.prompt).toContain('Pixel: Piep!');
     // The digest is not the director: it thinks as much as the provider lets it by default.
     expect(request?.reasoning).toBeUndefined();
+    // Thinking counts as output, so it has more room than a scene, and the time to use it.
+    expect(request?.maxOutputTokens).toBe(DIGEST_MAX_OUTPUT_TOKENS);
+    expect(request?.timeoutMs).toBe(DIGEST_TIMEOUT);
 
     const memory = memories.loadMemory(h.db, child.id, h.clock.now);
     expect(memory.facts.map((fact) => fact.text)).toEqual(['Hat einen Hund namens Bello.']);
@@ -425,7 +429,7 @@ describe('a child that comes straight back', () => {
     expect(h.llm.calls).toHaveLength(4);
   });
 
-  it('waits eight seconds at most and is greeted without the newest visit then', async () => {
+  it('waits twelve seconds at most and is greeted without the newest visit then', async () => {
     const { child, digest, device } = await leftWhileDigesting();
     await h.clock.advance(MEMORY_WAIT - 1);
     expect(h.llm.calls).toHaveLength(3);
