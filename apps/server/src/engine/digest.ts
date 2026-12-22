@@ -29,9 +29,22 @@ export type DigesterDeps = {
   onDigest?: (outcome: DigestOutcome) => void;
 };
 
+/**
+ * The digest thinks about what is delicate before it writes, and a long visit leaves more to think
+ * about. At the limit of a scene (2000) one of five German digests of a short visit was cut off, and
+ * half a digest is none: the next visit began without the memory of the last one.
+ */
+export const DIGEST_MAX_OUTPUT_TOKENS = 6_000;
+/** Time to write that much with a slow model. Nobody waits for it: a child that comes back is greeted earlier. */
+export const DIGEST_TIMEOUT = 120_000;
+
 export type DigestOutcome = {
   sessionId: string;
   ms: number;
+  /** What the provider charged for, thinking included. */
+  outputTokens: number;
+  /** The answer ran into the output limit. */
+  cutOff: boolean;
   /** What the model returned, if it was a digest at all. */
   raw: SessionDigest | null;
   /** What passed the checks, and whether it was stored. */
@@ -128,12 +141,25 @@ export class Digester {
       followUps,
     });
     const schema = digestSchema(castIds);
-    const result = await llm.generate('summary', child.id, { system, prompt, schema, hint });
+    const result = await llm.generate('summary', child.id, {
+      system,
+      prompt,
+      schema,
+      hint,
+      timeoutMs: DIGEST_TIMEOUT,
+      maxOutputTokens: DIGEST_MAX_OUTPUT_TOKENS,
+    });
+    const call = {
+      sessionId: session.id,
+      ms: result.ms,
+      outputTokens: result.usage.outputTokens,
+      cutOff: !result.ok && result.cutOff === true,
+    };
     // The answer is checked here once more: whatever a provider lets through, nothing unparsed is stored.
     const parsed = result.ok ? schema.safeParse(result.object) : null;
     if (!parsed?.success) {
       memories.failDigest(db, session.id, now());
-      this.deps.onDigest?.({ sessionId: session.id, ms: result.ms, raw: null, kept: null, stored: false });
+      this.deps.onDigest?.({ ...call, raw: null, kept: null, stored: false });
       return;
     }
     const kept = cleanDigest(parsed.data, {
@@ -148,6 +174,6 @@ export class Digester {
       kept,
       now(),
     );
-    this.deps.onDigest?.({ sessionId: session.id, ms: result.ms, raw: parsed.data, kept, stored });
+    this.deps.onDigest?.({ ...call, raw: parsed.data, kept, stored });
   }
 }
