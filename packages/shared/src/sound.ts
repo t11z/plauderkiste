@@ -17,19 +17,13 @@ export type Timbre = (typeof TIMBRES)[number];
 /** A character's babble voice: base pitch in hertz, relative pace, timbre. */
 export type Voice = { pitch: number; pace: number; timbre: Timbre };
 
-/** The five vowel colours a babble voice knows. Every vowel of the eight languages folds onto one. */
-export type Vowel = 'a' | 'e' | 'i' | 'o' | 'u';
-
 /** One syllable of a babble voice. Times are milliseconds from the moment the bubble starts to fill. */
 export type BabbleNote = {
   at: number;
   ms: number;
-  /** Pitch at the start and at the end, in hertz. They differ where the voice glides. */
+  /** Pitch at the start and at the end, in hertz: every sound glides a little, most beeps do not. */
   hz: number;
   to: number;
-  vowel: Vowel;
-  /** Loudness relative to the voice's own level: an exclamation is a little louder. */
-  level: number;
 };
 
 /** When each word of a bubble appears, if the whole line takes revealMs. */
@@ -49,124 +43,95 @@ export function wordStarts(
   });
 }
 
-const VOWELS: Record<Vowel, string> = {
-  a: 'aàáâãäåæаяə',
-  e: 'eèéêëęěэеё',
-  i: 'iìíîïıyýÿиый',
-  o: 'oòóôõöøœо',
-  u: 'uùúûüůуюw',
-};
-
-const VOWEL_OF = new Map<string, Vowel>();
-for (const [vowel, letters] of Object.entries(VOWELS) as [Vowel, string][]) {
-  for (const letter of letters) VOWEL_OF.set(letter, vowel);
-}
+/** The vowels of the eight languages. */
+const VOWELS = new Set('aàáâãäåæаяəeèéêëęěэеёiìíîïıyýÿиыoòóôõöøœоuùúûüůую');
 
 /**
- * The syllables of a word, as the vowel each one sounds with. A run of vowels is one syllable, a
- * word without vowels but with letters or digits is one as well, and punctuation alone is none.
- * This is a way to make a voice move with the text and not a hyphenation.
+ * How many syllables a word has. A run of vowels is one, a word without vowels but with letters
+ * or digits is one as well, and punctuation alone is none. This is a way to make a voice move
+ * with the text and not a hyphenation.
  */
-export function syllables(word: string): Vowel[] {
-  const found: Vowel[] = [];
+export function syllables(word: string): number {
+  let count = 0;
   let inRun = false;
   let letters = 0;
   for (const letter of word.toLowerCase()) {
-    const vowel = VOWEL_OF.get(letter);
     if (/[\p{L}\p{N}]/u.test(letter)) letters += 1;
-    if (vowel && !inRun) found.push(vowel);
-    inRun = vowel !== undefined;
+    const vowel = VOWELS.has(letter);
+    if (vowel && !inRun) count += 1;
+    inRun = vowel;
   }
-  if (found.length === 0 && letters > 0) return ['e'];
-  return found;
+  return count === 0 && letters > 0 ? 1 : count;
 }
 
-const SEMITONE = 2 ** (1 / 12);
-/** The small melody a speaking voice moves in, in semitones around its base pitch. */
-const STEPS = [0, 2, -1, 3, 0, -2, 4, 1] as const;
+/**
+ * How a voice moves: the lowest pitch a syllable takes, the span above it, and where the sound
+ * glides to, all as multiples. Bolle's row (warm) and Flora's (bright) are those of the style
+ * sample, and the others are built after them.
+ */
+const MELODY: Record<Exclude<Timbre, 'beep'>, { low: number; span: number; glide: number }> = {
+  warm: { low: 0.86, span: 0.34, glide: 0.9 },
+  bright: { low: 0.9, span: 0.3, glide: 1.16 },
+  gruff: { low: 0.84, span: 0.3, glide: 0.8 },
+  soft: { low: 0.92, span: 0.24, glide: 1.06 },
+  reedy: { low: 0.86, span: 0.38, glide: 1.1 },
+  round: { low: 0.88, span: 0.32, glide: 0.84 },
+};
+/** The last syllable of a question is this much higher. */
+const QUESTION_LIFT = 1.22;
 
 /** The robot's tone set as multiples of its base pitch (Appendix B). */
 export const BEEP_RATIOS = [0.75, 1, 1.25, 1.5, 2] as const;
 /** A beep of the babble voice lasts this long, and this much silence follows at least. */
 export const BEEP_MS = { min: 45, max: 90, gap: 35 } as const;
-/** The room a babbled syllable takes: shorter is a click, longer is a drawl. Divided by the voice's pace. */
-export const SYLLABLE_MS = { min: 60, max: 210 } as const;
+/** A babbled syllable is a short, soft tone. This is its length at pace 1; a slow voice holds it longer. */
+export const SYLLABLE_MS = 102;
+/** More sounds than this are not made for one word, and none closer together than least. */
+const PER_WORD = { most: 4, least: 60 } as const;
 
-/** A number from the letters of a syllable's surroundings, so that the same text always sounds the same. */
+/** A number from the letters of a word and the place of the syllable, so that the same text always sounds the same. */
 function mix(word: string, index: number): number {
   let sum = index * 7;
-  for (const letter of word) sum = (sum * 31 + (letter.codePointAt(0) ?? 0)) % 9973;
+  for (const letter of word) sum = (sum * 31 + (letter.codePointAt(0) ?? 0)) % 997;
   return sum;
 }
 
-type Ending = 'question' | 'exclamation' | 'statement' | 'none';
-
-function endingOf(word: string): Ending {
-  if (/\?["'”“»)]*$/.test(word)) return 'question';
-  if (/![!"'”“»)]*$/.test(word)) return 'exclamation';
-  if (/[.…]["'”“»)]*$/.test(word)) return 'statement';
-  return 'none';
-}
-
 /**
- * What a character's babble voice does while its bubble fills: one sound per syllable, placed
- * inside the time of the word it belongs to. The same text gives the same melody. Nothing of the
- * text can be understood from it.
+ * What a character's babble voice does while its bubble fills: one short sound per syllable,
+ * placed inside the time of the word it belongs to. The same text gives the same melody. Nothing
+ * of the text can be understood from it.
  */
 export function babble(text: string, voice: Voice, level: ReadingLevel, revealMs: number): BabbleNote[] {
   const notes: BabbleNote[] = [];
-  const beep = voice.timbre === 'beep';
   const pace = Math.min(2, Math.max(0.5, voice.pace));
 
   for (const { word, start, ms } of wordStarts(text, level, revealMs)) {
-    const all = syllables(word);
-    if (all.length === 0) continue;
-    const ending = endingOf(word);
-    // A syllable needs a least time to be heard as one. A word that fills too fast for all of its
-    // syllables keeps as many as fit, spread evenly over the word.
-    const least = beep ? BEEP_MS.min + BEEP_MS.gap : SYLLABLE_MS.min;
-    const count = Math.max(1, Math.min(all.length, Math.floor((ms * 0.8) / least)));
-    const vowels = Array.from({ length: count }, (_, index) => all[Math.floor((index * all.length) / count)] ?? 'e');
-    // The syllables share the first four fifths of the word's time, and none takes longer than a
-    // spoken syllable does: what is left is the gap before the next word.
-    const room = Math.min((ms * 0.8) / count, SYLLABLE_MS.max / pace);
+    const least = voice.timbre === 'beep' ? BEEP_MS.min + BEEP_MS.gap : PER_WORD.least;
+    const count = Math.min(syllables(word), PER_WORD.most, Math.max(1, Math.floor(ms / least)));
+    const share = ms / count;
+    // In a word that fills slowly the syllables stay together, and the rest of its time is the pause after it.
+    const step = Math.min(share * 0.62, 150) + share * 0.38;
+    const asks = /\?["'”“»)]*$/.test(word);
+    const ends = /[.!…]["'”“»)]*$/.test(word);
 
-    vowels.forEach((vowel, index) => {
-      const last = index === vowels.length - 1;
+    for (let index = 0; index < count; index += 1) {
+      const last = index === count - 1;
       const seed = mix(word, index);
-      const at = Math.round(start + index * room);
+      const at = Math.round(start + index * step);
 
-      if (beep) {
-        const length = Math.round(Math.min(BEEP_MS.max, Math.max(BEEP_MS.min, room - BEEP_MS.gap)));
+      if (voice.timbre === 'beep') {
+        const length = Math.round(Math.min(BEEP_MS.max, Math.max(BEEP_MS.min, step - BEEP_MS.gap)));
         let ratio: number = BEEP_RATIOS[seed % BEEP_RATIOS.length] ?? 1;
-        let toRatio = ratio;
-        if (last && ending === 'question') {
-          ratio = 1.5;
-          toRatio = 2;
-        } else if (last && ending === 'statement') {
-          ratio = seed % 2 === 0 ? 1 : 0.75;
-          toRatio = ratio;
-        }
-        notes.push({ at, ms: length, hz: voice.pitch * ratio, to: voice.pitch * toRatio, vowel, level: 1 });
-        return;
+        if (last && asks) ratio = 1.5;
+        else if (last && ends) ratio = seed % 3 ? 1 : 0.75;
+        notes.push({ at, ms: length, hz: voice.pitch * ratio, to: voice.pitch * (last && asks ? 2 : ratio) });
+        continue;
       }
 
-      const length = Math.round(Math.max(SYLLABLE_MS.min * 0.8, room * 0.9));
-      let step: number = STEPS[seed % STEPS.length] ?? 0;
-      let glide = 0;
-      let loud = 1;
-      if (ending === 'exclamation') {
-        step += 2;
-        loud = 1.25;
-      }
-      if (last && ending === 'question') glide = 4;
-      else if (last && ending === 'statement') {
-        step = Math.min(step, 0);
-        glide = -3;
-      } else if (last && ending === 'exclamation') glide = -2;
-      const hz = voice.pitch * SEMITONE ** step;
-      notes.push({ at, ms: length, hz, to: hz * SEMITONE ** glide, vowel, level: loud });
-    });
+      const { low, span, glide } = MELODY[voice.timbre];
+      const hz = voice.pitch * (low + ((seed % 100) / 100) * span) * (last && asks ? QUESTION_LIFT : 1);
+      notes.push({ at, ms: Math.floor(Math.min(SYLLABLE_MS / pace, step)), hz, to: hz * glide });
+    }
   }
   return notes;
 }

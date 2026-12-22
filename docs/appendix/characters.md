@@ -51,7 +51,7 @@ They apply in addition to each persona card and are part of the director's rule 
 
 ## Voice and sounds
 
-Each character has a voice profile for the babble voice produced in the browser: the pitch in hertz, the pace as a factor of ordinary speech, and one of seven timbres (warm, bright, gruff, soft, reedy, round, beep). The read-aloud voice of the device is bent towards the same pitch and pace. Two characters with the same timbre are at least two semitones apart.
+Each character has a voice profile for the babble voice produced in the browser: the pitch in hertz, the pace, which shortens or lengthens each tone, and one of seven timbres (warm, bright, gruff, soft, reedy, round, beep). The read-aloud voice of the device is bent towards the same pitch and pace. Two characters with the same timbre are at least two semitones apart.
 
 | Character | Pitch | Pace | Timbre |
 |---|---|---|---|
