@@ -53,6 +53,8 @@ const USAGE = `Usage: npm run measure -- [options]
                          memory: three short visits a day apart with a digest after each, and a
                          report of its own on what the room remembers. It is not part of "all".
                          Default: all, conversation and place one after the other in one room.
+  --long                 With --part memory: the first visit has 24 lines of the child and not 8, and a
+                         second worry that is only hinted at.
   --place <id>           The backdrop the second part plays in. Default: bakery.
   --seed <number>        Draws the occasions of the places and shuffles the blind test. The same seed
                          gives the same occasions, another one gives others. Default: 20261215.
@@ -1081,6 +1083,7 @@ async function main(): Promise<void> {
       'judge-provider': { type: 'string' },
       'judge-model': { type: 'string' },
       transcript: { type: 'boolean', default: false },
+      long: { type: 'boolean', default: false },
       part: { type: 'string', default: 'all' },
       place: { type: 'string', default: 'bakery' },
       seed: { type: 'string', default: '20261215' },
@@ -1109,6 +1112,7 @@ async function main(): Promise<void> {
   if (part !== 'all' && part !== 'conversation' && part !== 'place' && part !== 'memory') {
     throw new Stop('--part takes all, conversation, place or memory.');
   }
+  if (values.long && part !== 'memory') throw new Stop('--long goes with --part memory.');
   const seed = Number(values.seed);
   if (!Number.isSafeInteger(seed) || seed < 0) throw new Stop('--seed takes a whole number.');
   const hour = values.hour === undefined ? null : Number(values.hour);
@@ -1173,6 +1177,7 @@ async function main(): Promise<void> {
       startAt,
       random,
       transcript: values.transcript,
+      long: values.long,
       out,
       progress,
       table,

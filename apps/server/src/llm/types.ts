@@ -40,6 +40,8 @@ export type ObjectRequest<T> = {
   schema: z.ZodType<T>;
   signal?: AbortSignal;
   timeoutMs?: number;
+  /** Where the answer is cut off, thinking included. Left out, it is the limit made for a scene. */
+  maxOutputTokens?: number;
   reasoning?: Reasoning;
   /** Real providers ignore this. It tells the built-in fake which prepared scene or digest is wanted. */
   hint?: SceneHint | DigestHint;
@@ -47,7 +49,8 @@ export type ObjectRequest<T> = {
 
 export type ObjectResult<T> =
   | { ok: true; object: T; usage: TokenUsage; ms: number }
-  | { ok: false; problem: LlmProblem; usage: TokenUsage; ms: number };
+  /** cutOff: the answer ran into the output limit. It is then a "format" problem, because half an object is none. */
+  | { ok: false; problem: LlmProblem; cutOff?: boolean; usage: TokenUsage; ms: number };
 
 /** What a provider needs to be reached. Never leaves the server. */
 export type Access = { apiKey: string | null; baseUrl: string | null };

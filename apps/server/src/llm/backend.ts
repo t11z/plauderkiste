@@ -8,6 +8,7 @@ import {
   generateText,
   type LanguageModel,
   NoObjectGeneratedError,
+  NoOutputGeneratedError,
   Output,
   RetryError,
   type SystemModelMessage,
@@ -34,7 +35,10 @@ import {
 
 const DEFAULT_TIMEOUT = 30_000;
 const LIST_TIMEOUT = 10_000;
-/** Enough for three short bubbles even when a model reasons before it answers. Also a ceiling for cost. */
+/**
+ * Enough for three short bubbles even when a model reasons before it answers. Also a ceiling for cost.
+ * A caller whose answer is longer than a scene names a limit of its own.
+ */
 const MAX_OUTPUT_TOKENS = 2000;
 
 type Options = {
@@ -219,7 +223,7 @@ export function createBackend(options: Options = {}): LlmBackend {
           prompt: request.prompt,
           output: Output.object({ schema: request.schema }),
           abortSignal: request.signal ? AbortSignal.any([request.signal, timeout]) : timeout,
-          maxOutputTokens: MAX_OUTPUT_TOKENS,
+          maxOutputTokens: request.maxOutputTokens ?? MAX_OUTPUT_TOKENS,
           // One repeat for a rate limit or a hiccup. Sampling parameters are left alone: newer models reject them.
           maxRetries: options.retries ?? 1,
           ...reasoning,
@@ -233,18 +237,29 @@ export function createBackend(options: Options = {}): LlmBackend {
           withoutReasoning.add(model);
           return plain;
         });
-        return {
-          ok: true,
-          object: result.output,
-          usage: reportedUsage(result.usage) ?? estimatedUsage(request),
-          ms: Date.now() - started,
-        };
+        const usage = reportedUsage(result.usage) ?? estimatedUsage(request);
+        const ms = Date.now() - started;
+        try {
+          return { ok: true, object: result.output, usage, ms };
+        } catch (error) {
+          // The model stopped before it wrote a word of the answer: it declined, or its thinking used
+          // the limit up. The provider charges for that, so the figures it reported are kept.
+          if (!NoOutputGeneratedError.isInstance(error)) throw error;
+          return { ok: false, problem: 'format', cutOff: result.finishReason === 'length', usage, ms };
+        }
       } catch (error) {
         const ms = Date.now() - started;
         // Our own cancellation is not a failure of the provider.
         if (request.signal?.aborted) return { ok: false, problem: 'aborted', usage: estimatedUsage(request), ms };
-        const usage = NoObjectGeneratedError.isInstance(error) && error.usage ? reportedUsage(error.usage) : null;
-        return { ok: false, problem: classify(error), usage: usage ?? estimatedUsage(request), ms };
+        const answered = NoObjectGeneratedError.isInstance(error) ? error : null;
+        const usage = answered?.usage ? reportedUsage(answered.usage) : null;
+        return {
+          ok: false,
+          problem: classify(error),
+          cutOff: answered?.finishReason === 'length',
+          usage: usage ?? estimatedUsage(request),
+          ms,
+        };
       }
     },
     listModels: (provider, access) => listModels(fetcher ?? fetch, provider, access),

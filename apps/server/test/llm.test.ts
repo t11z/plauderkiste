@@ -541,6 +541,39 @@ describe('requests to the providers', () => {
     expect(noKey).toMatchObject({ ok: false, problem: 'credentials' });
   });
 
+  it('say when the output limit cut the answer off, and count what it cost', async () => {
+    const cutAfter = async (content: unknown[], stopReason = 'max_tokens') => {
+      const { calls, fetcher } = recordingFetch(() => ({
+        body: {
+          id: 'msg_1',
+          type: 'message',
+          role: 'assistant',
+          model: 'claude-haiku-5-5',
+          content,
+          stop_reason: stopReason,
+          stop_sequence: null,
+          usage: { input_tokens: 1200, output_tokens: 6000 },
+        },
+      }));
+      const result = await createBackend({ fetch: fetcher }).generateObject(
+        { provider: 'anthropic', model: 'claude-haiku-5-5' },
+        { apiKey: KEY, baseUrl: null },
+        { ...request(), maxOutputTokens: 6000 },
+      );
+      expect(calls).toHaveLength(1);
+      expect(calls[0]?.body.max_tokens).toBe(6000);
+      return result;
+    };
+    const paid = { outputTokens: 6000, estimated: false };
+    // In the middle of the object, and while the model was still thinking.
+    const half = await cutAfter([{ type: 'text', text: SCENE_JSON.slice(0, 40) }]);
+    expect(half).toMatchObject({ ok: false, problem: 'format', cutOff: true, usage: paid });
+    const thinking = { type: 'thinking', thinking: 'Let me see.', signature: 'sig' };
+    expect(await cutAfter([thinking])).toMatchObject({ ok: false, problem: 'format', cutOff: true, usage: paid });
+    // A model that declines leaves nothing to read either, and was not cut off.
+    expect(await cutAfter([], 'refusal')).toMatchObject({ ok: false, problem: 'format', cutOff: false, usage: paid });
+  });
+
   it('list the models of each provider through its own endpoint', async () => {
     const { calls, fetcher } = recordingFetch((call) => {
       if (call.url.startsWith('https://api.anthropic.com/')) {
