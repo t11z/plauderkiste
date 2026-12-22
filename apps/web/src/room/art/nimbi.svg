@@ -1,0 +1,129 @@
+<!-- Nimbi: sheep and poet with wool like a cloud, a wreath of flowers and a quill. Local origin = between the hooves. -->
+  <ellipse class="floor-shadow" cx="0" cy="-2" rx="100" ry="13"/>
+  <g class="rig-hop">
+    <!-- a tuft of a tail (viewer's left) -->
+    <g class="tail"><circle cx="-88" cy="-80" r="20" fill="#E2D9EC"/><circle cx="-91" cy="-86" r="18" fill="#FFFDF8"/></g>
+
+    <!-- thin legs and small hooves -->
+    <g class="legs">
+      <path d="M-26,-62 L-26,-16" fill="none" stroke="#EBCFB2" stroke-width="16" stroke-linecap="round"/>
+      <path d="M26,-62 L26,-16" fill="none" stroke="#DDBD9E" stroke-width="16" stroke-linecap="round"/>
+      <path d="M-39,-13 Q-26,-22 -13,-13 L-13,-4 Q-26,1 -39,-4 Z" fill="#7A5A4A"/>
+      <path d="M13,-13 Q26,-22 39,-13 L39,-4 Q26,1 13,-4 Z" fill="#6B4D3F"/>
+    </g>
+
+    <g class="rig-body">
+      <!-- wool like a cloud: every puff with its shade behind it -->
+      <ellipse cx="5" cy="-126" rx="82" ry="76" fill="#E2D9EC"/>
+      <g fill="#E2D9EC"><circle cx="-65" cy="-170" r="30"/><circle cx="-81" cy="-128" r="30"/><circle cx="-67" cy="-86" r="30"/><circle cx="-31" cy="-60" r="30"/><circle cx="9" cy="-52" r="30"/><circle cx="49" cy="-60" r="30"/><circle cx="81" cy="-88" r="30"/><circle cx="91" cy="-130" r="30"/><circle cx="73" cy="-172" r="30"/><circle cx="35" cy="-198" r="30"/><circle cx="-7" cy="-202" r="30"/><circle cx="-43" cy="-192" r="28"/></g>
+      <g fill="#FFFDF8"><circle cx="-70" cy="-176" r="30"/><circle cx="-86" cy="-134" r="30"/><circle cx="-72" cy="-92" r="30"/><circle cx="-36" cy="-66" r="30"/><circle cx="4" cy="-58" r="30"/><circle cx="44" cy="-66" r="30"/><circle cx="76" cy="-94" r="30"/><circle cx="86" cy="-136" r="30"/><circle cx="68" cy="-178" r="30"/><circle cx="30" cy="-204" r="30"/><circle cx="-12" cy="-208" r="30"/><circle cx="-48" cy="-198" r="28"/></g>
+      <ellipse cx="0" cy="-132" rx="82" ry="76" fill="#FFFDF8"/>
+      <g fill="none" stroke="#E2D9EC" stroke-width="3.400" stroke-linecap="round">
+        <path d="M-34,-152 q10,-13 23,-2"/><path d="M18,-124 q10,-13 23,-2"/><path d="M-22,-98 q10,-11 21,0"/><path d="M32,-172 q8,-11 19,-2"/><path d="M-58,-124 q8,-10 18,-1"/><path d="M8,-78 q9,-10 19,-1"/>
+      </g>
+      <!-- her newest poem, tucked into the wool -->
+      <g transform="rotate(-12 -58 -96)">
+        <rect x="-78" y="-120" width="38" height="48" rx="3" fill="#FFF8EC"/>
+        <rect x="-78" y="-120" width="38" height="48" rx="3" fill="none" stroke="#E4D6C4" stroke-width="1.400"/>
+        <path d="M-72,-110 l24,0 M-72,-102 l19,0 M-72,-94 l24,0 M-72,-86 l15,0" fill="none" stroke="#B9A48C" stroke-width="2" stroke-linecap="round"/>
+        <path d="M-52,-82 c-2,-4 -8,-2 -6,2 c1,3 4,5 6,7 c2,-2 5,-4 6,-7 c2,-4 -4,-6 -6,-2 Z" fill="#B863B6"/>
+      </g>
+      <circle cx="-50" cy="-64" r="19" fill="#FFFDF8"/>
+    </g>
+
+    <!-- arm with the quill (viewer's right) -->
+    <g class="arm arm-quill">
+      <g transform="translate(89 -150) rotate(22)">
+        <path d="M0,-98 C17,-84 21,-50 13,-22 L0,-12 L-11,-24 C-19,-52 -15,-84 0,-98 Z" fill="#A0479F"/>
+        <path d="M0,-98 C17,-84 21,-50 13,-22 L0,-12 Z" fill="#B863B6"/>
+        <g fill="none" stroke="#7E3580" stroke-width="1.800" stroke-linecap="round" opacity=".8"><path d="M0,-70 l11,-9"/><path d="M0,-52 l13,-9"/><path d="M0,-34 l11,-8"/><path d="M0,-64 l-10,-7"/><path d="M0,-46 l-12,-8"/><path d="M0,-30 l-9,-6"/></g>
+        <path d="M0,-98 L0,16" fill="none" stroke="#FFF3DC" stroke-width="3" stroke-linecap="round"/>
+        <path d="M-2.500,14 L2.500,14 L0,25 Z" fill="#3A2A3A"/>
+      </g>
+      <path d="M62,-188 C76,-178 84,-166 88,-152" fill="none" stroke="#DDBD9E" stroke-width="15" stroke-linecap="round"/>
+      <circle cx="89" cy="-148" r="10" fill="#6B4D3F"/>
+    </g>
+    <!-- the small heart that rises when a rhyme comes to her -->
+    <g transform="translate(134 -262)"><path class="heart" d="M0,-4 C-5,-13 -17,-7 -12,3 C-9,9 -3,13 0,16 C3,13 9,9 12,3 C17,-7 5,-13 0,-4 Z" fill="#B863B6"/></g>
+
+    <!-- head -->
+    <g class="rig-head">
+      <g class="ear ear-l"><path d="M-52,-328 C-80,-342 -110,-326 -116,-302 C-98,-292 -70,-296 -52,-308 Z" fill="#F6E0C8"/><path d="M-62,-322 C-82,-330 -100,-318 -106,-305 C-92,-300 -76,-303 -62,-311 Z" fill="#F4B5B5"/></g>
+      <g class="ear ear-r"><path d="M52,-328 C80,-342 110,-326 116,-302 C98,-292 70,-296 52,-308 Z" fill="#EBCFB2"/><path d="M62,-322 C82,-330 100,-318 106,-305 C92,-300 76,-303 62,-311 Z" fill="#E8A5A5"/></g>
+      <!-- wool on the head -->
+      <g fill="#E2D9EC"><circle cx="-58" cy="-335" r="21"/><circle cx="66" cy="-335" r="21"/><circle cx="-40" cy="-359" r="27"/><circle cx="50" cy="-359" r="27"/><circle cx="-11" cy="-374" r="28"/><circle cx="21" cy="-374" r="28"/></g>
+      <g fill="#FFFDF8"><circle cx="-62" cy="-340" r="21"/><circle cx="62" cy="-340" r="21"/><circle cx="-44" cy="-364" r="27"/><circle cx="46" cy="-364" r="27"/><circle cx="-15" cy="-379" r="28"/><circle cx="17" cy="-379" r="28"/></g>
+      <!-- face -->
+      <path d="M0,-366 C38,-366 62,-340 62,-304 C62,-266 38,-234 0,-234 C-38,-234 -62,-266 -62,-304 C-62,-340 -38,-366 0,-366 Z" fill="#F6E0C8"/>
+      <path d="M0,-366 C38,-366 62,-340 62,-304 C62,-266 38,-234 0,-234 C30,-254 50,-280 50,-306 C50,-336 30,-358 0,-366 Z" fill="#EBCFB2" opacity=".6"/>
+      <ellipse class="blush" cx="-44" cy="-278" rx="12" ry="7.500" fill="#F7A5A5" opacity=".65"/>
+      <ellipse class="blush" cx="44" cy="-278" rx="12" ry="7.500" fill="#F7A5A5" opacity=".65"/>
+
+      <!-- mouth shapes -->
+      <g class="mouth" stroke-linecap="round" stroke-linejoin="round">
+        <path class="mo mo-smile" d="M-12,-266 Q-6,-257 0,-265 Q6,-257 12,-266" fill="none" stroke="#8A5A4A" stroke-width="3.200"/>
+        <g class="mo mo-grin">
+          <path d="M-14,-267 Q0,-263 14,-267 Q11,-250 0,-248 Q-11,-250 -14,-267 Z" fill="#5A2418"/>
+          <path d="M-6,-252 Q0,-258 6,-252 Q3,-249 0,-248 Q-3,-249 -6,-252 Z" fill="#E8868A"/>
+        </g>
+        <ellipse class="mo mo-o" cx="0" cy="-257" rx="6" ry="7.500" fill="#5A2418"/>
+        <path class="mo mo-hm" d="M-8,-259 Q2,-264 11,-257" fill="none" stroke="#8A5A4A" stroke-width="3.200"/>
+        <path class="mo mo-soft" d="M-9,-264 Q0,-257 9,-264" fill="none" stroke="#8A5A4A" stroke-width="3.200"/>
+        <ellipse class="mo mo-a" cx="0" cy="-259" rx="8" ry="5" fill="#5A2418"/>
+        <path class="mo mo-b" d="M-10,-268 Q0,-271 10,-268 Q9,-252 0,-250 Q-9,-252 -10,-268 Z" fill="#5A2418"/>
+      </g>
+      <path d="M0,-274 L0,-267" stroke="#8A5A4A" stroke-width="2.400" stroke-linecap="round"/>
+      <g class="nose">
+        <path d="M-9,-285 Q0,-290 9,-285 Q5,-276 0,-273 Q-5,-276 -9,-285 Z" fill="#E8868A"/>
+        <ellipse cx="-3" cy="-284" rx="3" ry="1.500" fill="#FFFFFF" opacity=".6"/>
+      </g>
+
+      <!-- eyes with long lashes -->
+      <g class="eye eye-l">
+        <ellipse cx="-30" cy="-306" rx="14" ry="17" fill="#FFFFFF"/>
+        <g class="pupil"><circle cx="-30" cy="-304" r="11" fill="#4A3328"/><circle cx="-34" cy="-309" r="4.200" fill="#FFFFFF"/><circle cx="-26" cy="-299" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="-25" cy="-311" r="1.200" fill="#FFFFFF" opacity=".8"/></g>
+        <path class="m m-happy" d="M-47,-292 Q-30,-307 -13,-292 L-13,-284 L-47,-284 Z" fill="#F6E0C8"/>
+        <ellipse class="lid" cx="-30" cy="-306" rx="16" ry="19" fill="#E8C6A8"/>
+        <path d="M-46,-310 Q-32,-327 -14,-314" fill="none" stroke="#4A3328" stroke-width="3.200" stroke-linecap="round"/>
+        <path d="M-45,-313 l-7,-5 M-41,-319 l-5,-7" fill="none" stroke="#4A3328" stroke-width="2.600" stroke-linecap="round"/>
+      </g>
+      <g class="eye eye-r">
+        <ellipse cx="30" cy="-306" rx="14" ry="17" fill="#FFFFFF"/>
+        <g class="pupil"><circle cx="30" cy="-304" r="11" fill="#4A3328"/><circle cx="26" cy="-309" r="4.200" fill="#FFFFFF"/><circle cx="34" cy="-299" r="2" fill="#FFFFFF" opacity=".8"/><circle cx="35" cy="-311" r="1.200" fill="#FFFFFF" opacity=".8"/></g>
+        <path class="m m-happy" d="M13,-292 Q30,-307 47,-292 L47,-284 L13,-284 Z" fill="#F6E0C8"/>
+        <ellipse class="lid" cx="30" cy="-306" rx="16" ry="19" fill="#E8C6A8"/>
+        <path d="M46,-310 Q32,-327 14,-314" fill="none" stroke="#4A3328" stroke-width="3.200" stroke-linecap="round"/>
+        <path d="M45,-313 l7,-5 M41,-319 l5,-7" fill="none" stroke="#4A3328" stroke-width="2.600" stroke-linecap="round"/>
+      </g>
+      <path class="brow brow-l" d="M-44,-334 Q-32,-340 -18,-336" fill="none" stroke="#C9A88A" stroke-width="4.500" stroke-linecap="round"/>
+      <path class="brow brow-r" d="M44,-334 Q32,-340 18,-336" fill="none" stroke="#C9A88A" stroke-width="4.500" stroke-linecap="round"/>
+
+      <!-- a fringe of wool over the forehead -->
+      <g fill="#E2D9EC"><circle cx="-30" cy="-351" r="19"/><circle cx="34" cy="-351" r="19"/><circle cx="2" cy="-357" r="21"/></g>
+      <g fill="#FFFDF8"><circle cx="-32" cy="-355" r="19"/><circle cx="32" cy="-355" r="19"/><circle cx="0" cy="-361" r="21"/></g>
+      <!-- wreath of flowers -->
+      <g class="wreath">
+        <path d="M-62,-360 Q0,-404 62,-360" fill="none" stroke="#5E9E4A" stroke-width="4" stroke-linecap="round"/>
+        <g fill="#6DB356"><ellipse cx="-60" cy="-360" rx="8" ry="4" transform="rotate(-52 -60 -360)"/><ellipse cx="-36" cy="-379" rx="8" ry="4" transform="rotate(-30 -36 -379)"/><ellipse cx="-10" cy="-390" rx="8" ry="4" transform="rotate(-10 -10 -390)"/><ellipse cx="17" cy="-389" rx="8" ry="4" transform="rotate(14 17 -389)"/><ellipse cx="42" cy="-377" rx="8" ry="4" transform="rotate(34 42 -377)"/><ellipse cx="61" cy="-359" rx="8" ry="4" transform="rotate(52 61 -359)"/></g>
+        <g transform="translate(-49 -371)"><g fill="#F28BA8"><circle cx="0" cy="-7" r="5.4"/><circle cx="6.7" cy="-2.2" r="5.4"/><circle cx="4.1" cy="5.7" r="5.4"/><circle cx="-4.1" cy="5.7" r="5.4"/><circle cx="-6.7" cy="-2.2" r="5.4"/></g><circle r="4" fill="#FFD24A"/></g>
+        <g transform="translate(-23 -386)"><g fill="#FFD24A"><circle cx="0" cy="-7" r="5.4"/><circle cx="6.7" cy="-2.2" r="5.4"/><circle cx="4.1" cy="5.7" r="5.4"/><circle cx="-4.1" cy="5.7" r="5.4"/><circle cx="-6.7" cy="-2.2" r="5.4"/></g><circle r="4" fill="#F2992E"/></g>
+        <g transform="translate(3 -392)"><g fill="#B863B6"><circle cx="0" cy="-7" r="5.4"/><circle cx="6.7" cy="-2.2" r="5.4"/><circle cx="4.1" cy="5.7" r="5.4"/><circle cx="-4.1" cy="5.7" r="5.4"/><circle cx="-6.7" cy="-2.2" r="5.4"/></g><circle r="4" fill="#FFD24A"/></g>
+        <g transform="translate(29 -385)"><g fill="#7FA8F0"><circle cx="0" cy="-7" r="5.4"/><circle cx="6.7" cy="-2.2" r="5.4"/><circle cx="4.1" cy="5.7" r="5.4"/><circle cx="-4.1" cy="5.7" r="5.4"/><circle cx="-6.7" cy="-2.2" r="5.4"/></g><circle r="4" fill="#FFD24A"/></g>
+        <g transform="translate(52 -369)"><g fill="#F0705A"><circle cx="0" cy="-7" r="5.4"/><circle cx="6.7" cy="-2.2" r="5.4"/><circle cx="4.1" cy="5.7" r="5.4"/><circle cx="-4.1" cy="5.7" r="5.4"/><circle cx="-6.7" cy="-2.2" r="5.4"/></g><circle r="4" fill="#FFD24A"/></g>
+      </g>
+
+      <!-- where the child can put glasses -->
+      <g class="wear-at" data-at="eyes" transform="translate(0 -305) scale(.6)"></g>
+      <!-- where the child can put something on the head -->
+      <g class="wear-at" data-at="top" transform="translate(0 -402) scale(.7)"></g>
+    </g>
+
+    <!-- waving arm (viewer's left) -->
+    <g class="arm arm-l">
+      <path d="M-62,-188 C-78,-176 -90,-160 -96,-144" fill="none" stroke="#EBCFB2" stroke-width="15" stroke-linecap="round"/>
+      <circle cx="-97" cy="-139" r="10" fill="#7A5A4A"/>
+    </g>
+
+    <!-- where the child can put something round the neck: under the chin, in front of the head -->
+    <g class="wear-at" data-at="neck" transform="translate(0 -232) scale(.6)"></g>
+  </g>

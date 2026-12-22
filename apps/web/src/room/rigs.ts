@@ -1,13 +1,18 @@
+import bodo from './art/bodo.svg?raw';
 import bolle from './art/bolle.svg?raw';
 import defs from './art/defs.svg?raw';
 import flora from './art/flora.svg?raw';
+import funki from './art/funki.svg?raw';
 import gigi from './art/gigi.svg?raw';
 import hugo from './art/hugo.svg?raw';
 import knurr from './art/knurr.svg?raw';
 import luna from './art/luna.svg?raw';
 import mimi from './art/mimi.svg?raw';
+import nimbi from './art/nimbi.svg?raw';
 import okto from './art/okto.svg?raw';
 import pixel from './art/pixel.svg?raw';
+import suri from './art/suri.svg?raw';
+import theo from './art/theo.svg?raw';
 import zipp from './art/zipp.svg?raw';
 
 /**
@@ -133,6 +138,56 @@ const RIGS: Record<string, Rig> = {
     portrait: '-150 -440 300 300',
     reach: 140,
     habit: { name: 'tick', ms: 1600 },
+  },
+  suri: {
+    markup: suri,
+    color: '#5A6475',
+    top: 478,
+    crowned: 558,
+    face: 345,
+    portrait: '-125 -482 250 250',
+    reach: 120,
+    habit: { name: 'search', ms: 1900 },
+  },
+  bodo: {
+    markup: bodo,
+    color: '#0E7F99',
+    top: 464,
+    crowned: 548,
+    face: 310,
+    portrait: '-130 -474 260 260',
+    reach: 150,
+    habit: { name: 'slap', ms: 1500 },
+  },
+  nimbi: {
+    markup: nimbi,
+    color: '#A0479F',
+    top: 408,
+    crowned: 496,
+    face: 300,
+    portrait: '-120 -418 240 240',
+    reach: 130,
+    habit: { name: 'muse', ms: 2000 },
+  },
+  funki: {
+    markup: funki,
+    color: '#467A0E',
+    top: 438,
+    crowned: 496,
+    face: 320,
+    portrait: '-135 -444 270 270',
+    reach: 150,
+    habit: { name: 'sneeze', ms: 1700 },
+  },
+  theo: {
+    markup: theo,
+    color: '#8A2F52',
+    top: 392,
+    crowned: 466,
+    face: 325,
+    portrait: '-110 -402 220 220',
+    reach: 135,
+    habit: { name: 'doze', ms: 2600 },
   },
 };
 

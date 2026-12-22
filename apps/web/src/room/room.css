@@ -1700,6 +1700,494 @@
   }
 }
 
+/* Suri */
+.char[data-char="suri"] .rig-body {
+  transform-origin: 0px -50px;
+  animation-duration: 3.6s;
+  animation-delay: -0.8s;
+}
+.char[data-char="suri"] .rig-head {
+  transform-origin: 0px -270px;
+  animation-duration: 4.7s;
+  animation-delay: -2.2s;
+}
+.char[data-char="suri"] .arm-l {
+  transform-origin: -50px -252px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="suri"] .arm-torch {
+  transform-origin: 50px -252px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="suri"].wave .arm-l {
+  animation: flora-wave 1.5s ease-in-out;
+}
+.char[data-char="suri"].cheer .arm-l {
+  transform: rotate(118deg);
+}
+.char[data-char="suri"].cheer .arm-torch {
+  transform: rotate(-18deg);
+}
+.char[data-char="suri"] .beam,
+.char[data-char="suri"] .beam-spot {
+  opacity: 0;
+}
+/* she lights the floor beside her and looks for a clue */
+.char[data-char="suri"].search .arm-torch {
+  animation: suri-sweep 1.9s ease-in-out;
+}
+.char[data-char="suri"].search .beam {
+  animation: suri-beam 1.9s ease-in-out;
+}
+.char[data-char="suri"].search .beam-spot {
+  animation: suri-spot 1.9s ease-in-out;
+}
+.char[data-char="suri"].search .rig-head {
+  animation: suri-peer 1.9s ease-in-out;
+}
+@keyframes suri-sweep {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  28% {
+    transform: rotate(-7deg);
+  }
+  56% {
+    transform: rotate(5deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes suri-beam {
+  0%,
+  6%,
+  100% {
+    opacity: 0;
+  }
+  14%,
+  88% {
+    opacity: 0.5;
+  }
+}
+@keyframes suri-spot {
+  0%,
+  6%,
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  14% {
+    opacity: 0.6;
+    transform: translateX(0);
+  }
+  28% {
+    opacity: 0.6;
+    transform: translateX(26px);
+  }
+  56% {
+    opacity: 0.6;
+    transform: translateX(-18px);
+  }
+  80%,
+  88% {
+    opacity: 0.6;
+    transform: translateX(14px);
+  }
+}
+@keyframes suri-peer {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  16%,
+  86% {
+    transform: rotate(7deg) translateY(4px);
+  }
+}
+
+/* Bodo */
+.char[data-char="bodo"] .rig-body {
+  transform-origin: 0px -40px;
+  animation-duration: 4.4s;
+  animation-delay: -1.2s;
+}
+.char[data-char="bodo"] .rig-head {
+  transform-origin: 0px -232px;
+  animation-duration: 5.9s;
+  animation-delay: -0.9s;
+}
+.char[data-char="bodo"] .arm-l {
+  transform-origin: -72px -206px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="bodo"] .arm-rule {
+  transform-origin: 72px -206px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="bodo"] .tail {
+  transform-origin: -40px -44px;
+}
+.char[data-char="bodo"].wave .arm-l {
+  animation: flora-wave 1.5s ease-in-out;
+}
+.char[data-char="bodo"].cheer .arm-l {
+  transform: rotate(118deg);
+}
+.char[data-char="bodo"].cheer .arm-rule {
+  transform: rotate(-16deg);
+}
+/* a beaver's tail slaps the floor, twice */
+.char[data-char="bodo"].slap .tail {
+  animation: bodo-slap 1.5s ease-in;
+}
+@keyframes bodo-slap {
+  0%,
+  34%,
+  46%,
+  74%,
+  86%,
+  100% {
+    transform: rotate(0);
+  }
+  22%,
+  62% {
+    transform: rotate(15deg);
+  }
+  40%,
+  80% {
+    transform: rotate(3deg);
+  }
+}
+
+/* Nimbi */
+.char[data-char="nimbi"] .rig-body {
+  transform-origin: 0px -56px;
+  animation-duration: 4.9s;
+  animation-delay: -2.8s;
+}
+.char[data-char="nimbi"] .rig-head {
+  transform-origin: 0px -236px;
+  animation-duration: 6.4s;
+  animation-delay: -1.1s;
+}
+.char[data-char="nimbi"] .arm-l {
+  transform-origin: -62px -188px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="nimbi"] .arm-quill {
+  transform-origin: 62px -188px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="nimbi"].wave .arm-l {
+  animation: flora-wave 1.6s ease-in-out;
+}
+.char[data-char="nimbi"].cheer .arm-l {
+  transform: rotate(118deg);
+}
+.char[data-char="nimbi"].cheer .arm-quill {
+  transform: rotate(-20deg);
+}
+.char[data-char="nimbi"] .heart {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* a rhyme comes to her: she looks up, the quill rises and a small heart with it */
+.char[data-char="nimbi"].muse {
+  --gx: 3px;
+  --gy: -6px;
+}
+.char[data-char="nimbi"].muse .arm-quill {
+  animation: nimbi-quill 2s ease-in-out;
+}
+.char[data-char="nimbi"].muse .rig-head {
+  animation: nimbi-dream 2s ease-in-out;
+}
+.char[data-char="nimbi"].muse .heart {
+  animation: nimbi-heart 2s ease-out;
+}
+@keyframes nimbi-quill {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25%,
+  80% {
+    transform: rotate(-14deg);
+  }
+}
+@keyframes nimbi-dream {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25%,
+  80% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes nimbi-heart {
+  0%,
+  28% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.4);
+  }
+  44% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(-30px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-46px) scale(0.9);
+  }
+}
+
+/* Funki */
+.char[data-char="funki"] .rig-body {
+  transform-origin: 0px -40px;
+  animation-duration: 3.2s;
+  animation-delay: -0.6s;
+}
+.char[data-char="funki"] .rig-head {
+  transform-origin: 0px -240px;
+  animation-duration: 4.4s;
+  animation-delay: -2.7s;
+}
+.char[data-char="funki"] .tail {
+  transform-origin: -46px -58px;
+  animation: tail 2.8s ease-in-out infinite;
+}
+.char[data-char="funki"] .wing-l {
+  transform-origin: -62px -198px;
+  animation: funki-flap-l 2.4s ease-in-out infinite;
+}
+.char[data-char="funki"] .wing-r {
+  transform-origin: 62px -198px;
+  animation: funki-flap-r 2.4s ease-in-out infinite;
+}
+.char[data-char="funki"] .arm-l {
+  transform-origin: -74px -190px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="funki"] .arm-r {
+  transform-origin: 74px -190px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.char[data-char="funki"].wave .arm-l {
+  animation: flora-wave 1.4s ease-in-out;
+}
+/* both arms go up, and the wings try their best */
+.char[data-char="funki"].cheer .arm-l {
+  transform: rotate(118deg);
+}
+.char[data-char="funki"].cheer .arm-r {
+  transform: rotate(-118deg);
+}
+.char[data-char="funki"].cheer .wing,
+.char[data-char="funki"].sneeze .wing {
+  animation-duration: 0.28s;
+}
+.char[data-char="funki"] .sparks,
+.char[data-char="funki"] .puff {
+  opacity: 0;
+}
+.char[data-char="funki"] .sparks {
+  transform-origin: 0px -290px;
+}
+/* a sneeze: the head goes back, then forward, and sparks fly */
+.char[data-char="funki"].sneeze .rig-head {
+  animation: funki-sneeze 1.7s ease-in-out;
+}
+.char[data-char="funki"].sneeze .lid {
+  animation: funki-squint 1.7s linear;
+}
+.char[data-char="funki"].sneeze .sparks {
+  animation: funki-sparks 1.7s ease-out;
+}
+.char[data-char="funki"].sneeze .puff {
+  animation: funki-puff 1.7s ease-out;
+}
+@keyframes funki-flap-l {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(13deg);
+  }
+}
+@keyframes funki-flap-r {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(-13deg);
+  }
+}
+@keyframes funki-sneeze {
+  0%,
+  62%,
+  100% {
+    transform: rotate(0);
+  }
+  14%,
+  30% {
+    transform: rotate(-7deg) translateY(-7px);
+  }
+  40% {
+    transform: rotate(5deg) translateY(8px);
+  }
+}
+@keyframes funki-squint {
+  0%,
+  12%,
+  56%,
+  100% {
+    transform: scaleY(0);
+  }
+  20%,
+  48% {
+    transform: scaleY(1);
+  }
+}
+@keyframes funki-sparks {
+  0%,
+  37% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+@keyframes funki-puff {
+  0%,
+  44% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  54% {
+    opacity: 0.9;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-44px);
+  }
+}
+
+/* Theo: everything a little slower */
+.char[data-char="theo"] .rig-body {
+  transform-origin: 0px -40px;
+  animation-duration: 6.2s;
+  animation-delay: -2s;
+}
+.char[data-char="theo"] .rig-head {
+  transform-origin: 0px -224px;
+  animation-duration: 7.6s;
+  animation-delay: -3.3s;
+}
+.char[data-char="theo"] .arm-l {
+  transform-origin: -80px -192px;
+  transition: transform 0.7s ease-in-out;
+}
+.char[data-char="theo"] .arm-book {
+  transform-origin: 80px -192px;
+  transition: transform 0.7s ease-in-out;
+}
+.char[data-char="theo"].wave .arm-l {
+  animation: flora-wave 1.7s ease-in-out;
+}
+.char[data-char="theo"].cheer .arm-l {
+  transform: rotate(108deg);
+}
+.char[data-char="theo"].cheer .arm-book {
+  transform: rotate(-8deg);
+}
+/* glasses from the shop take the place of his own */
+.char[data-char="theo"]:has(.wear-at[data-at="eyes"] > *) .own-glasses {
+  display: none;
+}
+.char[data-char="theo"] .zz {
+  opacity: 0;
+}
+/* he nods off for a moment and starts awake */
+.char[data-char="theo"].doze .rig-head {
+  animation: theo-nod 2.6s ease-in-out;
+}
+.char[data-char="theo"].doze .lid {
+  animation: theo-lids 2.6s linear;
+}
+.char[data-char="theo"].doze .zz {
+  animation: theo-zz 2.6s ease-out;
+}
+.char[data-char="theo"].doze .zz-2 {
+  animation-delay: 0.3s;
+}
+@keyframes theo-nod {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  36% {
+    transform: rotate(6deg) translateY(9px);
+  }
+  70% {
+    transform: rotate(8deg) translateY(14px);
+  }
+  78% {
+    transform: rotate(-3deg) translateY(-3px);
+  }
+}
+@keyframes theo-lids {
+  0%,
+  8%,
+  80%,
+  100% {
+    transform: scaleY(0);
+  }
+  30%,
+  72% {
+    transform: scaleY(1);
+  }
+}
+@keyframes theo-zz {
+  0%,
+  34% {
+    opacity: 0;
+    transform: translate(0, 8px);
+  }
+  44% {
+    opacity: 0.95;
+    transform: translate(0, 0);
+  }
+  62% {
+    opacity: 0.95;
+    transform: translate(6px, -12px);
+  }
+  72%,
+  100% {
+    opacity: 0;
+    transform: translate(10px, -20px);
+  }
+}
+
 /* static copies of the heads, used as small pictures in the history */
 .char.still,
 .char.still * {
@@ -2624,6 +3112,9 @@
   font: 400 14px / 1.2 var(--font-body);
   color: var(--ink-soft);
   text-align: center;
+  /* A long word of a role, such as the German for storyteller, breaks inside its card on a phone. */
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 /* The door stays in view however long the board is. */
