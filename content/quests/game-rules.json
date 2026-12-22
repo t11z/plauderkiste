@@ -23,6 +23,21 @@
       "name": "Règles du jeu",
       "offer": "Quel est ton jeu préféré\u00a0? J’aimerais apprendre comment on y joue.",
       "direction": "L’enfant explique son jeu préféré, auquel on joue dehors, sur un plateau ou sur un écran\u00a0: comment il s’appelle et ce qu’il faut, comment on y joue, et comment on gagne ou quand c’est fini. Les personnages aimeraient y jouer tout de suite et posent des questions sur une règle à la fois."
+    },
+    "es": {
+      "name": "Reglas del juego",
+      "offer": "¿Cuál es tu juego favorito? Me gustaría aprender cómo se juega.",
+      "direction": "El niño o la niña explica su juego favorito, sea al aire libre, de mesa o en una pantalla: cómo se llama y qué se necesita, cómo se juega, y cómo se gana o cuándo termina. A los personajes les gustaría jugarlo enseguida y preguntan por una regla a la vez."
+    },
+    "pt": {
+      "name": "Regras do jogo",
+      "offer": "Qual é o seu jogo favorito? Eu queria aprender como funciona.",
+      "direction": "A criança explica seu jogo favorito, seja ao ar livre, de tabuleiro ou na tela: como se chama e do que se precisa, como se joga, e como se ganha ou quando acaba. Os personagens gostariam de jogar na hora e perguntam por uma regra de cada vez."
+    },
+    "it": {
+      "name": "Regole del gioco",
+      "offer": "Qual è il tuo gioco preferito? Mi piacerebbe imparare come funziona.",
+      "direction": "Il bambino o la bambina spiega il suo gioco preferito, all’aperto, da tavolo o su uno schermo: come si chiama e che cosa serve, come si gioca, e come si vince o quando finisce. I personaggi vorrebbero giocarci subito e chiedono una regola alla volta."
     }
   }
 }

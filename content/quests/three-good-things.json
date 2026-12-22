@@ -26,6 +26,21 @@
       "name": "Trois bonnes choses",
       "offer": "Avant la fin de la journée\u00a0: on rassemble trois bonnes choses d’aujourd’hui\u00a0?",
       "direction": "L’enfant nomme trois bonnes choses de la journée, une par contribution, grandes ou petites. Les personnages se réjouissent de chacune et ajoutent de temps en temps une bonne chose à eux. Si l’enfant trouve que la journée n’était pas bonne, cela est d’abord pris au sérieux. Une petite bonne chose peut apparaître ensuite, et personne n’insiste."
+    },
+    "es": {
+      "name": "Tres cosas buenas",
+      "offer": "Antes de que termine el día: ¿juntamos tres cosas buenas de hoy?",
+      "direction": "El niño o la niña nombra tres cosas buenas del día, una por aporte, grandes o pequeñas. Los personajes se alegran con cada una y de vez en cuando agregan una cosa buena propia. Si le parece que el día no fue bueno, eso se toma en serio primero. Después puede aparecer una pequeña cosa buena, y nadie insiste."
+    },
+    "pt": {
+      "name": "Três coisas boas",
+      "offer": "Antes de o dia acabar: vamos juntar três coisas boas de hoje?",
+      "direction": "A criança diz três coisas boas do dia, uma por contribuição, grandes ou pequenas. Os personagens ficam contentes com cada uma e de vez em quando acrescentam uma coisa boa deles. Se a criança acha que o dia não foi bom, isso é levado a sério primeiro. Uma pequena coisa boa pode aparecer depois, e ninguém insiste."
+    },
+    "it": {
+      "name": "Tre cose belle",
+      "offer": "Prima che finisca la giornata: raccogliamo tre cose belle di oggi?",
+      "direction": "Il bambino o la bambina nomina tre cose belle della giornata, una per contributo, grandi o piccole. I personaggi sono contenti di ognuna e ogni tanto aggiungono una cosa bella loro. Se trova che la giornata non sia stata bella, questo viene preso sul serio per prima cosa. Una piccola cosa bella può saltare fuori dopo, e nessuno insiste."
     }
   }
 }

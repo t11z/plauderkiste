@@ -26,6 +26,21 @@
       "name": "Attrape-rêves",
       "offer": "Je collectionne les rêves dans un petit bocal. As-tu rêvé de quelque chose cette nuit\u00a0?",
       "direction": "{host} collectionne les rêves. {host} demande ce que l’enfant a rêvé, puis à quoi cela ressemblait ou ce qu’on y ressentait, puis comment cela a continué ou comment cela aurait dû finir. Un enfant qui ne se souvient d’aucun rêve peut en inventer un. Un mauvais rêve est pris au sérieux et consolé, et pas collectionné comme un trésor."
+    },
+    "es": {
+      "name": "Atrapasueños",
+      "offer": "Guardo sueños en un frasquito. ¿Soñaste algo anoche?",
+      "direction": "{host} colecciona sueños. {host} pregunta qué soñó el niño o la niña, luego cómo se veía o cómo se sentía, luego cómo siguió o cómo debería haber terminado. Quien no recuerda ningún sueño puede inventar uno. Un mal sueño se toma en serio y se consuela, y no se colecciona como un tesoro."
+    },
+    "pt": {
+      "name": "Apanhador de sonhos",
+      "offer": "Eu guardo sonhos num potinho. Você sonhou alguma coisa esta noite?",
+      "direction": "{host} coleciona sonhos. {host} pergunta o que a criança sonhou, depois como era ou como ela se sentiu, depois como continuou ou como deveria ter terminado. Uma criança que não se lembra de nenhum sonho pode inventar um. Um sonho ruim é levado a sério e consolado, e não é colecionado como um tesouro."
+    },
+    "it": {
+      "name": "Acchiappasogni",
+      "offer": "Raccolgo i sogni in un barattolino. Stanotte hai sognato qualcosa?",
+      "direction": "{host} colleziona sogni. {host} chiede al bambino o alla bambina che cosa ha sognato, poi com’era o che cosa si provava, poi come è andato avanti o come sarebbe dovuto finire. Chi non ricorda nessun sogno può inventarne uno. Un brutto sogno viene preso sul serio e consolato, e non viene raccolto come un tesoro."
     }
   }
 }

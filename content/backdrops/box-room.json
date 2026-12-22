@@ -9,7 +9,10 @@
   "names": {
     "en": "Box room",
     "de": "Kistenzimmer",
-    "fr": "Chambre dans la caisse"
+    "fr": "Chambre dans la caisse",
+    "es": "Cuarto en la caja",
+    "pt": "Quarto na caixa",
+    "it": "Stanza nella cassa"
   },
   "description": "The inside of a big wooden box: plank walls painted blue, a warm wooden floor, a raspberry-red rug, an arched window with a cactus on the sill, a shelf with a jar and a few books, a floor lamp, a big plant, building blocks, bunting under the ceiling.",
   "occasions": [

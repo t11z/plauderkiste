@@ -141,7 +141,8 @@ export function starsForAmount(chars: number, expect: number, level: number): 1 
 /**
  * Typographic variants of the same key do not count as slips: curly quotes, long dashes, doubled
  * spaces. Nor does the space French sets before a question mark, an exclamation mark, a colon or a
- * semicolon: a child may type it or leave it out.
+ * semicolon, nor the mark Spanish opens a question or an exclamation with: a child may type them
+ * or leave them out, and a keyboard of another country has no key for the opening marks.
  */
 function tidy(text: string): string {
   return text
@@ -149,6 +150,7 @@ function tidy(text: string): string {
     .replace(/[‘’‚`´]/g, "'")
     .replace(/[“”„«»]/g, '"')
     .replace(/[–—]/g, '-')
+    .replace(/[¡¿]/g, '')
     .replace(/\s+/g, ' ')
     .replace(/ (?=[?!:;])/g, '')
     .trim();

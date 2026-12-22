@@ -9,7 +9,10 @@
   "names": {
     "en": "Tree house",
     "de": "Baumhaus",
-    "fr": "Cabane dans l’arbre"
+    "fr": "Cabane dans l’arbre",
+    "es": "Casa del árbol",
+    "pt": "Casa na árvore",
+    "it": "Casa sull’albero"
   },
   "description": "A wooden platform high in an old tree, Flora's research station: a rope ladder, a spyglass, jars with finds, a map pinned to the trunk, a bird's nest on the next branch.",
   "occasions": [

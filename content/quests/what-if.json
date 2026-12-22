@@ -47,6 +47,45 @@
         "Pendant une journée, un bateau t’appartient.",
         "Pendant une journée, il pleut de la limonade."
       ]
+    },
+    "es": {
+      "name": "¿Qué pasaría si?",
+      "offer": "Imagínate esto: {variant} ¿Qué harías primero?",
+      "direction": "Un juego de qué pasaría si sobre esta idea: {variant} El niño o la niña dice qué haría primero, luego qué pasa después, luego cómo termina el día. Los personajes participan con pequeñas ideas propias y nunca dicen que algo es imposible.",
+      "variants": [
+        "Por un día eres invisible.",
+        "Por un día mides lo mismo que una casa.",
+        "Por un día puedes volar.",
+        "Por un día todos los animales pueden hablar.",
+        "Por un día tienes un barco para ti.",
+        "Por un día llueve limonada."
+      ]
+    },
+    "pt": {
+      "name": "E se?",
+      "offer": "Imagine só: {variant} O que você faria primeiro?",
+      "direction": "Um jogo de e se sobre esta ideia: {variant} A criança diz o que faria primeiro, depois o que acontece em seguida, depois como o dia termina. Os personagens entram na brincadeira com pequenas ideias deles e nunca dizem que algo é impossível.",
+      "variants": [
+        "Por um dia você é invisível.",
+        "Por um dia você tem a altura de uma casa.",
+        "Por um dia você pode voar.",
+        "Por um dia todos os bichos sabem falar.",
+        "Por um dia você tem um navio só seu.",
+        "Por um dia chove limonada."
+      ]
+    },
+    "it": {
+      "name": "E se?",
+      "offer": "Immagina: {variant} Che cosa faresti per prima cosa?",
+      "direction": "Un gioco del tipo e se su questa idea: {variant} Il bambino o la bambina dice che cosa farebbe per prima cosa, poi che cosa succede dopo, poi come finisce la giornata. I personaggi partecipano con piccole idee loro e non dicono mai che qualcosa è impossibile.",
+      "variants": [
+        "Per un giorno sei invisibile.",
+        "Per un giorno hai l’altezza di una casa.",
+        "Per un giorno sai volare.",
+        "Per un giorno tutti gli animali sanno parlare.",
+        "Per un giorno hai una nave tutta tua.",
+        "Per un giorno piove limonata."
+      ]
     }
   }
 }

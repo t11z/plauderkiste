@@ -174,6 +174,171 @@
           "a": ["8", "huit"]
         }
       ]
+    },
+    "es": {
+      "name": "Robot de números",
+      "offer": "Hoy colecciono números. ¿Te puedo hacer tres preguntas para contar?",
+      "direction": "Tres preguntas cuya respuesta es un número. {host} colecciona los números, se alegra cuando el niño o la niña los escribe con las teclas de números, y cuenta en voz alta. Un número equivocado no es un fracaso: {host} vuelve a contar, esta vez entre los dos.",
+      "rounds": [
+        {
+          "q": "¿Cuántas patas tienen tres perros?",
+          "a": ["12", "doce"]
+        },
+        {
+          "q": "¿Cuántas ruedas tienen dos autos y una bicicleta?",
+          "a": ["10", "diez"]
+        },
+        {
+          "q": "¿Cuántos dedos tienen dos manos?",
+          "a": ["10", "diez"]
+        },
+        {
+          "q": "¿Cuántos días tiene una semana?",
+          "a": ["7", "siete"]
+        },
+        {
+          "q": "¿Cuántas patas tienen dos pájaros y un gato?",
+          "a": ["8", "ocho"]
+        },
+        {
+          "q": "¿Cuántas orejas tienen cinco conejos?",
+          "a": ["10", "diez"]
+        },
+        {
+          "q": "¿Cuántas ruedas tienen cuatro bicicletas?",
+          "a": ["8", "ocho"]
+        },
+        {
+          "q": "¿Cuántos ojos tienen tres búhos?",
+          "a": ["6", "seis"]
+        },
+        {
+          "q": "¿Cuántas patas tiene una araña?",
+          "a": ["8", "ocho"]
+        },
+        {
+          "q": "¿Cuántos meses tiene un año?",
+          "a": ["12", "doce"]
+        },
+        {
+          "q": "¿Cuántas patas tienen cuatro gallinas?",
+          "a": ["8", "ocho"]
+        },
+        {
+          "q": "¿Cuántas esquinas tienen dos cuadrados?",
+          "a": ["8", "ocho"]
+        }
+      ]
+    },
+    "pt": {
+      "name": "Robô dos números",
+      "offer": "Hoje estou colecionando números. Posso fazer três perguntas de contar?",
+      "direction": "Três perguntas cuja resposta é um número. {host} coleciona os números, fica contente quando a criança digita com as teclas de números, e conta junto em voz alta. Um número errado não é um fracasso: {host} conta de novo junto com a criança.",
+      "rounds": [
+        {
+          "q": "Quantas patas têm três cachorros?",
+          "a": ["12", "doze"]
+        },
+        {
+          "q": "Quantas rodas têm dois carros e uma bicicleta?",
+          "a": ["10", "dez"]
+        },
+        {
+          "q": "Quantos dedos têm duas mãos?",
+          "a": ["10", "dez"]
+        },
+        {
+          "q": "Quantos dias tem uma semana?",
+          "a": ["7", "sete"]
+        },
+        {
+          "q": "Quantas patas têm dois passarinhos e um gato?",
+          "a": ["8", "oito"]
+        },
+        {
+          "q": "Quantas orelhas têm cinco coelhos?",
+          "a": ["10", "dez"]
+        },
+        {
+          "q": "Quantas rodas têm quatro bicicletas?",
+          "a": ["8", "oito"]
+        },
+        {
+          "q": "Quantos olhos têm três corujas?",
+          "a": ["6", "seis"]
+        },
+        {
+          "q": "Quantas patas tem uma aranha?",
+          "a": ["8", "oito"]
+        },
+        {
+          "q": "Quantos meses tem um ano?",
+          "a": ["12", "doze"]
+        },
+        {
+          "q": "Quantas patas têm quatro galinhas?",
+          "a": ["8", "oito"]
+        },
+        {
+          "q": "Quantos cantos têm dois quadrados?",
+          "a": ["8", "oito"]
+        }
+      ]
+    },
+    "it": {
+      "name": "Robot dei numeri",
+      "offer": "Oggi colleziono numeri. Posso farti tre domande per contare?",
+      "direction": "Tre domande la cui risposta è un numero. {host} colleziona i numeri, è felice quando il bambino o la bambina li scrive con i tasti dei numeri, e conta insieme ad alta voce. Un numero sbagliato non è un fallimento: {host} riconta, questa volta in due.",
+      "rounds": [
+        {
+          "q": "Quante zampe hanno tre cani?",
+          "a": ["12", "dodici"]
+        },
+        {
+          "q": "Quante ruote hanno due auto e una bicicletta?",
+          "a": ["10", "dieci"]
+        },
+        {
+          "q": "Quante dita hanno due mani?",
+          "a": ["10", "dieci"]
+        },
+        {
+          "q": "Quanti giorni ha una settimana?",
+          "a": ["7", "sette"]
+        },
+        {
+          "q": "Quante zampe hanno due uccelli e un gatto?",
+          "a": ["8", "otto"]
+        },
+        {
+          "q": "Quante orecchie hanno cinque conigli?",
+          "a": ["10", "dieci"]
+        },
+        {
+          "q": "Quante ruote hanno quattro biciclette?",
+          "a": ["8", "otto"]
+        },
+        {
+          "q": "Quanti occhi hanno tre gufi?",
+          "a": ["6", "sei"]
+        },
+        {
+          "q": "Quante zampe ha un ragno?",
+          "a": ["8", "otto"]
+        },
+        {
+          "q": "Quanti mesi ha un anno?",
+          "a": ["12", "dodici"]
+        },
+        {
+          "q": "Quante zampe hanno quattro galline?",
+          "a": ["8", "otto"]
+        },
+        {
+          "q": "Quanti angoli hanno due quadrati?",
+          "a": ["8", "otto"]
+        }
+      ]
     }
   }
 }

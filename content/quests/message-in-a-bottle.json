@@ -27,6 +27,21 @@
       "name": "Bouteille à la mer",
       "offer": "{traveller} part pour un petit voyage après aujourd’hui. On met une lettre dans une bouteille pour la route\u00a0?",
       "direction": "{traveller} part pour un court voyage après cette visite et lira une lettre en chemin. L’enfant l’écrit en trois parties\u00a0: un bonjour à {traveller}, ce que l’enfant veut raconter ou demander, et un au revoir avec son nom. {host} aide et ferme la bouteille à la fin, et ne dicte jamais les mots. Cela touche beaucoup {traveller}, qui promet une réponse pour la prochaine visite."
+    },
+    "es": {
+      "name": "Mensaje en una botella",
+      "offer": "{traveller} sale de viaje después de hoy. ¿Ponemos una carta en una botella para el camino?",
+      "direction": "{traveller} sale de viaje corto después de esta visita y leerá una carta en el camino. El niño o la niña la escribe en tres partes: un saludo para {traveller}, lo que quiere contar o preguntar, y una despedida con su nombre. {host} ayuda y al final cierra la botella, y nunca dicta las palabras. {traveller} se conmueve y promete una respuesta para la próxima visita."
+    },
+    "pt": {
+      "name": "Carta na garrafa",
+      "offer": "{traveller} vai sair numa viagenzinha depois de hoje. Vamos pôr uma carta numa garrafa para o caminho?",
+      "direction": "{traveller} sai para uma viagem curta depois desta visita e vai ler uma carta no caminho. A criança escreve a carta em três partes: uma saudação para {traveller}, o que a criança quer contar ou perguntar, e uma despedida com o nome dela. {host} ajuda e no fim fecha a garrafa, e nunca dita as palavras. Isso toca muito {traveller}, que promete uma resposta para a próxima visita."
+    },
+    "it": {
+      "name": "Messaggio in bottiglia",
+      "offer": "{traveller} parte per un piccolo viaggio dopo oggi. Mettiamo una lettera in bottiglia per il tragitto?",
+      "direction": "{traveller} parte per un breve viaggio dopo questa visita e leggerà una lettera lungo la strada. Il bambino o la bambina la scrive in tre parti: un saluto a {traveller}, quello che vuole raccontare o chiedere, e un congedo con il proprio nome. {host} aiuta e alla fine chiude la bottiglia, e non detta mai le parole. La lettera commuove {traveller}, che promette una risposta per la prossima visita."
     }
   }
 }

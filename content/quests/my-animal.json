@@ -23,6 +23,21 @@
       "name": "Mon animal",
       "offer": "As-tu un animal à la maison, ou un animal préféré\u00a0? Parle-nous de lui\u00a0!",
       "direction": "L’enfant présente un animal de compagnie ou un animal préféré\u00a0: comment il s’appelle et à quoi il ressemble, ce qu’il aime faire, et une chose drôle ou particulière à son sujet. Si la mémoire nomme déjà un animal de l’enfant, les personnages posent des questions sur celui-là en l’appelant par son nom."
+    },
+    "es": {
+      "name": "Mi animal",
+      "offer": "¿Tienes una mascota o un animal favorito? ¡Cuéntanos!",
+      "direction": "El niño o la niña presenta a su mascota o a su animal favorito: cómo se llama y cómo se ve, qué le gusta hacer, y una cosa graciosa o especial. Si la memoria ya nombra un animal suyo, los personajes preguntan por ese, por su nombre."
+    },
+    "pt": {
+      "name": "Meu bicho",
+      "offer": "Você tem um bichinho de estimação ou um animal favorito? Conte para a gente!",
+      "direction": "A criança apresenta um bichinho de estimação ou um animal favorito: como se chama e como é, o que gosta de fazer, e uma coisa engraçada ou especial. Se a memória já cita um animal da criança, os personagens perguntam por esse, pelo nome."
+    },
+    "it": {
+      "name": "Il mio animale",
+      "offer": "Hai un animale in casa o un animale preferito? Raccontaci!",
+      "direction": "Il bambino o la bambina presenta un animale di casa o un animale preferito: come si chiama e che aspetto ha, che cosa gli piace fare, e una cosa buffa o speciale. Se la memoria nomina già un suo animale, i personaggi chiedono di quello, per nome."
     }
   }
 }

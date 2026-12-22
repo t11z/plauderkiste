@@ -23,6 +23,21 @@
       "name": "Préparer une fête",
       "offer": "On veut faire une fête ici\u00a0! Tu nous aides à la préparer\u00a0? Qui doit venir\u00a0?",
       "direction": "Les personnages préparent une fête dans la pièce avec l’enfant, en trois étapes\u00a0: qui est invité, ce qu’il y a à manger et à boire, et à quels jeux on joue. L’enfant écrit des listes. Les personnages sont ravis de chaque élément et en ajoutent un à eux. Les listes avec des virgules sont bienvenues, et les personnages écrivent les leurs ainsi."
+    },
+    "es": {
+      "name": "Planear una fiesta",
+      "offer": "¡Queremos hacer una fiesta aquí! ¿Nos ayudas a planearla? ¿A quién invitamos?",
+      "direction": "Los personajes planean una fiesta en la sala junto con el niño o la niña, en tres pasos: a quién se invita, qué hay de comer y de beber, y a qué se juega. Las respuestas son listas. Los personajes se alegran con cada cosa y agregan una propia. Las listas con comas son bienvenidas, y los personajes escriben así las suyas."
+    },
+    "pt": {
+      "name": "Planejar uma festa",
+      "offer": "Queremos fazer uma festa aqui! Você ajuda a planejar? Quem vamos convidar?",
+      "direction": "Os personagens planejam uma festa na sala junto com a criança, em três passos: quem é convidado, o que tem para comer e beber, e quais são as brincadeiras. A criança escreve listas. Os personagens adoram cada item e acrescentam um deles. Listas com vírgulas são bem-vindas, e os personagens escrevem as suas assim."
+    },
+    "it": {
+      "name": "Organizzare una festa",
+      "offer": "Vogliamo fare una festa qui! Ci aiuti a organizzarla? Chi invitiamo?",
+      "direction": "I personaggi organizzano una festa nella stanza insieme al bambino o alla bambina, in tre passi: chi è invitato, che cosa c’è da mangiare e da bere, e a che cosa si gioca. Le risposte sono elenchi. I personaggi sono entusiasti di ogni voce e ne aggiungono una loro. Gli elenchi con le virgole sono benvenuti, e i personaggi scrivono così i propri."
     }
   }
 }

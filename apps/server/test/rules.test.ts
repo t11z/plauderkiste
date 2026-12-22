@@ -237,6 +237,15 @@ describe('catchphrases', () => {
     expect(withoutCatchphrase('Bip! iyi fikir.', ['Bip'], 'tr')).toBe('İyi fikir.');
   });
 
+  it('take the Spanish opening mark along where they close it, and leave it where the sentence runs on', () => {
+    const cut = (text: string, own: string[]) => withoutCatchphrase(text, own, 'es');
+    expect(cut('¡Bip! Conté 3 buenas ideas.', ['Bip'])).toBe('Conté 3 buenas ideas.');
+    expect(cut('¡Ajá, ya entiendo!', ['Ajá'])).toBe('¡Ya entiendo!');
+    expect(cut('Hola, Kim. ¡Bip, bip! ¿Qué mides hoy?', ['Bip'])).toBe('Hola, Kim. ¿Qué mides hoy?');
+    expect(cut('¿Recibido? Entonces despegamos.', ['Recibido'])).toBe('Entonces despegamos.');
+    expect(cut('¡Bip!', ['Bip'])).toBe('¡Bip!');
+  });
+
   it('stay where cutting would break the sentence, and in a line that is nothing else', () => {
     expect(withoutCatchphrase('Mein Motor macht Piep, wenn ich lache.', ['Piep'], 'de')).toBe(
       'Mein Motor macht Piep, wenn ich lache.',

@@ -9,7 +9,10 @@
   "names": {
     "en": "Garden",
     "de": "Garten",
-    "fr": "Jardin"
+    "fr": "Jardin",
+    "es": "Jardín",
+    "pt": "Jardim",
+    "it": "Giardino"
   },
   "description": "A garden behind a wooden fence: beds with young plants, a small greenhouse, a pond with water lilies, an apple tree and a letterbox at the gate. Something is always growing here, and small animals pass through.",
   "occasions": [

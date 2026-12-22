@@ -24,6 +24,21 @@
       "name": "Chaîne de mots",
       "offer": "On fait une chaîne de mots\u00a0! Je dis un mot, et le tien commence par ma dernière lettre. Le mien\u00a0: lapin.",
       "direction": "Une chaîne de mots\u00a0: chaque mot commence par la dernière lettre du mot précédent. Un personnage donne le premier mot, l’enfant répond, un personnage continue, jusqu’à quatre mots de l’enfant. Un mot qui ne convient pas ne compte pas. Le personnage redit alors la lettre, sans corriger."
+    },
+    "es": {
+      "name": "Cadena de palabras",
+      "offer": "¡Hagamos una cadena de palabras! Digo una palabra, y la tuya empieza con mi última letra. La mía: sol.",
+      "direction": "Una cadena de palabras: cada palabra empieza con la última letra de la anterior. Un personaje da la primera palabra, el niño o la niña responde, un personaje sigue, hasta cuatro palabras suyas. Una palabra que no encaja no cuenta. El personaje entonces dice la letra una vez más, sin corregir."
+    },
+    "pt": {
+      "name": "Corrente de palavras",
+      "offer": "Vamos fazer uma corrente de palavras! Eu digo uma palavra, e a sua começa com a minha última letra. A minha: sol.",
+      "direction": "Uma corrente de palavras: cada palavra começa com a última letra da palavra anterior. Um personagem dá a primeira palavra, a criança responde, um personagem continua, até quatro palavras da criança. Uma palavra que não encaixa não vale. O personagem então diz a letra mais uma vez, sem corrigir."
+    },
+    "it": {
+      "name": "Catena di parole",
+      "offer": "Facciamo una catena di parole! Io dico una parola, e la tua comincia con la mia ultima lettera. La mia: sole.",
+      "direction": "Una catena di parole: ogni parola comincia con l’ultima lettera della parola precedente. Un personaggio dà la prima parola, il bambino o la bambina risponde, un personaggio continua, fino a quattro parole sue. Una parola che non va bene non vale. Il personaggio allora ripete la lettera, senza correggere."
     }
   }
 }

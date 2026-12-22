@@ -23,6 +23,21 @@
       "name": "Mots gentils",
       "offer": "Il y a une chose que j’aimerais faire, mais je n’ose pas tout à fait. Je peux t’en parler\u00a0?",
       "direction": "{host} n’ose pas faire une petite chose sans danger, comme chanter devant les autres, sauter par-dessus une flaque ou goûter quelque chose de nouveau. L’enfant encourage {host} en trois contributions. À chacune, {host} prend un peu plus de courage, le fait à la fin et remercie l’enfant. La peur ne porte jamais sur quelque chose de vraiment dangereux."
+    },
+    "es": {
+      "name": "Palabras amables",
+      "offer": "Hay algo que me gustaría hacer, pero no me atrevo del todo. ¿Te lo puedo contar?",
+      "direction": "{host} no se atreve a hacer algo pequeño e inofensivo, como cantar delante de los demás, saltar un charco o probar algo nuevo. El niño o la niña anima a {host} en tres aportes. Con cada uno {host} se vuelve un poco más valiente, al final lo hace y da las gracias. El miedo nunca es por algo realmente peligroso."
+    },
+    "pt": {
+      "name": "Palavras gentis",
+      "offer": "Tem uma coisa que eu queria fazer, mas não tenho muita coragem. Posso contar para você?",
+      "direction": "{host} não tem coragem de fazer uma coisa pequena e inofensiva, como cantar na frente dos outros, pular uma poça ou provar algo novo. A criança incentiva {host} em três contribuições. A cada uma {host} cria um pouco mais de coragem, no fim faz a coisa e agradece à criança. O medo nunca é de algo realmente perigoso."
+    },
+    "it": {
+      "name": "Parole gentili",
+      "offer": "C’è una cosa che mi piacerebbe fare, ma non ho il coraggio. Posso raccontartela?",
+      "direction": "{host} non ha il coraggio di fare una cosa piccola e innocua, come cantare davanti agli altri, saltare una pozzanghera o assaggiare qualcosa di nuovo. Il bambino o la bambina incoraggia {host} in tre contributi. A ognuno {host} trova un po’ più di coraggio, alla fine lo fa e ringrazia. La paura non riguarda mai qualcosa di davvero pericoloso."
     }
   }
 }
