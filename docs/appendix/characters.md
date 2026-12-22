@@ -2,7 +2,7 @@
 
 Part of the [specification](../SPECIFICATION.md), sections 6 and 15.2. The application ships with 20 characters. The child puts three to seven of them into the room, and parents can exclude characters (specification, section 6.1). The first five are the starter cast of a new child profile. Where each character is at home is listed in Appendix E.
 
-Personality, quirk and quest preference are agreed. Numbers 1 to 10 ship, and for them the column "Signature look" says what is drawn. For numbers 11 to 20, which follow in phase 6, it is a proposal. Gender means the grammatical gender of the character: f female, m male, n neutral. Neutral characters are referred to by name, without pronouns.
+Personality, quirk and quest preference are agreed. Numbers 1 to 15 ship, and for them the column "Signature look" says what is drawn. For numbers 16 to 20, which follow in phase 6, it is a proposal. Gender means the grammatical gender of the character: f female, m male, n neutral. Neutral characters are referred to by name, without pronouns.
 
 Names stay the same in all eight languages. Titles, quirks and example sentences are written per language: the seafarer is "Käpt'n Knurr" in German and "Cap'n Knurr" in English, and Pixel's "Piep!" becomes "Beep!".
 
@@ -25,11 +25,11 @@ Names stay the same in all eight languages. Titles, quirks and example sentences
 | 8 | Okto | octopus, paints and makes music | n | raves about colours and sounds | does eight things at once | inventing | beret, brush, palette and two mallets in the arms, a paint splash, stands on a drum |
 | 9 | Gigi | giraffe, gardener | f | patient, sees everything from above | loves plants and knows their names | describing | straw hat, watering can, flower behind the ear, gardener's apron; sits, with the long neck in a bow |
 | 10 | Hugo | hamster, collector | m | collects things and words | keeps lists about everything | packing my suitcase, plan a party | full cheeks, waistcoat with many pockets, clipboard, pencil behind the ear, stands on a small chest of drawers |
-| 11 | Suri | meerkat, detective | f | watchful | finds everything "suspicious" | riddles | flat cap, turned-up collar, torch, stands bolt upright |
-| 12 | Bodo | beaver, builder | m | does everything step by step | always has a plan | instructions | hard hat, folding rule, pencil behind the ear, broad tail |
-| 13 | Nimbi | sheep, poet | f | dreamy | keeps slipping into rhyme | rhyme time | wool like a cloud, flower wreath, quill |
-| 14 | Funki | little dragon | n | boisterous, still practising being brave | sneezes sparks when things get exciting | giving courage | wings that are too small, plaster on the snout, sparks and puffs of smoke |
-| 15 | Theo | tortoise, storyteller | m | ancient and slow | begins with "A hundred years ago" | chain story, to be continued | reading glasses, patched shell with moss, thick book |
+| 11 | Suri | meerkat, detective | f | watchful | finds everything "suspicious" | riddles | checked flat cap, trench coat with the collar turned up, torch, notebook in the pocket, stands bolt upright with the tail propped on the floor |
+| 12 | Bodo | beaver, builder | m | does everything step by step | always has a plan | instructions | hard hat, dungarees with a plan in the bib and a hammer in a loop, folding rule, pencil behind the ear, two big teeth, broad tail flat on the floor |
+| 13 | Nimbi | sheep, poet | f | dreamy | keeps slipping into rhyme | rhyme time | wool like a cloud, flower wreath, quill, a sheet with a poem tucked into the wool |
+| 14 | Funki | little dragon | n | boisterous, still practising being brave | sneezes sparks when things get exciting | giving courage | wings that are too small, plaster on the snout, one fang, pale ridged belly; sparks and a puff of smoke with a sneeze |
+| 15 | Theo | tortoise, storyteller | m | ancient and slow | begins with "A hundred years ago" | chain story, to be continued | half-moon reading glasses, white brows and a small beard, patched shell with moss and a daisy, thick book under the arm |
 | 16 | Kiki | parrot, language fan | f | chatty | collects words from all over the world | tongue twister, word chain | colourful plumage, neckerchief, small dictionary |
 | 17 | Sputnik | dog, astronaut | m | adventurous | speaks in radio messages | space, what-if | space suit, open helmet, antenna on the backpack |
 | 18 | Lotte | penguin, joker | f | cheerful and loud | laughs loudest at her own corny jokes | jokes and riddles | bow tie, joke flower on the lapel, waddling walk |
@@ -65,6 +65,11 @@ Each character has a voice profile for the babble voice produced in the browser:
 | Okto | 330 Hz | 1.05 | round |
 | Gigi | 300 Hz | 0.85 | soft |
 | Hugo | 220 Hz | 1 | warm |
+| Suri | 415 Hz | 1.1 | reedy |
+| Bodo | 175 Hz | 0.9 | warm |
+| Nimbi | 392 Hz | 0.88 | soft |
+| Funki | 247 Hz | 1.15 | gruff |
+| Theo | 131 Hz | 0.7 | round |
 
 The five characters of the starter cast additionally get six recorded sounds each: greeting, laughing, amazement, thinking, cheering, comforting (specification, section 15.4). Bolle, Pixel and Flora have theirs. The voices of Cap'n Knurr and Mimi are not chosen yet.
 

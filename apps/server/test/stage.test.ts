@@ -141,7 +141,7 @@ describe('the characters', () => {
   it('are numbered as in Appendix B, without a gap, and come in that order', () => {
     const numbers = [...content.personas.values()].map((persona) => persona.number);
     expect(numbers).toEqual(numbers.map((_, index) => index + 1));
-    expect(shipped().slice(0, 10)).toEqual([
+    expect(shipped().slice(0, 15)).toEqual([
       'bolle',
       'pixel',
       'flora',
@@ -152,6 +152,11 @@ describe('the characters', () => {
       'okto',
       'gigi',
       'hugo',
+      'suri',
+      'bodo',
+      'nimbi',
+      'funki',
+      'theo',
     ]);
   });
 
