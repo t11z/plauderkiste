@@ -22,8 +22,11 @@ async function addAuthenticator(context: BrowserContext, page: Page): Promise<vo
   });
 }
 
-async function newDevice(browser: Browser, options: { passkeys: boolean }): Promise<Page> {
-  const context = await browser.newContext();
+/** touch: a tablet without a mouse, where nothing can hover. */
+async function newDevice(browser: Browser, options: { passkeys: boolean; touch?: boolean }): Promise<Page> {
+  const context = await browser.newContext(
+    options.touch ? { viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true } : {},
+  );
   const page = await context.newPage();
   if (options.passkeys) await addAuthenticator(context, page);
   return page;
@@ -323,7 +326,7 @@ test('a second device is paired with a code and unpaired again', async ({ browse
   const code = (await parent.getByTestId('pairing-code').innerText()).trim();
   expect(code).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}$/);
 
-  const tablet = await newDevice(browser, { passkeys: false });
+  const tablet = await newDevice(browser, { passkeys: false, touch: true });
   await tablet.goto('/');
   await expect(heading(tablet, 'This device is not paired yet')).toBeVisible();
   // Typed the way people type: lower case, no dash.
@@ -331,6 +334,8 @@ test('a second device is paired with a code and unpaired again', async ({ browse
   await button(tablet, 'Pair this device').click();
   await button(tablet, 'Kim').click();
   await expect(messageBox(tablet)).toBeVisible();
+  // No pointer can hover here, so the newest bubble shows its reactions by itself.
+  await expect(tablet.locator('.bubble-slot.is-latest .bubble-reacts')).toHaveCSS('opacity', '1', SCENE);
 
   // The same profile on another device: that one takes the room over, and the first one says so.
   const laptop = await parent.context().newPage();
