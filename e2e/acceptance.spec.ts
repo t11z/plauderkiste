@@ -223,6 +223,18 @@ test.describe.configure({ mode: 'serial' });
 
 let parent: Page;
 
+test('every icon the page names is a picture', async ({ page }) => {
+  await page.goto('/');
+  const icons = await page
+    .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+    .evaluateAll((links) => links.map((link) => (link as HTMLLinkElement).href));
+  expect(icons).toHaveLength(3);
+  // A missing file would still answer with 200, because every unknown address leads to the entry page.
+  for (const icon of icons) {
+    expect((await page.request.get(icon)).headers()['content-type'], icon).toMatch(/^image\//);
+  }
+});
+
 test('a fresh instance is set up with the code from the log', async ({ browser }) => {
   parent = await newDevice(browser, { passkeys: true });
   await parent.goto('/');
