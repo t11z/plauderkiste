@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/t11z/plauderkiste/compare/v0.1.1...v0.2.0) (2026-12-23)
+
+
+### Features
+
+* a parent area for phones and a room for upright windows ([#46](https://github.com/t11z/plauderkiste/issues/46)) ([5deaac8](https://github.com/t11z/plauderkiste/commit/5deaac8fe127fe7961d2d508bae3d18831b57702b51f79924ff59902ba3218ae))
+
 ## [0.1.1](https://github.com/t11z/plauderkiste/compare/v0.1.0...v0.1.1) (2026-12-22)
 
 
