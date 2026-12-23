@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/t11z/plauderkiste/compare/v0.2.0...v0.2.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* show the icon on iPhones and in Safari ([#48](https://github.com/t11z/plauderkiste/issues/48)) ([dddd183](https://github.com/t11z/plauderkiste/commit/dddd18336790742bf9f5a9587622e9b7c21c7712aaabd00fa057f5b48ece191c))
+
 ## [0.2.0](https://github.com/t11z/plauderkiste/compare/v0.1.1...v0.2.0) (2026-12-23)
 
 

@@ -1,6 +1,6 @@
 {
   "name": "plauderkiste",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "A self-hosted chat room where children talk with a cast of AI characters and learn to type along the way.",
   "license": "MIT",
