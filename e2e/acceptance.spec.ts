@@ -1410,7 +1410,8 @@ test('the parent area folds up on a phone held upright, and nothing sticks out o
   try {
     // The children are there at once. The other sections are one line each until somebody opens them.
     const devices = parent.getByRole('region', { name: 'Devices' });
-    await expect(parent.getByRole('region', { name: 'Children' }).getByText('Kim', { exact: true })).toBeVisible();
+    const children = parent.getByRole('region', { name: 'Children' });
+    await expect(children.getByRole('listitem').filter({ hasText: 'Kim' })).toBeVisible();
     const fold = button(devices, 'Devices');
     await expect(fold).toHaveAttribute('aria-expanded', 'false');
     await expect(devices.getByLabel('Name of the device')).toBeHidden();
