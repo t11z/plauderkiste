@@ -12,11 +12,11 @@ import {
   type VisitReport,
   weekBefore,
 } from '@plauderkiste/shared';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, Failure } from '../api.ts';
 import { KeyboardHeat } from '../components/KeyboardHeat.tsx';
 import { TrendChart } from '../components/TrendChart.tsx';
-import { Button, ErrorNote, Sheet, useTask } from '../components/ui.tsx';
+import { Button, ErrorNote, Part, Sheet, useTapBeside, useTask } from '../components/ui.tsx';
 import { type Translate, useI18n } from '../i18n.tsx';
 
 /** How long something took, in the words of the page: "45 min" or "1 h 20 min". */
@@ -72,8 +72,7 @@ export function ChildReportView({ child, verbatimOn, onBack, onLocked, onChanged
         )
       ) : (
         <>
-          <section aria-labelledby="report-overview">
-            <h2 id="report-overview">{t('report.overview')}</h2>
+          <Part id="report-overview" title={t('report.overview')} folds={false}>
             <dl className="tiles">
               <div>
                 <dt>{t('report.lastVisit')}</dt>
@@ -92,7 +91,7 @@ export function ChildReportView({ child, verbatimOn, onBack, onLocked, onChanged
                 <dd>{report.summary.openFlags}</dd>
               </div>
             </dl>
-          </section>
+          </Part>
           <NotesSection
             name={name}
             flags={report.flags}
@@ -134,8 +133,7 @@ function NotesSection({
   /** Only a serious note that does not concern the home carries a sentence, a wording or a tip. */
   const detailed = (flag: FlagReport) => flag.level === 'serious' && !flag.homeRelated;
   return (
-    <section aria-labelledby="report-notes">
-      <h2 id="report-notes">{t('notes.title')}</h2>
+    <Part id="report-notes" title={t('notes.title')} startsOpen={flags.some((flag) => !flag.seen)}>
       {flags.length === 0 ? (
         <p className="empty">{t('notes.none')}</p>
       ) : (
@@ -181,7 +179,7 @@ function NotesSection({
       <p className="hint">
         {t('notes.kept')} {flags.some(detailed) && t('notes.tipNote')}
       </p>
-    </section>
+    </Part>
   );
 }
 
@@ -199,6 +197,12 @@ const RECENT_WEEKS = 4;
 function TypingSection({ name, typing, typedIn }: { name: string; typing: TypingReport; typedIn: Language }) {
   const { t, language } = useI18n();
   const [hover, setHover] = useState<number | null>(null);
+  const charts = useRef<HTMLDivElement>(null);
+  useTapBeside(
+    charts,
+    hover !== null,
+    useCallback(() => setHover(null), []),
+  );
   const { weeks, thisWeek } = typing;
 
   const trend = useMemo(() => trendOf(weeks, thisWeek), [weeks, thisWeek]);
@@ -239,14 +243,13 @@ function TypingSection({ name, typing, typedIn }: { name: string; typing: Typing
   const typedWeeks = trend.filter((entry) => entry.strokes > 0).reverse();
 
   return (
-    <section aria-labelledby="report-typing">
-      <h2 id="report-typing">{t('typing.title')}</h2>
+    <Part id="report-typing" title={t('typing.title')}>
       {soft > recent.strokes && <p className="notice">{t('typing.soft', { name })}</p>}
       {typedWeeks.length === 0 ? (
         <p className="empty">{t('typing.none')}</p>
       ) : (
         <>
-          <div className="trends">
+          <div className="trends" ref={charts}>
             {MEASURES.map(({ id, form }) => {
               const hovered = hover === null ? undefined : trend[hover];
               const earlier = ofPeriod(before, id);
@@ -275,7 +278,7 @@ function TypingSection({ name, typing, typedIn }: { name: string; typing: Typing
           </div>
           <details>
             <summary>{t('typing.table')}</summary>
-            <table className="numbers">
+            <table className="numbers wide">
               <thead>
                 <tr>
                   <th scope="col">{t('typing.table.week')}</th>
@@ -335,7 +338,7 @@ function TypingSection({ name, typing, typedIn }: { name: string; typing: Typing
           </li>
         ))}
       </ul>
-    </section>
+    </Part>
   );
 }
 
@@ -344,8 +347,7 @@ function TypingSection({ name, typing, typedIn }: { name: string; typing: Typing
 function VisitsSection({ visits }: { visits: VisitReport[] }) {
   const { t, formatDate } = useI18n();
   return (
-    <section aria-labelledby="report-visits">
-      <h2 id="report-visits">{t('visits.title')}</h2>
+    <Part id="report-visits" title={t('visits.title')}>
       {visits.length === 0 ? (
         <p className="empty">{t('visits.none')}</p>
       ) : (
@@ -374,6 +376,6 @@ function VisitsSection({ visits }: { visits: VisitReport[] }) {
           ))}
         </ul>
       )}
-    </section>
+    </Part>
   );
 }

@@ -9,7 +9,7 @@ import type {
 } from '@plauderkiste/shared';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { api } from '../api.ts';
-import { Button, ConfirmRemove, ErrorNote, Field, useTask } from '../components/ui.tsx';
+import { Button, ConfirmRemove, ErrorNote, Field, Part, useTask } from '../components/ui.tsx';
 import { type TextKey, type Translate, useI18n } from '../i18n.tsx';
 
 /** Runs a change, then reloads the overview. A parent session that ran out leads back to the passkey gate. */
@@ -75,9 +75,7 @@ export function ModelSection({ overview, act }: { overview: ParentOverview; act:
   const selection = settings?.selection ?? null;
 
   return (
-    <section aria-labelledby="model-title">
-      <h2 id="model-title">{t('model.title')}</h2>
-
+    <Part id="model-title" title={t('model.title')} startsOpen={failing !== undefined}>
       {failing && (
         <Failing
           notice={failing}
@@ -201,7 +199,7 @@ export function ModelSection({ overview, act }: { overview: ParentOverview; act:
         </>
       )}
       <ErrorNote error={error} />
-    </section>
+    </Part>
   );
 }
 

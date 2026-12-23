@@ -15,6 +15,8 @@ import { afterDusk, type Figures, pulse, Stage, timeOfDay } from '../room/Stage.
 import { StarBurst } from '../room/Stars.tsx';
 import { type Cue, RoomSound, soundWanted } from '../room/sound.ts';
 import { type Gesture, useRoom } from '../room/useRoom.ts';
+import { useVisibleArea } from '../room/visibleArea.ts';
+import { WallNotes } from '../room/WallNotes.tsx';
 
 /** How long a gesture's class stays on a character. */
 const GESTURES: Record<Gesture, number> = { wave: 1700, hop: 950, nod: 520, giggle: 900, cheer: 1900 };
@@ -25,6 +27,8 @@ const LISTENING = 1500;
 export function RoomView({ childId, onLeave }: { childId: string; onLeave: () => void }) {
   const { language: deviceLanguage } = useI18n();
   const figures = useRef<Figures>(new Map()).current;
+  const view = useRef<HTMLElement>(null);
+  useVisibleArea(view);
   const onCue = useCallback(
     (id: string, gesture: Gesture) => pulse(figures, id, gesture, GESTURES[gesture]),
     [figures],
@@ -183,7 +187,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
 
   if (!snapshot) {
     return (
-      <main className="room-view" data-tod={tod} data-dusk={dusk} aria-busy="true">
+      <main ref={view} className="room-view" data-tod={tod} data-dusk={dusk} aria-busy="true">
         <div className="stage-frame">
           <div className="stage" />
         </div>
@@ -197,7 +201,7 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
   const placeLook = hasPlaceArt(snapshot.place.art) ? snapshot.place.art : 'box-room';
 
   return (
-    <main className="room-view" data-tod={tod} data-dusk={dusk} data-place={placeLook} lang={roomLanguage}>
+    <main ref={view} className="room-view" data-tod={tod} data-dusk={dusk} data-place={placeLook} lang={roomLanguage}>
       <div className="stage-frame">
         <Stage
           state={state}
@@ -210,22 +214,24 @@ export function RoomView({ childId, onLeave }: { childId: string; onLeave: () =>
           reader={reader}
           t={t}
         >
-          {live && state.phase === 'resting' && (
-            <p className="room-chip" role="status">
-              {t('room.resting')}
-            </p>
-          )}
-          {status === 'connecting' && (
-            <p className="room-chip" role="status">
-              {t('room.reconnecting')}
-            </p>
-          )}
-          {status === 'night' && (
-            <p className="room-chip" role="status">
-              {t(snapshot.asleep === 'budget' ? 'room.pause' : 'room.night')}
-            </p>
-          )}
-          {snapshot.helpline && <HelpCard card={snapshot.helpline} t={t} />}
+          <WallNotes>
+            {snapshot.helpline && <HelpCard card={snapshot.helpline} t={t} />}
+            {live && state.phase === 'resting' && (
+              <p className="room-chip" role="status">
+                {t('room.resting')}
+              </p>
+            )}
+            {status === 'connecting' && (
+              <p className="room-chip" role="status">
+                {t('room.reconnecting')}
+              </p>
+            )}
+            {status === 'night' && (
+              <p className="room-chip" role="status">
+                {t(snapshot.asleep === 'budget' ? 'room.pause' : 'room.night')}
+              </p>
+            )}
+          </WallNotes>
           {state.starBurst && <StarBurst key={state.starBurst.id} earned={state.starBurst.earned} t={t} />}
           <History
             open={historyOpen}

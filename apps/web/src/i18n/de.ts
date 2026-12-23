@@ -439,7 +439,7 @@ export const de: Record<TextKey, string> = {
   'keys.readout':
     '{key}: {count, plural, one {# Anschlag} other {# Anschläge}}, im Schnitt {seconds} s, {undone}-mal zurückgenommen',
   'keys.readoutFew': '{key}: {count, plural, one {# Anschlag} other {# Anschläge}}, {undone}-mal zurückgenommen',
-  'keys.readoutHint': 'Zeig auf eine Taste, um ihre Zahlen zu sehen.',
+  'keys.readoutHint': 'Wähle eine Taste, um ihre Zahlen zu sehen.',
   'keys.space': 'Leertaste',
   'keys.label': 'Bild der Tastatur. Mit den Pfeiltasten geht es von Taste zu Taste.',
   'keys.table': 'Tasten als Tabelle zeigen',

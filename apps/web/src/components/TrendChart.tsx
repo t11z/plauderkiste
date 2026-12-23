@@ -1,4 +1,4 @@
-import type { KeyboardEvent, PointerEvent } from 'react';
+import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 
 /**
  * One measure of the typing, week by week: a small chart with one series and one axis. A rate is a
@@ -60,7 +60,7 @@ export function TrendChart({ title, form, values, months, reading, caption, hove
   const newest = values.findLastIndex((value) => value !== null);
   const point = (index: number) => `${x(index).toFixed(1)},${y(values[index] ?? 0).toFixed(1)}`;
 
-  const move = (event: PointerEvent<SVGSVGElement>) => {
+  const move = (event: PointerEvent<SVGSVGElement> | MouseEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const at = ((event.clientX - box.left) / box.width) * WIDTH;
     onHover(Math.min(slots - 1, Math.max(0, Math.floor((at - LEFT) / slot))));
@@ -96,7 +96,11 @@ export function TrendChart({ title, form, values, months, reading, caption, hove
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the arrow keys step through the weeks
         tabIndex={0}
         onPointerMove={move}
-        onPointerLeave={() => onHover(null)}
+        // A finger points by tapping. Its reading stays when the finger is lifted, until the next tap beside it.
+        onClick={move}
+        onPointerLeave={(event) => {
+          if (event.pointerType === 'mouse') onHover(null);
+        }}
         onBlur={() => onHover(null)}
         onKeyDown={step}
       >

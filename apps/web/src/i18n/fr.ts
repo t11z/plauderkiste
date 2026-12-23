@@ -442,7 +442,7 @@ export const fr: Record<TextKey, string> = {
     '{key}\u00a0: {count, plural, one {# frappe} other {# frappes}}, {seconds} s en moyenne, effacée {undone, plural, one {# fois} other {# fois}}',
   'keys.readoutFew':
     '{key}\u00a0: {count, plural, one {# frappe} other {# frappes}}, effacée {undone, plural, one {# fois} other {# fois}}',
-  'keys.readoutHint': 'Pointez une touche pour voir ses chiffres.',
+  'keys.readoutHint': 'Choisissez une touche pour voir ses chiffres.',
   'keys.space': 'Espace',
   'keys.label': 'Image du clavier. Les touches fléchées passent d’une touche à l’autre.',
   'keys.table': 'Afficher les touches en tableau',

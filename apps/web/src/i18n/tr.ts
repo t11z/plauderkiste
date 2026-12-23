@@ -435,7 +435,7 @@ export const tr: Record<TextKey, string> = {
     '{key}: {count, plural, one {# tuş vuruşu} other {# tuş vuruşu}}, ortalama {seconds} sn, {undone, plural, one {bir kez} other {# kez}} geri alındı',
   'keys.readoutFew':
     '{key}: {count, plural, one {# tuş vuruşu} other {# tuş vuruşu}}, {undone, plural, one {bir kez} other {# kez}} geri alındı',
-  'keys.readoutHint': 'Sayılarını görmek için bir tuşun üzerine gelin.',
+  'keys.readoutHint': 'Sayılarını görmek için bir tuş seçin.',
   'keys.space': 'Boşluk',
   'keys.label': 'Klavyenin resmi. Ok tuşları tuşlar arasında gezinir.',
   'keys.table': 'Tuşları tablo olarak göster',

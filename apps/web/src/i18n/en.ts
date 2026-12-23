@@ -435,7 +435,7 @@ export const en = {
     '{key}: {count, plural, one {# keystroke} other {# keystrokes}}, {seconds} s on average, taken back {undone, plural, one {once} other {# times}}',
   'keys.readoutFew':
     '{key}: {count, plural, one {# keystroke} other {# keystrokes}}, taken back {undone, plural, one {once} other {# times}}',
-  'keys.readoutHint': 'Point at a key to see its numbers.',
+  'keys.readoutHint': 'Choose a key to see its numbers.',
   'keys.space': 'Space',
   'keys.label': 'Picture of the keyboard. The arrow keys step through the keys.',
   'keys.table': 'Show the keys as a table',

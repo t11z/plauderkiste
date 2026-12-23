@@ -12,7 +12,7 @@ import {
 } from '@plauderkiste/shared';
 import { type FormEvent, useMemo, useState } from 'react';
 import { api } from '../api.ts';
-import { Button, ErrorNote, Field, useTask } from '../components/ui.tsx';
+import { Button, ErrorNote, Field, Part, useNarrow, useTask } from '../components/ui.tsx';
 import { type TextKey, useI18n } from '../i18n.tsx';
 import { PROVIDER_NAMES } from './ModelSection.tsx';
 
@@ -62,6 +62,7 @@ export function CostSection({ overview, act }: { overview: ParentOverview; act: 
   const { cost, children } = overview;
   const [open, setOpen] = useState<Open>(null);
   const { busy, error, run } = useTask();
+  const narrow = useNarrow();
   const format = useMemo(() => formats(language), [language]);
 
   const change = (task: () => Promise<CostOverview>) =>
@@ -77,10 +78,20 @@ export function CostSection({ overview, act }: { overview: ParentOverview; act: 
     children.find((child) => child.id === childId)?.nickname ?? t('cost.noProfile');
   const priced = cost.models.find((model) => typeof open === 'object' && open !== null && same(model, open));
   const used = cost.budget ? cost.soFar / cost.budget.amount : 0;
+  const amountOf = (model: CostModel) => (model.cost === null ? t('cost.noAmount') : format.money(model.cost));
+  const priceButton = (model: CostModel) =>
+    model.source !== 'free' && (
+      <Button
+        disabled={busy}
+        onClick={() => setOpen({ provider: model.provider, model: model.model })}
+        aria-label={t(model.price === null ? 'cost.setPriceFor' : 'cost.changePriceFor', { model: model.model })}
+      >
+        {t('cost.price')}
+      </Button>
+    );
 
   return (
-    <section aria-labelledby="cost-title">
-      <h2 id="cost-title">{t('cost.title')}</h2>
+    <Part id="cost-title" title={t('cost.title')} startsOpen={cost.state === 'warning' || cost.state === 'reached'}>
       <dl className="tiles">
         <div>
           <dt>{t('cost.soFar', { date: format.day(cost.period.start) })}</dt>
@@ -155,6 +166,44 @@ export function CostSection({ overview, act }: { overview: ParentOverview; act: 
 
       {cost.models.length === 0 ? (
         <p className="empty">{t('cost.none')}</p>
+      ) : narrow ? (
+        // Eight columns do not fit a phone: there every model is a small sheet of its own.
+        <ul className="rows">
+          {cost.models.map((model) => (
+            <li key={`${model.provider}/${model.model}`} className="row model">
+              <div className="row-text">
+                <span>{providerName(model.provider)}</span>
+                <strong>
+                  {model.model}
+                  {model.source === 'own' && <span className="badge badge-mild">{t('cost.own')}</span>}
+                </strong>
+              </div>
+              <strong className="model-cost">{amountOf(model)}</strong>
+              <dl className="figures">
+                <dt>{t('cost.tokens')}</dt>
+                <dd>
+                  <span>{t('app.pair', { label: t('cost.in'), value: format.tokens(model.inputTokens) })}</span>
+                  <span>{t('app.pair', { label: t('cost.out'), value: format.tokens(model.outputTokens) })}</span>
+                </dd>
+                <dt>{t('cost.pricePerMillion')}</dt>
+                <dd>
+                  {model.price === null ? (
+                    <span>{t('cost.unknown')}</span>
+                  ) : model.source === 'free' ? (
+                    <span>{t('cost.free')}</span>
+                  ) : (
+                    PRICE_FIELDS.map(({ key, label }) => (
+                      <span key={key}>
+                        {t('app.pair', { label: t(label), value: format.rate(model.price?.[key] ?? 0) })}
+                      </span>
+                    ))
+                  )}
+                </dd>
+              </dl>
+              {priceButton(model)}
+            </li>
+          ))}
+        </ul>
       ) : (
         <div className="scroll">
           <table className="numbers models">
@@ -203,20 +252,8 @@ export function CostSection({ overview, act }: { overview: ParentOverview; act: 
                       <td>{format.rate(model.price.output)}</td>
                     </>
                   )}
-                  <td>{model.cost === null ? t('cost.noAmount') : format.money(model.cost)}</td>
-                  <td>
-                    {model.source !== 'free' && (
-                      <Button
-                        disabled={busy}
-                        onClick={() => setOpen({ provider: model.provider, model: model.model })}
-                        aria-label={t(model.price === null ? 'cost.setPriceFor' : 'cost.changePriceFor', {
-                          model: model.model,
-                        })}
-                      >
-                        {t('cost.price')}
-                      </Button>
-                    )}
-                  </td>
+                  <td>{amountOf(model)}</td>
+                  <td>{priceButton(model)}</td>
                 </tr>
               ))}
             </tbody>
@@ -281,7 +318,7 @@ export function CostSection({ overview, act }: { overview: ParentOverview; act: 
           </select>
         )}
       </Field>
-    </section>
+    </Part>
   );
 }
 

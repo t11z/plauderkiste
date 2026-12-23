@@ -1,6 +1,7 @@
 import type { KeyHeat, Language } from '@plauderkiste/shared';
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, useCallback, useRef, useState } from 'react';
 import { useI18n } from '../i18n.tsx';
+import { useTapBeside } from './ui.tsx';
 
 /**
  * The picture of the keyboard (specification section 9.5): one tile per physical key, shaded by
@@ -83,6 +84,12 @@ function capOf(char: string, typedIn: Language): string {
 export function KeyboardHeat({ keys, typedIn }: { keys: KeyHeat[]; typedIn: Language }) {
   const { t, language } = useI18n();
   const [active, setActive] = useState<string | null>(null);
+  const picture = useRef<SVGSVGElement>(null);
+  useTapBeside(
+    picture,
+    active !== null,
+    useCallback(() => setActive(null), []),
+  );
   const byCode = new Map(keys.map((key) => [key.code, key]));
   const used = TILES.filter((tile) => byCode.has(tile.code));
   const seconds = (ms: number) =>
@@ -113,6 +120,7 @@ export function KeyboardHeat({ keys, typedIn }: { keys: KeyHeat[]; typedIn: Lang
   return (
     <div className="keyboard">
       <svg
+        ref={picture}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
         aria-label={t('keys.label')}
@@ -120,7 +128,10 @@ export function KeyboardHeat({ keys, typedIn }: { keys: KeyHeat[]; typedIn: Lang
         tabIndex={0}
         onKeyDown={step}
         onBlur={() => setActive(null)}
-        onPointerLeave={() => setActive(null)}
+        // Under a finger a key stays chosen after the tap, until the next one beside the picture.
+        onPointerLeave={(event) => {
+          if (event.pointerType === 'mouse') setActive(null);
+        }}
       >
         {TILES.map((tile) => {
           const key = byCode.get(tile.code);

@@ -152,6 +152,12 @@ function Figure({ character, rig, wornAt, wornId, mood, look, talking, figures }
   );
 }
 
+/**
+ * A percentage of the scene's height in units of the stage's width. The scene is always 16:9 and the
+ * stage as wide as the scene, but in an upright window the stage is much higher.
+ */
+const sceneHeight = (percent: number) => `${((percent * ROOM.height) / ROOM.width).toFixed(3)}cqw`;
+
 type BubbleProps = {
   bubble: StageBubble;
   box: BubbleBox;
@@ -183,7 +189,12 @@ function Bubble({ bubble, box, rig, character, level, latest, reader, onReact, t
   return (
     <div
       className={`bubble-slot${latest ? ' is-latest' : ''}`}
-      style={vars({ '--bx': `${box.left}%`, '--bw': `${box.width}%`, '--bb': `${box.bottom}%` })}
+      style={vars({
+        '--bx': `${box.left}%`,
+        '--bw': `${box.width}%`,
+        '--bb': sceneHeight(box.bottom),
+        '--centre': `${box.centre}`,
+      })}
     >
       <div
         className={`bubble${message.text.length > 110 ? ' long' : ''}`}
@@ -382,6 +393,12 @@ export function Stage({
   const cast = snapshot?.cast ?? [];
   const spots = useMemo(() => castSpots(cast.length), [cast.length]);
   const level = snapshot?.child.readingLevel ?? 2;
+  const boxes = cast.map((character, index) => {
+    const spot = spots[index];
+    return spot ? bubbleBox(spot, rigOf(character.rig), wornBy(shop, character.id)?.at === 'top') : null;
+  });
+  /** Above everybody's head: on a small stage a bubble is as wide as the room and hangs there. */
+  const heads = Math.max(0, ...boxes.map((box) => box?.bottom ?? 0));
 
   // While the director works, not everyone ponders at once: the one who was asked does, or two who take turns.
   const lastChild = childBubble?.message ?? null;
@@ -418,120 +435,125 @@ export function Stage({
   const order = cast.map((_, index) => index).sort((a, b) => (spots[a]?.y ?? 0) - (spots[b]?.y ?? 0));
 
   return (
-    <div className={`stage${typing ? ' child-typing' : ''}${night ? ' night' : ''}`} data-phase={phase}>
+    <div
+      className={`stage${typing ? ' child-typing' : ''}${night ? ' night' : ''}`}
+      data-phase={phase}
+      style={vars({ '--heads': sceneHeight(heads) })}
+    >
       <Sprite characters={snapshot?.characters ?? []} shop={shop} />
 
-      <svg
-        className="room"
-        viewBox={`0 0 ${ROOM.width} ${ROOM.height}`}
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <Art key={`back-${snapshot?.place.id}`} markup={back} />
-        {/* A new key lets everyone walk in again after the child changed place or cast. */}
-        <g key={arrivals} className={arrivals > 0 ? 'cast arriving' : 'cast'}>
-          {order.map((index) => {
-            const character = cast[index];
-            const spot = spots[index];
-            if (!character || !spot) return null;
-            const rig = rigOf(character.rig);
-            const worn = wornBy(shop, character.id);
-            return (
-              <g
-                key={character.id}
-                className="spot"
-                data-picked={picked === character.id}
-                transform={`translate(${spot.x} ${spot.y}) scale(${spot.scale})`}
-              >
-                <ellipse className="pick-ring" cx="0" cy="-6" rx={rig.reach + 34} ry="36" />
-                <g className="walk-in" style={{ animationDelay: `${index * 110}ms` }}>
-                  <Figure
-                    character={character}
-                    rig={rig}
-                    wornAt={worn?.at ?? null}
-                    wornId={worn?.id ?? null}
-                    mood={moodOf(character.id)}
-                    look={lookOf(character.id, index)}
-                    talking={speaking?.author === character.id}
-                    figures={figures}
-                  />
-                </g>
-                {night && (
-                  <g className="zzz" transform={`translate(${Math.round(rig.reach * 0.5)} ${-rig.face - 70})`}>
-                    <text className="z" x="0" y="0">
-                      z
-                    </text>
-                    <text className="z" x="34" y="-44">
-                      z
-                    </text>
-                    <text className="z" x="76" y="-96">
-                      Z
-                    </text>
-                  </g>
-                )}
-              </g>
-            );
-          })}
-        </g>
-        <Art key={`front-${snapshot?.place.id}`} markup={art.front} />
-      </svg>
-      {night && <div className="night-shade" />}
-
-      {!night && snapshot?.board && (
-        <button
-          type="button"
-          className={`signpost${snapshot.board.fresh ? ' is-fresh' : ''}`}
-          aria-label={t('board.open')}
-          aria-haspopup="dialog"
-          style={{
-            left: `${(SIGNPOST.x / ROOM.width) * 100}%`,
-            top: `${(SIGNPOST.y / ROOM.height) * 100}%`,
-            width: `${(SIGNPOST.width / ROOM.width) * 100}%`,
-            height: `${(SIGNPOST.height / ROOM.height) * 100}%`,
-          }}
-          onClick={onSignpost}
+      <div className="scene">
+        <svg
+          className="room"
+          viewBox={`0 0 ${ROOM.width} ${ROOM.height}`}
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+          focusable="false"
         >
-          <SignpostPicture />
-        </button>
-      )}
+          <Art key={`back-${snapshot?.place.id}`} markup={back} />
+          {/* A new key lets everyone walk in again after the child changed place or cast. */}
+          <g key={arrivals} className={arrivals > 0 ? 'cast arriving' : 'cast'}>
+            {order.map((index) => {
+              const character = cast[index];
+              const spot = spots[index];
+              if (!character || !spot) return null;
+              const rig = rigOf(character.rig);
+              const worn = wornBy(shop, character.id);
+              return (
+                <g
+                  key={character.id}
+                  className="spot"
+                  data-picked={picked === character.id}
+                  transform={`translate(${spot.x} ${spot.y}) scale(${spot.scale})`}
+                >
+                  <ellipse className="pick-ring" cx="0" cy="-6" rx={rig.reach + 34} ry="36" />
+                  <g className="walk-in" style={{ animationDelay: `${index * 110}ms` }}>
+                    <Figure
+                      character={character}
+                      rig={rig}
+                      wornAt={worn?.at ?? null}
+                      wornId={worn?.id ?? null}
+                      mood={moodOf(character.id)}
+                      look={lookOf(character.id, index)}
+                      talking={speaking?.author === character.id}
+                      figures={figures}
+                    />
+                  </g>
+                  {night && (
+                    <g className="zzz" transform={`translate(${Math.round(rig.reach * 0.5)} ${-rig.face - 70})`}>
+                      <text className="z" x="0" y="0">
+                        z
+                      </text>
+                      <text className="z" x="34" y="-44">
+                        z
+                      </text>
+                      <text className="z" x="76" y="-96">
+                        Z
+                      </text>
+                    </g>
+                  )}
+                </g>
+              );
+            })}
+          </g>
+          <Art key={`front-${snapshot?.place.id}`} markup={art.front} />
+        </svg>
 
-      {cast.map((character, index) => {
-        const spot = spots[index];
-        if (!spot || night) return null;
-        const rig = rigOf(character.rig);
-        const width = 2 * rig.reach * spot.scale;
-        const height = rig.top * spot.scale + 12;
-        return (
+        {!night && snapshot?.board && (
           <button
-            key={character.id}
             type="button"
-            className="spot-button"
-            aria-pressed={picked === character.id}
-            aria-label={t('room.pick', { name: character.name, role: character.role })}
+            className={`signpost${snapshot.board.fresh ? ' is-fresh' : ''}`}
+            aria-label={t('board.open')}
+            aria-haspopup="dialog"
             style={{
-              left: `${((spot.x - width / 2) / ROOM.width) * 100}%`,
-              width: `${(width / ROOM.width) * 100}%`,
-              top: `${((spot.y - rig.top * spot.scale) / ROOM.height) * 100}%`,
-              height: `${(height / ROOM.height) * 100}%`,
+              left: `${(SIGNPOST.x / ROOM.width) * 100}%`,
+              top: `${(SIGNPOST.y / ROOM.height) * 100}%`,
+              width: `${(SIGNPOST.width / ROOM.width) * 100}%`,
+              height: `${(SIGNPOST.height / ROOM.height) * 100}%`,
             }}
-            onClick={() => onPick(character.id)}
-          />
-        );
-      })}
+            onClick={onSignpost}
+          >
+            <SignpostPicture />
+          </button>
+        )}
+
+        {cast.map((character, index) => {
+          const spot = spots[index];
+          if (!spot || night) return null;
+          const rig = rigOf(character.rig);
+          const width = 2 * rig.reach * spot.scale;
+          const height = rig.top * spot.scale + 12;
+          return (
+            <button
+              key={character.id}
+              type="button"
+              className="spot-button"
+              aria-pressed={picked === character.id}
+              aria-label={t('room.pick', { name: character.name, role: character.role })}
+              style={{
+                left: `${((spot.x - width / 2) / ROOM.width) * 100}%`,
+                width: `${(width / ROOM.width) * 100}%`,
+                top: `${((spot.y - rig.top * spot.scale) / ROOM.height) * 100}%`,
+                height: `${(height / ROOM.height) * 100}%`,
+              }}
+              onClick={() => onPick(character.id)}
+            />
+          );
+        })}
+      </div>
+      {night && <div className="night-shade" />}
 
       {bubbles.map((bubble, position) => {
         const index = indexOf(bubble.message.author);
         const character = cast[index];
-        const spot = spots[index];
-        if (!character || !spot) return null;
-        const rig = rigOf(character.rig);
+        const box = boxes[index];
+        if (!character || !box) return null;
         return (
           <Bubble
             key={bubble.message.id}
             bubble={bubble}
-            box={bubbleBox(spot, rig, wornBy(shop, character.id)?.at === 'top')}
-            rig={rig}
+            box={box}
+            rig={rigOf(character.rig)}
             character={character}
             level={level}
             latest={position === bubbles.length - 1}

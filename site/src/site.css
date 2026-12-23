@@ -27,6 +27,11 @@ html {
   transition: background-color 1s;
 }
 
+/* The wall above the first page belongs to the sign, so the room stays at the bottom of a tall window. */
+.guide :is(.scene, .bubble-slot) {
+  --below: 0px;
+}
+
 /* ------------------------------------------------- the room above a chapter */
 .guide .stage-frame {
   --wide: min(100vw - 32px, 880px, 58vh * 16 / 9);

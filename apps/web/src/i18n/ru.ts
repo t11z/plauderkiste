@@ -439,7 +439,7 @@ export const ru: Record<TextKey, string> = {
     '{key}: {count, plural, one {# нажатие} few {# нажатия} many {# нажатий} other {# нажатия}}, в среднем {seconds} с, стёрто {undone, plural, one {# раз} few {# раза} many {# раз} other {# раза}}',
   'keys.readoutFew':
     '{key}: {count, plural, one {# нажатие} few {# нажатия} many {# нажатий} other {# нажатия}}, стёрто {undone, plural, one {# раз} few {# раза} many {# раз} other {# раза}}',
-  'keys.readoutHint': 'Наведите указатель на клавишу, чтобы увидеть её числа.',
+  'keys.readoutHint': 'Выберите клавишу, чтобы увидеть её числа.',
   'keys.space': 'Пробел',
   'keys.label': 'Картинка клавиатуры. Клавиши со стрелками переходят от клавиши к клавише.',
   'keys.table': 'Показать клавиши таблицей',
