@@ -22,14 +22,30 @@ async function addAuthenticator(context: BrowserContext, page: Page): Promise<vo
   });
 }
 
-/** touch: a tablet without a mouse, where nothing can hover. */
-async function newDevice(browser: Browser, options: { passkeys: boolean; touch?: boolean }): Promise<Page> {
-  const context = await browser.newContext(
-    options.touch ? { viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true } : {},
-  );
+/** What a phone held upright shows of a page below the bars of its browser. */
+const UPRIGHT = { width: 390, height: 664 };
+
+/** touch: a tablet without a mouse, where nothing can hover, or with this window a phone. */
+async function newDevice(
+  browser: Browser,
+  options: { passkeys: boolean; touch?: boolean; window?: { width: number; height: number } },
+): Promise<Page> {
+  const viewport = options.window ?? { width: 1024, height: 768 };
+  const context = await browser.newContext(options.touch ? { viewport, hasTouch: true, isMobile: true } : {});
   const page = await context.newPage();
   if (options.passkeys) await addAuthenticator(context, page);
   return page;
+}
+
+/** How far the page is wider than its window. Anything above zero makes a phone scroll sideways. */
+const sideways = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** Where something is on the screen. */
+async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error('Nothing is shown there.');
+  return { ...box, right: box.x + box.width, bottom: box.y + box.height };
 }
 
 const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { name });
@@ -1386,4 +1402,108 @@ test('the child opens a place for its stars on the picture board, and the place 
   await confirmWithPasskey(parent);
   const kim = parent.getByRole('region', { name: 'Children' }).getByRole('listitem').filter({ hasText: 'Kim' });
   await expect(kim).toContainText('Place: Observatory.');
+});
+
+test('the parent area folds up on a phone held upright, and nothing sticks out of the window', async () => {
+  const before = parent.viewportSize();
+  await parent.setViewportSize(UPRIGHT);
+  try {
+    // The children are there at once. The other sections are one line each until somebody opens them.
+    const devices = parent.getByRole('region', { name: 'Devices' });
+    const children = parent.getByRole('region', { name: 'Children' });
+    await expect(children.getByRole('listitem').filter({ hasText: 'Kim' })).toBeVisible();
+    const fold = button(devices, 'Devices');
+    await expect(fold).toHaveAttribute('aria-expanded', 'false');
+    await expect(devices.getByLabel('Name of the device')).toBeHidden();
+    expect(await sideways(parent)).toBe(0);
+    await fold.click();
+    await expect(devices.getByLabel('Name of the device')).toBeVisible();
+    await fold.click();
+    await expect(devices.getByLabel('Name of the device')).toBeHidden();
+
+    // Unfolded, with every table and every form it has, the page is still as wide as the window.
+    const folded = parent.locator('h2 button[aria-expanded="false"]');
+    while ((await folded.count()) > 0) await folded.first().click();
+    await expect(devices.getByLabel('Name of the device')).toBeVisible();
+    expect(await sideways(parent)).toBe(0);
+
+    // The report starts at its top, and the way back leads to where the parents were.
+    const report = button(parent, 'Report').first();
+    await report.scrollIntoViewIfNeeded();
+    const place = await parent.evaluate(() => window.scrollY);
+    await report.click();
+    await expect(heading(parent, 'About Kim')).toBeInViewport();
+    while ((await folded.count()) > 0) await folded.first().click();
+    expect(await sideways(parent)).toBe(0);
+    // The way back stays at the upper edge, however far down somebody has read.
+    await parent.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(button(parent, 'Back to the parent area')).toBeInViewport();
+    await button(parent, 'Back to the parent area').click();
+    await expect(heading(parent, 'Children')).toBeVisible();
+    await expect.poll(() => parent.evaluate(() => window.scrollY)).toBe(place);
+  } finally {
+    if (before) await parent.setViewportSize(before);
+  }
+});
+
+test('on a phone held upright no bubble covers a face, and the keyboard leaves the room in view', async ({
+  browser,
+}) => {
+  await parent.getByLabel('Name of the device').fill('Phone');
+  await button(parent, 'Pair another device').click();
+  const code = (await parent.getByTestId('pairing-code').innerText()).trim();
+  const phone = await newDevice(browser, { passkeys: false, touch: true, window: UPRIGHT });
+  try {
+    await phone.goto('/');
+    await phone.getByLabel('Pairing code').fill(code);
+    await button(phone, 'Pair this device').click();
+    await expect(heading(phone, 'Who is chatting today?')).toBeVisible();
+    expect(await sideways(phone)).toBe(0);
+    await button(phone, 'Kim').click();
+    await expect(phone.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+
+    // The bubble hangs on the wall above everybody, and what the child says lies on the floor below.
+    await messageBox(phone).fill('Hello from the phone');
+    await messageBox(phone).press('Enter');
+    await expect(ownLine(phone)).toBeVisible();
+    const own = await boxOf(ownLine(phone));
+    const line = phone.locator('.bubble-slot.is-latest .bubble');
+    await expect(phone.locator('.stage[data-phase="waiting"]')).toBeVisible(SCENE);
+    const bubble = await boxOf(line);
+    const characters = await phone.locator('.spot-button').all();
+    expect(characters.length).toBeGreaterThan(2);
+    for (const character of characters) {
+      const { y } = await boxOf(character);
+      expect(bubble.bottom).toBeLessThanOrEqual(y + 1);
+      expect(own.y).toBeGreaterThan(y);
+    }
+    expect(bubble.x).toBeGreaterThanOrEqual(0);
+    expect(bubble.right).toBeLessThanOrEqual(UPRIGHT.width);
+
+    // The buttons show pictures only. Whoever has the page read out still hears what they do.
+    for (const name of ['Go out', 'Send', 'History']) await expect(button(phone, name)).toBeVisible();
+
+    // An on-screen keyboard lies over the page. Playwright has none, so the page is told that one is there.
+    await phone.evaluate(() => {
+      const viewport = window.visualViewport;
+      if (!viewport) return;
+      Object.defineProperty(viewport, 'height', { configurable: true, value: 370 });
+      viewport.dispatchEvent(new Event('resize'));
+    });
+    await expect.poll(async () => (await boxOf(phone.locator('.room-view'))).bottom).toBe(370);
+    expect((await boxOf(messageBox(phone))).bottom).toBeLessThanOrEqual(370);
+    const above = await boxOf(line);
+    expect(above.y).toBeGreaterThanOrEqual(0);
+    expect(above.bottom).toBeLessThan((await boxOf(messageBox(phone))).y);
+    await phone.evaluate(() => {
+      const viewport = window.visualViewport;
+      if (!viewport) return;
+      Reflect.deleteProperty(viewport, 'height');
+      viewport.dispatchEvent(new Event('resize'));
+    });
+    await expect.poll(async () => (await boxOf(phone.locator('.room-view'))).bottom).toBe(UPRIGHT.height);
+    await button(phone, 'Go out').click();
+  } finally {
+    await phone.context().close();
+  }
 });

@@ -287,6 +287,8 @@ export type BubbleBox = {
   bottom: number;
   /** Where the tail points down, in percent of the bubble's width. */
   tail: number;
+  /** Where the speaker stands, in percent of the stage width. */
+  centre: number;
 };
 
 /** A bubble hangs above its speaker, as centred as the edges of the stage allow, and above what the speaker has on its head. */
@@ -299,6 +301,7 @@ export function bubbleBox(spot: Spot, rig: Rig, crowned = false): BubbleBox {
     width: BUBBLE_WIDTH,
     bottom: 100 - ((head - 30) / ROOM.height) * 100,
     tail: Math.min(Math.max(((centre - left) / BUBBLE_WIDTH) * 100, 14), 86),
+    centre,
   };
 }
 

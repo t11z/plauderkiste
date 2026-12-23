@@ -441,7 +441,7 @@ export const es: Record<TextKey, string> = {
     '{key}: {count, plural, one {# pulsación} other {# pulsaciones}}, {seconds} s en promedio, borrada {undone, plural, one {una vez} other {# veces}}',
   'keys.readoutFew':
     '{key}: {count, plural, one {# pulsación} other {# pulsaciones}}, borrada {undone, plural, one {una vez} other {# veces}}',
-  'keys.readoutHint': 'Señala una tecla para ver sus números.',
+  'keys.readoutHint': 'Elige una tecla para ver sus números.',
   'keys.space': 'Espacio',
   'keys.label': 'Imagen del teclado. Las flechas pasan de una tecla a otra.',
   'keys.table': 'Mostrar las teclas en una tabla',

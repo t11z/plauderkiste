@@ -440,7 +440,7 @@ export const pt: Record<TextKey, string> = {
     '{key}: {count, plural, one {# toque} other {# toques}}, {seconds} s em média, {undone, plural, one {apagada uma vez} other {apagada # vezes}}',
   'keys.readoutFew':
     '{key}: {count, plural, one {# toque} other {# toques}}, {undone, plural, one {apagada uma vez} other {apagada # vezes}}',
-  'keys.readoutHint': 'Aponte para uma tecla para ver os números dela.',
+  'keys.readoutHint': 'Escolha uma tecla para ver os números dela.',
   'keys.space': 'Espaço',
   'keys.label': 'Imagem do teclado. As setas passam de uma tecla para outra.',
   'keys.table': 'Mostrar as teclas em tabela',

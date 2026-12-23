@@ -101,7 +101,8 @@ button {
   width: min(100% - 32px, 600px);
   margin: clamp(16px, 6vh, 64px) auto;
   padding: clamp(20px, 4vw, 36px);
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 20px;
   background: var(--card);
   border: 4px solid var(--ink);
@@ -126,23 +127,37 @@ button {
 
 .sheet section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   padding-top: 20px;
   border-top: 2px solid var(--line);
 }
 
-.sheet section > .button {
+/* minmax(0, …) here and below: something wide inside must not push the sheet out of its frame */
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.part[hidden] {
+  display: none;
+}
+
+.part > .button {
   justify-self: start;
 }
 
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
 /* A part of a section with a heading of its own. */
 .group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -354,6 +369,7 @@ legend {
 
 .provider {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -420,6 +436,7 @@ legend {
 
 .language-switch select {
   width: auto;
+  min-width: 0;
   padding: 6px 10px;
 }
 
@@ -430,6 +447,7 @@ legend {
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -451,6 +469,10 @@ legend {
   flex: 1 1 220px;
   display: grid;
   gap: 2px;
+}
+
+.row-text strong {
+  overflow-wrap: anywhere;
 }
 
 .row-text > span {
@@ -516,18 +538,9 @@ legend {
   letter-spacing: 0.08em;
 }
 
+/* Not below 16 pixels: under that a phone zooms the page as soon as the field is touched. */
 .link-output {
-  font-size: 15px;
-}
-
-@media (width < 520px) {
-  .handover {
-    grid-template-columns: 1fr;
-  }
-
-  .qr {
-    max-width: 200px;
-  }
+  font-size: 16px;
 }
 
 /* ---------------------------------------------------------------- report */
@@ -670,6 +683,7 @@ legend {
 
 .keyboard {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -813,6 +827,11 @@ legend {
   display: block;
 }
 
+.source a {
+  color: var(--blue-deep);
+  text-underline-offset: 3px;
+}
+
 .numbers thead th {
   color: var(--ink-soft);
   font-size: 14px;
@@ -948,6 +967,327 @@ legend {
   min-width: 11em;
 }
 
+/* ---------------------------------------------------------- on the phone */
+
+/* Links and lines of text a finger has to hit get the height of one. */
+@media (pointer: coarse) {
+  .choice label,
+  .sheet summary {
+    min-height: 44px;
+  }
+
+  .sheet summary {
+    padding: 8px 0;
+  }
+
+  .button {
+    min-height: 44px;
+  }
+
+  .link {
+    padding: 10px 0;
+  }
+
+  .source a {
+    display: block;
+    padding: 10px 0;
+  }
+
+  .language-switch select {
+    min-height: 44px;
+  }
+}
+
+/*
+ * A phone held upright. The sheet gives up its frame and takes the whole width, the way back stays
+ * in view at the top, and the sections fold away under their headings (Part in ui.tsx, which has
+ * the same number as this query).
+ */
+@media (width < 640px) {
+  .sheet {
+    width: 100%;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 24px 16px 40px;
+    gap: 16px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .sheet > footer {
+    margin-top: auto;
+  }
+
+  .sheet-top {
+    order: -1;
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    justify-content: flex-start;
+    margin: -24px -16px 0;
+    padding: 4px 16px;
+    background: var(--card);
+    border-bottom: 2px solid var(--line);
+  }
+
+  .sheet-top .button {
+    min-height: 44px;
+    padding: 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    box-shadow: none;
+    color: var(--blue-deep);
+    text-align: start;
+  }
+
+  .sheet-top .button::before {
+    content: "";
+    flex: none;
+    width: 11px;
+    height: 11px;
+    margin-left: 4px;
+    border: solid currentColor;
+    border-width: 0 0 3px 3px;
+    rotate: 45deg;
+  }
+
+  .sheet section {
+    padding-top: 16px;
+  }
+
+  /* What is brought into view stops below the way back. */
+  .rows > li {
+    scroll-margin-top: 64px;
+  }
+
+  /* A folded section is one line, and the line is the switch. */
+  .sheet section.is-folding {
+    gap: 0;
+    padding-top: 0;
+  }
+
+  .sheet section.is-folding + section.is-folding {
+    margin-top: -16px;
+  }
+
+  .is-folding h2 button {
+    width: 100%;
+    min-height: 60px;
+    padding: 10px 6px 10px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 22px;
+    text-align: start;
+  }
+
+  .is-folding h2 button::after {
+    content: "";
+    flex: none;
+    width: 11px;
+    height: 11px;
+    margin-top: -6px;
+    border: solid var(--ink-soft);
+    border-width: 0 3px 3px 0;
+    rotate: 45deg;
+  }
+
+  .is-folding h2 button[aria-expanded="true"]::after {
+    margin-top: 6px;
+    rotate: 225deg;
+  }
+
+  .is-folding .part {
+    padding-bottom: 22px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .row,
+  .note,
+  .visit {
+    padding: 12px 14px;
+  }
+
+  /* Buttons share the width of the row. */
+  .actions .button,
+  .row-actions > .button,
+  .confirm .button {
+    flex: 1 1 auto;
+  }
+
+  .row-actions {
+    flex: 1 1 100%;
+  }
+
+  /* A child: the report first, everything else in two columns below it. */
+  .child {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .child .row-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .child .row-actions > .button {
+    padding-inline: 8px;
+    overflow-wrap: anywhere;
+  }
+
+  .child .row-actions > :is(.button-primary, .confirm) {
+    grid-column: 1 / -1;
+  }
+
+  /* The badge follows the name, or stands below it at the same edge. */
+  .child .row-text strong {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: center;
+  }
+
+  .child .badge {
+    margin-left: 0;
+  }
+
+  .character-choice label {
+    grid-template-columns: auto 44px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    padding: 10px 12px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .character-choice svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* The end of a long list is far away, its buttons are not. */
+  .actions.stays {
+    position: sticky;
+    z-index: 4;
+    bottom: 0;
+    margin: 0 -14px -14px;
+    padding: 10px 14px 12px;
+    background: var(--paper);
+    border-top: 2px solid var(--line);
+    border-radius: 0 0 18px 18px;
+  }
+
+  .handover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .qr {
+    max-width: 200px;
+  }
+
+  .tiles,
+  .milestones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tiles > div {
+    align-content: space-between;
+    padding: 12px 14px;
+  }
+
+  .tiles dd {
+    font-size: 19px;
+  }
+
+  .tiles > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .trends {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trend-caption {
+    min-height: 0;
+  }
+
+  .part > .numbers {
+    width: 100%;
+  }
+
+  .numbers td:last-child,
+  .numbers th:last-child {
+    padding-right: 0;
+  }
+
+  .numbers.wide {
+    font-size: 15px;
+  }
+
+  .numbers.wide th,
+  .numbers.wide td {
+    padding-right: 10px;
+  }
+
+  .numbers.wide thead th {
+    font-size: 13px;
+    vertical-align: bottom;
+  }
+
+  .numbers.wide tbody th {
+    white-space: nowrap;
+  }
+
+  /* One model of the cost overview, in place of a row of the table. */
+  .model .row-text {
+    flex: 1 1 0;
+  }
+
+  .model-cost {
+    align-self: end;
+    white-space: nowrap;
+  }
+
+  .figures {
+    flex: 1 1 100%;
+    margin: 0;
+    display: grid;
+    gap: 2px;
+    font-size: 16px;
+  }
+
+  .figures dt {
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+
+  .figures dd {
+    margin: 0 0 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .log .note-date {
+    flex: 1 0 100%;
+  }
+}
+
 /* ------------------------------------------------------------ playground */
 
 .playground {
@@ -1032,11 +1372,50 @@ legend {
   position: fixed;
   right: 16px;
   bottom: 16px;
-  padding: 6px 16px;
+  min-height: 44px;
+  padding: 6px 18px;
   background: rgb(255 255 255 / 85%);
   border: 2px solid var(--ink);
   border-radius: 999px;
   font: 700 16px / 1.4 var(--font-display);
+}
+
+/* On a phone the pictures of two children fit side by side. */
+@media (width < 520px) {
+  .playground {
+    padding: 24px 12px 80px;
+  }
+
+  .playground h1 {
+    padding: 10px 20px;
+  }
+
+  .profile-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, max-content));
+    gap: 24px 12px;
+  }
+
+  .profile-list li {
+    min-width: 0;
+    max-width: 176px;
+  }
+
+  .profile-button {
+    width: 100%;
+    font-size: 20px;
+  }
+
+  .profile-button .avatar {
+    width: 116px;
+    height: 116px;
+  }
+
+  .profile-button span {
+    max-width: 100%;
+    padding: 6px 12px;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Movement is an extra: it is only added for people who have not asked their system to reduce it. */

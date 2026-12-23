@@ -20,11 +20,11 @@ import {
   type QuestType,
   READING_LEVELS,
 } from '@plauderkiste/shared';
-import { type FormEvent, useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, Failure } from '../api.ts';
 import { AvatarPicture } from '../components/Avatar.tsx';
 import { Qr } from '../components/Qr.tsx';
-import { Button, ConfirmRemove, ErrorNote, Field, Sheet, useTask } from '../components/ui.tsx';
+import { Button, bringIntoView, ConfirmRemove, ErrorNote, Field, Part, Sheet, useTask } from '../components/ui.tsx';
 import { LANGUAGE_NAMES, languageLabel, useI18n } from '../i18n.tsx';
 import { Sprite } from '../room/Stage.tsx';
 import { ChildReportView, duration } from './ChildReport.tsx';
@@ -50,6 +50,12 @@ export function ParentArea({ onLeave, onDeviceChange, onRecover }: Props) {
   const [loadError, setLoadError] = useState<unknown>(null);
   /** The child whose report is open in place of the sections. */
   const [reportFor, setReportFor] = useState<string | null>(null);
+  /** How far down the page the report was opened, to come back to the same child. */
+  const cameFrom = useRef(0);
+  const openReport = useCallback((childId: string) => {
+    cameFrom.current = window.scrollY;
+    setReportFor(childId);
+  }, []);
 
   // Characters and places come with their texts in the language the parent reads in.
   const load = useCallback(async () => {
@@ -88,6 +94,11 @@ export function ParentArea({ onLeave, onDeviceChange, onRecover }: Props) {
     [load],
   );
 
+  // The report begins at its top, and the way back ends where it began.
+  useLayoutEffect(() => {
+    window.scrollTo(0, reportFor === null ? cameFrom.current : 0);
+  }, [reportFor]);
+
   if (locked) return <Gate onUnlocked={load} onBack={onLeave} onRecover={onRecover} />;
 
   if (!overview) {
@@ -119,7 +130,7 @@ export function ParentArea({ onLeave, onDeviceChange, onRecover }: Props) {
       <div className="sheet-top">
         <Button onClick={onLeave}>{t('parent.leave')}</Button>
       </div>
-      <ChildrenSection overview={overview} act={act} onReport={setReportFor} />
+      <ChildrenSection overview={overview} act={act} onReport={openReport} />
       <ReadAloudSection overview={overview} act={act} />
       <WorriesSection overview={overview} act={act} />
       <HelplineSection overview={overview} act={act} />
@@ -199,9 +210,8 @@ function ChildrenSection({
   const nameOf = (id: string) => characters.find((character) => character.id === id)?.name ?? id;
 
   return (
-    <section aria-labelledby="children-title">
+    <Part id="children-title" title={t('children.title')} folds={false}>
       <Sprite characters={characters} />
-      <h2 id="children-title">{t('children.title')}</h2>
       {children.length === 0 && editing !== 'new' && <p className="empty">{t('children.none')}</p>}
       <ul className="rows">
         {children.map((child) => {
@@ -209,7 +219,7 @@ function ChildrenSection({
           const summary = summaryOf(child.id);
           if (editing === child.id) {
             return (
-              <li key={child.id}>
+              <li key={`${child.id}-form`} ref={bringIntoView}>
                 <ChildForm
                   initial={child}
                   onCancel={() => setEditing(null)}
@@ -223,7 +233,7 @@ function ChildrenSection({
           }
           if (choosing === child.id && room) {
             return (
-              <li key={child.id}>
+              <li key={`${child.id}-characters`} ref={bringIntoView}>
                 <CharactersForm
                   child={child}
                   room={room}
@@ -239,7 +249,7 @@ function ChildrenSection({
           }
           if (gaming === child.id && room) {
             return (
-              <li key={child.id}>
+              <li key={`${child.id}-games`} ref={bringIntoView}>
                 <GamesForm
                   child={child}
                   room={room}
@@ -254,7 +264,7 @@ function ChildrenSection({
           }
           if (timing === child.id && room) {
             return (
-              <li key={child.id}>
+              <li key={`${child.id}-time`} ref={bringIntoView}>
                 <TimeForm
                   child={child}
                   room={room}
@@ -269,7 +279,7 @@ function ChildrenSection({
             );
           }
           return (
-            <li key={child.id} className="row">
+            <li key={child.id} ref={bringIntoView} className="row child">
               <AvatarPicture avatar={child.avatar} size={56} />
               <div className="row-text">
                 <strong>
@@ -368,7 +378,7 @@ function ChildrenSection({
           </Button>
         )
       )}
-    </section>
+    </Part>
   );
 }
 
@@ -563,7 +573,7 @@ function CharactersForm({
         {t('exclusions.allowed', { count: allowed, total: characters.length })}. {t('exclusions.leaving')}
       </p>
       <ErrorNote error={error} />
-      <div className="actions">
+      <div className="actions stays">
         <Button look="primary" type="submit" disabled={busy}>
           {t('app.save')}
         </Button>
@@ -720,8 +730,7 @@ function WorriesSection({ overview, act }: { overview: ParentOverview; act: Act 
   const { busy, error, run } = useTask();
   const on = overview.verbatimOnSerious;
   return (
-    <section aria-labelledby="worries-title">
-      <h2 id="worries-title">{t('worries.title')}</h2>
+    <Part id="worries-title" title={t('worries.title')}>
       <div className="group">
         <h3>{t('worries.verbatimTitle')}</h3>
         <p role="status">{on ? t('worries.verbatimOn') : t('worries.verbatimOff')}</p>
@@ -742,7 +751,7 @@ function WorriesSection({ overview, act }: { overview: ParentOverview; act: Act 
       </div>
       <SecondCheck overview={overview} act={act} />
       <Webhook overview={overview} act={act} />
-    </section>
+    </Part>
   );
 }
 
@@ -892,8 +901,7 @@ function RetentionSection({ overview, act }: { overview: ParentOverview; act: Ac
     return t('retention.days', { count: step });
   };
   return (
-    <section aria-labelledby="retention-title">
-      <h2 id="retention-title">{t('retention.title')}</h2>
+    <Part id="retention-title" title={t('retention.title')}>
       <Field label={t('retention.wording')} hint={t('retention.hint')}>
         {(id, hintId) => (
           <select
@@ -915,7 +923,7 @@ function RetentionSection({ overview, act }: { overview: ParentOverview; act: Ac
         )}
       </Field>
       <ErrorNote error={error} />
-    </section>
+    </Part>
   );
 }
 
@@ -939,8 +947,7 @@ function ReadAloudSection({ overview, act }: { overview: ParentOverview; act: Ac
     });
   };
   return (
-    <section aria-labelledby="read-aloud-title">
-      <h2 id="read-aloud-title">{t('readAloud.title')}</h2>
+    <Part id="read-aloud-title" title={t('readAloud.title')}>
       <div className="choice">
         <label>
           <input
@@ -957,7 +964,7 @@ function ReadAloudSection({ overview, act }: { overview: ParentOverview; act: Ac
         {t('readAloud.hint')}
       </p>
       <ErrorNote error={error} />
-    </section>
+    </Part>
   );
 }
 
@@ -967,8 +974,7 @@ function ReadAloudSection({ overview, act }: { overview: ParentOverview; act: Ac
 function LogSection({ overview }: { overview: ParentOverview }) {
   const { t, formatDate } = useI18n();
   return (
-    <section aria-labelledby="log-title">
-      <h2 id="log-title">{t('log.title')}</h2>
+    <Part id="log-title" title={t('log.title')}>
       {overview.actions.length === 0 ? (
         <p className="empty">{t('log.none')}</p>
       ) : (
@@ -982,7 +988,7 @@ function LogSection({ overview }: { overview: ParentOverview }) {
           ))}
         </ul>
       )}
-    </section>
+    </Part>
   );
 }
 
@@ -1004,8 +1010,7 @@ function HelplineSection({ overview, act }: { overview: ParentOverview; act: Act
     new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
   return (
-    <section aria-labelledby="helpline-title">
-      <h2 id="helpline-title">{t('helpline.title')}</h2>
+    <Part id="helpline-title" title={t('helpline.title')}>
       <Field label={t('helpline.country')} hint={t('helpline.missing')}>
         {(id, hintId) => (
           <select
@@ -1033,7 +1038,7 @@ function HelplineSection({ overview, act }: { overview: ParentOverview; act: Act
           : t('helpline.noneHint')}
       </p>
       <ErrorNote error={error} />
-    </section>
+    </Part>
   );
 }
 
@@ -1072,8 +1077,7 @@ function DevicesSection({
     });
 
   return (
-    <section aria-labelledby="devices-title">
-      <h2 id="devices-title">{t('devices.title')}</h2>
+    <Part id="devices-title" title={t('devices.title')}>
       {devices.length === 0 && <p className="empty">{t('devices.none')}</p>}
       <ul className="rows">
         {devices.map((device) => (
@@ -1175,7 +1179,7 @@ function DevicesSection({
           )}
         </div>
       )}
-    </section>
+    </Part>
   );
 }
 
@@ -1194,8 +1198,7 @@ function ParentsSection({ overview, act }: { overview: ParentOverview; act: Act 
     });
 
   return (
-    <section aria-labelledby="parents-title">
-      <h2 id="parents-title">{t('parents.title')}</h2>
+    <Part id="parents-title" title={t('parents.title')}>
       <ul className="rows">
         {overview.parents.map((parent) => (
           <li key={parent.id} className="row">
@@ -1282,6 +1285,6 @@ function ParentsSection({ overview, act }: { overview: ParentOverview; act: Act 
           </div>
         </div>
       )}
-    </section>
+    </Part>
   );
 }

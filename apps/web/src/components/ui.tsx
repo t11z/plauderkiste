@@ -1,5 +1,14 @@
 import { LANGUAGES } from '@plauderkiste/shared';
-import { type ButtonHTMLAttributes, type ReactNode, useCallback, useId, useState } from 'react';
+import {
+  type ButtonHTMLAttributes,
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { errorKey } from '../api.ts';
 import { languageLabel, useI18n } from '../i18n.tsx';
 
@@ -111,6 +120,82 @@ export function LanguageSwitch() {
       </select>
     </div>
   );
+}
+
+/** The width below which the sheets are laid out for a phone held upright. styles.css has the same number. */
+const NARROW = '(width < 640px)';
+
+export function useNarrow(): boolean {
+  return useSyncExternalStore(
+    (changed) => {
+      const query = window.matchMedia(NARROW);
+      query.addEventListener('change', changed);
+      return () => query.removeEventListener('change', changed);
+    },
+    () => window.matchMedia(NARROW).matches,
+  );
+}
+
+/**
+ * A section of a sheet. On a phone the sections would make one very long page, so there each one
+ * folds away under its heading and opens with a tap. What is inside stays as it is while it is
+ * folded, also a form that is half filled in.
+ */
+export function Part({
+  id,
+  title,
+  folds = true,
+  startsOpen = false,
+  children,
+}: {
+  id: string;
+  title: string;
+  /** False for what is always in view, also on a phone. */
+  folds?: boolean;
+  /** On a phone: open from the start, because something in it asks for attention. */
+  startsOpen?: boolean;
+  children: ReactNode;
+}) {
+  const narrow = useNarrow();
+  const bodyId = useId();
+  const [open, setOpen] = useState(startsOpen);
+  const folding = folds && narrow;
+  return (
+    <section aria-labelledby={id} className={folding ? 'is-folding' : undefined}>
+      <h2 id={id}>
+        {folding ? (
+          <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
+            {title}
+          </button>
+        ) : (
+          title
+        )}
+      </h2>
+      <div id={bodyId} className="part" hidden={folding && !open}>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Brings an element into view whose beginning lies above the window: a form that takes the place of
+ * a long row, or the row that comes back after a long form. Given as a ref, it runs once per element.
+ */
+export function bringIntoView(element: HTMLElement | null): void {
+  if (element && element.getBoundingClientRect().top < 0) element.scrollIntoView({ block: 'start' });
+}
+
+/** A finger leaves nothing hovering, so what a tap has brought up goes with the next tap beside it. */
+export function useTapBeside(ref: RefObject<Element | null>, active: boolean, onBeside: () => void): void {
+  useEffect(() => {
+    if (!active) return;
+    const tapped = (event: PointerEvent) => {
+      if (!(event.target instanceof Node) || !ref.current?.contains(event.target)) onBeside();
+    };
+    document.addEventListener('pointerdown', tapped);
+    return () => document.removeEventListener('pointerdown', tapped);
+  }, [ref, active, onBeside]);
 }
 
 /** Frame for the calm, parent-facing pages: one column, the language switch at the bottom. */

@@ -1,19 +1,26 @@
 /*
  * The room: the inside of a wooden crate with the characters on the rug, as approved in the style
- * sample. The stage is always 16:9, so speech bubbles can be placed in relation to the drawing;
- * every size inside it is given in container units (cqw) and scales with the stage.
+ * sample. The scene, which is the drawing, is always 16:9, so speech bubbles can be placed in
+ * relation to it; every size is given in container units (cqw) and scales with the stage. The stage
+ * is as wide as the scene and as high as the window allows: above the scene there is more wall.
  */
 .room-view {
   --c-child: #4f5fcc;
   --sun-deep: #e3a51c;
   --font-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-  height: 100dvh;
+  /* What an on-screen keyboard leaves of the window (visibleArea.ts). Without one that is all of it. */
+  position: relative;
+  top: var(--visible-top, 0);
+  height: var(--visible-height, 100dvh);
   display: grid;
   /* minmax(0, …): a long row of buttons must not make the room wider than the window */
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   background: var(--wall);
   overflow: hidden;
+  /* A quick second tap is another tap and does not zoom the page. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   /* What the window shows and how the light falls. The time of day changes these. */
   --sky-top: #6fbfff;
   --sky-bottom: #d6efff;
@@ -44,9 +51,9 @@
 .stage-frame {
   min-height: 0;
   display: grid;
-  /* on a tall window the room stands on the input row, with more wall above */
   place-items: end center;
   container-type: size;
+  container-name: frame;
   /* the wall beside the stage gets the same evening or night light as the room */
   background: color-mix(in srgb, var(--ambient) calc(var(--ambient-o) * 100%), var(--wall));
   transition: background-color 1s;
@@ -56,11 +63,19 @@
   /* clip, not hidden: the closed history drawer lies outside, and a hidden box could still be scrolled to it */
   position: relative;
   width: min(100cqw, 100cqh * 16 / 9);
-  aspect-ratio: 16 / 9;
+  height: 100cqh;
   overflow: clip;
-  container-type: inline-size;
+  container-type: size;
   container-name: stage;
-  background: var(--wall);
+}
+.scene {
+  position: absolute;
+  right: 0;
+  /* --below: how far the scene stands above the lower edge of the stage, see the upright stage */
+  bottom: var(--below, 0px);
+  left: 0;
+  aspect-ratio: 16 / 9;
+  isolation: isolate;
 }
 .room-view[data-tod="morning"] {
   --sky-top: #ffc49c;
@@ -2885,8 +2900,9 @@
   z-index: 2;
   left: var(--bx);
   width: var(--bw);
-  top: max(18px, 2.2cqw);
-  bottom: var(--bb);
+  /* below what hangs on the wall, with room for the name on the upper edge of the bubble */
+  top: max(18px, 2.2cqw, var(--notes, 0px) + max(18px, 1.6cqw));
+  bottom: calc(var(--bb) + var(--below, 0px));
   display: flex;
   flex-direction: column;
   pointer-events: none;
@@ -3058,8 +3074,12 @@
 .child-bubble {
   position: absolute;
   z-index: 4;
-  left: 50%;
-  bottom: 2.2%;
+  /* Centred by its margins: from the middle of the stage it could only be half as wide. */
+  right: 0;
+  left: 0;
+  width: fit-content;
+  margin-inline: auto;
+  bottom: 1.25cqw;
   max-width: 52%;
   padding: 0.95cqw 1.6cqw 1.05cqw;
   background: var(--sun);
@@ -3069,7 +3089,6 @@
   font: 400 max(22px, 2.02cqw) / 1.3 var(--font-body);
   box-shadow: 0 0.55cqw 0 rgb(30 36 82 / 15%);
   overflow-wrap: anywhere;
-  transform: translateX(-50%);
   animation: child-pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 .child-bubble p {
@@ -3093,17 +3112,17 @@
 }
 @keyframes child-pop {
   0% {
-    transform: translateX(-50%) translateY(3cqw) scale(0.6);
+    transform: translateY(3cqw) scale(0.6);
     opacity: 0;
   }
   100% {
-    transform: translateX(-50%) scale(1);
+    transform: scale(1);
     opacity: 1;
   }
 }
 @keyframes child-leave {
   100% {
-    transform: translateX(-50%) translateY(2cqw) scale(0.5);
+    transform: translateY(2cqw) scale(0.5);
     opacity: 0;
     visibility: hidden;
   }
@@ -3111,11 +3130,8 @@
 
 /* a short note above the room, for example when the characters take a break */
 .room-chip {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  top: 2.4%;
-  max-width: 90%;
+  align-self: center;
+  max-width: 93%;
   padding: 0.6em 1.2em 0.65em;
   background: var(--ink);
   color: #ffffff;
@@ -3124,7 +3140,23 @@
   letter-spacing: 0.02em;
   text-align: center;
   box-shadow: 0 0.45cqw 0 rgb(30 36 82 / 20%);
-  transform: translateX(-50%);
+}
+
+/* The top of the wall (WallNotes.tsx): what hangs here comes one below the other. */
+.wall-notes {
+  position: absolute;
+  z-index: 4;
+  top: 1.35cqw;
+  right: 1.6%;
+  left: 1.6%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: max(8px, 0.9cqw);
+  pointer-events: none;
+}
+.wall-notes > * {
+  pointer-events: auto;
 }
 
 /* a notice that needs an answer: the room moved to another device, or everyone fell asleep */
@@ -3161,13 +3193,10 @@
 }
 
 /* ------------------------------------------------------------- help card */
-/* Calm on purpose: no motion, no signal colour. A flat band above the heads, where no bubble appears. */
+/* Calm on purpose: no motion, no signal colour. A flat band above the heads; bubbles start below it. */
 .help-card {
-  position: absolute;
-  z-index: 4;
-  left: 1.6%;
-  top: 2.4%;
-  max-width: 96.8%;
+  position: relative;
+  max-width: 100%;
   padding: 10px 56px 12px 12px;
   display: flex;
   align-items: center;
@@ -3236,9 +3265,8 @@
 }
 .help-tab {
   position: absolute;
-  z-index: 4;
-  left: 1.6%;
-  top: 2.4%;
+  top: 0;
+  left: 0;
   width: 56px;
   height: 56px;
   padding: 4px;
@@ -3246,6 +3274,10 @@
   border-radius: 50%;
   background: none;
   cursor: pointer;
+}
+/* A note in the middle leaves the corner to the tab. */
+.wall-notes:has(.help-tab) .room-chip {
+  max-width: calc(100% - 144px);
 }
 .help-tab .help-sign {
   width: 100%;
@@ -3256,10 +3288,6 @@
 .help-tab:focus-visible {
   outline: 4px solid var(--c-child);
   outline-offset: 2px;
-}
-/* A short note of the room moves below the card instead of hiding behind it. */
-.stage:has(.help-card) .room-chip {
-  top: 23%;
 }
 
 /* ------------------------------------------------------------------ stars */
@@ -3802,7 +3830,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .board-place {
-    font-size: 18px;
+    font-size: clamp(14px, 4.5vw, 18px);
   }
   .board .board-purse {
     top: 10px;
@@ -3939,6 +3967,7 @@
 .shop-card {
   height: min(720px, calc(100dvh - 24px));
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   background: #fff8ec;
   border: 4px solid var(--ink);
@@ -4303,9 +4332,24 @@
 @media (max-width: 700px) {
   .shop-head {
     padding: 10px 10px 8px 14px;
+    gap: 8px;
   }
   .shop-head h2 {
-    font-size: 22px;
+    min-width: 0;
+    font-size: clamp(16px, 5.4vw, 22px);
+    overflow-wrap: anywhere;
+  }
+  .shop-purse {
+    padding: 4px 12px 5px 6px;
+    font-size: 21px;
+  }
+  .shop-purse .star {
+    width: 28px;
+    height: 28px;
+  }
+  .shop-close {
+    width: 44px;
+    height: 44px;
   }
   .shop-tabs {
     padding: 8px 10px 0;
@@ -4327,11 +4371,17 @@
     margin: 8px 10px 10px;
   }
   .shop-shelf ul {
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100px, 29%), 1fr));
     gap: 8px;
   }
   .shop-shelf[data-kind="sticker"] ul {
-    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(92px, 29%), 1fr));
+  }
+  .shop-thing {
+    padding: 8px 2px;
+  }
+  .shop-name {
+    font-size: 15px;
   }
   .shop-counter {
     padding: 10px 12px 12px;
@@ -4341,19 +4391,34 @@
     width: 76px;
     height: 76px;
   }
+  .shop-take,
+  .shop-do {
+    min-height: 52px;
+    padding: 4px 14px;
+    gap: 10px;
+    font-size: clamp(17px, 5vw, 20px);
+  }
   /* Five faces fit into one row once the big picture steps aside. */
   .shop-counter:has(.shop-wearers) .shop-big {
     display: none;
   }
   .shop-wearers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
     gap: 6px;
   }
   .shop-wearer {
-    width: 66px;
+    width: auto;
+    padding: 5px 1px 6px;
+    border-width: 2px;
+    border-bottom-width: 5px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   .shop-face {
-    width: 46px;
-    height: 46px;
+    width: 42px;
+    height: 42px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4497,6 +4562,20 @@
 .history li:focus-within .react-button,
 .history .react-button[aria-pressed="true"] {
   opacity: 1;
+}
+
+/* Nothing hovers under a finger: the faces are always there, and large enough for one. */
+@media (hover: none) {
+  .history .react-row {
+    gap: 0;
+    margin: 2px -8px -4px;
+  }
+  .history .react-row .react-button {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    opacity: 1;
+  }
 }
 
 /* --------------------------------------------------------------- composer */
@@ -4647,6 +4726,10 @@
 }
 .composer textarea::placeholder {
   color: #6b74ad;
+  /* beside the name of who is spoken to there is not always room for all of it */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .composer textarea:focus {
   outline: none;
@@ -4678,6 +4761,7 @@
   height: 30px;
 }
 .btn-icon {
+  position: relative;
   flex: none;
   height: 60px;
   padding: 0 14px;
@@ -4714,14 +4798,13 @@
   .bubble-slot {
     left: 2.5%;
     width: 95%;
-    top: max(18px, 4cqw);
-    bottom: auto;
+    top: max(18px, 4cqw, var(--notes, 0px) + 18px);
+    bottom: calc(var(--heads) + var(--below, 0px));
   }
   .bubble-slot:not(.is-latest) {
     display: none;
   }
   .bubble {
-    margin-top: 0;
     padding: 14px 14px 10px;
   }
   .bubble::after {
@@ -4736,16 +4819,133 @@
     max-width: 92%;
     padding: 6px 14px 8px;
   }
+  /* The card in two rows: what to do, and below it whom to call. */
+  .help-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
+    padding: 8px 12px 10px;
+    border-radius: 20px;
+  }
+  .help-sign {
+    width: 44px;
+    height: 44px;
+  }
+  .help-text strong {
+    padding-right: 32px;
+    font-size: 18px;
+  }
+  .help-call {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    padding: 4px 0 0;
+    border-top: 3px dotted rgb(30 36 82 / 35%);
+    border-left: 0;
+  }
+  .help-fold {
+    top: 2px;
+    right: 2px;
+    width: 44px;
+    height: 44px;
+  }
+  /* Put away, it stands beside a note of the room and not on top of it. */
+  .help-tab {
+    position: static;
+    flex: none;
+    width: 48px;
+    height: 48px;
+  }
+  .wall-notes:has(.help-tab) {
+    flex-direction: row;
+    align-items: center;
+  }
+  .wall-notes:has(.help-tab) .room-chip {
+    max-width: none;
+    margin-inline: auto;
+  }
   .child-bubble p {
     -webkit-line-clamp: 2;
     line-clamp: 2;
+  }
+}
+
+/* ------------------------------------------------------ an upright stage */
+/*
+ * A window that is higher than wide, a phone or a tablet held upright. The scene moves up a little
+ * and its floor goes on below it: the characters speak on the wall above their heads, and what the
+ * child said lies on the floor in front of them, so no bubble covers anybody.
+ */
+@container stage (max-aspect-ratio: 1 / 1) {
+  .scene,
+  .bubble-slot {
+    --below: calc((100cqh - 56.25cqw) * 0.32);
+  }
+  .scene::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    /* one pixel under the drawing, so that no seam shows where its edge falls between two pixels */
+    top: calc(100% - 1px);
+    right: 0;
+    left: 0;
+    height: calc(var(--below) + 1px);
+    background: color-mix(in srgb, var(--ambient) calc(var(--ambient-o) * 100%), var(--floor));
+    transition: background-color 1s;
+  }
+  /* The card needs a piece of the wall. The scene makes room for it, or the bubble would lie on the heads. */
+  .stage:has(.help-card) :is(.scene, .bubble-slot) {
+    --below: calc((100cqh - 56.25cqw) * 0.08);
+  }
+}
+@container stage (max-aspect-ratio: 1 / 1) and (max-width: 760px) {
+  /* As wide as the room, the bubble still says by its tail who speaks. */
+  .bubble::after {
+    --tail-at: calc((var(--centre) - 2.5) / 95 * 100%);
+    display: block;
+    bottom: -12px;
+    left: clamp(28px, var(--tail-at), 100% - 28px);
+    width: 20px;
+    height: 20px;
+    border-bottom-right-radius: 5px;
+  }
+  /* Down on the floor what the child said hides nobody, so more of it shows. */
+  .child-bubble p {
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+  /* Stars drop in front of the characters, near the counter they go to, and cover no line. */
+  .star-burst {
+    align-content: end;
+    padding-bottom: 3cqw;
+  }
+}
+@media (hover: none) {
+  /* There is room for the faces inside the bubble, where they hide neither the tail nor a head. */
+  @container stage (max-aspect-ratio: 1 / 1) and (max-width: 760px) {
+    .bubble-slot.is-latest .bubble-reacts {
+      position: static;
+      width: fit-content;
+      margin: 6px -4px -2px auto;
+      padding: 0;
+      gap: 0;
+      border: 0;
+    }
+    .bubble-reacts .react-button {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      font-size: 24px;
+    }
   }
 }
 @media (max-width: 700px) {
   .composer {
     flex-wrap: wrap;
     padding: 10px;
-    gap: 8px;
+    gap: 8px 6px;
   }
   .me-avatar {
     display: none;
@@ -4769,13 +4969,111 @@
     flex: 1;
     justify-content: center;
     height: 52px;
+    padding: 0 4px;
   }
+  /* Only the picture shows. The name stays for whoever has the page read out. */
   .btn-icon span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .btn-send {
     flex: 2;
     height: 52px;
+    padding: 0 4px;
+  }
+  /* The keyboard takes half of the screen: one row with the box and the way to send it is enough. */
+  .room-view[data-keyboard] .composer {
+    flex-wrap: nowrap;
+  }
+  .room-view[data-keyboard] .composer-box {
+    order: 0;
+    flex: 1;
+  }
+  .room-view[data-keyboard] :is(.btn-icon, .me) {
+    display: none;
+  }
+  .room-view[data-keyboard] .btn-send {
+    flex: none;
+    width: 60px;
+    height: 60px;
+  }
+}
+/* While the child types the corner belongs to the speech bubble. */
+.room-view[data-keyboard] .help-tab {
+  display: none;
+}
+/* A low stage. Of the help card one line stays, the number to call, and the bubble gets by with less. */
+@container frame (max-height: 300px) {
+  .help-card {
+    display: flex;
+    column-gap: 8px;
+    padding: 4px 42px 4px 6px;
+  }
+  .help-card .help-sign {
+    width: 32px;
+    height: 32px;
+  }
+  .help-card:has(.help-call) .help-text,
+  .help-text span,
+  .help-call > :first-child {
+    display: none;
+  }
+  .help-text strong {
+    padding: 0;
+  }
+  .help-call {
+    padding: 0;
+    border: 0;
+  }
+  .help-fold {
+    top: 0;
+    right: 0;
+    width: 40px;
+    height: 40px;
+  }
+  .help-name {
+    font-size: 15px;
+  }
+  .help-number {
+    font-size: 20px;
+  }
+  /* The faces hang on the lower edge here, so the last line keeps clear of it. */
+  .bubble,
+  .bubble.long {
+    padding: 10px 14px 16px;
+    font-size: 18px;
+  }
+}
+/*
+ * A phone held sideways has next to no room above its keyboard. The line that is being answered
+ * stays, in the whole width, and the drawing steps aside until the keyboard is gone.
+ */
+@container frame (max-height: 180px) {
+  .stage {
+    width: 100cqw;
+  }
+  .scene {
+    visibility: hidden;
+  }
+  .bubble-slot {
+    left: 2.5%;
+    width: 95%;
+    top: max(14px, var(--notes, 0px) + 14px);
+    bottom: 4px;
+  }
+  .bubble-slot:not(.is-latest),
+  .bubble::after,
+  .bubble-reacts,
+  .child-bubble {
+    display: none;
+  }
+  .bubble {
+    margin-top: 0;
+    padding-bottom: 8px;
   }
 }
 

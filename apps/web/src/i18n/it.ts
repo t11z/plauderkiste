@@ -441,7 +441,7 @@ export const it: Record<TextKey, string> = {
     '{key}: {count, plural, one {# battuta} other {# battute}}, {seconds} s in media, {undone, plural, one {cancellato una volta} other {cancellato # volte}}',
   'keys.readoutFew':
     '{key}: {count, plural, one {# battuta} other {# battute}}, {undone, plural, one {cancellato una volta} other {cancellato # volte}}',
-  'keys.readoutHint': 'Punta un tasto per vedere i suoi numeri.',
+  'keys.readoutHint': 'Scegli un tasto per vedere i suoi numeri.',
   'keys.space': 'Spazio',
   'keys.label': 'Immagine della tastiera. I tasti freccia passano da un tasto all’altro.',
   'keys.table': 'Mostra i tasti in tabella',
