@@ -120,7 +120,9 @@ ${slug === '' && language === 'en' ? FORWARD : ''}<meta name="viewport" content=
 <meta name="theme-color" content="#AEB8F2">
 <link rel="canonical" href="${address}">
 ${alternates.join('\n')}
+<link rel="icon" href="${BASE}favicon.ico" sizes="32x32">
 <link rel="icon" href="${BASE}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${BASE}apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escaped(title)}">
 <meta property="og:description" content="${escaped(chapter.lead)}">
