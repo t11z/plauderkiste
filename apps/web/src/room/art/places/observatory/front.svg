@@ -1,0 +1,20 @@
+<!-- foreground: a basket of rolled star charts, a flask and a mug for the long night -->
+<g class="decor front">
+  <g transform="translate(-14 250) scale(.74)">
+    <!-- the rolled charts -->
+    <g transform="rotate(-16 120 780)"><rect x="96" y="640" width="40" height="190" rx="8" fill="#2B3378"/><rect x="96" y="640" width="40" height="16" rx="6" fill="#FFF8EC"/><rect x="96" y="640" width="12" height="190" fill="#FFFFFF" opacity=".16"/></g>
+    <g transform="rotate(8 170 780)"><rect x="150" y="620" width="44" height="210" rx="8" fill="#FFF8EC"/><rect x="150" y="620" width="44" height="16" rx="6" fill="#5562B8"/><rect x="150" y="700" width="44" height="10" fill="#E0527B"/></g>
+    <g transform="rotate(-4 70 780)"><rect x="50" y="668" width="38" height="170" rx="8" fill="#27BFB0"/><rect x="50" y="668" width="38" height="14" rx="6" fill="#FFF8EC"/></g>
+    <!-- the basket -->
+    <path d="M22,772 H232 L214,892 H40 Z" fill="#C98A52"/>
+    <g stroke="#A56B42" stroke-width="5" opacity=".8"><path d="M30,806 H226"/><path d="M35,840 H220"/><path d="M40,872 H216"/></g>
+    <g stroke="#DDA56A" stroke-width="5" opacity=".9"><path d="M62,778 V890"/><path d="M102,778 V890"/><path d="M142,778 V890"/><path d="M182,778 V890"/></g>
+    <rect x="14" y="762" width="226" height="18" rx="8" fill="#DDA56A"/>
+    <!-- flask and mug -->
+    <g transform="translate(262 0)">
+      <rect x="0" y="776" width="52" height="116" rx="10" fill="#E0527B"/><rect x="0" y="776" width="16" height="116" rx="8" fill="#F28BA8" opacity=".7"/><rect x="0" y="812" width="52" height="10" fill="#FFF8EC" opacity=".9"/>
+      <rect x="6" y="752" width="40" height="28" rx="7" fill="#FFF8EC"/><rect x="14" y="742" width="24" height="12" rx="4" fill="#3A4390"/>
+      <path d="M72,846 h46 q0,46 -23,46 t-23,-46 Z" fill="#FFF8EC"/><rect x="72" y="856" width="46" height="8" fill="#FFD24A"/><path d="M118,852 q16,2 14,14 q-2,12 -16,10" fill="none" stroke="#FFF8EC" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  </g>
+</g>

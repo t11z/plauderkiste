@@ -1,0 +1,8 @@
+<!-- Bell: worn at the neck. Origin under the chin. -->
+<path d="M-58,-12 Q0,16 58,-12" fill="none" stroke="#E0527B" stroke-width="13" stroke-linecap="round"/>
+<path d="M-54,-15 Q0,11 54,-15" fill="none" stroke="#F28BA8" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+<rect x="-6" y="2" width="12" height="10" rx="3.500" fill="#F2B92E"/>
+<circle cx="0" cy="26" r="19" fill="#FFD24A"/>
+<path d="M0,7 A19,19 0 0 1 0,45 A26,26 0 0 0 0,7 Z" fill="#F2B92E" opacity=".55"/>
+<path d="M-11,30 H11" fill="none" stroke="#8A5633" stroke-width="3.600" stroke-linecap="round"/><circle cx="0" cy="30" r="4" fill="#8A5633"/><path d="M0,30 V42" fill="none" stroke="#8A5633" stroke-width="3" stroke-linecap="round"/>
+<path d="M-12,18 q3,-6 9,-8" fill="none" stroke="#FFFFFF" stroke-width="3.400" stroke-linecap="round" opacity=".7"/>

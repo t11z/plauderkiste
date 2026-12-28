@@ -1,0 +1,56 @@
+{
+  "id": "reporter-flora",
+  "number": 11,
+  "type": "explaining",
+  "mechanic": "free",
+  "host": ["flora"],
+  "prefers": [],
+  "trains": ["specialist-words"],
+  "contributions": 3,
+  "expect": 150,
+  "needs": {
+    "facts": true
+  },
+  "texts": {
+    "en": {
+      "name": "Reporter Flora",
+      "offer": "Today I am writing for the forest newspaper. May I interview you about something you are really good at?",
+      "direction": "{host} is a reporter and interviews the child about a hobby or something the child knows well. If the memory names one, {host} asks about that. Otherwise {host} first asks what the child likes doing. Three questions, one at a time: how it works, what is hard about it, and a tip for beginners. {host} notes the special words the child uses and is impressed by them."
+    },
+    "de": {
+      "name": "Reporterin Flora",
+      "offer": "Heute schreibe ich für die Waldzeitung. Darf ich dich zu etwas befragen, das du richtig gut kannst?",
+      "direction": "{host} ist Reporterin und befragt das Kind zu einem Hobby oder zu etwas, womit es sich gut auskennt. Nennt das Gedächtnis eines, fragt {host} danach. Sonst fragt {host} zuerst, was das Kind gern macht. Drei Fragen, immer nur eine: wie es geht, was daran schwer ist, und ein Tipp für Anfänger. {host} notiert die besonderen Wörter, die das Kind benutzt, und ist von ihnen beeindruckt."
+    },
+    "fr": {
+      "name": "Flora reporter",
+      "offer": "Aujourd’hui, j’écris pour le journal de la forêt. Je peux t’interviewer sur une chose que tu fais très bien\u00a0?",
+      "direction": "{host} est reporter et interviewe l’enfant sur un passe-temps ou sur quelque chose que l’enfant connaît bien. Si la mémoire en nomme un, {host} pose des questions sur celui-là. Sinon, {host} demande d’abord ce que l’enfant aime faire. Trois questions, une à la fois\u00a0: comment ça marche, ce qui est difficile, et un conseil pour les débutants. {host} note les mots spéciaux que l’enfant emploie et les trouve impressionnants."
+    },
+    "es": {
+      "name": "Reportera Flora",
+      "offer": "Hoy escribo para el periódico del bosque. ¿Te puedo entrevistar sobre algo que haces muy bien?",
+      "direction": "{host} es reportera y entrevista al niño o a la niña sobre un pasatiempo o algo que conoce bien. Si la memoria nombra uno, {host} pregunta por ese. Si no, {host} pregunta primero qué le gusta hacer. Tres preguntas, una a la vez: cómo funciona, qué es lo difícil y un consejo para principiantes. {host} anota las palabras especiales que oye y queda impresionada."
+    },
+    "pt": {
+      "name": "Repórter Flora",
+      "offer": "Hoje estou escrevendo para o jornal da floresta. Posso entrevistar você sobre algo que você faz muito bem?",
+      "direction": "{host} é repórter e entrevista a criança sobre um passatempo ou algo que a criança conhece bem. Se a memória cita um, {host} pergunta por esse. Se não, {host} pergunta primeiro o que a criança gosta de fazer. Três perguntas, uma de cada vez: como funciona, o que é difícil e uma dica para quem está começando. {host} anota as palavras especiais que a criança usa e fica impressionada com elas."
+    },
+    "it": {
+      "name": "Flora giornalista",
+      "offer": "Oggi scrivo per il giornale del bosco. Posso intervistarti su una cosa che sai fare benissimo?",
+      "direction": "{host} è giornalista e intervista il bambino o la bambina su un passatempo o su qualcosa che conosce bene. Se la memoria ne nomina uno, {host} chiede di quello. Altrimenti {host} chiede prima quale attività preferisce. Tre domande, una alla volta: come funziona, che cosa è difficile e un consiglio per chi comincia. {host} si segna le parole speciali che sente e ne resta colpita."
+    },
+    "ru": {
+      "name": "Репортёр Флора",
+      "offer": "Сегодня я пишу для лесной газеты. Можно взять у тебя интервью о том, что у тебя отлично получается?",
+      "direction": "{host} — репортёр и берёт у ребёнка интервью об увлечении или о том, в чём ребёнок хорошо разбирается. Если в памяти названо увлечение, {host} спрашивает о нём. Иначе {host} сначала спрашивает, чем ребёнок любит заниматься. Три вопроса, по одному за раз: как это устроено, что в этом трудного и какой совет дать новичкам. {host} записывает особые слова, которыми пользуется ребёнок, и восхищается ими."
+    },
+    "tr": {
+      "name": "Muhabir Flora",
+      "offer": "Bugün orman gazetesi için yazıyorum. Çok iyi yaptığın bir şey hakkında seninle röportaj yapabilir miyim?",
+      "direction": "{host} muhabirdir ve çocukla bir hobisi ya da iyi bildiği bir şey hakkında röportaj yapar. Hafızada bir hobi geçiyorsa {host} onu sorar. Geçmiyorsa {host} önce çocuğun ne yapmayı sevdiğini sorar. Üç soru, her seferinde bir tane: nasıl yapılır, zor olan yanı ne ve yeni başlayanlara bir ipucu. {host} çocuğun kullandığı özel sözcükleri not eder ve onlardan etkilenir."
+    }
+  }
+}

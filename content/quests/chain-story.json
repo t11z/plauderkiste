@@ -1,0 +1,53 @@
+{
+  "id": "chain-story",
+  "number": 5,
+  "type": "inventing",
+  "mechanic": "free",
+  "host": [],
+  "prefers": ["theo"],
+  "trains": ["long-sentences"],
+  "contributions": 4,
+  "expect": 200,
+  "texts": {
+    "en": {
+      "name": "Chain story",
+      "offer": "Shall we tell a story together? I start, and you write the next sentence.",
+      "direction": "A story told in turns: one character starts with one sentence, the child writes the next, a character adds one, and so on for four sentences of the child. The characters take up what the child wrote and never overrule it. Each of their turns is one sentence and ends open, so that the child can go on."
+    },
+    "de": {
+      "name": "Kettengeschichte",
+      "offer": "Wollen wir zusammen eine Geschichte erzählen? Ich fange an, und du schreibst den nächsten Satz.",
+      "direction": "Eine Geschichte reihum: Eine Figur beginnt mit einem Satz, das Kind schreibt den nächsten, eine Figur hängt einen an, und so weiter, bis das Kind vier Sätze geschrieben hat. Die Figuren greifen auf, was das Kind schreibt, und werfen es nie um. Jeder ihrer Beiträge ist ein Satz und endet offen, damit das Kind weiterschreiben kann."
+    },
+    "fr": {
+      "name": "Histoire à la chaîne",
+      "offer": "On raconte une histoire ensemble\u00a0? Je commence, et tu écris la phrase suivante.",
+      "direction": "Une histoire racontée à tour de rôle\u00a0: un personnage commence par une phrase, l’enfant écrit la suivante, un personnage en ajoute une, et ainsi de suite jusqu’à quatre phrases de l’enfant. Les personnages reprennent ce que l’enfant a écrit et ne le contredisent jamais. Chacun de leurs tours tient en une phrase et se termine de façon ouverte, pour que l’enfant puisse continuer."
+    },
+    "es": {
+      "name": "Cuento en cadena",
+      "offer": "¿Contamos un cuento entre todos? Yo empiezo y tú escribes la siguiente frase.",
+      "direction": "Un cuento contado por turnos: un personaje empieza con una frase, el niño o la niña escribe la siguiente, un personaje agrega otra, y así hasta que haya escrito cuatro frases. Los personajes retoman lo que escribió y nunca lo contradicen. Cada turno de ellos es una sola frase y termina abierto, para que el cuento pueda seguir."
+    },
+    "pt": {
+      "name": "História em corrente",
+      "offer": "Vamos contar uma história juntos? Eu começo, e você escreve a próxima frase.",
+      "direction": "Uma história contada em turnos: um personagem começa com uma frase, a criança escreve a seguinte, um personagem acrescenta outra, e assim por diante, até quatro frases da criança. Os personagens retomam o que a criança escreveu e nunca passam por cima. Cada turno deles é uma só frase e termina em aberto, para que a criança possa continuar."
+    },
+    "it": {
+      "name": "Storia a catena",
+      "offer": "Raccontiamo una storia insieme? Comincio io, e tu scrivi la frase dopo.",
+      "direction": "Una storia raccontata a turni: un personaggio comincia con una frase, il bambino o la bambina scrive la successiva, un personaggio ne aggiunge una, e così via fino a quattro frasi sue. I personaggi riprendono quello che ha scritto e non lo scavalcano mai. Ogni loro turno è una sola frase e finisce aperto, così la storia può andare avanti."
+    },
+    "ru": {
+      "name": "История по цепочке",
+      "offer": "Расскажем историю вместе? Я начну, а ты напишешь следующее предложение.",
+      "direction": "История по очереди: один персонаж начинает одним предложением, ребёнок пишет следующее, персонаж добавляет ещё одно, и так до четырёх предложений ребёнка. Персонажи подхватывают то, что написал ребёнок, и никогда этого не отменяют. Каждая их реплика — одно предложение с открытым концом, чтобы ребёнок мог продолжить."
+    },
+    "tr": {
+      "name": "Zincirleme hikâye",
+      "offer": "Birlikte bir hikâye anlatalım mı? Ben başlıyorum, sıradaki cümleyi sen yazıyorsun.",
+      "direction": "Sırayla anlatılan bir hikâye: bir karakter tek cümleyle başlar, çocuk sıradaki cümleyi yazar, bir karakter bir cümle ekler ve bu, çocuğun dört cümlesi boyunca sürer. Karakterler çocuğun yazdığını sürdürür ve onu asla geçersiz kılmaz. Her sıraları tek cümledir ve açık uçlu biter ki çocuk devam edebilsin."
+    }
+  }
+}

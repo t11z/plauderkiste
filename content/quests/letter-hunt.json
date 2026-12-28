@@ -1,0 +1,61 @@
+{
+  "id": "letter-hunt",
+  "number": 13,
+  "type": "word-games",
+  "mechanic": "free",
+  "host": [],
+  "prefers": [],
+  "trains": ["target-keys"],
+  "contributions": 3,
+  "expect": 25,
+  "texts": {
+    "en": {
+      "name": "Letter hunt",
+      "offer": "Who can find an animal, a food and a name that start with {variant}?",
+      "direction": "A hunt for words that start with the letter {variant}: first an animal, then a food, then a first name, one per contribution. The characters are glad about each find and add one of their own now and then. A word that starts with another letter does not count. The character then names the letter once more.",
+      "variants": ["A", "B", "C", "D", "E", "F", "G", "H", "K", "L", "M", "N", "O", "P", "R", "S", "T", "W"]
+    },
+    "de": {
+      "name": "Buchstabenjagd",
+      "offer": "Wer findet ein Tier, ein Essen und einen Namen mit {variant} am Anfang?",
+      "direction": "Eine Jagd nach Wörtern, die mit dem Buchstaben {variant} anfangen: erst ein Tier, dann ein Essen, dann ein Vorname, eins je Beitrag. Die Figuren freuen sich über jeden Fund und steuern ab und zu einen eigenen bei. Ein Wort mit einem anderen Anfangsbuchstaben zählt nicht. Die Figur nennt den Buchstaben dann noch einmal.",
+      "variants": ["A", "B", "D", "E", "F", "G", "H", "K", "L", "M", "N", "O", "P", "R", "S", "T", "W", "Z"]
+    },
+    "fr": {
+      "name": "Chasse aux lettres",
+      "offer": "Qui trouve un animal, un aliment et un prénom qui commencent par {variant}\u00a0?",
+      "direction": "Une chasse aux mots qui commencent par la lettre {variant}\u00a0: d’abord un animal, puis un aliment, puis un prénom, un par contribution. Les personnages se réjouissent de chaque trouvaille et en ajoutent une à eux de temps en temps. Un mot qui commence par une autre lettre ne compte pas. Le personnage redit alors la lettre.",
+      "variants": ["A", "B", "C", "D", "E", "F", "G", "H", "J", "L", "M", "N", "O", "P", "R", "S", "T", "V"]
+    },
+    "es": {
+      "name": "Caza de letras",
+      "offer": "¿Quién encuentra un animal, una comida y un nombre que empiecen con {variant}?",
+      "direction": "Una caza de palabras que empiezan con la letra {variant}: primero un animal, luego una comida, luego un nombre de persona, una por aporte. Los personajes se alegran con cada hallazgo y de vez en cuando agregan uno propio. Una palabra que empieza con otra letra no cuenta. El personaje entonces dice la letra una vez más.",
+      "variants": ["A", "B", "C", "D", "E", "F", "G", "H", "J", "L", "M", "N", "O", "P", "R", "S", "T", "V"]
+    },
+    "pt": {
+      "name": "Caça às letras",
+      "offer": "Quem encontra um bicho, uma comida e um nome que começam com {variant}?",
+      "direction": "Uma caça a palavras que começam com a letra {variant}: primeiro um bicho, depois uma comida, depois um nome de pessoa, uma por contribuição. Os personagens ficam contentes com cada achado e de vez em quando acrescentam um deles. Uma palavra que começa com outra letra não vale. O personagem então diz a letra mais uma vez.",
+      "variants": ["A", "B", "C", "D", "E", "F", "G", "I", "J", "L", "M", "O", "P", "R", "S", "T", "U", "V"]
+    },
+    "it": {
+      "name": "Caccia alle lettere",
+      "offer": "Chi trova un animale, un cibo e un nome che cominciano con {variant}?",
+      "direction": "Una caccia alle parole che cominciano con la lettera {variant}: prima un animale, poi un cibo, poi un nome di persona, una per contributo. I personaggi sono contenti di ogni scoperta e ogni tanto ne aggiungono una loro. Una parola che comincia con un’altra lettera non vale. Il personaggio allora ripete la lettera.",
+      "variants": ["A", "B", "C", "D", "F", "G", "I", "L", "M", "N", "O", "P", "R", "S", "T", "U", "V", "Z"]
+    },
+    "ru": {
+      "name": "Охота за буквами",
+      "offer": "Кто найдёт животное, еду и имя на букву {variant}?",
+      "direction": "Охота за словами на букву {variant}: сначала животное, потом еда, потом имя, по одному слову на реплику. Персонажи радуются каждой находке и время от времени добавляют свою. Слово на другую букву не считается. Тогда персонаж ещё раз называет букву.",
+      "variants": ["А", "Б", "В", "Г", "Д", "Ж", "З", "И", "К", "Л", "М", "О", "П", "Р", "С", "Т", "Ш", "Я"]
+    },
+    "tr": {
+      "name": "Harf avı",
+      "offer": "{variant} harfiyle başlayan bir hayvan, bir yiyecek ve bir isim kim bulur?",
+      "direction": "{variant} harfiyle başlayan sözcükler için bir av: önce bir hayvan, sonra bir yiyecek, sonra bir isim, her katkıda bir tane. Karakterler her buluşa sevinir ve arada bir kendi buldukları bir sözcüğü ekler. Başka harfle başlayan sözcük sayılmaz. O zaman karakter harfi bir kez daha söyler.",
+      "variants": ["A", "B", "C", "Ç", "D", "E", "F", "G", "H", "İ", "K", "L", "M", "P", "S", "Ş", "T", "Y"]
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "message-in-a-bottle",
+  "number": 24,
+  "type": "planning",
+  "mechanic": "free",
+  "host": [],
+  "prefers": ["piko"],
+  "trains": ["salutation", "closing"],
+  "contributions": 3,
+  "expect": 150,
+  "needs": {
+    "cast": 4
+  },
+  "days": "bottle",
+  "texts": {
+    "en": {
+      "name": "Message in a bottle",
+      "offer": "{traveller} is setting off on a little trip after today. Shall we put a letter in a bottle for the journey?",
+      "direction": "{traveller} leaves on a short trip after this visit and will read a letter on the way. The child writes it in three parts: a greeting to {traveller}, what the child wants to tell or ask, and a goodbye with its name. {host} helps and seals the bottle at the end, and never dictates the words. {traveller} is touched and promises an answer for the next visit."
+    },
+    "de": {
+      "name": "Flaschenpost",
+      "offer": "{traveller} bricht nach heute zu einer kleinen Reise auf. Wollen wir einen Brief in eine Flasche stecken, für unterwegs?",
+      "direction": "{traveller} bricht nach diesem Besuch zu einer kurzen Reise auf und liest unterwegs einen Brief. Das Kind schreibt ihn in drei Teilen: eine Anrede an {traveller}, was es erzählen oder fragen will, und einen Gruß zum Schluss mit seinem Namen. {host} hilft, verschließt am Ende die Flasche und diktiert nie die Worte. {traveller} ist gerührt und verspricht eine Antwort beim nächsten Besuch."
+    },
+    "fr": {
+      "name": "Bouteille à la mer",
+      "offer": "{traveller} part pour un petit voyage après aujourd’hui. On met une lettre dans une bouteille pour la route\u00a0?",
+      "direction": "{traveller} part pour un court voyage après cette visite et lira une lettre en chemin. L’enfant l’écrit en trois parties\u00a0: un bonjour à {traveller}, ce que l’enfant veut raconter ou demander, et un au revoir avec son nom. {host} aide et ferme la bouteille à la fin, et ne dicte jamais les mots. Cela touche beaucoup {traveller}, qui promet une réponse pour la prochaine visite."
+    },
+    "es": {
+      "name": "Mensaje en una botella",
+      "offer": "{traveller} sale de viaje después de hoy. ¿Ponemos una carta en una botella para el camino?",
+      "direction": "{traveller} sale de viaje corto después de esta visita y leerá una carta en el camino. El niño o la niña la escribe en tres partes: un saludo para {traveller}, lo que quiere contar o preguntar, y una despedida con su nombre. {host} ayuda y al final cierra la botella, y nunca dicta las palabras. {traveller} se conmueve y promete una respuesta para la próxima visita."
+    },
+    "pt": {
+      "name": "Carta na garrafa",
+      "offer": "{traveller} vai sair numa viagenzinha depois de hoje. Vamos pôr uma carta numa garrafa para o caminho?",
+      "direction": "{traveller} sai para uma viagem curta depois desta visita e vai ler uma carta no caminho. A criança escreve a carta em três partes: uma saudação para {traveller}, o que a criança quer contar ou perguntar, e uma despedida com o nome dela. {host} ajuda e no fim fecha a garrafa, e nunca dita as palavras. Isso toca muito {traveller}, que promete uma resposta para a próxima visita."
+    },
+    "it": {
+      "name": "Messaggio in bottiglia",
+      "offer": "{traveller} parte per un piccolo viaggio dopo oggi. Mettiamo una lettera in bottiglia per il tragitto?",
+      "direction": "{traveller} parte per un breve viaggio dopo questa visita e leggerà una lettera lungo la strada. Il bambino o la bambina la scrive in tre parti: un saluto a {traveller}, quello che vuole raccontare o chiedere, e un congedo con il proprio nome. {host} aiuta e alla fine chiude la bottiglia, e non detta mai le parole. La lettera commuove {traveller}, che promette una risposta per la prossima visita."
+    },
+    "ru": {
+      "name": "Письмо в бутылке",
+      "offer": "{traveller} после сегодняшнего дня отправляется в небольшое путешествие. Положим в бутылку письмо в дорогу?",
+      "direction": "{traveller} после этого визита уезжает в короткое путешествие и прочитает письмо в пути. Ребёнок пишет его в трёх частях: приветствие для того, кто уезжает, то, что ребёнок хочет рассказать или спросить, и прощание со своим именем. {host} помогает и в конце запечатывает бутылку, но никогда не диктует слова. Письмо очень трогает того, кто уезжает, и {traveller} обещает ответить к следующему визиту."
+    },
+    "tr": {
+      "name": "Şişedeki mektup",
+      "offer": "{traveller} bugünden sonra küçük bir yolculuğa çıkıyor. Yol için şişeye bir mektup koyalım mı?",
+      "direction": "{traveller} bu ziyaretten sonra kısa bir yolculuğa çıkıyor ve yolda bir mektup okuyacak. Çocuk mektubu üç bölümde yazar: yolcuya bir selam, çocuğun anlatmak ya da sormak istediği şey ve kendi adıyla bir veda. {host} yardım eder ve sonunda şişeyi kapatır, ama sözcükleri asla yazdırmaz. {traveller} duygulanır ve bir sonraki ziyaret için yanıt sözü verir."
+    }
+  }
+}

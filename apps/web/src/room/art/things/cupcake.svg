@@ -1,0 +1,11 @@
+<!-- Sticker for the album: a cupcake. Drawn on 100 by 100 units. -->
+<circle cx="50" cy="50" r="48" fill="#FFFFFF"/>
+<circle cx="50" cy="50" r="42" fill="#FFE27A"/>
+<path d="M30,52 H70 L64,80 H36 Z" fill="#8C9BF2"/>
+<g fill="none" stroke="#6F7BD0" stroke-width="2.600" stroke-linecap="round"><path d="M38,56 L41,78"/><path d="M46,56 L47,78"/><path d="M54,56 L53,78"/><path d="M62,56 L59,78"/></g>
+<path d="M27,54 C22,46 30,40 34,42 C32,32 44,28 48,34 C52,24 68,28 64,40 C72,38 78,48 72,54 Z" fill="#F28BA8"/>
+<path d="M34,46 q8,5 16,0 q8,-5 16,2" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<circle cx="52" cy="25" r="7" fill="#E0527B"/><circle cx="50" cy="23" r="2.200" fill="#FFFFFF" opacity=".8"/>
+<path d="M54,19 q3,-6 8,-6" fill="none" stroke="#3D9467" stroke-width="2.400" stroke-linecap="round"/>
+<g fill="#27BFB0"><rect x="38" y="37" width="6" height="2.600" rx="1.300" transform="rotate(30 41 38)"/><rect x="58" y="42" width="6" height="2.600" rx="1.300" transform="rotate(-30 61 43)"/></g>
+<path d="M17,38 A35,35 0 0 1 36,18" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".55"/>

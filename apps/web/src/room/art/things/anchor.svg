@@ -1,0 +1,11 @@
+<!-- Sticker for the album: an anchor. Drawn on 100 by 100 units. -->
+<circle cx="50" cy="50" r="48" fill="#FFFFFF"/>
+<circle cx="50" cy="50" r="42" fill="#BFE9E3"/>
+<g fill="none" stroke="#3A4390" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="50" cy="26" r="6.500" stroke-width="5"/>
+  <path d="M50,33 V76" stroke-width="6.500"/>
+  <path d="M37,42 H63" stroke-width="6"/>
+  <path d="M26,56 C28,72 40,78 50,78 C60,78 72,72 74,56" stroke-width="6.500"/>
+</g>
+<path d="M19,60 L27,48 L34,61 Z M66,61 L73,48 L81,60 Z" fill="#3A4390" stroke="#3A4390" stroke-width="2" stroke-linejoin="round"/>
+<path d="M17,38 A35,35 0 0 1 36,18" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".55"/>

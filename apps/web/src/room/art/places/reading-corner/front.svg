@@ -1,0 +1,20 @@
+<!-- foreground: a pile of books, a cushion, a cup -->
+<g class="decor front">
+  <g class="pile" transform="translate(-12 246) scale(.74)">
+    <!-- a big cushion leans behind the pile -->
+    <g transform="rotate(-14 110 760)"><rect x="34" y="690" width="150" height="150" rx="40" fill="#E0527B"/><rect x="50" y="706" width="52" height="118" rx="24" fill="#F28BA8" opacity=".6"/><circle cx="109" cy="765" r="9" fill="#FFF8EC"/></g>
+    <!-- the pile -->
+    <rect x="6" y="852" width="250" height="40" rx="6" fill="#27BFB0"/><rect x="16" y="860" width="230" height="8" fill="#FFF8EC" opacity=".85"/><rect x="6" y="852" width="250" height="8" rx="4" fill="#63DCCF"/>
+    <rect x="26" y="816" width="214" height="36" rx="6" fill="#FFD24A"/><rect x="26" y="816" width="214" height="8" rx="4" fill="#FFE9A0"/><rect x="196" y="816" width="14" height="36" fill="#E0527B"/>
+    <rect x="14" y="784" width="200" height="32" rx="6" fill="#6F7BD0"/><rect x="14" y="784" width="200" height="8" rx="4" fill="#8C9BF2"/><rect x="34" y="796" width="60" height="8" rx="4" fill="#FFF8EC" opacity=".85"/>
+    <!-- an open book on top -->
+    <g transform="rotate(-5 120 770)">
+      <path d="M32,782 q44,-20 88,0 q44,-20 88,0 v-44 q-44,-20 -88,0 q-44,-20 -88,0 Z" fill="#FFF8EC"/><path d="M120,782 v-44" stroke="#E9DEC9" stroke-width="4"/>
+      <path d="M32,785 q44,-20 88,0 q44,-20 88,0" fill="none" stroke="#E0527B" stroke-width="7" stroke-linecap="round"/>
+      <g stroke="#B9C2F2" stroke-width="4" stroke-linecap="round"><path d="M48,750 h54"/><path d="M48,762 h54"/><path d="M138,750 h54"/><path d="M138,762 h40"/></g>
+      <path d="M176,728 v34 l8,-8 l8,8 v-34 Z" fill="#E0527B"/>
+    </g>
+    <!-- a cup on the floor -->
+    <g transform="translate(278 846)"><ellipse cx="26" cy="46" rx="34" ry="7" fill="#FFF8EC"/><path d="M4,8 h44 q0,36 -22,36 t-22,-36 Z" fill="#FFF8EC"/><rect x="4" y="16" width="44" height="7" fill="#27BFB0" opacity=".9"/><path d="M48,14 q14,2 12,12 q-2,10 -14,8" fill="none" stroke="#FFF8EC" stroke-width="6" stroke-linecap="round"/></g>
+  </g>
+</g>

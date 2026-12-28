@@ -1,0 +1,20 @@
+<!-- foreground: an open box of tools and a roll of plans -->
+<g class="decor front">
+  <g class="toolbox" transform="translate(-16 262) scale(.72)">
+    <!-- rolled plans lean behind the box -->
+    <g transform="rotate(-14 60 760)"><rect x="34" y="650" width="30" height="210" rx="15" fill="#6FA8E6"/><rect x="34" y="650" width="10" height="210" rx="5" fill="#9CC4F0"/><ellipse cx="49" cy="652" rx="15" ry="6" fill="#FFF8EC"/><rect x="34" y="740" width="30" height="10" fill="#E0527B"/></g>
+    <g transform="rotate(6 110 770)"><rect x="92" y="676" width="26" height="190" rx="13" fill="#FFF8EC"/><ellipse cx="105" cy="678" rx="13" ry="5" fill="#E9DEC9"/><rect x="92" y="760" width="26" height="9" fill="#27BFB0"/></g>
+    <!-- tools stick out of the box -->
+    <rect x="150" y="742" width="12" height="90" rx="6" fill="#C98A52" transform="rotate(12 156 800)"/><path d="M134,728 h50 q8,0 8,8 v12 q0,6 -6,6 h-52 q-6,0 -6,-6 v-14 q0,-6 6,-6 Z" fill="#7F8BC4" transform="rotate(12 156 800)"/>
+    <path d="M214,730 a18,18 0 1 1 24,0 v90 h-24 Z" fill="#A9B4DE" transform="rotate(-8 226 780)"/><path d="M219,712 h14 v20 h-14 Z" fill="#E2703F" transform="rotate(-8 226 780)"/>
+    <rect x="262" y="760" width="7" height="60" rx="3" fill="#7F8BC4"/><rect x="255" y="724" width="21" height="44" rx="9" fill="#FFD24A"/>
+    <!-- the box -->
+    <path d="M18,818 H300 L288,900 H30 Z" fill="#E0527B"/><path d="M18,818 H300 L297,838 H21 Z" fill="#F28BA8"/>
+    <rect x="8" y="806" width="302" height="18" rx="7" fill="#C63E68"/>
+    <rect x="130" y="846" width="58" height="26" rx="6" fill="#FFD24A"/><rect x="146" y="854" width="26" height="9" rx="4" fill="#C98F1F"/>
+    <g fill="#C63E68"><circle cx="46" cy="852" r="5"/><circle cx="272" cy="852" r="5"/></g>
+    <!-- a nut and a screw on the floor -->
+    <g transform="translate(334 872)"><path d="M-14,0 l7,-12 h14 l7,12 l-7,12 h-14 Z" fill="#A9B4DE"/><circle cx="0" cy="0" r="5.500" fill="#C28D5B"/></g>
+    <g transform="translate(372 884) rotate(-24)"><rect x="-4" y="-4" width="34" height="8" rx="3" fill="#7F8BC4"/><rect x="-12" y="-9" width="10" height="18" rx="3" fill="#A9B4DE"/></g>
+  </g>
+</g>

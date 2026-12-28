@@ -1,0 +1,1432 @@
+/*
+ * Two moods share one palette, taken from the approved style sample:
+ * calm sheets for parents, a plank-wall playground for children.
+ */
+:root {
+  --ink: #1e2452;
+  --ink-soft: #4a5080;
+  --paper: #f3f4fc;
+  --card: #ffffff;
+  --line: #d5d9f2;
+  --wall: #aeb8f2;
+  --wall-line: #9aa6ea;
+  --floor: #e8b877;
+  --berry: #e0527b;
+  --berry-deep: #c63e68;
+  --blue: #4f5fcc;
+  --blue-deep: #3d4bab;
+  --sun: #ffd24a;
+  --font-display: "Shantell Sans", "Comic Sans MS", "Chalkboard SE", sans-serif;
+  --font-body: "Andika", Verdana, "Trebuchet MS", sans-serif;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 18px / 1.55 var(--font-body);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  margin: 0;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(30px, 5vw, 40px);
+  font-weight: 800;
+}
+
+h2 {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------- sheets */
+
+.sheet {
+  width: min(100% - 32px, 600px);
+  margin: clamp(16px, 6vh, 64px) auto;
+  padding: clamp(20px, 4vw, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: var(--card);
+  border: 4px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: 0 10px 0 rgb(30 36 82 / 14%);
+}
+
+.sheet-wide {
+  width: min(100% - 32px, 880px);
+}
+
+.sheet > footer {
+  border-top: 2px solid var(--line);
+  padding-top: 16px;
+}
+
+.sheet-top {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -8px;
+}
+
+.sheet section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 2px solid var(--line);
+}
+
+/* minmax(0, …) here and below: something wide inside must not push the sheet out of its frame */
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.part[hidden] {
+  display: none;
+}
+
+.part > .button {
+  justify-self: start;
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+/* A part of a section with a heading of its own. */
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.group + .group {
+  margin-top: 10px;
+}
+
+.group > .button {
+  justify-self: start;
+}
+
+.panel {
+  padding: 18px;
+  background: var(--paper);
+  border-radius: 18px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ----------------------------------------------------------------- forms */
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field label,
+legend {
+  font-weight: 700;
+}
+
+.hint,
+.empty {
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+
+input:not([type="radio"], [type="checkbox"]),
+select {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--card);
+  border: 2px solid var(--ink-soft);
+  border-radius: 14px;
+}
+
+.code-input {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.code-input::placeholder {
+  color: #9097c4;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 8px;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.choice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--blue);
+}
+
+.avatar-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.avatar-choice label {
+  position: relative;
+  display: block;
+  border-radius: 50%;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.avatar-choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.avatar-choice .avatar {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 5px transparent;
+}
+
+.avatar-choice input:checked + .avatar {
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 7px var(--blue);
+}
+
+.avatar-choice input:focus-visible + .avatar {
+  outline: 3px solid var(--ink);
+  outline-offset: 8px;
+}
+
+/* the characters a child may choose from, one per line with face and short introduction */
+.character-choice {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.character-choice label {
+  display: grid;
+  grid-template-columns: auto 56px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+/* The same list without pictures, for the kinds of small games. */
+.character-choice.plain label {
+  grid-template-columns: auto 1fr;
+}
+
+.character-choice input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--blue);
+}
+
+.character-choice svg {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.character-choice label:has(input:not(:checked)) {
+  background: none;
+  color: var(--ink-soft);
+}
+
+.character-choice label:has(input:not(:checked)) svg {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.character-choice em {
+  font-style: normal;
+  color: var(--blue-deep);
+}
+
+.error {
+  padding: 10px 14px;
+  background: #fdecf1;
+  border-left: 6px solid var(--berry-deep);
+  border-radius: 10px;
+  color: #8e1f43;
+}
+
+.warning {
+  padding: 10px 14px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  background: #fff6dc;
+  border-left: 6px solid #b9860d;
+  border-radius: 10px;
+  color: #5c4300;
+}
+
+.warning p {
+  margin: 0;
+}
+
+.provider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.notice {
+  padding: 10px 14px;
+  background: #e6f6ee;
+  border-left: 6px solid #2f7459;
+  border-radius: 10px;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.button {
+  padding: 10px 20px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  font: 700 18px / 1.2 var(--font-display);
+  box-shadow: 0 4px 0 rgb(30 36 82 / 18%);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgb(30 36 82 / 18%);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.button-primary {
+  background: var(--blue);
+  border-color: var(--blue-deep);
+  color: #fff;
+}
+
+.button-danger {
+  border-color: var(--berry-deep);
+  color: var(--berry-deep);
+}
+
+.confirm .button-danger {
+  background: var(--berry-deep);
+  color: #fff;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.language-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+
+.language-switch select {
+  width: auto;
+  min-width: 0;
+  padding: 6px 10px;
+}
+
+/* ------------------------------------------------------------------ rows */
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.rows:empty {
+  display: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+}
+
+.row-text {
+  flex: 1 1 220px;
+  display: grid;
+  gap: 2px;
+}
+
+.row-text strong {
+  overflow-wrap: anywhere;
+}
+
+.row-text > span {
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.badge {
+  margin-left: 10px;
+  padding: 2px 10px;
+  background: var(--sun);
+  border-radius: 999px;
+  color: var(--ink);
+  font: 700 14px / 1.6 var(--font-display);
+  vertical-align: middle;
+}
+
+.confirm {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.handover {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) 1fr;
+  gap: 18px;
+  align-items: start;
+  padding: 16px;
+  background: var(--card);
+  border: 2px dashed var(--ink-soft);
+  border-radius: 18px;
+}
+
+.handover > div {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.qr {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.code {
+  font:
+    700 30px / 1.2 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.08em;
+}
+
+/* Not below 16 pixels: under that a phone zooms the page as soon as the field is touched. */
+.link-output {
+  font-size: 16px;
+}
+
+/* ---------------------------------------------------------------- report */
+
+/*
+ * The report about a child. Its charts use one hue, the blue of the sheets: a single series needs
+ * no second colour, and the five shades of the keyboard are that hue from light to dark, in even
+ * steps of lightness, the lightest still clear of the card. Text keeps the ink colours.
+ */
+.sheet {
+  --chart: var(--blue);
+  --chart-deep: var(--blue-deep);
+  --heat-0: #90a4fe;
+  --heat-1: #6f84f4;
+  --heat-2: #5668d5;
+  --heat-3: #3f4cb7;
+  --heat-4: #2b3099;
+  --grid: #e6e8f5;
+  --axis: #b9bedf;
+}
+
+.tiles {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.tiles > div {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  background: var(--paper);
+  border-radius: 18px;
+}
+
+.tiles dt,
+.trend-title {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.tiles dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.trends {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px 28px;
+}
+
+.trend {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.trend figcaption {
+  display: grid;
+}
+
+.trend-reading {
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+/* Two lines are kept free, so that the plot does not jump when the pointer shortens the line. */
+.trend-caption {
+  min-height: 2.8em;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.trend svg,
+.keyboard svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  touch-action: pan-y;
+}
+
+.trend svg:focus-visible,
+.keyboard svg:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.trend-grid {
+  stroke: var(--grid);
+}
+
+.trend-axis {
+  stroke: var(--axis);
+}
+
+.trend-tick {
+  fill: var(--ink-soft);
+  font: 400 11px var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-line {
+  fill: none;
+  stroke: var(--chart);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trend-wash {
+  fill: var(--chart);
+  fill-opacity: 0.1;
+}
+
+.trend-dot,
+.trend-column {
+  fill: var(--chart);
+}
+
+.trend-column.is-hover {
+  fill: var(--chart-deep);
+}
+
+/* The ring in the colour of the card keeps the dot readable where it sits on the line. */
+.trend-end {
+  fill: var(--chart);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+
+.trend-crosshair {
+  stroke: var(--ink-soft);
+}
+
+.keyboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.keyboard svg {
+  max-width: 640px;
+}
+
+/* A key the child never used is an empty cap. */
+.key rect {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.key-few rect {
+  fill: var(--paper);
+}
+
+.key-step-0 rect {
+  fill: var(--heat-0);
+  stroke: none;
+}
+
+.key-step-1 rect {
+  fill: var(--heat-1);
+  stroke: none;
+}
+
+.key-step-2 rect {
+  fill: var(--heat-2);
+  stroke: none;
+}
+
+.key-step-3 rect {
+  fill: var(--heat-3);
+  stroke: none;
+}
+
+.key-step-4 rect {
+  fill: var(--heat-4);
+  stroke: none;
+}
+
+.key text {
+  fill: #ffffff;
+  font: 700 16px var(--font-body);
+  pointer-events: none;
+}
+
+.key-few text,
+.key-step-0 text {
+  fill: var(--ink);
+}
+
+.key.is-active rect {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.keyboard-readout {
+  margin: 0;
+  min-height: 1.55em;
+  font-weight: 700;
+}
+
+.keyboard-scale {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.swatch-0 {
+  background: var(--heat-0);
+}
+
+.swatch-1 {
+  background: var(--heat-1);
+}
+
+.swatch-2 {
+  background: var(--heat-2);
+}
+
+.swatch-3 {
+  background: var(--heat-3);
+}
+
+.swatch-4 {
+  background: var(--heat-4);
+}
+
+.swatch-few {
+  margin-left: 14px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.sheet details {
+  overflow-x: auto;
+}
+
+.sheet summary {
+  color: var(--blue-deep);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.numbers {
+  margin: 10px 0;
+  border-collapse: collapse;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers th,
+.numbers td {
+  padding: 4px 18px 4px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.numbers td {
+  white-space: nowrap;
+}
+
+.numbers th:first-child {
+  text-align: left;
+}
+
+.source {
+  display: block;
+}
+
+.source a {
+  color: var(--blue-deep);
+  text-underline-offset: 3px;
+}
+
+.numbers thead th {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* A table that is wider than a phone scrolls by itself instead of pushing the page wide. */
+.scroll {
+  overflow-x: auto;
+}
+
+.models th[scope="row"] {
+  white-space: nowrap;
+}
+
+.models th[scope="colgroup"] {
+  text-align: center;
+}
+
+.models .provider-name {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.models .button {
+  padding: 6px 14px;
+  font-size: 16px;
+}
+
+/* How much of the budget is used: one hue, and the words beside it say what it means. */
+.meter {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--blue);
+}
+
+.milestones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.milestones li {
+  display: grid;
+  align-content: start;
+  padding: 10px 14px;
+  background: var(--paper);
+  border-radius: 14px;
+}
+
+.milestones li.is-reached {
+  background: #e6f6ee;
+}
+
+.milestones span {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.note,
+.visit {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+}
+
+.note p,
+.visit p {
+  margin: 0;
+}
+
+.note-serious {
+  border-color: var(--berry-deep);
+}
+
+.note-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+
+.note-head .badge {
+  margin-left: 0;
+}
+
+.note-date {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.note-label {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.badge-mild {
+  background: var(--paper);
+}
+
+.badge-serious {
+  background: var(--berry-deep);
+  color: #ffffff;
+}
+
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.log li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.log .note-date {
+  margin-left: 0;
+  min-width: 11em;
+}
+
+/* ---------------------------------------------------------- on the phone */
+
+/* Links and lines of text a finger has to hit get the height of one. */
+@media (pointer: coarse) {
+  .choice label,
+  .sheet summary {
+    min-height: 44px;
+  }
+
+  .sheet summary {
+    padding: 8px 0;
+  }
+
+  .button {
+    min-height: 44px;
+  }
+
+  .link {
+    padding: 10px 0;
+  }
+
+  .source a {
+    display: block;
+    padding: 10px 0;
+  }
+
+  .language-switch select {
+    min-height: 44px;
+  }
+}
+
+/*
+ * A phone held upright. The sheet gives up its frame and takes the whole width, the way back stays
+ * in view at the top, and the sections fold away under their headings (Part in ui.tsx, which has
+ * the same number as this query).
+ */
+@media (width < 640px) {
+  .sheet {
+    width: 100%;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 24px 16px 40px;
+    gap: 16px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .sheet > footer {
+    margin-top: auto;
+  }
+
+  .sheet-top {
+    order: -1;
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    justify-content: flex-start;
+    margin: -24px -16px 0;
+    padding: 4px 16px;
+    background: var(--card);
+    border-bottom: 2px solid var(--line);
+  }
+
+  .sheet-top .button {
+    min-height: 44px;
+    padding: 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    box-shadow: none;
+    color: var(--blue-deep);
+    text-align: start;
+  }
+
+  .sheet-top .button::before {
+    content: "";
+    flex: none;
+    width: 11px;
+    height: 11px;
+    margin-left: 4px;
+    border: solid currentColor;
+    border-width: 0 0 3px 3px;
+    rotate: 45deg;
+  }
+
+  .sheet section {
+    padding-top: 16px;
+  }
+
+  /* What is brought into view stops below the way back. */
+  .rows > li {
+    scroll-margin-top: 64px;
+  }
+
+  /* A folded section is one line, and the line is the switch. */
+  .sheet section.is-folding {
+    gap: 0;
+    padding-top: 0;
+  }
+
+  .sheet section.is-folding + section.is-folding {
+    margin-top: -16px;
+  }
+
+  .is-folding h2 button {
+    width: 100%;
+    min-height: 60px;
+    padding: 10px 6px 10px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 22px;
+    text-align: start;
+  }
+
+  .is-folding h2 button::after {
+    content: "";
+    flex: none;
+    width: 11px;
+    height: 11px;
+    margin-top: -6px;
+    border: solid var(--ink-soft);
+    border-width: 0 3px 3px 0;
+    rotate: 45deg;
+  }
+
+  .is-folding h2 button[aria-expanded="true"]::after {
+    margin-top: 6px;
+    rotate: 225deg;
+  }
+
+  .is-folding .part {
+    padding-bottom: 22px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .row,
+  .note,
+  .visit {
+    padding: 12px 14px;
+  }
+
+  /* Buttons share the width of the row. */
+  .actions .button,
+  .row-actions > .button,
+  .confirm .button {
+    flex: 1 1 auto;
+  }
+
+  .row-actions {
+    flex: 1 1 100%;
+  }
+
+  /* A child: the report first, everything else in two columns below it. */
+  .child {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .child .row-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .child .row-actions > .button {
+    padding-inline: 8px;
+    overflow-wrap: anywhere;
+  }
+
+  .child .row-actions > :is(.button-primary, .confirm) {
+    grid-column: 1 / -1;
+  }
+
+  /* The badge follows the name, or stands below it at the same edge. */
+  .child .row-text strong {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: center;
+  }
+
+  .child .badge {
+    margin-left: 0;
+  }
+
+  .character-choice label {
+    grid-template-columns: auto 44px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    padding: 10px 12px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .character-choice svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* The end of a long list is far away, its buttons are not. */
+  .actions.stays {
+    position: sticky;
+    z-index: 4;
+    bottom: 0;
+    margin: 0 -14px -14px;
+    padding: 10px 14px 12px;
+    background: var(--paper);
+    border-top: 2px solid var(--line);
+    border-radius: 0 0 18px 18px;
+  }
+
+  .handover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .qr {
+    max-width: 200px;
+  }
+
+  .tiles,
+  .milestones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tiles > div {
+    align-content: space-between;
+    padding: 12px 14px;
+  }
+
+  .tiles dd {
+    font-size: 19px;
+  }
+
+  .tiles > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .trends {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trend-caption {
+    min-height: 0;
+  }
+
+  .part > .numbers {
+    width: 100%;
+  }
+
+  .numbers td:last-child,
+  .numbers th:last-child {
+    padding-right: 0;
+  }
+
+  .numbers.wide {
+    font-size: 15px;
+  }
+
+  .numbers.wide th,
+  .numbers.wide td {
+    padding-right: 10px;
+  }
+
+  .numbers.wide thead th {
+    font-size: 13px;
+    vertical-align: bottom;
+  }
+
+  .numbers.wide tbody th {
+    white-space: nowrap;
+  }
+
+  /* One model of the cost overview, in place of a row of the table. */
+  .model .row-text {
+    flex: 1 1 0;
+  }
+
+  .model-cost {
+    align-self: end;
+    white-space: nowrap;
+  }
+
+  .figures {
+    flex: 1 1 100%;
+    margin: 0;
+    display: grid;
+    gap: 2px;
+    font-size: 16px;
+  }
+
+  .figures dt {
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+
+  .figures dd {
+    margin: 0 0 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .log .note-date {
+    flex: 1 0 100%;
+  }
+}
+
+/* ------------------------------------------------------------ playground */
+
+.playground {
+  min-height: 100dvh;
+  padding: clamp(24px, 7vh, 72px) 20px 96px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: clamp(24px, 5vh, 48px);
+  background:
+    linear-gradient(to bottom, transparent calc(100% - 22dvh), var(--floor) calc(100% - 22dvh)),
+    repeating-linear-gradient(to right, var(--wall) 0 196px, var(--wall-line) 196px 200px);
+}
+
+.playground h1 {
+  padding: 12px 28px;
+  background: var(--card);
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 8px 0 rgb(30 36 82 / 16%);
+  font-size: clamp(30px, 6vw, 48px);
+  text-align: center;
+}
+
+.playground-note {
+  max-width: 34ch;
+  padding: 14px 20px;
+  background: var(--card);
+  border-radius: 18px;
+  font-size: 22px;
+  text-align: center;
+}
+
+.profile-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(20px, 5vw, 48px);
+}
+
+.profile-button {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 800 30px / 1.1 var(--font-display);
+}
+
+.profile-button .avatar {
+  border-radius: 50%;
+  border: 6px solid var(--card);
+  box-shadow: 0 10px 0 rgb(30 36 82 / 20%);
+}
+
+.profile-button span {
+  padding: 6px 20px;
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+}
+
+.profile-button:hover .avatar,
+.profile-button:focus-visible .avatar {
+  transform: translateY(-6px) rotate(-3deg);
+}
+
+.profile-button:focus-visible {
+  outline: none;
+}
+
+.profile-button:focus-visible span {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.parents-door {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  min-height: 44px;
+  padding: 6px 18px;
+  background: rgb(255 255 255 / 85%);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font: 700 16px / 1.4 var(--font-display);
+}
+
+/* On a phone the pictures of two children fit side by side. */
+@media (width < 520px) {
+  .playground {
+    padding: 24px 12px 80px;
+  }
+
+  .playground h1 {
+    padding: 10px 20px;
+  }
+
+  .profile-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, max-content));
+    gap: 24px 12px;
+  }
+
+  .profile-list li {
+    min-width: 0;
+    max-width: 176px;
+  }
+
+  .profile-button {
+    width: 100%;
+    font-size: 20px;
+  }
+
+  .profile-button .avatar {
+    width: 116px;
+    height: 116px;
+  }
+
+  .profile-button span {
+    max-width: 100%;
+    padding: 6px 12px;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Movement is an extra: it is only added for people who have not asked their system to reduce it. */
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      transform 80ms ease,
+      box-shadow 80ms ease;
+  }
+
+  .profile-button .avatar {
+    transition: transform 140ms ease;
+  }
+}

@@ -1,0 +1,10 @@
+<!-- Snail: decoration that sits on an edge. Origin at the bottom in the middle. -->
+<path d="M30,-30 q1,-14 -4,-20 M38,-30 q7,-10 10,-17" fill="none" stroke="#E7B38A" stroke-width="3.400" stroke-linecap="round"/>
+<circle cx="26" cy="-51" r="3.600" fill="#1E2452"/><circle cx="48" cy="-48" r="3.600" fill="#1E2452"/>
+<path d="M-44,0 C-46,-9 -34,-12 -24,-9 L18,-9 C24,-10 24,-22 26,-30 C28,-40 44,-40 44,-28 C44,-12 38,0 26,0 Z" fill="#F1D2A6"/>
+<path d="M-44,0 C-46,-4 -40,-6 -34,-5 L26,-5 C32,-5 36,-3 26,0 Z" fill="#E7B38A"/>
+<circle cx="-8" cy="-29" r="26" fill="#E0527B"/>
+<path d="M-8,-55 A26,26 0 0 1 -8,-3 A34,34 0 0 0 -8,-55 Z" fill="#B63C63" opacity=".35"/>
+<path d="M-8,-29 a5,5 0 1 1 -5,5 a11,11 0 1 1 11,-11 a17,17 0 1 1 -17,17" fill="none" stroke="#F28BA8" stroke-width="4" stroke-linecap="round"/>
+<path d="M33,-22 q4,4 8,0" fill="none" stroke="#1E2452" stroke-width="2" stroke-linecap="round"/>
+<circle cx="31" cy="-29" r="1.800" fill="#1E2452"/><circle cx="40" cy="-29" r="1.800" fill="#1E2452"/>

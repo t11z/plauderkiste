@@ -1,0 +1,10 @@
+<!-- Sticker for the album: an acorn. Drawn on 100 by 100 units. -->
+<circle cx="50" cy="50" r="48" fill="#FFFFFF"/>
+<circle cx="50" cy="50" r="42" fill="#D9EFC3"/>
+<path d="M50,30 q0,-9 7,-11" fill="none" stroke="#8A5633" stroke-width="4" stroke-linecap="round"/>
+<path d="M33,48 C33,70 44,79 50,82 C56,79 67,70 67,48 Z" fill="#C98A52"/>
+<path d="M50,48 H67 C67,70 56,79 50,82 C58,72 58,58 50,48 Z" fill="#A56B42" opacity=".7"/>
+<path d="M28,50 C28,36 38,29 50,29 C62,29 72,36 72,50 Q50,56 28,50 Z" fill="#8A5633"/>
+<g fill="none" stroke="#A56B42" stroke-width="2" stroke-linecap="round"><path d="M36,36 l8,10 M46,32 l8,14 M57,33 l7,12 M34,46 l8,-10 M45,48 l9,-14 M57,47 l8,-9"/></g>
+<path d="M39,58 q1,8 5,13" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<path d="M17,38 A35,35 0 0 1 36,18" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".55"/>

@@ -1,0 +1,53 @@
+{
+  "id": "naming",
+  "number": 8,
+  "type": "inventing",
+  "mechanic": "free",
+  "host": [],
+  "prefers": [],
+  "trains": ["capitals"],
+  "contributions": 3,
+  "expect": 60,
+  "texts": {
+    "en": {
+      "name": "Naming",
+      "offer": "I have something brand new, and it has no name yet. Will you help me find one?",
+      "direction": "{host} has something new that fits {host} and still needs a name: for a baker a cake, for a seafarer a boat, for a robot a machine. The child suggests names, three in all. The characters like every suggestion and ask what a name means or how it would look on a sign. At the end {host} picks one of the names of the child. Names begin with a capital letter, and the characters write them that way."
+    },
+    "de": {
+      "name": "Taufe",
+      "offer": "Ich habe etwas ganz Neues, und es hat noch keinen Namen. Hilfst du mir, einen zu finden?",
+      "direction": "{host} hat etwas Neues, das zu {host} passt und noch einen Namen braucht: bei einem Bäcker ein Kuchen, bei einem Seefahrer ein Boot, bei einem Roboter eine Maschine. Das Kind schlägt Namen vor, drei insgesamt. Die Figuren mögen jeden Vorschlag und fragen, was ein Name bedeutet oder wie er auf einem Schild aussähe. Am Ende sucht {host} einen der Namen des Kindes aus. Namen beginnen mit einem großen Buchstaben, und so schreiben die Figuren sie auch."
+    },
+    "fr": {
+      "name": "Trouver un nom",
+      "offer": "J’ai quelque chose de tout nouveau, et ça n’a pas encore de nom. Tu m’aides à en trouver un\u00a0?",
+      "direction": "{host} a quelque chose de nouveau qui va bien avec {host} et qui a encore besoin d’un nom\u00a0: pour un boulanger un gâteau, pour un marin un bateau, pour un robot une machine. L’enfant propose des noms, trois en tout. Les personnages aiment chaque proposition et demandent ce qu’un nom veut dire ou à quoi il ressemblerait sur une pancarte. À la fin, {host} choisit l’un des noms de l’enfant. Les noms commencent par une majuscule, et les personnages les écrivent ainsi."
+    },
+    "es": {
+      "name": "Buscar un nombre",
+      "offer": "Tengo algo nuevecito y todavía no tiene nombre. ¿Me ayudas a encontrar uno?",
+      "direction": "{host} tiene algo nuevo que va bien con {host} y que todavía necesita un nombre: para un panadero un pastel, para un marinero un barco, para un robot una máquina. El niño o la niña propone nombres, tres en total. A los personajes les gusta cada propuesta y preguntan qué significa un nombre o cómo se vería en un letrero. Al final {host} elige uno de los nombres propuestos. Los nombres empiezan con mayúscula, y los personajes los escriben así."
+    },
+    "pt": {
+      "name": "Escolher um nome",
+      "offer": "Tenho uma coisa novinha em folha, e ela ainda não tem nome. Você me ajuda a achar um?",
+      "direction": "{host} tem uma coisa nova que combina com {host} e que ainda precisa de um nome: para um padeiro um bolo, para um marinheiro um barco, para um robô uma máquina. A criança sugere nomes, três ao todo. Os personagens gostam de cada sugestão e perguntam o que um nome quer dizer ou como ficaria numa placa. No fim {host} escolhe um dos nomes da criança. Nomes começam com letra maiúscula, e os personagens escrevem assim."
+    },
+    "it": {
+      "name": "Trovare un nome",
+      "offer": "Ho una cosa nuova di zecca, e non ha ancora un nome. Mi aiuti a trovarne uno?",
+      "direction": "{host} ha qualcosa di nuovo che sta bene con {host} e che ha ancora bisogno di un nome: per un fornaio una torta, per un marinaio una barca, per un robot una macchina. Il bambino o la bambina propone dei nomi, tre in tutto. Ai personaggi piace ogni proposta e chiedono che cosa significa un nome o come starebbe su un cartello. Alla fine {host} sceglie uno dei nomi proposti. I nomi cominciano con la maiuscola, e i personaggi li scrivono così."
+    },
+    "ru": {
+      "name": "Придумай имя",
+      "offer": "У меня есть кое-что совсем новое, и у него ещё нет имени. Поможешь мне его придумать?",
+      "direction": "{host} показывает что-то новое, что подходит к характеру персонажа и чему ещё нужно имя: у пекаря это торт, у моряка лодка, у робота машина. Ребёнок предлагает имена, всего три. Персонажам нравится каждое предложение, и они спрашивают, что имя значит или как оно смотрелось бы на вывеске. В конце {host} выбирает одно из имён ребёнка. Имена пишутся с большой буквы, и персонажи пишут их так."
+    },
+    "tr": {
+      "name": "İsim bulma",
+      "offer": "Yepyeni bir şeyim var ve henüz bir adı yok. Bir ad bulmama yardım eder misin?",
+      "direction": "{host} yeni bir şey edinmiştir; bu şey o karaktere yakışır ve henüz adı yoktur: bir fırıncı için bir pasta, bir denizci için bir tekne, bir robot için bir makine. Çocuk isimler önerir, toplam üç tane. Karakterler her öneriyi beğenir ve bir ismin ne anlama geldiğini ya da bir tabelada nasıl duracağını sorar. Sonunda {host} çocuğun isimlerinden birini seçer. İsimler büyük harfle başlar, karakterler de onları öyle yazar."
+    }
+  }
+}

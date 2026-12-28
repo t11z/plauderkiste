@@ -1,0 +1,53 @@
+{
+  "id": "packing-my-suitcase",
+  "number": 12,
+  "type": "word-games",
+  "mechanic": "free",
+  "host": [],
+  "prefers": ["hugo"],
+  "trains": ["repetition"],
+  "contributions": 3,
+  "expect": 100,
+  "texts": {
+    "en": {
+      "name": "Packing my suitcase",
+      "offer": "I am packing my suitcase and taking along a toothbrush. Now you: say my thing and add one of yours!",
+      "direction": "The game of the growing list: every turn repeats the whole list and adds one thing. A character starts with one thing. The child writes the list plus a new thing, a character repeats it all and adds another, and so on for three turns of the child. If the child leaves something out, the character slips it back in without making a point of it."
+    },
+    "de": {
+      "name": "Koffer packen",
+      "offer": "Ich packe meinen Koffer und nehme eine Zahnbürste mit. Jetzt du: Sag mein Ding und häng eins von dir an!",
+      "direction": "Das Spiel mit der wachsenden Liste: Jede Runde wiederholt die ganze Liste und hängt ein Ding an. Eine Figur beginnt mit einem Ding. Das Kind schreibt die Liste und ein neues Ding, eine Figur wiederholt alles und hängt noch eins an, und so weiter für drei Runden des Kindes. Lässt das Kind etwas aus, schmuggelt die Figur es wieder hinein, ohne darauf herumzureiten."
+    },
+    "fr": {
+      "name": "Je fais ma valise",
+      "offer": "Je fais ma valise et j’emporte une brosse à dents. À toi\u00a0: redis ma chose et ajoute la tienne\u00a0!",
+      "direction": "Le jeu de la liste qui grandit\u00a0: chaque tour répète toute la liste et ajoute une chose. Un personnage commence avec une chose. L’enfant écrit la liste plus une nouvelle chose, un personnage répète le tout et en ajoute une autre, et ainsi de suite pendant trois tours de l’enfant. Si l’enfant oublie quelque chose, le personnage le remet discrètement, sans en faire une histoire."
+    },
+    "es": {
+      "name": "Hago mi maleta",
+      "offer": "Hago mi maleta y llevo un cepillo de dientes. Ahora tú: ¡di lo mío y agrega algo tuyo!",
+      "direction": "El juego de la lista que crece: cada turno repite toda la lista y agrega una cosa. Un personaje empieza con una cosa. El niño o la niña escribe la lista más una cosa nueva, un personaje repite todo y agrega otra, y así durante tres turnos suyos. Si se le olvida algo, el personaje lo vuelve a meter sin darle importancia."
+    },
+    "pt": {
+      "name": "Arrumando a mala",
+      "offer": "Vou arrumar a mala e levar uma escova de dentes. Agora você: diga a minha coisa e junte uma sua!",
+      "direction": "O jogo da lista que cresce: cada vez se repete a lista inteira e se acrescenta uma coisa. Um personagem começa com uma coisa. A criança escreve a lista e mais uma coisa nova, um personagem repete tudo e acrescenta outra, e assim por três vezes da criança. Se a criança esquecer alguma coisa, o personagem a coloca de volta sem fazer caso disso."
+    },
+    "it": {
+      "name": "Faccio la valigia",
+      "offer": "Faccio la valigia e ci metto uno spazzolino. Ora tocca a te: di’ la mia cosa e aggiungine una tua!",
+      "direction": "Il gioco della lista che cresce: ogni turno ripete tutta la lista e aggiunge una cosa. Un personaggio comincia con una cosa. Il bambino o la bambina scrive la lista più una cosa nuova, un personaggio ripete tutto e ne aggiunge un’altra, e così via per tre turni suoi. Se dimentica qualcosa, il personaggio la rimette dentro senza farlo notare."
+    },
+    "ru": {
+      "name": "Я собираю чемодан",
+      "offer": "Я собираю чемодан и беру с собой зубную щётку. Теперь ты: назови мою вещь и добавь свою!",
+      "direction": "Игра с растущим списком: каждый ход повторяет весь список и добавляет одну вещь. Персонаж начинает с одной вещи. Ребёнок пишет список и новую вещь, персонаж всё повторяет и добавляет ещё одну, и так три хода ребёнка. Если ребёнок что-то пропустил, персонаж незаметно возвращает это в список и не заостряет на этом внимания."
+    },
+    "tr": {
+      "name": "Bavulumu hazırlıyorum",
+      "offer": "Bavulumu hazırlıyorum ve yanıma bir diş fırçası alıyorum. Şimdi sen: benimkini söyle ve bir şey ekle!",
+      "direction": "Büyüyen liste oyunu: her sırada bütün liste tekrarlanır ve bir şey eklenir. Bir karakter tek bir şeyle başlar. Çocuk listeyi ve yeni bir şeyi yazar, bir karakter hepsini tekrarlayıp bir şey daha ekler ve bu, çocuğun üç sırası boyunca sürer. Çocuk bir şeyi atlarsa karakter onu üstünde durmadan listeye geri koyar."
+    }
+  }
+}

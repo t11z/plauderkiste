@@ -1,0 +1,117 @@
+{
+  "id": "magic-spell",
+  "number": 15,
+  "type": "word-games",
+  "mechanic": "exact",
+  "host": [],
+  "prefers": ["quibbel", "knurr"],
+  "trains": ["punctuation", "accuracy"],
+  "contributions": 1,
+  "expect": 40,
+  "texts": {
+    "en": {
+      "name": "Magic spell",
+      "offer": "I have found an old treasure chest! It only opens when someone types the magic spell exactly right. Will you try?",
+      "direction": "A treasure chest opens only when the magic spell is typed exactly, with every letter, every comma and the exclamation mark. {host} makes it exciting. What is in the chest is something small and funny that fits {host}. It is never money and nothing one could buy.",
+      "targets": [
+        "Abra, kadabra, open up!",
+        "One, two, three: chest, open for me!",
+        "Hocus pocus, lid and lock, open now at twelve o'clock!",
+        "Tick, tock, click, clock: open up, you little lock!",
+        "Stars above and sea below: chest, show me what you know!",
+        "Wiggle, waggle, creak and squeak: open, chest, and let me peek!"
+      ]
+    },
+    "de": {
+      "name": "Zauberspruch",
+      "offer": "Ich habe eine alte Schatzkiste gefunden! Sie geht nur auf, wenn man den Zauberspruch genau tippt. Machst du mit?",
+      "direction": "Eine Schatzkiste geht nur auf, wenn der Zauberspruch genau getippt wird, mit jedem Buchstaben, jedem Komma und dem Ausrufezeichen. {host} macht es spannend. In der Kiste ist etwas Kleines, Lustiges, das zu {host} passt. Es ist nie Geld und nichts, was man kaufen könnte.",
+      "targets": [
+        "Abrakadabra, Deckel, spring auf!",
+        "Eins, zwei, drei: Kiste, werde frei!",
+        "Hokus, pokus, Fidibus, dreimal schwarzer Kater!",
+        "Simsalabim, die Kiste geht jetzt auf!",
+        "Sonne, Mond und Sternenlicht: Kiste, zeig mir dein Gesicht!",
+        "Knarre, Schloss, und quietsche sehr: Kiste, gib den Schatz jetzt her!"
+      ]
+    },
+    "fr": {
+      "name": "Formule magique",
+      "offer": "J’ai trouvé un vieux coffre au trésor\u00a0! Il ne s’ouvre que si on tape la formule magique sans faute. Tu essaies\u00a0?",
+      "direction": "Un coffre au trésor ne s’ouvre que si la formule magique est tapée exactement, avec chaque lettre, chaque virgule et le point d’exclamation. {host} fait monter le suspense. Dans le coffre, il y a quelque chose de petit et de drôle qui va bien avec {host}. Ce n’est jamais de l’argent ni rien qu’on puisse acheter.",
+      "targets": [
+        "Abracadabra, coffre, ouvre-toi\u00a0!",
+        "Un, deux, trois\u00a0: coffre, ouvre-toi pour moi\u00a0!",
+        "Am, stram, gram, pic et pic et colégram\u00a0!",
+        "Tic, tac, clic, clac\u00a0: petit cadenas, ouvre-toi\u00a0!",
+        "Lune en haut et mer en bas\u00a0: coffre, montre-moi ça\u00a0!",
+        "Grince, craque, saute et danse\u00a0: coffre, donne-moi ma chance\u00a0!"
+      ]
+    },
+    "es": {
+      "name": "Hechizo mágico",
+      "offer": "¡Encontré un viejo cofre del tesoro! Solo se abre si alguien escribe el hechizo mágico sin errores. ¿Lo intentas?",
+      "direction": "Un cofre del tesoro se abre solo cuando el hechizo mágico se escribe exactamente, con cada letra, cada coma y los signos de exclamación. {host} le pone emoción. Lo que hay en el cofre es algo pequeño y gracioso que va bien con {host}. Nunca es dinero ni nada que se pueda comprar.",
+      "targets": [
+        "¡Abracadabra, cofre, ábrete ya!",
+        "Uno, dos, tres: ¡cofre, ábrete otra vez!",
+        "¡Pin, pon, tapa y candado, ábrete, cofre encantado!",
+        "Tic, tac, clic, clac: ¡ábrete, candado, ya!",
+        "Estrellas arriba y abajo el mar: ¡cofre, déjame mirar!",
+        "¡Cruje, rechina, salta y gira: cofre, ábrete y mira!"
+      ]
+    },
+    "pt": {
+      "name": "Feitiço mágico",
+      "offer": "Achei um velho baú do tesouro! Ele só abre se alguém digitar o feitiço mágico certinho. Quer tentar?",
+      "direction": "Um baú do tesouro só abre quando o feitiço mágico é digitado exatamente, com cada letra, cada vírgula e o ponto de exclamação. {host} faz suspense. O que está no baú é uma coisa pequena e engraçada que combina com {host}. Nunca é dinheiro nem nada que se possa comprar.",
+      "targets": [
+        "Abracadabra, baú, abra já!",
+        "Um, dois, três: baú, abra de uma vez!",
+        "Pirlimpimpim, tampa e cadeado, abra para mim!",
+        "Tique, taque, clique, claque: abra, cadeado, sem um baque!",
+        "Estrelas no céu e ondas no mar: baú, deixe eu olhar!",
+        "Range, estala, pula e dança: baú, abra com confiança!"
+      ]
+    },
+    "it": {
+      "name": "Formula magica",
+      "offer": "Ho trovato un vecchio forziere! Si apre solo se qualcuno scrive la formula magica senza errori. Ci provi?",
+      "direction": "Un forziere si apre solo quando la formula magica viene scritta esattamente, con ogni lettera, ogni virgola e il punto esclamativo. {host} crea suspense. Nel forziere c’è qualcosa di piccolo e buffo che sta bene con {host}. Non sono mai soldi né qualcosa che si possa comprare.",
+      "targets": [
+        "Abracadabra, forziere, apriti!",
+        "Uno, due, tre: forziere, apriti per me!",
+        "Ambarabà ciccì coccò, il forziere aprirò!",
+        "Tic, tac, clic, clac: lucchetto, apriti, zac!",
+        "Stelle in cielo e onde in mare: forziere, fammi guardare!",
+        "Scricchiola, cigola, salta e gira: forziere, apriti e respira!"
+      ]
+    },
+    "ru": {
+      "name": "Заклинание",
+      "offer": "Мне попался старый сундук с сокровищами! Он открывается, только если набрать заклинание без единой ошибки. Попробуешь?",
+      "direction": "Сундук открывается, только когда заклинание набрано точно: каждая буква, каждая запятая и восклицательный знак. {host} держит всех в напряжении. В сундуке лежит что-то маленькое и смешное, под стать тому, кто нашёл сундук. Это никогда не деньги и не то, что можно купить.",
+      "targets": [
+        "Абра, кадабра, откройся!",
+        "Раз, два, три, четыре, пять: сундук, пора тебя открывать!",
+        "Крибле, крабле, бумс: сундук, откройся!",
+        "Тик, так, тук, тук: отопрись, большой сундук!",
+        "Ветер в поле, в море волна: сундук, откройся до самого дна!",
+        "Скрипни, крышка, не ленись: по секрету отворись!"
+      ]
+    },
+    "tr": {
+      "name": "Büyülü söz",
+      "offer": "Eski bir hazine sandığı buldum! Yalnızca biri büyülü sözü tam doğru yazarsa açılıyor. Dener misin?",
+      "direction": "Bir hazine sandığı yalnızca büyülü söz tam olarak yazıldığında açılır: her harf, her virgül ve ünlem işaretiyle. {host} işi heyecanlı kılar. Sandığın içinde sandığı bulan karaktere yakışan küçük ve komik bir şey vardır. Bu asla para ya da satın alınabilecek bir şey değildir.",
+      "targets": [
+        "Abra, kadabra, açıl!",
+        "Bir, iki, üç: sandık, açılmak değil güç!",
+        "Hokus, pokus, kilit, kapak: içinde ne var, bir bak!",
+        "Tik, tak, tık, tak: küçük kilit, kapağı bırak!",
+        "Gökte yıldız, denizde balık: sandık, göster ne sakladın artık!",
+        "Salla, sars, gıcırdat: sandık, bana sırrını anlat!"
+      ]
+    }
+  }
+}

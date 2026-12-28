@@ -1,0 +1,25 @@
+<!-- Hanging flowers: decoration that hangs. Origin where it is tied on. -->
+<g class="sway">
+  <path d="M0,4 L-44,98 M0,4 L44,98 M0,4 V90" fill="none" stroke="#8A5633" stroke-width="2.600" stroke-linecap="round"/>
+  <circle cx="0" cy="4" r="5" fill="none" stroke="#3A4390" stroke-width="3"/>
+  <g fill="none" stroke="#3D9467" stroke-width="3" stroke-linecap="round">
+    <path d="M-42,112 C-64,128 -50,150 -62,176"/><path d="M42,112 C62,130 52,146 60,164"/><path d="M-20,130 C-26,150 -18,164 -24,190"/>
+  </g>
+  <g fill="#4FAE7A">
+    <ellipse cx="-58" cy="136" rx="9" ry="5" transform="rotate(-50 -58 136)"/><ellipse cx="-52" cy="154" rx="9" ry="5" transform="rotate(40 -52 154)"/><ellipse cx="-64" cy="172" rx="9" ry="5" transform="rotate(-60 -64 172)"/>
+    <ellipse cx="57" cy="134" rx="9" ry="5" transform="rotate(50 57 134)"/><ellipse cx="52" cy="152" rx="9" ry="5" transform="rotate(-40 52 152)"/>
+    <ellipse cx="-27" cy="150" rx="8" ry="4.500" transform="rotate(-60 -27 150)"/><ellipse cx="-18" cy="168" rx="8" ry="4.500" transform="rotate(50 -18 168)"/><ellipse cx="-27" cy="186" rx="8" ry="4.500" transform="rotate(-50 -27 186)"/>
+  </g>
+  <g fill="#3D9467"><circle cx="-34" cy="92" r="20"/><circle cx="34" cy="92" r="20"/><circle cx="0" cy="82" r="25"/></g>
+  <g fill="#4FAE7A"><circle cx="-16" cy="94" r="18"/><circle cx="18" cy="94" r="18"/></g>
+  <path d="M-47,102 H47 L37,142 Q0,152 -37,142 Z" fill="#A56B42"/>
+  <g fill="none" stroke="#8A5633" stroke-width="2.200" opacity=".6">
+    <path d="M-43,116 Q0,124 43,116"/><path d="M-40,130 Q0,139 40,130"/><path d="M-22,106 L-18,146 M0,106 V148 M22,106 L18,146"/>
+  </g>
+  <rect x="-51" y="96" width="102" height="12" rx="6" fill="#C98A52"/>
+  <g fill="#F28BA8"><circle cx="-30" cy="73.9" r="6.5"/><circle cx="-22.3" cy="79.5" r="6.5"/><circle cx="-25.3" cy="88.5" r="6.5"/><circle cx="-34.7" cy="88.5" r="6.5"/><circle cx="-37.7" cy="79.5" r="6.5"/></g><circle cx="-30" cy="82" r="4.9" fill="#FFD24A"/>
+  <g fill="#FFF8EC"><circle cx="6" cy="59.3" r="7"/><circle cx="14.3" cy="65.3" r="7"/><circle cx="11.1" cy="75" r="7"/><circle cx="0.9" cy="75" r="7"/><circle cx="-2.3" cy="65.3" r="7"/></g><circle cx="6" cy="68" r="5.3" fill="#F2B92E"/>
+  <g fill="#E0527B"><circle cx="34" cy="76.6" r="6"/><circle cx="41.1" cy="81.7" r="6"/><circle cx="38.4" cy="90" r="6"/><circle cx="29.6" cy="90" r="6"/><circle cx="26.9" cy="81.7" r="6"/></g><circle cx="34" cy="84" r="4.6" fill="#FFD24A"/>
+  <g fill="#FFD24A"><circle cx="-4" cy="89.8" r="5"/><circle cx="1.9" cy="94.1" r="5"/><circle cx="-0.4" cy="101" r="5"/><circle cx="-7.6" cy="101" r="5"/><circle cx="-9.9" cy="94.1" r="5"/></g><circle cx="-4" cy="96" r="3.8" fill="#F59B4A"/>
+  <g fill="#F28BA8"><circle cx="-60" cy="191.7" r="3.5"/><circle cx="-55.9" cy="194.7" r="3.5"/><circle cx="-57.4" cy="199.5" r="3.5"/><circle cx="-62.6" cy="199.5" r="3.5"/><circle cx="-64.1" cy="194.7" r="3.5"/></g><circle cx="-60" cy="196" r="2.7" fill="#FFD24A"/>
+</g>

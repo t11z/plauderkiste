@@ -1,0 +1,156 @@
+<!-- Sputnik: dog and astronaut, in a space suit with the helmet open. Local origin = between his boots on the floor. -->
+  <ellipse class="floor-shadow" cx="0" cy="-2" rx="150" ry="15"/>
+  <g class="rig-hop">
+    <!-- the tail sticks out of the suit and wags -->
+    <g class="tail">
+      <path d="M-62,-62 C-104,-52 -148,-74 -156,-122 C-158,-136 -150,-146 -140,-142 C-134,-110 -110,-92 -66,-90 Z" fill="#D39A5B"/>
+      <path d="M-156,-122 C-158,-136 -150,-146 -140,-142 C-138,-130 -134,-120 -126,-110 C-138,-108 -150,-112 -156,-122 Z" fill="#FFF8EC"/>
+      <ellipse cx="-66" cy="-76" rx="13" ry="18" fill="#2E3A59"/>
+    </g>
+
+    <!-- boots -->
+    <g class="legs">
+      <rect x="-70" y="-66" width="56" height="48" rx="18" fill="#F4F6FA"/>
+      <rect x="14" y="-66" width="56" height="48" rx="18" fill="#DDE2EC"/>
+      <rect x="-70" y="-44" width="56" height="9" fill="#E0527B"/>
+      <rect x="14" y="-44" width="56" height="9" fill="#C8436B"/>
+      <path d="M-78,-12 C-78,-30 -66,-38 -44,-38 C-22,-38 -10,-30 -10,-12 Z" fill="#2E3A59"/>
+      <path d="M10,-12 C10,-30 22,-38 44,-38 C66,-38 78,-30 78,-12 Z" fill="#232C46"/>
+      <rect x="-82" y="-14" width="76" height="14" rx="6" fill="#8791AB"/>
+      <rect x="6" y="-14" width="76" height="14" rx="6" fill="#737D97"/>
+      <path d="M-68,-7 l48,0 M20,-7 l48,0" fill="none" stroke="#5B6480" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="6 7"/>
+    </g>
+
+    <g class="rig-body">
+      <!-- the backpack with the antenna -->
+      <rect x="-100" y="-236" width="200" height="150" rx="26" fill="#B9C2D4"/>
+      <rect x="62" y="-236" width="38" height="150" rx="18" fill="#A3ADC2"/>
+      <g class="antenna">
+        <path d="M94,-226 L126,-384" fill="none" stroke="#5B6480" stroke-width="6" stroke-linecap="round"/>
+        <path d="M100,-256 l12,2" fill="none" stroke="#5B6480" stroke-width="5" stroke-linecap="round"/>
+        <circle class="blip" cx="127" cy="-390" r="10" fill="#E0527B"/>
+        <circle cx="124" cy="-393" r="3.400" fill="#FFFFFF" opacity=".7"/>
+        <!-- radio waves, when a message goes out -->
+        <g fill="none" stroke="#FFFFFF" stroke-width="4.500" stroke-linecap="round">
+          <path class="ray ray-1" d="M144,-404 q8,12 2,26"/>
+          <path class="ray ray-2" d="M158,-414 q14,22 4,46"/>
+          <path class="ray ray-3" d="M172,-424 q20,32 6,66"/>
+        </g>
+      </g>
+      <!-- the back of the helmet, behind the head -->
+      <circle cx="0" cy="-340" r="124" fill="#E3E8F1"/>
+      <path d="M0,-464 C68,-464 124,-408 124,-340 C124,-290 94,-248 52,-228 C84,-256 102,-296 102,-340 C102,-400 58,-450 0,-464 Z" fill="#C5CDDC"/>
+      <path d="M-98,-398 C-80,-430 -50,-450 -16,-456" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+      <!-- the visor, pushed up -->
+      <path d="M-74,-440 C-50,-474 50,-474 74,-440 C50,-456 -50,-456 -74,-440 Z" fill="#F2B92E"/>
+      <path d="M-74,-440 C-50,-456 50,-456 74,-440" fill="none" stroke="#C99A24" stroke-width="5" stroke-linecap="round"/>
+
+      <!-- the suit -->
+      <path d="M0,-246 C58,-246 92,-212 92,-150 C92,-96 78,-56 60,-44 L-60,-44 C-78,-56 -92,-96 -92,-150 C-92,-212 -58,-246 0,-246 Z" fill="#F4F6FA"/>
+      <path d="M0,-246 C58,-246 92,-212 92,-150 C92,-96 78,-56 60,-44 L24,-44 C48,-70 62,-108 62,-150 C62,-200 40,-236 0,-246 Z" fill="#DDE2EC"/>
+      <path d="M-78,-84 Q0,-70 78,-84 L74,-64 Q0,-50 -74,-64 Z" fill="#2E3A59"/>
+      <rect x="-12" y="-82" width="24" height="18" rx="4" fill="#F2B92E"/>
+      <path d="M0,-214 L0,-182" fill="none" stroke="#B9C2D4" stroke-width="4" stroke-linecap="round"/>
+      <!-- the panel on the chest -->
+      <rect x="-40" y="-178" width="80" height="62" rx="10" fill="#2E3A59"/>
+      <rect x="-32" y="-170" width="40" height="26" rx="5" fill="#8FE3D0"/>
+      <path d="M-28,-156 l7,0 l4,-8 l6,14 l4,-6 l9,0" fill="none" stroke="#1F7F70" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="lamp" cx="22" cy="-162" r="6" fill="#E0527B"/>
+      <circle cx="22" cy="-144" r="5" fill="#F2B92E"/>
+      <rect x="-32" y="-136" width="14" height="10" rx="3" fill="#FFFFFF"/><rect x="-13" y="-136" width="14" height="10" rx="3" fill="#8791AB"/><rect x="6" y="-136" width="26" height="10" rx="3" fill="#6C8DFF"/>
+      <!-- a patch with a star, and seams -->
+      <path d="M-78,-136 Q-60,-126 -52,-104" fill="none" stroke="#B9C2D4" stroke-width="3.400" stroke-linecap="round"/>
+      <path d="M78,-136 Q60,-126 52,-104" fill="none" stroke="#B9C2D4" stroke-width="3.400" stroke-linecap="round"/>
+    </g>
+
+    <!-- arm that points and salutes (viewer's right) -->
+    <g class="arm arm-r">
+      <path d="M72,-226 C104,-218 122,-186 120,-146 C119,-128 112,-116 102,-110 L76,-124 C82,-150 80,-180 64,-204 Z" fill="#DDE2EC"/>
+      <path d="M100,-170 q10,2 18,-2 M98,-152 q10,3 19,0" fill="none" stroke="#B9C2D4" stroke-width="3.400" stroke-linecap="round"/>
+      <rect x="72" y="-128" width="46" height="12" rx="5" fill="#E0527B" transform="rotate(26 95 -122)"/>
+      <path d="M74,-118 C70,-98 82,-82 98,-84 C114,-86 120,-102 110,-116 Z" fill="#232C46"/>
+      <path d="M86,-90 l0,-10 M98,-90 l1,-10" fill="none" stroke="#5B6480" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <!-- waving arm (viewer's left), with the mission patch -->
+    <g class="arm arm-l">
+      <path d="M-72,-226 C-104,-218 -122,-186 -120,-146 C-119,-128 -112,-116 -102,-110 L-76,-124 C-82,-150 -80,-180 -64,-204 Z" fill="#F4F6FA"/>
+      <path d="M-100,-152 q-10,3 -19,0" fill="none" stroke="#B9C2D4" stroke-width="3.400" stroke-linecap="round"/>
+      <circle cx="-98" cy="-182" r="15" fill="#6C8DFF"/>
+      <path d="M-98,-193 L-95,-186 L-87,-185 L-93,-180 L-91,-172 L-98,-176 L-105,-172 L-103,-180 L-109,-185 L-101,-186 Z" fill="#FFD24A"/>
+      <rect x="-118" y="-128" width="46" height="12" rx="5" fill="#E0527B" transform="rotate(-26 -95 -122)"/>
+      <path d="M-74,-118 C-70,-98 -82,-82 -98,-84 C-114,-86 -120,-102 -110,-116 Z" fill="#2E3A59"/>
+      <path d="M-86,-90 l0,-10 M-98,-90 l-1,-10" fill="none" stroke="#5B6480" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <!-- head -->
+    <g class="rig-head">
+      <!-- floppy ears -->
+      <g class="ear ear-l"><path d="M-74,-400 C-112,-404 -132,-366 -126,-318 C-122,-292 -108,-280 -94,-288 C-84,-312 -78,-346 -62,-376 Z" fill="#8A5A33"/><path d="M-110,-372 C-118,-346 -116,-320 -106,-302" fill="none" stroke="#6B4526" stroke-width="4" stroke-linecap="round"/></g>
+      <g class="ear ear-r"><path d="M74,-400 C112,-404 132,-366 126,-318 C122,-292 108,-280 94,-288 C84,-312 78,-346 62,-376 Z" fill="#7A4E2B"/><path d="M110,-372 C118,-346 116,-320 106,-302" fill="none" stroke="#6B4526" stroke-width="4" stroke-linecap="round"/></g>
+      <ellipse cx="0" cy="-334" rx="92" ry="86" fill="#D39A5B"/>
+      <path d="M0,-420 C52,-420 92,-382 92,-334 C92,-288 54,-250 0,-248 C40,-262 66,-294 66,-336 C66,-378 40,-410 0,-420 Z" fill="#BC8448" opacity=".7"/>
+      <!-- the patch round one eye, the blaze and the muzzle -->
+      <ellipse cx="42" cy="-350" rx="34" ry="36" fill="#8A5A33"/>
+      <path d="M0,-420 C12,-400 16,-372 12,-346 L-12,-346 C-16,-372 -12,-400 0,-420 Z" fill="#FFF8EC"/>
+      <ellipse cx="0" cy="-296" rx="56" ry="42" fill="#FFF8EC"/>
+      <path d="M0,-254 C30,-254 56,-272 56,-296 C56,-312 46,-326 32,-334 C40,-318 40,-296 30,-280 C22,-266 12,-258 0,-254 Z" fill="#EADFD2" opacity=".8"/>
+      <g fill="#C9B8A0"><circle cx="-30" cy="-292" r="2.400"/><circle cx="-22" cy="-282" r="2.400"/><circle cx="-36" cy="-280" r="2.400"/><circle cx="30" cy="-292" r="2.400"/><circle cx="22" cy="-282" r="2.400"/><circle cx="36" cy="-280" r="2.400"/></g>
+      <ellipse class="blush" cx="-66" cy="-312" rx="13" ry="8" fill="#F4A6A0" opacity=".7"/>
+      <ellipse class="blush" cx="66" cy="-312" rx="13" ry="8" fill="#F4A6A0" opacity=".7"/>
+
+      <!-- mouth shapes -->
+      <g class="mouth" stroke-linecap="round" stroke-linejoin="round">
+        <path class="mo mo-smile" d="M-22,-288 Q-11,-274 0,-286 Q11,-274 22,-288" fill="none" stroke="#5A3A22" stroke-width="4"/>
+        <g class="mo mo-grin">
+          <path d="M-24,-288 Q0,-282 24,-288 Q20,-258 0,-256 Q-20,-258 -24,-288 Z" fill="#5A2418"/>
+          <path d="M-11,-272 Q0,-280 11,-272 Q10,-252 0,-250 Q-10,-252 -11,-272 Z" fill="#F28080"/>
+          <path d="M0,-274 L0,-256" fill="none" stroke="#D9605F" stroke-width="2.400"/>
+        </g>
+        <ellipse class="mo mo-o" cx="0" cy="-276" rx="8" ry="10" fill="#5A2418"/>
+        <path class="mo mo-hm" d="M-14,-280 Q0,-286 16,-278" fill="none" stroke="#5A3A22" stroke-width="4"/>
+        <path class="mo mo-soft" d="M-16,-286 Q-8,-276 0,-284 Q8,-276 16,-286" fill="none" stroke="#5A3A22" stroke-width="4"/>
+        <ellipse class="mo mo-a" cx="0" cy="-278" rx="11" ry="7" fill="#5A2418"/>
+        <g class="mo mo-b">
+          <path d="M-18,-288 Q0,-284 18,-288 Q16,-264 0,-262 Q-16,-264 -18,-288 Z" fill="#5A2418"/>
+          <path d="M-8,-272 Q0,-278 8,-272 Q6,-264 0,-263 Q-6,-264 -8,-272 Z" fill="#F28080"/>
+        </g>
+      </g>
+      <!-- nose -->
+      <g class="nose">
+        <path d="M-17,-314 Q0,-324 17,-314 Q14,-296 0,-292 Q-14,-296 -17,-314 Z" fill="#2B2330"/>
+        <ellipse cx="-5" cy="-312" rx="5.500" ry="2.800" fill="#FFFFFF" opacity=".55"/>
+        <path d="M0,-292 L0,-286" fill="none" stroke="#5A3A22" stroke-width="4" stroke-linecap="round"/>
+      </g>
+
+      <!-- eyes -->
+      <g class="eye eye-l">
+        <ellipse cx="-40" cy="-350" rx="20" ry="23" fill="#FFFFFF"/>
+        <g class="pupil"><circle cx="-40" cy="-348" r="13" fill="#3A2418"/><circle cx="-45" cy="-355" r="5" fill="#FFFFFF"/><circle cx="-35" cy="-342" r="2.200" fill="#FFFFFF" opacity=".7"/></g>
+        <path class="m m-happy" d="M-61,-342 Q-40,-362 -19,-342 C-19,-332 -28,-326 -40,-326 C-52,-326 -61,-332 -61,-342 Z" fill="#D39A5B"/>
+        <g class="lid"><ellipse cx="-40" cy="-350" rx="22.500" ry="25.500" fill="#BC8448"/><path d="M-56,-340 Q-40,-328 -24,-340" fill="none" stroke="#6B4526" stroke-width="4" stroke-linecap="round"/></g>
+      </g>
+      <g class="eye eye-r">
+        <ellipse cx="42" cy="-350" rx="20" ry="23" fill="#FFFFFF"/>
+        <g class="pupil"><circle cx="42" cy="-348" r="13" fill="#3A2418"/><circle cx="37" cy="-355" r="5" fill="#FFFFFF"/><circle cx="47" cy="-342" r="2.200" fill="#FFFFFF" opacity=".7"/></g>
+        <path class="m m-happy" d="M21,-342 Q42,-362 63,-342 C63,-332 54,-326 42,-326 C30,-326 21,-332 21,-342 Z" fill="#8A5A33"/>
+        <g class="lid"><ellipse cx="42" cy="-350" rx="22.500" ry="25.500" fill="#7A4E2B"/><path d="M26,-340 Q42,-328 58,-340" fill="none" stroke="#4E3219" stroke-width="4" stroke-linecap="round"/></g>
+      </g>
+      <path class="brow brow-l" d="M-62,-386 Q-42,-396 -22,-386" fill="none" stroke="#6B4526" stroke-width="6" stroke-linecap="round"/>
+      <path class="brow brow-r" d="M64,-390 Q44,-400 24,-390" fill="none" stroke="#4E3219" stroke-width="6" stroke-linecap="round"/>
+      <!-- where the child can put glasses -->
+      <g class="wear-at" data-at="eyes" transform="translate(1 -350) scale(.86)"></g>
+      <!-- where the child can put something on the head: on the dog, inside the open helmet -->
+      <g class="wear-at" data-at="top" transform="translate(0 -410) scale(.72)"></g>
+    </g>
+
+    <!-- the ring of the helmet, in front of the neck -->
+    <g class="ring">
+      <path d="M-84,-252 Q0,-216 84,-252 L84,-232 Q0,-194 -84,-232 Z" fill="#2E3A59"/>
+      <path d="M0,-234 Q46,-236 84,-252 L84,-232 Q44,-214 0,-213 Z" fill="#232C46"/>
+      <path d="M-76,-240 Q0,-206 76,-240" fill="none" stroke="#6C8DFF" stroke-width="4" stroke-linecap="round"/>
+      <g fill="#F2B92E"><circle cx="-58" cy="-232" r="3.400"/><circle cx="58" cy="-232" r="3.400"/></g>
+    </g>
+    <!-- where the child can put something round the neck: on the ring -->
+    <g class="wear-at" data-at="neck" transform="translate(0 -216) scale(.78)"></g>
+  </g>
