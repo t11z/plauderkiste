@@ -1,0 +1,158 @@
+<!-- Hugo: hamster and collector, standing on the little chest of drawers that holds his collections. Local origin = centre of the chest on the floor. -->
+  <ellipse class="floor-shadow" cx="0" cy="-2" rx="128" ry="15"/>
+  <!-- the chest of drawers stays put when he hops -->
+  <g class="chest">
+    <rect x="-86" y="-8" width="22" height="9" rx="3" fill="#5B3524"/><rect x="64" y="-8" width="22" height="9" rx="3" fill="#5B3524"/>
+    <rect x="-94" y="-94" width="188" height="90" rx="8" fill="#B8793F"/>
+    <rect x="62" y="-94" width="32" height="90" rx="8" fill="#9C6230" opacity=".6"/>
+    <!-- six drawers, each with a label -->
+    <g fill="#CE9458">
+      <rect x="-84" y="-84" width="50" height="32" rx="4"/><rect x="-25" y="-84" width="50" height="32" rx="4"/><rect x="34" y="-84" width="50" height="32" rx="4"/>
+      <rect x="-84" y="-44" width="50" height="32" rx="4"/><rect x="-25" y="-44" width="50" height="32" rx="4"/>
+    </g>
+    <g fill="#FFF8EC">
+      <rect x="-72" y="-78" width="26" height="10" rx="2"/><rect x="-13" y="-78" width="26" height="10" rx="2"/><rect x="46" y="-78" width="26" height="10" rx="2"/>
+      <rect x="-72" y="-38" width="26" height="10" rx="2"/><rect x="-13" y="-38" width="26" height="10" rx="2"/>
+    </g>
+    <g fill="none" stroke="#9C6230" stroke-width="1.800" stroke-linecap="round">
+      <path d="M-68,-73 l18,0"/><path d="M-9,-73 l14,0"/><path d="M50,-73 l18,0"/><path d="M-68,-33 l12,0"/><path d="M-9,-33 l18,0"/>
+    </g>
+    <g fill="#5B3524"><circle cx="-59" cy="-60" r="4"/><circle cx="0" cy="-60" r="4"/><circle cx="59" cy="-60" r="4"/><circle cx="-59" cy="-20" r="4"/><circle cx="0" cy="-20" r="4"/></g>
+    <!-- the sixth drawer is open: buttons and a marble look out -->
+    <g fill="#E0527B"><circle cx="48" cy="-46" r="8"/></g><g fill="#27BFB0"><circle cx="63" cy="-49" r="7"/></g><g fill="#FFD24A"><circle cx="76" cy="-45" r="6.500"/></g>
+    <g fill="#FFFFFF" opacity=".75"><circle cx="46" cy="-48" r="1.600"/><circle cx="50" cy="-48" r="1.600"/><circle cx="61" cy="-51" r="1.400"/><circle cx="65" cy="-51" r="1.400"/><circle cx="74" cy="-47" r="2.200"/></g>
+    <rect x="30" y="-42" width="58" height="34" rx="4" fill="#DDA567"/>
+    <rect x="30" y="-42" width="58" height="7" rx="3" fill="#EDBE86"/>
+    <rect x="46" y="-32" width="26" height="10" rx="2" fill="#FFF8EC"/><path d="M50,-27 l16,0" stroke="#9C6230" stroke-width="1.800" stroke-linecap="round"/>
+    <circle cx="59" cy="-15" r="4" fill="#5B3524"/>
+    <rect x="-100" y="-102" width="200" height="14" rx="6" fill="#CE9458"/>
+    <rect x="-100" y="-94" width="200" height="6" rx="3" fill="#9C6230" opacity=".5"/>
+  </g>
+  <g class="rig-hop">
+    <!-- stub of a tail (viewer's left) -->
+    <g class="tail"><circle cx="-78" cy="-128" r="9" fill="#F4B9A0"/></g>
+
+    <!-- feet -->
+    <g class="legs">
+      <ellipse cx="-28" cy="-108" rx="22" ry="10" fill="#F4B9A0"/>
+      <ellipse cx="28" cy="-108" rx="22" ry="10" fill="#E8A68C"/>
+      <g stroke="#D98A76" stroke-width="2.200" stroke-linecap="round"><path d="M-42,-106 l0,-5"/><path d="M-32,-103 l0,-6"/><path d="M42,-106 l0,-5"/><path d="M32,-103 l0,-6"/></g>
+    </g>
+
+    <g class="rig-body">
+      <path d="M0,-264 C46,-264 80,-228 84,-182 C88,-136 60,-106 0,-106 C-60,-106 -88,-136 -84,-182 C-80,-228 -46,-264 0,-264 Z" fill="#E9A84C"/>
+      <path d="M0,-244 C26,-244 44,-214 46,-178 C48,-140 30,-114 0,-114 C-30,-114 -48,-140 -46,-178 C-44,-214 -26,-244 0,-244 Z" fill="#FFF6E6"/>
+      <!-- waistcoat with many pockets -->
+      <path d="M-66,-244 C-84,-210 -90,-160 -78,-126 C-62,-116 -42,-112 -24,-112 L-12,-166 L-30,-250 Z" fill="#2F7FBF"/>
+      <path d="M66,-244 C84,-210 90,-160 78,-126 C62,-116 42,-112 24,-112 L12,-166 L30,-250 Z" fill="#2468A0"/>
+      <path d="M-30,-250 L-12,-166 L-24,-112 M30,-250 L12,-166 L24,-112" fill="none" stroke="#FFD24A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#FFD24A"><circle cx="-17" cy="-190" r="3.400"/><circle cx="-14" cy="-166" r="3.400"/><circle cx="-18" cy="-140" r="3.400"/></g>
+      <!-- upper pocket, viewer's left: a feather and a folded list -->
+      <path d="M-58,-212 q-4,-22 6,-34 q8,12 2,34 Z" fill="#E0527B"/><path d="M-54,-212 l2,-28" stroke="#B63C63" stroke-width="1.800" stroke-linecap="round"/>
+      <rect x="-48" y="-226" width="14" height="18" rx="2" fill="#FFF8EC"/><path d="M-45,-220 l8,0 M-45,-215 l6,0" stroke="#C7B39B" stroke-width="1.600" stroke-linecap="round"/>
+      <rect x="-66" y="-214" width="38" height="26" rx="6" fill="#4C97D4"/><path d="M-66,-206 L-28,-206" stroke="#2468A0" stroke-width="2.400" stroke-linecap="round"/>
+      <!-- lower pocket, viewer's left: a key on a ring -->
+      <rect x="-72" y="-164" width="40" height="30" rx="6" fill="#4C97D4"/><path d="M-72,-156 L-32,-156" stroke="#2468A0" stroke-width="2.400" stroke-linecap="round"/>
+      <circle cx="-52" cy="-170" r="6.500" fill="none" stroke="#C9D4E0" stroke-width="3"/><path d="M-52,-164 l0,16 m0,-4 l5,0 m-5,-5 l4,0" fill="none" stroke="#C9D4E0" stroke-width="3" stroke-linecap="round"/>
+      <!-- pockets on the other side: a spoon and a shell -->
+      <path d="M52,-190 l0,-30" stroke="#C9D4E0" stroke-width="4" stroke-linecap="round"/><ellipse cx="52" cy="-226" rx="6" ry="9" fill="#D5DEE8"/>
+      <rect x="34" y="-200" width="34" height="24" rx="6" fill="#3B86C4"/><path d="M34,-193 L68,-193" stroke="#1D5688" stroke-width="2.400" stroke-linecap="round"/>
+      <path d="M44,-150 C44,-166 64,-166 64,-150 Z" fill="#FFE9D2"/><path d="M48,-150 l2,-10 M54,-150 l0,-12 M60,-150 l-2,-10" stroke="#E8A68C" stroke-width="1.800" stroke-linecap="round"/>
+      <rect x="36" y="-152" width="38" height="26" rx="6" fill="#3B86C4"/><path d="M36,-145 L74,-145" stroke="#1D5688" stroke-width="2.400" stroke-linecap="round"/>
+    </g>
+
+    <!-- arm with the clipboard (viewer's right) -->
+    <g class="arm arm-clip">
+      <g transform="rotate(9 84 -176)">
+        <rect x="52" y="-226" width="64" height="88" rx="6" fill="#8A5633"/>
+        <rect x="58" y="-214" width="52" height="70" rx="3" fill="#FFF8EC"/>
+        <g fill="none" stroke="#C7B39B" stroke-width="2.200" stroke-linecap="round"><path d="M74,-200 l30,0"/><path d="M74,-186 l26,0"/><path d="M74,-172 l30,0"/><path d="M74,-158 l22,0"/></g>
+        <g fill="none" stroke="#3D9B46" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path d="M63,-201 l3,3 l5,-7"/><path d="M63,-187 l3,3 l5,-7"/></g>
+        <path class="tick-mark" d="M63,-173 l3,3 l5,-7" fill="none" stroke="#3D9B46" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="64" y="-161" width="6" height="6" rx="1.500" fill="none" stroke="#C7B39B" stroke-width="1.800"/>
+        <rect x="70" y="-232" width="28" height="14" rx="4" fill="#C9D4E0"/><rect x="78" y="-236" width="12" height="8" rx="3" fill="#8E9AB3"/>
+      </g>
+      <path d="M62,-216 C82,-206 92,-190 96,-172" fill="none" stroke="#D69436" stroke-width="18" stroke-linecap="round"/>
+      <circle cx="98" cy="-166" r="11" fill="#E8A68C"/>
+    </g>
+
+    <!-- head -->
+    <g class="rig-head">
+      <g class="ear ear-l"><circle cx="-62" cy="-384" r="25" fill="#E9A84C"/><circle cx="-60" cy="-381" r="15" fill="#F4B9A0"/></g>
+      <g class="ear ear-r"><circle cx="62" cy="-384" r="25" fill="#D69436"/><circle cx="60" cy="-381" r="15" fill="#E8A68C"/></g>
+      <path d="M0,-394 C46,-394 80,-372 90,-338 C114,-326 118,-278 88,-258 C66,-244 30,-238 0,-238 C-30,-238 -66,-244 -88,-258 C-118,-278 -114,-326 -90,-338 C-80,-372 -46,-394 0,-394 Z" fill="#E9A84C"/>
+      <path d="M0,-394 C46,-394 80,-372 90,-338 C114,-326 118,-278 88,-258 C76,-250 60,-245 44,-242 C70,-262 78,-300 68,-338 C58,-372 34,-390 0,-394 Z" fill="#D69436" opacity=".55"/>
+      <path d="M-10,-392 C-8,-376 -4,-362 0,-352 C4,-362 8,-376 10,-392 Z" fill="#C98424" opacity=".7"/>
+      <!-- white face with the full cheeks -->
+      <path d="M0,-318 C24,-340 72,-334 94,-314 C112,-296 106,-268 86,-258 C64,-246 30,-240 0,-240 C-30,-240 -64,-246 -86,-258 C-106,-268 -112,-296 -94,-314 C-72,-334 -24,-340 0,-318 Z" fill="#FFF6E6"/>
+      <path d="M-100,-300 q-4,16 8,30 M100,-300 q4,16 -8,30" fill="none" stroke="#E4D6C4" stroke-width="3" stroke-linecap="round"/>
+      <ellipse class="blush" cx="-72" cy="-284" rx="16" ry="10" fill="#F7A58C" opacity=".7"/>
+      <ellipse class="blush" cx="72" cy="-284" rx="16" ry="10" fill="#F7A58C" opacity=".7"/>
+      <g stroke="#C7B39B" stroke-width="2.200" stroke-linecap="round" opacity=".9">
+        <path d="M-26,-292 L-64,-298"/><path d="M-26,-286 L-62,-280"/><path d="M26,-292 L64,-298"/><path d="M26,-286 L62,-280"/>
+      </g>
+
+      <!-- mouth shapes, with his two front teeth -->
+      <g class="mouth" stroke-linecap="round" stroke-linejoin="round">
+        <g class="mo mo-smile">
+          <path d="M-13,-290 Q-6,-281 0,-291 Q6,-281 13,-290" fill="none" stroke="#6B4226" stroke-width="3.400"/>
+          <rect x="-5" y="-289" width="10" height="8" rx="2" fill="#FFFFFF" stroke="#E4D6C4" stroke-width="1.200"/>
+        </g>
+        <g class="mo mo-grin">
+          <path d="M-16,-292 Q0,-288 16,-292 Q12,-272 0,-270 Q-12,-272 -16,-292 Z" fill="#5A2418"/>
+          <rect x="-6.500" y="-291" width="13" height="9" rx="2" fill="#FFFFFF" stroke="none"/>
+          <path d="M0,-291 L0,-282" stroke="#E4D6C4" stroke-width="1.400"/>
+        </g>
+        <ellipse class="mo mo-o" cx="0" cy="-280" rx="6.500" ry="8" fill="#5A2418"/>
+        <path class="mo mo-hm" d="M-9,-282 Q2,-287 12,-280" fill="none" stroke="#6B4226" stroke-width="3.400"/>
+        <path class="mo mo-soft" d="M-10,-287 Q0,-280 10,-287" fill="none" stroke="#6B4226" stroke-width="3.400"/>
+        <ellipse class="mo mo-a" cx="0" cy="-282" rx="8.500" ry="5.500" fill="#5A2418"/>
+        <g class="mo mo-b">
+          <path d="M-11,-292 Q0,-295 11,-292 Q10,-274 0,-272 Q-10,-274 -11,-292 Z" fill="#5A2418"/>
+          <rect x="-5.500" y="-292" width="11" height="7" rx="2" fill="#FFFFFF" stroke="none"/>
+        </g>
+      </g>
+      <g class="nose">
+        <path d="M-9,-307 Q0,-312 9,-307 Q6,-297 0,-295 Q-6,-297 -9,-307 Z" fill="#E8868A"/>
+        <ellipse cx="-3" cy="-306" rx="3" ry="1.600" fill="#FFFFFF" opacity=".6"/>
+      </g>
+
+      <!-- eyes -->
+      <g class="eye eye-l">
+        <ellipse cx="-36" cy="-332" rx="15" ry="18" fill="#FFFFFF"/>
+        <g class="pupil"><circle cx="-36" cy="-330" r="11.500" fill="#3A2416"/><circle cx="-40" cy="-335" r="4.200" fill="#FFFFFF"/><circle cx="-32" cy="-325" r="1.800" fill="#FFFFFF" opacity=".7"/></g>
+        <path class="m m-happy" d="M-54,-317 Q-36,-333 -18,-317 L-18,-309 L-54,-309 Z" fill="#FFF6E6"/>
+        <ellipse class="lid" cx="-36" cy="-332" rx="17" ry="20" fill="#F0BC6C"/>
+        <path d="M-53,-336 Q-38,-355 -19,-340" fill="none" stroke="#6B4226" stroke-width="3.400" stroke-linecap="round"/>
+      </g>
+      <g class="eye eye-r">
+        <ellipse cx="36" cy="-332" rx="15" ry="18" fill="#FFFFFF"/>
+        <g class="pupil"><circle cx="36" cy="-330" r="11.500" fill="#3A2416"/><circle cx="32" cy="-335" r="4.200" fill="#FFFFFF"/><circle cx="40" cy="-325" r="1.800" fill="#FFFFFF" opacity=".7"/></g>
+        <path class="m m-happy" d="M18,-317 Q36,-333 54,-317 L54,-309 L18,-309 Z" fill="#FFF6E6"/>
+        <ellipse class="lid" cx="36" cy="-332" rx="17" ry="20" fill="#F0BC6C"/>
+        <path d="M53,-336 Q38,-355 19,-340" fill="none" stroke="#6B4226" stroke-width="3.400" stroke-linecap="round"/>
+      </g>
+      <path class="brow brow-l" d="M-52,-360 Q-37,-368 -20,-362" fill="none" stroke="#B5761F" stroke-width="5.500" stroke-linecap="round"/>
+      <path class="brow brow-r" d="M52,-360 Q37,-368 20,-362" fill="none" stroke="#B5761F" stroke-width="5.500" stroke-linecap="round"/>
+      <!-- a pencil behind the ear -->
+      <g class="pencil" transform="translate(70 -372) rotate(38)">
+        <rect x="-5" y="-40" width="10" height="56" fill="#FFD24A"/>
+        <rect x="-5" y="-40" width="4" height="56" fill="#F2B92E"/>
+        <path d="M-5,-40 L0,-54 L5,-40 Z" fill="#F3D9B0"/><path d="M-2,-48 L0,-54 L2,-48 Z" fill="#3A2416"/>
+        <rect x="-5" y="16" width="10" height="5" fill="#C9D4E0"/><rect x="-5" y="21" width="10" height="8" rx="3" fill="#F28BA8"/>
+      </g>
+      <!-- where the child can put glasses -->
+      <g class="wear-at" data-at="eyes" transform="translate(0 -330) scale(.72)"></g>
+      <!-- where the child can put something on the head -->
+      <g class="wear-at" data-at="top" transform="translate(0 -388) scale(.7)"></g>
+    </g>
+
+    <!-- waving arm (viewer's left), in front of the cheek when it is up -->
+    <g class="arm arm-l">
+      <path d="M-62,-216 C-80,-204 -92,-190 -94,-174" fill="none" stroke="#E9A84C" stroke-width="18" stroke-linecap="round"/>
+      <circle cx="-95" cy="-168" r="11" fill="#F4B9A0"/>
+    </g>
+
+    <!-- where the child can put something round the neck: under the chin, in front of the head -->
+    <g class="wear-at" data-at="neck" transform="translate(0 -234) scale(.68)"></g>
+  </g>

@@ -1,0 +1,453 @@
+{
+  "id": "riddle-time",
+  "number": 17,
+  "type": "word-games",
+  "mechanic": "rounds",
+  "host": [],
+  "prefers": ["suri", "lotte"],
+  "trains": ["accuracy"],
+  "contributions": 3,
+  "expect": 25,
+  "texts": {
+    "en": {
+      "name": "Riddle time",
+      "offer": "I know a few riddles that nobody here could solve. Do you want to try?",
+      "direction": "Three riddles in a row. {host} is proud of them and thrilled when the child solves one. A wrong guess is a good guess: {host} gives a small hint, and after the second guess simply says the answer and moves on.",
+      "rounds": [
+        {
+          "q": "What has hands but cannot clap?",
+          "a": ["clock", "watch"]
+        },
+        {
+          "q": "What has to be broken before you can use it?",
+          "a": ["egg"]
+        },
+        {
+          "q": "What gets wetter the more it dries?",
+          "a": ["towel"]
+        },
+        {
+          "q": "What has many teeth but cannot bite?",
+          "a": ["comb", "zip", "zipper", "saw"]
+        },
+        {
+          "q": "What goes up when the rain comes down?",
+          "a": ["umbrella"]
+        },
+        {
+          "q": "What has one eye but cannot see?",
+          "a": ["needle"]
+        },
+        {
+          "q": "What is full of holes and still holds water?",
+          "a": ["sponge"]
+        },
+        {
+          "q": "What has a neck but no head?",
+          "a": ["bottle"]
+        },
+        {
+          "q": "What has legs but cannot walk?",
+          "a": ["table", "chair", "bed"]
+        },
+        {
+          "q": "What has keys but opens no door?",
+          "a": ["piano", "keyboard"]
+        },
+        {
+          "q": "What has leaves but is not a tree?",
+          "a": ["book"]
+        },
+        {
+          "q": "What can you catch but never throw?",
+          "a": ["cold"]
+        }
+      ]
+    },
+    "de": {
+      "name": "Rätselstunde",
+      "offer": "Ich kenne ein paar Rätsel, die hier noch niemand gelöst hat. Willst du es versuchen?",
+      "direction": "Drei Rätsel hintereinander. {host} ist stolz auf sie und begeistert, wenn das Kind eins löst. Ein falscher Tipp ist ein guter Tipp: {host} gibt einen kleinen Hinweis, sagt nach dem zweiten Tipp einfach die Lösung und macht weiter.",
+      "rounds": [
+        {
+          "q": "Was hat viele Zähne und kann doch nicht beißen?",
+          "a": ["Kamm", "Säge", "Reißverschluss"]
+        },
+        {
+          "q": "Was muss man zerbrechen, bevor man es benutzen kann?",
+          "a": ["Ei"]
+        },
+        {
+          "q": "Was wird nasser, je mehr es trocknet?",
+          "a": ["Handtuch"]
+        },
+        {
+          "q": "Was geht auf, wenn der Regen herunterkommt?",
+          "a": ["Regenschirm", "Schirm"]
+        },
+        {
+          "q": "Was hat ein Auge und kann doch nicht sehen?",
+          "a": ["Nadel"]
+        },
+        {
+          "q": "Was hat lauter Löcher und hält trotzdem Wasser?",
+          "a": ["Schwamm"]
+        },
+        {
+          "q": "Was hat einen Hals, aber keinen Kopf?",
+          "a": ["Flasche"]
+        },
+        {
+          "q": "Was hat vier Beine und kann doch nicht laufen?",
+          "a": ["Tisch", "Stuhl", "Bett"]
+        },
+        {
+          "q": "Was hat Blätter und ist doch kein Baum?",
+          "a": ["Buch", "Heft", "Block"]
+        },
+        {
+          "q": "Welcher Hahn kann nicht krähen?",
+          "a": ["Wasserhahn"]
+        },
+        {
+          "q": "Was fällt vom Himmel und tut sich nicht weh?",
+          "a": ["Regen", "Schnee", "Schneeflocke"]
+        },
+        {
+          "q": "Welcher Ring ist nicht rund?",
+          "a": ["Hering"]
+        }
+      ]
+    },
+    "fr": {
+      "name": "Devinettes",
+      "offer": "Je connais quelques devinettes que personne ici n’a su résoudre. Tu veux essayer\u00a0?",
+      "direction": "Trois devinettes à la suite. {host} adore ses devinettes et se réjouit quand l’enfant en résout une. Une mauvaise réponse est un bon essai\u00a0: {host} donne un petit indice et, après le deuxième essai, dit simplement la réponse et passe à la suite.",
+      "rounds": [
+        {
+          "q": "Qu’est-ce qui a des aiguilles mais ne pique pas\u00a0?",
+          "a": ["horloge", "montre", "réveil", "pendule"]
+        },
+        {
+          "q": "Que faut-il casser avant de pouvoir s’en servir\u00a0?",
+          "a": ["œuf", "oeuf", "œufs", "oeufs"]
+        },
+        {
+          "q": "Qu’est-ce qui se mouille de plus en plus en séchant\u00a0?",
+          "a": ["serviette"]
+        },
+        {
+          "q": "Qu’est-ce qui a beaucoup de dents mais ne mord jamais\u00a0?",
+          "a": ["peigne", "scie", "râteau", "rateau"]
+        },
+        {
+          "q": "Qu’est-ce qui s’ouvre quand la pluie tombe\u00a0?",
+          "a": ["parapluie"]
+        },
+        {
+          "q": "Qu’est-ce qui a un chapeau et un seul pied\u00a0?",
+          "a": ["champignon"]
+        },
+        {
+          "q": "Qu’est-ce qui est plein de trous mais garde l’eau\u00a0?",
+          "a": ["éponge", "eponge"]
+        },
+        {
+          "q": "Qu’est-ce qui a un cou mais pas de tête\u00a0?",
+          "a": ["bouteille"]
+        },
+        {
+          "q": "Qu’est-ce qui a quatre pieds mais ne marche pas\u00a0?",
+          "a": ["table", "chaise", "lit"]
+        },
+        {
+          "q": "Qu’est-ce qui a une langue mais ne parle pas\u00a0?",
+          "a": ["chaussure", "soulier", "basket"]
+        },
+        {
+          "q": "Qu’est-ce qui a des feuilles mais n’est pas un arbre\u00a0?",
+          "a": ["livre", "cahier"]
+        },
+        {
+          "q": "Qu’est-ce qu’on attrape sans jamais le lancer\u00a0?",
+          "a": ["rhume", "froid"]
+        }
+      ]
+    },
+    "es": {
+      "name": "Adivinanzas",
+      "offer": "Me sé unas adivinanzas que nadie aquí pudo resolver. ¿Quieres intentarlo?",
+      "direction": "Tres adivinanzas seguidas. {host} está feliz con sus adivinanzas y se emociona cuando el niño o la niña resuelve una. Un intento equivocado es un buen intento: {host} da una pequeña pista y, después del segundo intento, simplemente dice la respuesta y sigue.",
+      "rounds": [
+        {
+          "q": "¿Qué tiene agujas pero no pincha?",
+          "a": ["reloj"]
+        },
+        {
+          "q": "¿Qué hay que romper antes de poder usarlo?",
+          "a": ["huevo", "huevos"]
+        },
+        {
+          "q": "¿Qué se moja más mientras más seca?",
+          "a": ["toalla"]
+        },
+        {
+          "q": "¿Qué tiene muchos dientes pero no muerde?",
+          "a": ["peine", "sierra", "ajo", "cierre"]
+        },
+        {
+          "q": "¿Qué se abre cuando cae la lluvia?",
+          "a": ["paraguas", "sombrilla"]
+        },
+        {
+          "q": "¿Qué tiene un ojo pero no puede ver?",
+          "a": ["aguja"]
+        },
+        {
+          "q": "¿Qué está lleno de agujeros y aun así guarda agua?",
+          "a": ["esponja"]
+        },
+        {
+          "q": "¿Qué tiene cuello pero no tiene cabeza?",
+          "a": ["botella", "camisa"]
+        },
+        {
+          "q": "¿Qué tiene patas pero no puede caminar?",
+          "a": ["mesa", "silla", "cama"]
+        },
+        {
+          "q": "¿Qué sube y baja sin moverse de su lugar?",
+          "a": ["escalera", "escaleras"]
+        },
+        {
+          "q": "¿Qué tiene hojas pero no es un árbol?",
+          "a": ["libro", "cuaderno"]
+        },
+        {
+          "q": "Blanca por dentro, verde por fuera. Si quieres que te lo diga, espera.",
+          "a": ["pera"]
+        }
+      ]
+    },
+    "pt": {
+      "name": "O que é, o que é?",
+      "offer": "Eu sei umas charadas que ninguém aqui conseguiu resolver. Quer tentar?",
+      "direction": "Três charadas seguidas. {host} adora suas charadas e vibra quando a criança resolve uma. Um palpite errado é um bom palpite: {host} dá uma pequena dica e, depois do segundo palpite, simplesmente diz a resposta e segue em frente.",
+      "rounds": [
+        {
+          "q": "O que é que anda o dia todo sem sair do lugar?",
+          "a": ["relógio"]
+        },
+        {
+          "q": "O que precisa ser quebrado antes de ser usado?",
+          "a": ["ovo", "ovos"]
+        },
+        {
+          "q": "O que é que quanto mais seca, mais molhada fica?",
+          "a": ["toalha"]
+        },
+        {
+          "q": "O que é que tem muitos dentes mas não morde?",
+          "a": ["pente", "serra", "alho", "zíper", "ziper"]
+        },
+        {
+          "q": "O que é que se abre quando o céu começa a chorar?",
+          "a": ["guarda-chuva", "sombrinha"]
+        },
+        {
+          "q": "O que é que tem coroa mas não é rei?",
+          "a": ["abacaxi"]
+        },
+        {
+          "q": "O que é que é cheio de furos e mesmo assim segura água?",
+          "a": ["esponja"]
+        },
+        {
+          "q": "O que é que tem pescoço mas não tem cabeça?",
+          "a": ["garrafa"]
+        },
+        {
+          "q": "O que é que tem pés mas não anda?",
+          "a": ["mesa", "cadeira", "cama"]
+        },
+        {
+          "q": "O que é que tem asa mas não voa?",
+          "a": ["xícara", "xicara", "caneca", "bule", "panela"]
+        },
+        {
+          "q": "O que é que tem folhas mas não é árvore?",
+          "a": ["livro", "caderno"]
+        },
+        {
+          "q": "O que é que cai em pé e corre deitado?",
+          "a": ["chuva"]
+        }
+      ]
+    },
+    "it": {
+      "name": "Indovinelli",
+      "offer": "Conosco degli indovinelli che qui nessuno ha saputo risolvere. Vuoi provare?",
+      "direction": "Tre indovinelli di fila. {host} adora i suoi indovinelli ed esulta quando il bambino o la bambina ne risolve uno. Un tentativo sbagliato è un buon tentativo: {host} dà un piccolo indizio e, dopo il secondo tentativo, dice semplicemente la risposta e va avanti.",
+      "rounds": [
+        {
+          "q": "Che cosa cammina tutto il giorno senza muoversi?",
+          "a": ["orologio", "sveglia"]
+        },
+        {
+          "q": "Che cosa bisogna rompere prima di usarlo?",
+          "a": ["uovo", "uova"]
+        },
+        {
+          "q": "Più è caldo, più è fresco. Che cos’è?",
+          "a": ["pane"]
+        },
+        {
+          "q": "Che cosa ha tanti denti ma non morde?",
+          "a": ["pettine", "sega", "cerniera", "zip"]
+        },
+        {
+          "q": "Che cosa si apre quando cade la pioggia?",
+          "a": ["ombrello"]
+        },
+        {
+          "q": "Che cosa ha un cappello e un piede solo?",
+          "a": ["fungo"]
+        },
+        {
+          "q": "Che cosa è pieno di buchi ma trattiene l’acqua?",
+          "a": ["spugna"]
+        },
+        {
+          "q": "Che cosa ha il collo ma non ha la testa?",
+          "a": ["bottiglia"]
+        },
+        {
+          "q": "Che cosa ha le gambe ma non cammina?",
+          "a": ["tavolo", "sedia", "letto"]
+        },
+        {
+          "q": "Che cosa sale e scende ma resta sempre ferma?",
+          "a": ["scala"]
+        },
+        {
+          "q": "Che cosa ha un letto ma non dorme mai?",
+          "a": ["fiume"]
+        },
+        {
+          "q": "Che cosa si prende ma non si lancia mai?",
+          "a": ["raffreddore"]
+        }
+      ]
+    },
+    "ru": {
+      "name": "Время загадок",
+      "offer": "Я знаю пару загадок, которые здесь никто не смог отгадать. Хочешь попробовать?",
+      "direction": "Три загадки подряд. {host} гордится ими и приходит в восторг, когда ребёнок отгадывает. Неверная догадка — хорошая догадка: {host} даёт маленькую подсказку, а после второй попытки просто называет ответ и идёт дальше.",
+      "rounds": [
+        {
+          "q": "Сто одёжек, и все без застёжек. Что это?",
+          "a": ["капуста", "кочан"]
+        },
+        {
+          "q": "Зимой и летом одним цветом. Что это?",
+          "a": ["ёлка", "елка", "ель", "ёлочка", "сосна"]
+        },
+        {
+          "q": "Не лает, не кусает, а в дом не пускает. Что это?",
+          "a": ["замок"]
+        },
+        {
+          "q": "Висит груша, нельзя скушать. Что это?",
+          "a": ["лампочка", "лампа"]
+        },
+        {
+          "q": "Два конца, два кольца, посередине гвоздик. Что это?",
+          "a": ["ножницы"]
+        },
+        {
+          "q": "Без рук, без ног, а ворота открывает. Что это?",
+          "a": ["ветер"]
+        },
+        {
+          "q": "Зимой белый, летом серый. Кто это?",
+          "a": ["заяц", "зайчик", "зайка"]
+        },
+        {
+          "q": "Сидит дед, во сто шуб одет. Кто его раздевает, тот слёзы проливает.",
+          "a": ["лук", "луковица"]
+        },
+        {
+          "q": "Течёт, течёт, не вытечет. Бежит, бежит, не выбежит. Что это?",
+          "a": ["река", "речка", "ручей"]
+        },
+        {
+          "q": "Не птица, а с крыльями. Над цветами летает. Кто это?",
+          "a": ["бабочка"]
+        },
+        {
+          "q": "Под соснами, под ёлками лежит мешок с иголками. Кто это?",
+          "a": ["ёж", "еж", "ёжик", "ежик"]
+        },
+        {
+          "q": "Идут, идут, а с места не сойдут. Что это?",
+          "a": ["часы", "часики"]
+        }
+      ]
+    },
+    "tr": {
+      "name": "Bilmece zamanı",
+      "offer": "Burada kimsenin çözemediği birkaç bilmece biliyorum. Denemek ister misin?",
+      "direction": "Art arda üç bilmece. {host} bilmeceleriyle gurur duyar ve çocuk birini çözünce çok sevinir. Yanlış bir tahmin iyi bir tahmindir: {host} küçük bir ipucu verir, ikinci tahminden sonra da yanıtı söyleyip devam eder.",
+      "rounds": [
+        {
+          "q": "Dışı var, içi yok; tekme yer, suçu yok. Bu nedir?",
+          "a": ["top", "topu"]
+        },
+        {
+          "q": "Çarşıdan aldım bir tane, eve geldim bin tane. Bu nedir?",
+          "a": ["nar"]
+        },
+        {
+          "q": "Bir küçücük fıçıcık, içi dolu turşucuk. Bu nedir?",
+          "a": ["limon"]
+        },
+        {
+          "q": "Gökte açık pencere, kalaylı bir tencere. Bu nedir?",
+          "a": ["ay", "dolunay"]
+        },
+        {
+          "q": "Yer altında turuncu minare. Bu nedir?",
+          "a": ["havuç"]
+        },
+        {
+          "q": "Kanadı var, kuş değil; boynuzu var, koç değil. Bu nedir?",
+          "a": ["kelebek"]
+        },
+        {
+          "q": "Dişleri var ama ısıramaz. Bu nedir?",
+          "a": ["tarak", "testere", "fermuar"]
+        },
+        {
+          "q": "Yağmur yağınca açılır, güneş çıkınca kapanır. Bu nedir?",
+          "a": ["şemsiye"]
+        },
+        {
+          "q": "Akşam baktım çok idi, sabah baktım yok idi. Bu nedir?",
+          "a": ["yıldız", "yıldızlar"]
+        },
+        {
+          "q": "Kuyruğu var, at değil; kanadı var, kuş değil. Bu nedir?",
+          "a": ["balık"]
+        },
+        {
+          "q": "Bilmece bildirmece, dil üstünde kaydırmaca. Bu nedir?",
+          "a": ["dondurma"]
+        },
+        {
+          "q": "Dört ayağı var ama yürüyemez. Bu nedir?",
+          "a": ["masa", "sandalye", "tabure"]
+        }
+      ]
+    }
+  }
+}

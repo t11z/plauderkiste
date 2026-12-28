@@ -1,0 +1,117 @@
+{
+  "id": "referee",
+  "number": 20,
+  "type": "together",
+  "mechanic": "free",
+  "host": [],
+  "prefers": [],
+  "trains": ["because-sentences"],
+  "contributions": 3,
+  "expect": 130,
+  "texts": {
+    "en": {
+      "name": "Referee",
+      "offer": "We cannot agree! {variant} You be the referee: who is right?",
+      "direction": "Two characters of the room argue in a friendly way: {variant} Each takes one side. The child decides who is right and says why, then answers one objection of the other side, then suggests how both can be happy. The dispute stays funny and never gets mean, and both accept the verdict.",
+      "variants": [
+        "Do pancakes go with fish?",
+        "Is it better to get up early or to stay up late?",
+        "Which is better: summer or winter?",
+        "Do socks have to match?",
+        "Is a bath better than a shower?",
+        "Is breakfast the best meal of the day?"
+      ]
+    },
+    "de": {
+      "name": "Schiedsrichter",
+      "offer": "Wir werden uns nicht einig! {variant} Entscheide du: Wer hat recht?",
+      "direction": "Zwei Figuren aus dem Raum streiten freundschaftlich: {variant} Jede vertritt eine Seite. Das Kind entscheidet, wer recht hat, und sagt warum, antwortet dann auf einen Einwand der anderen Seite und schlägt zum Schluss vor, wie beide zufrieden sein können. Der Streit bleibt lustig und wird nie gemein, und beide nehmen das Urteil an.",
+      "variants": [
+        "Passen Pfannkuchen zu Fisch?",
+        "Ist früh aufstehen besser oder lange aufbleiben?",
+        "Was ist besser: Sommer oder Winter?",
+        "Müssen Socken zusammenpassen?",
+        "Ist Baden besser als Duschen?",
+        "Ist das Frühstück das beste Essen des Tages?"
+      ]
+    },
+    "fr": {
+      "name": "Arbitre",
+      "offer": "On n’est pas d’accord\u00a0! {variant} Sois l’arbitre\u00a0: qui a raison\u00a0?",
+      "direction": "Deux personnages de la pièce se disputent gentiment\u00a0: {variant} Chacun défend un avis. L’enfant décide qui a raison et dit pourquoi, puis répond à une objection de l’autre camp, puis propose une façon de contenter les deux. La dispute reste drôle et ne devient jamais méchante, et les deux acceptent le verdict.",
+      "variants": [
+        "Les crêpes vont-elles avec le poisson\u00a0?",
+        "Vaut-il mieux se lever tôt ou se coucher tard\u00a0?",
+        "Qu’est-ce qui est mieux\u00a0: l’été ou l’hiver\u00a0?",
+        "Les chaussettes doivent-elles être assorties\u00a0?",
+        "Le bain est-il mieux que la douche\u00a0?",
+        "Le petit déjeuner est-il le meilleur repas\u00a0?"
+      ]
+    },
+    "es": {
+      "name": "¿Quién tiene razón?",
+      "offer": "¡No nos ponemos de acuerdo! {variant} Decide tú: ¿quién tiene razón?",
+      "direction": "Dos personajes de la sala discuten de forma amistosa: {variant} Cada uno defiende un lado. El niño o la niña decide quién tiene razón y dice por qué, luego responde a una objeción del otro lado, luego propone cómo pueden quedar contentos los dos. La discusión sigue siendo divertida y nunca se vuelve hiriente, y ambos aceptan el veredicto.",
+      "variants": [
+        "¿Los panqueques combinan con pescado?",
+        "¿Es mejor levantarse temprano o acostarse tarde?",
+        "¿Qué es mejor: el verano o el invierno?",
+        "¿Los calcetines tienen que ser iguales?",
+        "¿Es mejor un baño de tina o una ducha?",
+        "¿El desayuno es la mejor comida del día?"
+      ]
+    },
+    "pt": {
+      "name": "Quem tem razão?",
+      "offer": "A gente não consegue se entender! {variant} Você decide: quem tem razão?",
+      "direction": "Dois personagens da sala discutem de um jeito amigável: {variant} Cada um defende um lado. A criança decide quem tem razão e diz por quê, depois responde a uma objeção do outro lado, depois sugere como os dois podem ficar contentes. A discussão continua divertida e nunca fica maldosa, e os dois aceitam a decisão.",
+      "variants": [
+        "Panqueca combina com peixe?",
+        "É melhor acordar cedo ou dormir tarde?",
+        "O que é melhor: verão ou inverno?",
+        "As meias precisam ser iguais?",
+        "Banho de banheira é melhor que chuveiro?",
+        "O café da manhã é a melhor refeição do dia?"
+      ]
+    },
+    "it": {
+      "name": "Chi ha ragione?",
+      "offer": "Non riusciamo a metterci d’accordo! {variant} Decidi tu: chi ha ragione?",
+      "direction": "Due personaggi della stanza discutono in modo amichevole: {variant} Ognuno sostiene una parte. Il bambino o la bambina decide chi ha ragione e dice perché, poi risponde a un’obiezione dell’altra parte, poi propone come possono essere contenti tutti e due. La discussione resta divertente e non diventa mai cattiva, ed entrambi accettano il verdetto.",
+      "variants": [
+        "Le frittelle stanno bene con il pesce?",
+        "È meglio alzarsi presto o andare a letto tardi?",
+        "Che cosa è meglio: l’estate o l’inverno?",
+        "I calzini devono essere uguali?",
+        "Il bagno è meglio della doccia?",
+        "La colazione è il pasto migliore della giornata?"
+      ]
+    },
+    "ru": {
+      "name": "Кто прав?",
+      "offer": "Мы никак не договоримся! {variant} Рассуди нас: кто прав?",
+      "direction": "Два персонажа комнаты дружески спорят: {variant} Каждый отстаивает одну сторону. Ребёнок решает, кто прав, и говорит почему, потом отвечает на одно возражение другой стороны, потом предлагает, как сделать, чтобы довольны были оба. Спор остаётся весёлым и никогда не становится злым, и оба принимают решение.",
+      "variants": [
+        "Можно ли есть суп с вареньем?",
+        "Что лучше: рано вставать или поздно ложиться?",
+        "Что лучше: лето или зима?",
+        "Должны ли носки быть одинаковыми?",
+        "Что лучше: ванна или душ?",
+        "Завтрак вкуснее обеда и ужина?"
+      ]
+    },
+    "tr": {
+      "name": "Kim haklı?",
+      "offer": "Bir türlü anlaşamıyoruz! {variant} Sen karar ver: kim haklı?",
+      "direction": "Odadaki iki karakter dostça tartışır: {variant} Her biri bir tarafı tutar. Çocuk kimin haklı olduğuna karar verir ve nedenini söyler, sonra öbür tarafın bir itirazını yanıtlar, sonra ikisinin de nasıl mutlu olabileceğini önerir. Tartışma eğlenceli kalır ve asla kırıcı olmaz; ikisi de kararı kabul eder.",
+      "variants": [
+        "Krep balıkla yenir mi?",
+        "Erken kalkmak mı daha iyi, geç yatmak mı?",
+        "Hangisi daha güzel: yaz mı, kış mı?",
+        "Çorapların ikisi de aynı mı olmalı?",
+        "Banyo mu daha iyi, duş mu?",
+        "Kahvaltı günün en güzel öğünü mü?"
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+<!-- Sticker for the album: a cup of tea. Drawn on 100 by 100 units. -->
+<circle cx="50" cy="50" r="48" fill="#FFFFFF"/>
+<circle cx="50" cy="50" r="42" fill="#D5DAFB"/>
+<g fill="none" stroke="#FFFFFF" stroke-width="3.400" stroke-linecap="round" opacity=".9"><path d="M42,34 q-5,-6 0,-12"/><path d="M53,34 q-5,-7 0,-14"/></g>
+<ellipse cx="48" cy="74" rx="26" ry="6" fill="#FFFFFF"/><ellipse cx="48" cy="73" rx="16" ry="3" fill="#C9D4F5"/>
+<path d="M68,48 C82,46 82,64 65,63" fill="none" stroke="#FFF8EC" stroke-width="5.500" stroke-linecap="round"/>
+<path d="M26,42 H70 C70,62 62,72 48,72 C34,72 26,62 26,42 Z" fill="#FFF8EC"/>
+<path d="M27,50 H69 C68.500,54 68,56 67,59 H29 C28,56 27.500,54 27,50 Z" fill="#E0527B"/>
+<ellipse cx="48" cy="42" rx="22" ry="5" fill="#C98A52"/><ellipse cx="48" cy="42" rx="22" ry="5" fill="none" stroke="#FFF8EC" stroke-width="2.600"/>
+<path d="M17,38 A35,35 0 0 1 36,18" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".55"/>

@@ -1,0 +1,117 @@
+{
+  "id": "explain-to-pixel",
+  "number": 9,
+  "type": "explaining",
+  "mechanic": "free",
+  "host": ["pixel"],
+  "prefers": [],
+  "trains": ["sequence-words"],
+  "contributions": 3,
+  "expect": 150,
+  "texts": {
+    "en": {
+      "name": "Explain it to Pixel",
+      "offer": "There is something I do not understand: {variant} Can you explain it to me, step by step?",
+      "direction": "{host} does not understand an everyday thing: {variant} The child explains it in three steps. {host} takes every step literally and asks what comes first, what comes next and what comes last. Now and then {host} misunderstands in a funny, harmless way, and thanks the child at the end.",
+      "variants": [
+        "How do you brush your teeth?",
+        "How do you make a sandwich?",
+        "How do you tie your shoes?",
+        "How do you ride a bike?",
+        "How do you wrap a present?",
+        "How do you build a snowman?"
+      ]
+    },
+    "de": {
+      "name": "Erklär's Pixel",
+      "offer": "Ich verstehe etwas nicht: {variant} Kannst du es mir erklären, Schritt für Schritt?",
+      "direction": "{host} versteht eine Alltagssache nicht: {variant} Das Kind erklärt sie in drei Schritten. {host} nimmt jeden Schritt wörtlich und fragt, was zuerst kommt, was dann und was zum Schluss. Ab und zu versteht {host} etwas auf lustige, harmlose Art falsch und bedankt sich am Ende beim Kind.",
+      "variants": [
+        "Wie putzt man sich die Zähne?",
+        "Wie schmiert man ein Brot?",
+        "Wie bindet man Schuhe?",
+        "Wie fährt man Fahrrad?",
+        "Wie packt man ein Geschenk ein?",
+        "Wie baut man einen Schneemann?"
+      ]
+    },
+    "fr": {
+      "name": "Explique-le à Pixel",
+      "offer": "Je ne comprends pas une chose\u00a0: {variant} Tu peux me l’expliquer, étape par étape\u00a0?",
+      "direction": "{host} ne comprend pas une chose de tous les jours\u00a0: {variant} L’enfant l’explique en trois étapes. {host} prend chaque étape au pied de la lettre et demande ce qui vient d’abord, ce qui vient ensuite et ce qui vient à la fin. De temps en temps, {host} comprend de travers, d’une façon drôle et sans conséquence, et remercie l’enfant à la fin.",
+      "variants": [
+        "Comment se brosse-t-on les dents\u00a0?",
+        "Comment fait-on un sandwich\u00a0?",
+        "Comment fait-on ses lacets\u00a0?",
+        "Comment fait-on du vélo\u00a0?",
+        "Comment emballe-t-on un cadeau\u00a0?",
+        "Comment fait-on un bonhomme de neige\u00a0?"
+      ]
+    },
+    "es": {
+      "name": "Explícaselo a Pixel",
+      "offer": "Hay algo que no entiendo: {variant} ¿Me lo explicas paso a paso?",
+      "direction": "{host} no entiende una cosa de todos los días: {variant} El niño o la niña la explica en tres pasos. {host} se toma cada paso al pie de la letra y pregunta qué va primero, qué sigue y qué va al final. De vez en cuando {host} entiende algo mal de una forma graciosa e inofensiva, y al final da las gracias.",
+      "variants": [
+        "¿Cómo te cepillas los dientes?",
+        "¿Cómo se hace un sándwich?",
+        "¿Cómo te amarras los zapatos?",
+        "¿Cómo se anda en bicicleta?",
+        "¿Cómo se envuelve un regalo?",
+        "¿Cómo se hace un castillo de arena?"
+      ]
+    },
+    "pt": {
+      "name": "Explique para Pixel",
+      "offer": "Tem uma coisa que eu não entendo: {variant} Você me explica, passo a passo?",
+      "direction": "{host} não entende uma coisa do dia a dia: {variant} A criança explica em três passos. {host} leva cada passo ao pé da letra e pergunta o que vem primeiro, o que vem depois e o que vem por último. De vez em quando {host} entende errado de um jeito engraçado e inofensivo, e no fim agradece à criança.",
+      "variants": [
+        "Como se escova os dentes?",
+        "Como se faz um sanduíche?",
+        "Como se amarra o tênis?",
+        "Como se anda de bicicleta?",
+        "Como se embrulha um presente?",
+        "Como se faz um castelo de areia?"
+      ]
+    },
+    "it": {
+      "name": "Spiegalo a Pixel",
+      "offer": "C’è una cosa che non capisco: {variant} Me la spieghi, passo dopo passo?",
+      "direction": "{host} non capisce una cosa di tutti i giorni: {variant} Il bambino o la bambina la spiega in tre passi. {host} prende ogni passo alla lettera e chiede che cosa viene prima, che cosa viene dopo e che cosa viene per ultimo. Ogni tanto {host} capisce male in modo buffo e innocuo, e alla fine ringrazia.",
+      "variants": [
+        "Come ci si lava i denti?",
+        "Come si fa un panino?",
+        "Come ci si allaccia le scarpe?",
+        "Come si va in bicicletta?",
+        "Come si incarta un regalo?",
+        "Come si fa un pupazzo di neve?"
+      ]
+    },
+    "ru": {
+      "name": "Объясни Пикселю",
+      "offer": "Я кое-чего не понимаю: {variant} Объяснишь мне по шагам?",
+      "direction": "{host} не понимает одну обычную вещь: {variant} Ребёнок объясняет её в три шага. {host} понимает каждый шаг буквально и спрашивает, что идёт сначала, что потом и что в конце. Время от времени {host} понимает что-то смешно и безобидно неправильно, а в конце благодарит ребёнка.",
+      "variants": [
+        "Как чистят зубы?",
+        "Как делают бутерброд?",
+        "Как завязывают шнурки?",
+        "Как ездят на велосипеде?",
+        "Как заворачивают подарок?",
+        "Как лепят снеговика?"
+      ]
+    },
+    "tr": {
+      "name": "Pixel’e anlat",
+      "offer": "Anlamadığım bir şey var: {variant} Bana adım adım anlatır mısın?",
+      "direction": "{host} gündelik bir şeyi anlamıyor: {variant} Çocuk bunu üç adımda anlatır. {host} her adımı kelimesi kelimesine anlar ve önce ne geldiğini, sonra ne geldiğini, en son ne geldiğini sorar. {host} arada bir komik ve zararsız bir biçimde yanlış anlar, sonunda da çocuğa teşekkür eder.",
+      "variants": [
+        "Dişler nasıl fırçalanır?",
+        "Sandviç nasıl yapılır?",
+        "Ayakkabı nasıl bağlanır?",
+        "Bisiklete nasıl binilir?",
+        "Hediye nasıl paketlenir?",
+        "Kardan adam nasıl yapılır?"
+      ]
+    }
+  }
+}

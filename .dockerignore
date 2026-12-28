@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+.git
+.github
+data
+docs
+e2e
+site
+test-results
+playwright-report
+.env
+.env.*
+*.md
+!LICENSE-CHARACTERS.md

@@ -1,0 +1,12 @@
+<!-- Hot-air balloon: decoration for the sky. Origin in the middle, drawn on 160 by 160 units. -->
+<g class="bob bob-late">
+  <path d="M-11,44 L-9,58 M11,44 L9,58" fill="none" stroke="#8A5633" stroke-width="2" stroke-linecap="round"/>
+  <path d="M0,-76 C40,-76 58,-46 58,-24 C58,4 30,24 14,38 L-14,38 C-30,24 -58,4 -58,-24 C-58,-46 -40,-76 0,-76 Z" fill="#E0527B"/>
+  <path d="M0,-76 C22,-76 31,-46 31,-24 C31,4 14,24 7.500,38 L-7.500,38 C-14,24 -31,4 -31,-24 C-31,-46 -22,-76 0,-76 Z" fill="#FFD24A"/>
+  <path d="M0,-76 C8,-76 11,-46 11,-24 C11,4 5,24 2.500,38 L-2.500,38 C-5,24 -11,4 -11,-24 C-11,-46 -8,-76 0,-76 Z" fill="#27BFB0"/>
+  <path d="M-42,-50 C-48,-36 -48,-22 -43,-8" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".45"/>
+  <rect x="-15" y="36" width="30" height="8" rx="4" fill="#B63C63"/>
+  <rect x="-11" y="58" width="22" height="16" rx="4" fill="#A56B42"/>
+  <path d="M-11,65 H11 M-4,60 V73 M4,60 V73" fill="none" stroke="#8A5633" stroke-width="1.600" opacity=".7"/>
+  <rect x="-13" y="55" width="26" height="6" rx="3" fill="#C98A52"/>
+</g>

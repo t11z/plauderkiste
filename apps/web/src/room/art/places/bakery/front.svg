@@ -1,0 +1,16 @@
+<!-- foreground: sacks of flour -->
+<g class="decor front">
+  <g class="sacks" transform="translate(-10 234) scale(.74)">
+    <path d="M-16,884 C-30,800 -8,724 34,694 C70,680 122,680 156,694 C192,726 204,806 196,884 Z" fill="#F4E6CC"/>
+    <path d="M120,690 C156,700 188,730 196,884 H150 C166,820 160,740 120,690 Z" fill="#E6D3B0"/>
+    <path d="M58,694 C50,672 60,656 74,650 C84,662 108,662 118,650 C132,658 140,674 132,694 C108,702 82,702 58,694 Z" fill="#E6D3B0"/>
+    <path d="M56,694 Q95,708 134,694" fill="none" stroke="#C98A52" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-10,790 C40,806 140,806 198,790 V826 C140,842 40,842 -12,826 Z" fill="#27BFB0"/>
+    <g stroke="#C98A52" stroke-width="5" stroke-linecap="round" fill="none"><path d="M94,776 v-52"/><path d="M94,762 l-16,-12"/><path d="M94,762 l16,-12"/><path d="M94,746 l-16,-12"/><path d="M94,746 l16,-12"/><path d="M94,730 l-12,-12"/><path d="M94,730 l12,-12"/></g>
+    <!-- a small open sack with the scoop -->
+    <path d="M126,890 C118,846 124,812 140,800 H226 C242,812 248,846 240,890 Z" fill="#EADBBB"/>
+    <ellipse cx="183" cy="800" rx="46" ry="13" fill="#D9C7A2"/><ellipse cx="183" cy="797" rx="38" ry="12" fill="#FFFFFF"/>
+    <path d="M196,792 L236,744" stroke="#A56B42" stroke-width="10" stroke-linecap="round"/><path d="M176,800 q4,-20 26,-14 q6,12 -6,20 Z" fill="#C98A52"/>
+    <g fill="#FFFFFF" opacity=".85"><ellipse cx="270" cy="884" rx="22" ry="6"/><circle cx="302" cy="876" r="4"/><circle cx="256" cy="868" r="3"/><circle cx="318" cy="888" r="3"/></g>
+  </g>
+</g>

@@ -1,0 +1,12 @@
+<!-- Sticker for the album: a sailing boat. Drawn on 100 by 100 units. -->
+<circle cx="50" cy="50" r="48" fill="#FFFFFF"/>
+<circle cx="50" cy="50" r="42" fill="#C9E4FB"/>
+<path d="M13.100,70 H86.900 A42,42 0 0 1 13.100,70 Z" fill="#5FA8E8" opacity=".75"/>
+<path d="M51,22 V66" fill="none" stroke="#8A5633" stroke-width="3.600" stroke-linecap="round"/>
+<path d="M54,26 L74,60 H54 Z" fill="#FFF8EC"/>
+<path d="M48,32 L30,60 H48 Z" fill="#FFD24A"/>
+<path d="M51,22 l12,4 l-12,4 Z" fill="#E0527B"/>
+<path d="M26,65 H76 L68,78 H34 Z" fill="#E0527B"/>
+<path d="M28,68 H74" fill="none" stroke="#FFF8EC" stroke-width="2.600" stroke-linecap="round"/>
+<g fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M18,80 q5,-4 10,0 q5,4 10,0"/><path d="M60,82 q5,-4 10,0 q5,4 10,0"/></g>
+<path d="M17,38 A35,35 0 0 1 36,18" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".55"/>

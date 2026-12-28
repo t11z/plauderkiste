@@ -1,0 +1,13 @@
+<!-- Sticker for the album: a lighthouse. Drawn on 100 by 100 units. -->
+<circle cx="50" cy="50" r="48" fill="#FFFFFF"/>
+<circle cx="50" cy="50" r="42" fill="#3A4390"/>
+<g fill="#FFFFFF"><circle cx="24" cy="34" r="1.800"/><circle cx="76" cy="28" r="1.600"/><circle cx="70" cy="52" r="1.400"/><circle cx="30" cy="56" r="1.400"/></g>
+<path d="M50,31 L18,25 V39 Z M50,31 L82,25 V39 Z" fill="#FFE27A" opacity=".5"/>
+<path d="M22,80 Q50,68 78,80 A42,42 0 0 1 22,80 Z" fill="#6F7BD0"/>
+<path d="M42,40 H58 L62,76 H38 Z" fill="#FFF8EC"/>
+<path d="M41.200,47 H58.800 L59.700,55 H40.300 Z M39.300,63 H60.700 L61.600,71 H38.400 Z" fill="#E0527B"/>
+<rect x="39" y="37" width="22" height="5" rx="2" fill="#1E2452"/>
+<rect x="43" y="25" width="14" height="13" rx="2" fill="#FFD24A"/>
+<path d="M40,26 L50,16 L60,26 Z" fill="#E0527B"/>
+<rect x="47" y="65" width="6" height="11" rx="3" fill="#1E2452"/>
+<path d="M17,38 A35,35 0 0 1 36,18" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".55"/>
