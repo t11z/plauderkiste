@@ -1,11 +1,11 @@
 <p align="center">
-  <a href="https://t11z.github.io/plauderkiste/"><img src="docs/pictures/banner.webp" width="900" alt="A room with a bear, a robot, a fox, a cat and a mouse on a round rug. Above them hangs a sign: Plauderkiste, a room to write with."></a>
+  <a href="https://plauderkiste.tsprock.dev/"><img src="docs/pictures/banner.webp" width="900" alt="A room with a bear, a robot, a fox, a cat and a mouse on a round rug. Above them hangs a sign: Plauderkiste, a room to write with."></a>
 </p>
 
 <h1 align="center">Plauderkiste</h1>
 
 <p align="center">
-  <a href="https://t11z.github.io/plauderkiste/"><b>User guide</b></a> ·
+  <a href="https://plauderkiste.tsprock.dev/"><b>User guide</b></a> ·
   <a href="#running-it">Try it</a> ·
   <a href="docs/OPERATIONS.md">Operations manual</a> ·
   <a href="docs/SPECIFICATION.md">Specification</a>
@@ -13,13 +13,13 @@
 
 <p align="center">
   User guide also in
-  <a href="https://t11z.github.io/plauderkiste/de/">Deutsch</a> ·
-  <a href="https://t11z.github.io/plauderkiste/fr/">Français</a> ·
-  <a href="https://t11z.github.io/plauderkiste/es/">Español</a> ·
-  <a href="https://t11z.github.io/plauderkiste/pt/">Português</a> ·
-  <a href="https://t11z.github.io/plauderkiste/ru/">Русский</a> ·
-  <a href="https://t11z.github.io/plauderkiste/tr/">Türkçe</a> ·
-  <a href="https://t11z.github.io/plauderkiste/it/">Italiano</a>
+  <a href="https://plauderkiste.tsprock.dev/de/">Deutsch</a> ·
+  <a href="https://plauderkiste.tsprock.dev/fr/">Français</a> ·
+  <a href="https://plauderkiste.tsprock.dev/es/">Español</a> ·
+  <a href="https://plauderkiste.tsprock.dev/pt/">Português</a> ·
+  <a href="https://plauderkiste.tsprock.dev/ru/">Русский</a> ·
+  <a href="https://plauderkiste.tsprock.dev/tr/">Türkçe</a> ·
+  <a href="https://plauderkiste.tsprock.dev/it/">Italiano</a>
 </p>
 
 A room full of computer characters that children between six and ten write with. The characters answer, talk to each other, remember things and offer small tasks. Along the way the child learns to type on a keyboard, and nobody calls it an exercise.
@@ -32,13 +32,13 @@ It runs on your own server, for one household, in eight languages. "Plauderkiste
 
 <p align="center"><img src="docs/pictures/room.webp" width="820" alt="The room: Flora the fox and Bolle the bear answer a message in speech bubbles. Below them is the box to write in."></p>
 
-The speech bubbles fill word by word, at the pace the child can read. What went by too fast is in the history. The characters react, babble and laugh, and the sound can be switched off. They remember earlier visits until the parents reset that. A child that asks what they are is told. [A visit in the user guide](https://t11z.github.io/plauderkiste/a-visit/)
+The speech bubbles fill word by word, at the pace the child can read. What went by too fast is in the history. The characters react, babble and laugh, and the sound can be switched off. They remember earlier visits until the parents reset that. A child that asks what they are is told. [A visit in the user guide](https://plauderkiste.tsprock.dev/a-visit/)
 
 ### Twenty characters and eight places
 
 <p align="center"><img src="docs/pictures/everybody.webp" width="820" alt="The faces of all twenty characters: Bolle, Pixel, Flora, Cap'n Knurr, Mimi, Luna, Zipp, Okto, Gigi, Hugo, Suri, Bodo, Nimbi, Funki, Theo, Kiki, Sputnik, Lotte, Piko and Quibbel."></p>
 
-The child decides who comes along, three to seven at a time, and where everybody meets. Four places are open from the start, four more cost stars. [Who they are and where they live](https://t11z.github.io/plauderkiste/characters-and-places/)
+The child decides who comes along, three to seven at a time, and where everybody meets. Four places are open from the start, four more cost stars. [Who they are and where they live](https://plauderkiste.tsprock.dev/characters-and-places/)
 
 <p align="center">
   <img src="docs/pictures/places/bakery.webp" width="24%" alt="The bakery with its brick oven">
@@ -54,7 +54,7 @@ The child decides who comes along, three to seven at a time, and where everybody
   <img src="docs/pictures/album.webp" width="49%" alt="The sticker album, with three stickers in colour and the others pale">
 </p>
 
-Now and then a character offers one of 25 games: a riddle, a magic spell to type letter by letter, a story in chapters. The child can take it up, say no or go on talking. The browser sums up how the child types, and keys that are slow to find come up more often in the games. A finished game brings stars for places, decoration, clothes and stickers. [All 25 games](https://t11z.github.io/plauderkiste/small-games-and-stars/)
+Now and then a character offers one of 25 games: a riddle, a magic spell to type letter by letter, a story in chapters. The child can take it up, say no or go on talking. The browser sums up how the child types, and keys that are slow to find come up more often in the games. A finished game brings stars for places, decoration, clothes and stickers. [All 25 games](https://plauderkiste.tsprock.dev/small-games-and-stars/)
 
 ### The parent area
 
@@ -63,11 +63,11 @@ Now and then a character offers one of 25 games: a riddle, a magic spell to type
   <img src="docs/pictures/cost.webp" width="49%" alt="The cost overview: 45 US cents since the start of the month, by child, task and model">
 </p>
 
-Parents see the typing progress and the topics of each visit, without quotes. They get a note when a child wrote about a serious worry, and the child gets a calm card with a checked child helpline, in sixteen countries. There is a daily limit, and an overview of what the language model costs, with a budget. [The report](https://t11z.github.io/plauderkiste/the-report/), [worries](https://t11z.github.io/plauderkiste/worries/), [time and cost](https://t11z.github.io/plauderkiste/time-and-cost/)
+Parents see the typing progress and the topics of each visit, without quotes. They get a note when a child wrote about a serious worry, and the child gets a calm card with a checked child helpline, in sixteen countries. There is a daily limit, and an overview of what the language model costs, with a budget. [The report](https://plauderkiste.tsprock.dev/the-report/), [worries](https://plauderkiste.tsprock.dev/worries/), [time and cost](https://plauderkiste.tsprock.dev/time-and-cost/)
 
 ### Your own server
 
-One container and one volume. The language model comes from Anthropic, OpenAI or Google, or runs on your own hardware with Ollama. Sign-in is by passkey only. There is no telemetry, and the browser talks to your server and to nobody else. [Memory and privacy](https://t11z.github.io/plauderkiste/memory-and-privacy/)
+One container and one volume. The language model comes from Anthropic, OpenAI or Google, or runs on your own hardware with Ollama. Sign-in is by passkey only. There is no telemetry, and the browser talks to your server and to nobody else. [Memory and privacy](https://plauderkiste.tsprock.dev/memory-and-privacy/)
 
 The interface and the characters speak German, English, French, Spanish, Portuguese, Russian, Turkish and Italian.
 
@@ -80,7 +80,7 @@ The interface and the characters speak German, English, French, Spanish, Portugu
 
 ## Documentation
 
-- [User guide](https://t11z.github.io/plauderkiste/): for families, from setting up to worries, in eight languages
+- [User guide](https://plauderkiste.tsprock.dev/): for families, from setting up to worries, in eight languages
 - [Operating Plauderkiste](docs/OPERATIONS.md): installation, configuration, backup, updates, troubleshooting
 - [Specification](docs/SPECIFICATION.md): what the product does and why
 - [Appendix A: Quest catalogue](docs/appendix/quests.md)
@@ -129,7 +129,7 @@ npm run dev:web       # interface on http://localhost:5173
 | `npm test`          | Unit and integration tests of the server                                   |
 | `npm run build`     | Builds all packages                                                        |
 | `npm run e2e`       | Browser tests against the build, with a virtual passkey (Playwright)       |
-| `npm run dev:site`  | The user guide on http://localhost:5174/plauderkiste/                      |
+| `npm run dev:site`  | The user guide on http://localhost:5174                                    |
 | `npm run build:site` | Builds the user guide into `site/dist/www` and follows every link in it   |
 | `npm run pictures`  | Takes the pictures of the user guide, in every language, and of this page again (Playwright) |
 | `npm run measure`   | Plays a scripted conversation against a model and reports response times, voice consistency, how the characters deal with the place and, each as a part of its own, what they remember over three visits (`-- --part memory`), how they play quests (`-- --part quests`) and what the second check finds (`-- --part check`); `-- --help` lists the options |

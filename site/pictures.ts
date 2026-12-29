@@ -543,7 +543,7 @@ async function photographGuide(languages: readonly Language[]): Promise<void> {
   spawnSync(process.execPath, ['site/build.ts'], { cwd: root, stdio: 'ignore' });
   const www = join(root, 'site/dist/www');
   const files = createServer(async (request, response) => {
-    const path = new URL(request.url ?? '/', 'http://localhost').pathname.replace('/plauderkiste/', '/');
+    const path = new URL(request.url ?? '/', 'http://localhost').pathname;
     const file = path.endsWith('/') ? `${path}index.html` : path;
     try {
       const body = await readFile(join(www, file));
@@ -552,7 +552,7 @@ async function photographGuide(languages: readonly Language[]): Promise<void> {
       response.writeHead(404).end();
     }
   });
-  const guide = `http://localhost:${await listen(files)}/plauderkiste/`;
+  const guide = `http://localhost:${await listen(files)}/`;
   const context = await browser.newContext({ viewport: { width: 1200, height: 1000 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   await page.clock.setFixedTime(NOON);
