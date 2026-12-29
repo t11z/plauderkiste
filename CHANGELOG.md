@@ -2,6 +2,13 @@
 
 The versions up to 0.2.2 come from an earlier repository, so their entries have no links.
 
+## 0.3.0 (2026-12-28)
+
+
+### Features
+
+* give the characters terms of their own ([#1](https://github.com/t11z/plauderkiste/issues/1)) ([0621295](https://github.com/t11z/plauderkiste/commit/062129545539b55d5678f30553a5af4749b9cf7b545cf716afc25192a53f7146))
+
 ## 0.2.2 (2026-12-26)
 
 
