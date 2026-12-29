@@ -14,8 +14,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const configFile = join(here, 'vite.config.ts');
 const www = join(here, 'dist/www');
 const server = join(here, 'dist/server');
-const base = '/plauderkiste/';
-const site = `https://t11z.github.io${base}`;
 
 type Manifest = Record<string, { file: string; css?: string[]; isEntry?: boolean }>;
 type Rendered = typeof import('./src/render.tsx');
@@ -37,16 +35,16 @@ await rm(join(www, 'manifest.json'));
 const chunks = Object.entries(manifest);
 const entry = chunks.find(([, { isEntry }]) => isEntry)?.[1];
 if (!entry) throw new Error('The build has no entry.');
-const styles = (entry.css ?? []).map((file) => `<link rel="stylesheet" href="${base}${file}">`);
+const styles = (entry.css ?? []).map((file) => `<link rel="stylesheet" href="/${file}">`);
 
-const { pages }: Rendered = await import(pathToFileURL(join(server, 'render.js')).href);
+const { pages, SITE }: Rendered = await import(pathToFileURL(join(server, 'render.js')).href);
 const all = pages((language) => {
   // The labels of the language are needed before the page comes alive, so they are fetched early.
   const labels = chunks.find(([source]) => source.endsWith(`/i18n/${language}.ts`))?.[1];
   if (!labels) throw new Error(`The build has no labels in "${language}".`);
   return {
-    head: [...styles, `<link rel="modulepreload" href="${base}${labels.file}">`].join('\n'),
-    body: `<script type="module" src="${base}${entry.file}"></script>`,
+    head: [...styles, `<link rel="modulepreload" href="/${labels.file}">`].join('\n'),
+    body: `<script type="module" src="/${entry.file}"></script>`,
   };
 });
 for (const [path, text] of all) {
@@ -71,17 +69,17 @@ const pageOf = (address: string) => (address === '' || address.endsWith('/') ? `
 for (const [path, html] of documents) {
   // The picture a shared link shows is named with its full address, in an attribute that also holds texts.
   for (const [, address = ''] of html
-    .replaceAll(site, base)
+    .replaceAll(`${SITE}/`, '/')
     .matchAll(/\s(?:(?:href|src)="|content="(?=\/))([^"]+)"/g)) {
     if (address.startsWith('#')) {
       if (!ids.get(path)?.has(address.slice(1))) broken.push(`${path}: ${address}`);
       continue;
     }
-    if (!address.startsWith(base)) {
+    if (!address.startsWith('/')) {
       if (!/^https:\/\//.test(address)) broken.push(`${path}: ${address}`);
       continue;
     }
-    const [target = '', id] = address.slice(base.length).split('#');
+    const [target = '', id] = address.slice(1).split('#');
     const page = pageOf(target);
     const found = page
       ? ids.has(page) && (!id || ids.get(page)?.has(id))
@@ -113,8 +111,9 @@ for (const [path, html] of documents) {
 
 /** And the README: its links into the guide, and its pictures. */
 const readme = await readFile(join(here, '../README.md'), 'utf8');
-for (const [address] of readme.matchAll(/https:\/\/t11z\.github\.io\/[^\s)"]+/g)) {
-  const [target = '', id] = address.slice(site.length).split('#');
+for (const [address] of readme.matchAll(/https:\/\/[^\s)"]+/g)) {
+  if (!address.startsWith(`${SITE}/`)) continue;
+  const [target = '', id] = address.slice(SITE.length + 1).split('#');
   const page = ids.get(`${target}index.html`);
   if (!page || (id && !page.has(id))) broken.push(`README.md: ${address}`);
 }

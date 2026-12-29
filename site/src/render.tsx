@@ -13,8 +13,8 @@ import { escaped, markdownIn } from './markdown.tsx';
 import { differences, interfaceIn, sourceOf } from './texts.ts';
 import { widgetsIn } from './widgets.tsx';
 
-/** Where the guide is published. Only search engines and link previews need the full address. */
-const SITE = 'https://t11z.github.io';
+/** Where the guide is published. Only search engines, link previews and the README need the full address. */
+export const SITE = 'https://plauderkiste.tsprock.dev';
 
 /** What a page loads. It differs between the build and the development server. */
 export type Assets = { head: string; body: string };
